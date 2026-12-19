@@ -30,12 +30,16 @@ plot candles px
 - **The app.** Electron, Monaco and xterm.js with the VS Code layout: explorer, tabs, split editors, command palette,
   quick open, notebooks (`.scrubnb`), a data viewer, Plots, Problems and Output panels, and a terminal that opens
   Git Bash when it is installed. Themes are plain files; sixteen ship with the app.
+- **Device sync.** Pair devices and edit the same files live (operational transformation over pinned TLS 1.3); code,
+  runs and terminals live on one host, other devices are thin editors, and `scrub host` shares a machine without the app.
+- **An MCP server.** `scrub mcp` gives AI assistants tools to type-check and run Scrub code, edit files, search the math
+  library and read the docs, standalone or as a paired device that types into your open editors.
 
 ## Documentation
 
 - [User guide](docs/user/index.md): also available inside the app (**Help**).
 - [Language spec](docs/SPEC.md), [file formats](docs/FORMATS.md), [math catalog contract](docs/CATALOG.md),
-  [sidecar protocol](docs/PROTOCOL.md).
+  [sidecar protocol](docs/PROTOCOL.md), [device sync design](docs/SYNC.md).
 - [Design and milestones](docs/PLAN.md).
 
 ## Layout

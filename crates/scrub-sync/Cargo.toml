@@ -1,0 +1,20 @@
+[package]
+name = "scrub-sync"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "scrub_sync"
+path = "src/lib.rs"
+
+[dependencies]
+serde_json = "1"
+# ring (not aws-lc-rs): same TLS crypto provider as the driver, no cmake/NASM on Windows
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem", "ring"] }
+ring = "0.17"
+sha2 = "0.10"
+crossbeam-channel = "0.5"
+
+[dev-dependencies]
+tempfile = "3"

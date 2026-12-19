@@ -5,6 +5,7 @@ import type { Editor, EditorContext } from '../../api.ts';
 import { DisposableStore } from '../../lib/disposable.ts';
 import { clear, debounce, h } from '../../lib/dom.ts';
 import { basename, dirname, fileUri, join } from '../../lib/paths.ts';
+import { pickSavePath } from '../../services/path-picker.ts';
 import { errMessage } from '../common/files.ts';
 import { api, notifyError, openPath, rpc, svc } from '../host.ts';
 import { perform, type ActionTarget } from './actions.ts';
@@ -136,11 +137,8 @@ export class NotebookEditor implements Editor, ActionTarget, CellHost {
   async saveAs(): Promise<boolean> {
     const base = dirname(this.path);
     const sep = base.includes('\\') ? '\\' : '/';
-    const target = await window.scrub.dialog.save({
-      title: 'Save Notebook As',
-      defaultPath: `${base}${sep}${basename(this.path)}`,
-      filters: [{ name: 'Scrub notebook', extensions: ['scrubnb'] }, { name: 'All Files', extensions: ['*'] }],
-    });
+    const target = await pickSavePath('Save Notebook As', `${base}${sep}${basename(this.path)}`,
+      [{ name: 'Scrub notebook', extensions: ['scrubnb'] }, { name: 'All Files', extensions: ['*'] }]);
     if (!target) return false;
     if (!(await this.file.save(this.model.toData(), target))) return false;
     await svc().editors.replacePath(this, target);

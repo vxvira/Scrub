@@ -55,6 +55,36 @@ impl FileWatcher {
         });
     }
 
+    /// Makes the watch set exactly `paths`, touching only what changed (several clients share one watcher).
+    /// A path that cannot be watched (it may not exist) does not stop the others; the first error is returned.
+    pub fn set(&self, paths: &[PathBuf]) -> Result<(), String> {
+        self.watch(&[], false)?; // starts the flusher and creates the watcher
+        let want: HashSet<PathBuf> = paths.iter().map(|p| absolute(p)).collect();
+        let mut inner = self.inner.lock().unwrap();
+        let Some(w) = inner.as_mut() else { return Ok(()) };
+        let mut set = self.watched.lock().unwrap();
+        for old in set.iter().filter(|p| !want.contains(*p)).cloned().collect::<Vec<_>>() {
+            let _ = w.unwatch(&old);
+            set.remove(&old);
+        }
+        let mut first_err = None;
+        for p in want {
+            if set.contains(&p) {
+                continue;
+            }
+            let mode = if p.is_dir() { RecursiveMode::Recursive } else { RecursiveMode::NonRecursive };
+            match w.watch(&p, mode) {
+                Ok(_) => {
+                    set.insert(p);
+                }
+                Err(e) => {
+                    first_err.get_or_insert(format!("cannot watch {}: {e}", p.display()));
+                }
+            }
+        }
+        first_err.map_or(Ok(()), Err)
+    }
+
     /// Adds `paths` (directories recursively) to the watch set; `replace` first drops everything watched before.
     pub fn watch(&self, paths: &[PathBuf], replace: bool) -> Result<(), String> {
         self.start_flusher();

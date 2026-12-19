@@ -488,7 +488,7 @@ class ExplorerTree {
       items.push({ label: 'Open to the Side', run: () => { void services.editors.openFile(n.path, { preview: false, group: 'side' }); } });
       items.push({ separator: true });
     }
-    items.push({ label: window.scrub.app.platform === 'darwin' ? 'Reveal in Finder' : 'Reveal in File Explorer', run: () => { void window.scrub.shell.showItemInFolder(target.path); } });
+    items.push({ label: window.scrub.app.platform === 'darwin' ? 'Reveal in Finder' : 'Reveal in File Explorer', disabled: services.sync.remote, run: () => { void window.scrub.shell.showItemInFolder(target.path); } });
     items.push({ separator: true });
     items.push({ label: 'Copy Path', run: () => { void navigator.clipboard.writeText(target.path); } });
     items.push({ label: 'Copy Relative Path', run: () => { void navigator.clipboard.writeText((relative(this.root!.path, target.path) ?? target.path).replace(/\\/g, '/')); } });

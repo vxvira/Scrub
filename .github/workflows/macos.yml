@@ -1,5 +1,6 @@
-# macOS build. Manual only, and meant to run ONCE, after the Windows build is fully tested and the
-# owner has approved the run in chat (macOS minutes are billed at 10x). See CLAUDE.md "CI rules".
+# macOS build, OPT-IN FALLBACK. The default macOS build runs on the maintainer's Mac over SSH (see
+# CONTRIBUTING.md). Use this workflow only when the owner asks for CI: manual only, run ONCE, after the Windows
+# build is fully tested (macOS minutes are billed at 10x).
 name: macOS build
 
 on:

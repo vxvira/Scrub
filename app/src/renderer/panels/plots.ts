@@ -97,7 +97,7 @@ export function activatePlots(): void {
           h('div.plot-head', null,
             h('span.plot-title', null, titleOf(output)),
             h('span.plot-kind', null, output.kind),
-            output.file ? h('button.icon-btn', { title: 'Reveal file', 'aria-label': 'Reveal file', onclick: () => void window.scrub.shell.showItemInFolder(output.file!) }, icon('folder-opened')) : null,
+            output.file && !services.sync.remote ? h('button.icon-btn', { title: 'Reveal file', 'aria-label': 'Reveal file', onclick: () => void window.scrub.shell.showItemInFolder(output.file!) }, icon('folder-opened')) : null,
             h('button.icon-btn', { title: 'Remove', 'aria-label': 'Remove', onclick: () => { remove(card); sync(); } }, icon('close'))),
           body);
         const resize = new Emitter<{ width: number; height: number }>();

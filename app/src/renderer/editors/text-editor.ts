@@ -92,6 +92,8 @@ export class TextEditorHost {
       suggest: { showWords: true },
       accessibilitySupport: 'auto',
       contextmenu: true,
+      readOnly: services.sync.readOnly,
+      readOnlyMessage: { value: 'This device is paired as view-only, so it cannot change files on the host.' },
     });
     this.editor.onDidChangeCursorPosition(() => this.onDidChangeCursor.fire());
     this.editor.onDidChangeCursorSelection(() => this.onDidChangeCursor.fire());

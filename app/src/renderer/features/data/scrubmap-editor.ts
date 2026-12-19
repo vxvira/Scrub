@@ -7,6 +7,7 @@ import { clear, debounce, h } from '../../lib/dom.ts';
 import { basename } from '../../lib/paths.ts';
 import { monaco, type CodeEditor } from '../../monaco/setup.ts';
 import type { Doc } from '../../editors/documents.ts';
+import { pickFile } from '../../services/path-picker.ts';
 import { errMessage } from '../common/files.ts';
 import { button } from '../common/ui.ts';
 import { rpc, svc } from '../host.ts';
@@ -109,12 +110,9 @@ export class ScrubmapEditor implements Editor {
   }
 
   private async chooseDataFile(): Promise<void> {
-    const sel = await window.scrub.dialog.open({
-      title: 'Choose the data file to preview',
+    const file = await pickFile('Choose the data file to preview', {
       filters: [{ name: 'Data files', extensions: ['csv', 'tsv', 'parquet'] }, { name: 'All files', extensions: ['*'] }],
-      properties: ['openFile'],
     });
-    const file = sel?.[0];
     if (!file) return;
     this.dataPath = file;
     if (!dataPathForMap(this.path)) svc().storage.set(`scrubmap.data:${this.path}`, file);

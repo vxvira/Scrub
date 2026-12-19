@@ -21,14 +21,16 @@ never committed.
 GitHub Actions minutes are limited.
 
 - There is no CI on push or pull request; all testing runs locally on Windows (see the README for the commands).
-- The macOS build is one workflow, `.github/workflows/macos.yml`, started by hand (`workflow_dispatch`). It runs once,
-  only after the Windows build is fully tested and the project owner has approved the run. It builds an arm64 `.dmg` in
-  a single cached job and runs the headless engine tests.
+- macOS builds are done on the maintainer's own Mac over SSH: the sources are copied to a fresh temporary folder, built
+  there, the binary is copied back and everything that was added is deleted again. This happens on request, after the
+  Windows build is fully tested.
+- `.github/workflows/macos.yml` is an opt-in fallback, started by hand (`workflow_dispatch`) only when the maintainer
+  asks for CI. It builds an arm64 `.dmg` in a single cached job and runs the headless engine tests.
 
 ## Working rules
 
 - Keep tests, benchmarks and tools under 4 GB of RAM: read data in chunks and memory-map files. Heavy jobs run through
   `tools/serial.py`, which takes a lock (one heavy job at a time) and caps memory with a Windows job object.
-- Windows is the primary platform; avoid APIs that only work in Chromium on Windows, because the macOS build is verified
-  once, late, and cannot be iterated on.
+- Windows is the primary platform; avoid APIs that only work in Chromium on Windows, because the Mac is only reached for a
+  build on request.
 - The generated C++ stays readable and `#line`-mapped to the `.scrub` source, so errors point at the user's code.

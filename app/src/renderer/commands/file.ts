@@ -2,6 +2,7 @@
 
 import { registerCommand, services } from '../api.ts';
 import { basename } from '../lib/paths.ts';
+import { pickFiles, pickFolder } from '../services/path-picker.ts';
 import { registerMenuCheck } from '../workbench/menu-state.ts';
 import type { QuickItem } from '../workbench/quickinput.ts';
 
@@ -42,12 +43,11 @@ export function activateFileCommands(): void {
   const cat = 'File';
   registerCommand('file.new', async () => { await services.editors.openUntitled(); }, { title: 'New File', category: cat });
   registerCommand('file.open', async () => {
-    const picked = await window.scrub.dialog.open({ title: 'Open File', properties: ['openFile', 'multiSelections'], defaultPath: services.workspace.root ?? window.scrub.app.paths.documents });
-    for (const p of picked ?? []) await services.editors.openFile(p, { preview: false });
+    for (const p of await pickFiles('Open File')) await services.editors.openFile(p, { preview: false });
   }, { title: 'Open File...', category: cat });
   registerCommand('file.openFolder', async () => {
-    const picked = await window.scrub.dialog.open({ title: 'Open Folder', properties: ['openDirectory'], defaultPath: services.workspace.root ?? window.scrub.app.paths.documents });
-    if (picked?.[0]) await openFolder(picked[0]);
+    const picked = await pickFolder('Open Folder');
+    if (picked) await openFolder(picked);
   }, { title: 'Open Folder...', category: cat });
   registerCommand('file.openFolderPath', async (p: unknown) => { if (typeof p === 'string') await openFolder(p); });
   registerCommand('file.openRecent', async () => {

@@ -344,7 +344,7 @@ export class EditorGroup {
         const rel = services.workspace.root ? relative(services.workspace.root, tab.path) : null;
         void navigator.clipboard.writeText((rel ?? tab.path).replace(/\\/g, '/'));
       } },
-      { label: window.scrub.app.platform === 'darwin' ? 'Reveal in Finder' : 'Reveal in File Explorer', disabled: !real, run: () => { void window.scrub.shell.showItemInFolder(tab.path); } },
+      { label: window.scrub.app.platform === 'darwin' ? 'Reveal in Finder' : 'Reveal in File Explorer', disabled: !real || services.sync.remote, run: () => { void window.scrub.shell.showItemInFolder(tab.path); } },
     ];
     services.contextMenu.show(items, at);
   }

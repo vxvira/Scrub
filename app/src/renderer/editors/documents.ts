@@ -7,7 +7,9 @@ import { basename, dirname, extname, isUntitled, pathKey } from '../lib/paths.ts
 import { attachDiagnostics, showRunMarkers } from '../monaco/providers.ts';
 import { languageForPath } from '../monaco/scrub-language.ts';
 import { monaco, type TextModel } from '../monaco/setup.ts';
+import { pickSavePath } from '../services/path-picker.ts';
 import { BINARY_EXTENSIONS } from '../services/workspace.ts';
+import { DocSync, type DocSyncHost, type OpenReply } from './doc-sync.ts';
 
 export interface Doc {
   readonly path: string;
@@ -16,18 +18,23 @@ export interface Doc {
   savedAlt: number;
   dirty: boolean;
   hadBom: boolean;
+  /** The file's line ending. A synced document's model always holds LF; this is put back when the host saves. */
+  eol: 'lf' | 'crlf';
   diskMtime: number;
   /** The file vanished from disk while open. */
   missing: boolean;
   conflictShown: boolean;
   unwatch: (() => void) | null;
   diagnostics: Disposable | null;
+  /** Live synchronisation with the engine's document store (every file of the real engine; see docs/SYNC.md). */
+  sync: DocSync | null;
 }
 
 const DEFAULT_MAX_MB = 16;
 
 export class DocumentService {
   readonly onDidChangeDirty = new Emitter<Doc>();
+  readonly onDidChangeEol = new Emitter<Doc>();
   private docs = new Map<string, Doc>();
   private loading = new Map<string, Promise<Doc>>();
   private untitledCounter = 0;
@@ -35,6 +42,19 @@ export class DocumentService {
   autoSave: boolean = services.storage.get('autoSave', false);
 
   get(path: string): Doc | undefined { return this.docs.get(pathKey(path)); }
+  docOf(model: TextModel): Doc | undefined { return this.all().find((d) => d.model === model); }
+
+  /** Changes the line ending a file is saved with. A synced document keeps LF in its model; the host writes the rest. */
+  async setEol(doc: Doc, eol: 'lf' | 'crlf'): Promise<void> {
+    if (doc.eol === eol) return;
+    if (doc.sync) {
+      await doc.sync.setEol(eol);
+      return;
+    }
+    doc.model.pushEOL(eol === 'crlf' ? monaco.editor.EndOfLineSequence.CRLF : monaco.editor.EndOfLineSequence.LF);
+    doc.eol = eol;
+    this.onDidChangeEol.fire(doc);
+  }
   all(): Doc[] { return [...this.docs.values()]; }
 
   /** Gets (loading if needed) the document for a path and takes a reference. Release it with release(). */
@@ -77,6 +97,7 @@ export class DocumentService {
     if (st.size > maxMb * 1024 * 1024) {
       throw new Error(`${basename(path)} is ${(st.size / 1048576).toFixed(1)} MB, above the ${maxMb} MB editor limit. Use the terminal or a data view for large files.`);
     }
+    if (await services.sync.docSyncAvailable()) return this.loadSynced(path);
     let text = await window.scrub.fs.readFile(path, 'utf8', { maxBytes: maxMb * 1024 * 1024 });
     if (text.slice(0, 8192).includes('\u0000')) throw new Error(`${basename(path)} looks like a binary file and cannot be opened in the text editor.`);
     const hadBom = text.charCodeAt(0) === 0xfeff;
@@ -86,14 +107,82 @@ export class DocumentService {
     if (/\r\n/.test(text.slice(0, 65536))) model.setEOL(monaco.editor.EndOfLineSequence.CRLF);
     else model.setEOL(monaco.editor.EndOfLineSequence.LF);
     const doc = this.register(path, model, st.mtimeMs, hadBom);
+    doc.eol = model.getEOL() === '\r\n' ? 'crlf' : 'lf';
     doc.unwatch = window.scrub.fs.watch([path], () => { void this.onDiskChange(doc); });
     return doc;
+  }
+
+  /** Opens the file through the engine's live document store: edits of every device converge on one text. */
+  private async loadSynced(path: string): Promise<Doc> {
+    let open: OpenReply;
+    try {
+      open = await window.scrub.rpc<OpenReply>('doc.open', { path });
+    } catch (e) {
+      throw Object.assign(new Error((e as { message?: string }).message ?? String(e)), { code: (e as { code?: string }).code });
+    }
+    const text = open.text ?? '';
+    if (text.slice(0, 8192).includes('\u0000')) {
+      void window.scrub.rpc('doc.close', { path }).catch(() => undefined);
+      throw new Error(`${basename(path)} looks like a binary file and cannot be opened in the text editor.`);
+    }
+    const model = monaco.editor.createModel(text, languageForPath(path), monaco.Uri.file(path));
+    model.setEOL(monaco.editor.EndOfLineSequence.LF);
+    const doc = this.register(path, model, open.mtime, open.bom);
+    doc.eol = open.eol;
+    if (open.dirty) { doc.savedAlt = -1; this.touch(doc); }
+    doc.sync = new DocSync(path, model, open, this.syncHost(doc));
+    // the host keeps the text in step with the disk; this only notices that the file vanished
+    doc.unwatch = window.scrub.fs.watch([path], () => { void this.onDiskChange(doc); });
+    return doc;
+  }
+
+  private syncHost(doc: Doc): DocSyncHost {
+    return {
+      markClean: (mtime) => {
+        doc.diskMtime = mtime;
+        doc.missing = false;
+        doc.conflictShown = false;
+        doc.savedAlt = doc.model.getAlternativeVersionId();
+        this.touch(doc);
+      },
+      markDirty: () => { doc.savedAlt = -1; this.touch(doc); },
+      isDirty: () => doc.dirty,
+      diskConflict: () => {
+        if (doc.conflictShown) return;
+        doc.conflictShown = true;
+        services.notifications.warn(`${basename(doc.path)} changed on disk, and it has unsaved edits.`, {
+          id: `conflict:${doc.path}`,
+          actions: [
+            { label: 'Load from disk', run: () => this.reload(doc) },
+            { label: 'Keep the edits', run: () => undefined },
+          ],
+        });
+      },
+      meta: (m) => {
+        const changed = doc.eol !== m.eol;
+        doc.eol = m.eol;
+        doc.hadBom = m.bom;
+        doc.diskMtime = m.mtime;
+        if (changed) this.onDidChangeEol.fire(doc);
+      },
+      eolChanged: (eol) => {
+        doc.eol = eol;
+        doc.savedAlt = -1;
+        this.touch(doc);
+        this.onDidChangeEol.fire(doc);
+      },
+      keepLocalCopy: (text) => {
+        void services.editors.openUntitled(text, doc.model.getLanguageId());
+        services.notifications.warn(`Your latest edits to ${basename(doc.path)} could not be merged. They were kept in a new untitled file.`, { id: `lost:${doc.path}`, timeout: 12000 });
+      },
+      failed: (message) => services.notifications.error(message, { id: `sync:${doc.path}` }),
+    };
   }
 
   private register(path: string, model: TextModel, mtime: number, hadBom: boolean): Doc {
     const doc: Doc = {
       path, model, refs: 0, savedAlt: model.getAlternativeVersionId(), dirty: false, hadBom, diskMtime: mtime,
-      missing: false, conflictShown: false, unwatch: null, diagnostics: null,
+      missing: false, conflictShown: false, unwatch: null, diagnostics: null, eol: 'lf', sync: null,
     };
     this.docs.set(pathKey(path), doc);
     const lang = model.getLanguageId();
@@ -138,6 +227,7 @@ export class DocumentService {
     const t = this.autoSaveTimers.get(key);
     if (t !== undefined) { window.clearTimeout(t); this.autoSaveTimers.delete(key); }
     doc.unwatch?.();
+    doc.sync?.dispose();
     doc.diagnostics?.dispose();
     this.docs.delete(key);
     doc.model.dispose();
@@ -150,12 +240,21 @@ export class DocumentService {
   /** Writes the document. Returns false when cancelled (untitled and the dialog was dismissed). */
   async save(doc: Doc): Promise<boolean> {
     if (isUntitled(doc.path)) return (await this.saveAs(doc)) !== null;
+    if (services.sync.readOnly) {
+      services.notifications.warn('This device is paired as view-only, so it cannot save files on the host.', { id: 'sync:readonly' });
+      return false;
+    }
     if (services.storage.get<boolean>('pref.formatOnSave', false) && doc.model.getLanguageId() === 'scrub') {
       const r = await services.rpc.tryCall<{ text: string }>('format', { text: doc.model.getValue() }, { silent: true });
       if (r && r.text !== doc.model.getValue()) doc.model.pushEditOperations([], [{ range: doc.model.getFullModelRange(), text: r.text }], () => null);
     }
     try {
-      await this.write(doc, doc.path);
+      if (doc.sync) {
+        await doc.sync.save();
+        bus.emit('document.saved', { path: doc.path });
+      } else {
+        await this.write(doc, doc.path);
+      }
     } catch (e) {
       services.notifications.error(`Could not save ${basename(doc.path)}: ${(e as { message?: string }).message ?? String(e)}`, {
         hint: (e as { hint?: string }).hint ?? 'Check that the file is not read-only or open in another program.',
@@ -169,12 +268,10 @@ export class DocumentService {
   async saveAs(doc: Doc): Promise<string | null> {
     const base = isUntitled(doc.path) ? (services.workspace.root ?? window.scrub.app.paths.documents) : dirname(doc.path);
     const name = isUntitled(doc.path) ? `${doc.path.slice(9).toLowerCase().replace(/-\d+$/, '')}.scrub` : basename(doc.path);
-    const target = await window.scrub.dialog.save({
-      title: 'Save As',
-      defaultPath: `${base}${base.includes('\\') ? '\\' : '/'}${name}`,
-      filters: [{ name: 'Scrub', extensions: ['scrub', 'scrubnb'] }, { name: 'All Files', extensions: ['*'] }],
-    });
+    const target = await pickSavePath('Save As', `${base}${base.includes('\\') ? '\\' : '/'}${name}`,
+      [{ name: 'Scrub', extensions: ['scrub', 'scrubnb'] }, { name: 'All Files', extensions: ['*'] }]);
     if (!target) return null;
+    if (doc.sync && pathKey(target) === pathKey(doc.path)) return (await this.save(doc)) ? target : null;
     try {
       await this.write(doc, target);
     } catch (e) {
@@ -185,7 +282,9 @@ export class DocumentService {
   }
 
   private async write(doc: Doc, path: string): Promise<void> {
-    const text = (doc.hadBom ? '\ufeff' : '') + doc.model.getValue();
+    let body = doc.model.getValue();
+    if (doc.sync && doc.eol === 'crlf') body = body.replace(/\n/g, '\r\n');
+    const text = (doc.hadBom ? '\ufeff' : '') + body;
     await window.scrub.fs.writeFile(path, text);
     const st = await window.scrub.fs.stat(path);
     if (pathKey(path) === pathKey(doc.path)) {
@@ -203,6 +302,18 @@ export class DocumentService {
 
   private async onDiskChange(doc: Doc): Promise<void> {
     if (this.docs.get(pathKey(doc.path)) !== doc) return;
+    if (doc.sync) {
+      try {
+        await window.scrub.fs.stat(doc.path);
+        doc.missing = false;
+      } catch {
+        if (!doc.missing) {
+          doc.missing = true;
+          services.notifications.warn(`${basename(doc.path)} was deleted or moved on disk. Save to recreate it.`, { id: `missing:${doc.path}` });
+        }
+      }
+      return;
+    }
     let st: ScrubFsStat;
     try {
       st = await window.scrub.fs.stat(doc.path);
@@ -229,6 +340,15 @@ export class DocumentService {
 
   /** Replaces the buffer with the disk content (an undoable edit, so the view state survives). */
   async reload(doc: Doc): Promise<void> {
+    if (doc.sync) {
+      try {
+        await doc.sync.reloadFromDisk();
+        doc.conflictShown = false;
+      } catch (e) {
+        services.notifications.error(`Could not reload ${basename(doc.path)}: ${(e as { message?: string }).message ?? String(e)}`);
+      }
+      return;
+    }
     try {
       const st = await window.scrub.fs.stat(doc.path);
       let text = await window.scrub.fs.readFile(doc.path, 'utf8');

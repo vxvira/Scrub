@@ -28,6 +28,8 @@ end
 | Work in notebook cells | [Notebooks](notebooks.md) |
 | Draw charts or define your own chart types | [Charts](charts.md) |
 | Change themes, fonts, caching and shortcuts | [Configuration](configuration.md) |
+| Work on one machine from another, or with a colleague | [Syncing devices](sync.md) |
+| Let an AI assistant use Scrub | [The MCP server](mcp.md) |
 | Understand an error message | [Errors](errors.md) |
 | Use Scrub from a terminal | [Command line](cli.md) |
 | Look up every function | [Math reference](math-reference.md) |

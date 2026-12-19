@@ -402,8 +402,8 @@ Commits are big and sparse: one commit per milestone, committed only when it wor
 | M3 | Workbench v0.3 | Electron shell, Monaco, explorer, tabs, palette, themes and picker, terminals | done |
 | M4 | Notebooks and charts v0.4 | notebook editor, outputs, plot panel, `.chart` engine, built-in charts | done |
 | M5 | Docs and Windows release v1.0-rc | user docs (in-app and `docs/`), installer, full Windows test pass | in progress: docs, math library (3100+ functions) and tests done; installer packaging check and final test pass left |
-| **Gate** | **You approve** | Nothing goes to macOS CI before this | waiting |
-| M6 | macOS build | one `workflow_dispatch` run, arm64 `.dmg` (`.github/workflows/macos.yml`, written, never run) | not started |
+| **Gate** | **You ask for it** | Nothing is built on the Mac before you ask | waiting |
+| M6 | macOS build | built on your Mac over SSH, binary copied back, the Mac left clean (CI workflow `.github/workflows/macos.yml` is an opt-in fallback, never run) | not started |
 
 As built, M1 to M4 landed together as one working version, so they share one commit rather than four.
 
@@ -411,9 +411,14 @@ As built, M1 to M4 landed together as one working version, so they share one com
 unit tests, end-to-end CLI tests on generated CSV and Parquet fixtures, UI end-to-end tests with
 Playwright driving Electron, and a manual checklist. Tests stay under the 4 GB memory cap.
 
-## 10. macOS CI plan (minute-thrifty)
+## 10. macOS build plan
 
-- One workflow, `workflow_dispatch` only, written in M5 and run **once**, after your approval.
+**Default: your Mac over SSH.** When you ask for a macOS build, the sources are copied to a fresh temporary
+folder on the Mac, built there, the binary is copied back, and everything that was added (the folder, anything
+installed for the build) is deleted again. No CI minutes are used. The rest of this section describes the opt-in
+CI fallback, used only if you ask for it.
+
+- One workflow, `workflow_dispatch` only, written in M5 and run **once**, after your request.
 - One job on an arm64 macOS runner (Apple silicon). Intel or universal builds double the compile
   and only happen if you ask.
 - Cache the cargo registry, `target/` and `node_modules`. Download the pinned Zig for the smoke test.

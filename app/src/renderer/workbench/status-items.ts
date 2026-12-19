@@ -84,7 +84,7 @@ export function activateStatusItems(): void {
     const m = activeModel();
     if (m) {
       lang.update({ text: languageLabel(m.model.getLanguageId()) });
-      eol.update({ text: m.model.getEOL() === '\r\n' ? 'CRLF' : 'LF' });
+      eol.update({ text: services.documents.docOf(m.model)?.eol === 'crlf' ? 'CRLF' : 'LF' });
       enc.update({ text: 'UTF-8' });
     } else {
       lang.update({ text: '' });
@@ -93,6 +93,7 @@ export function activateStatusItems(): void {
     }
   };
   services.editors.onDidChangeActive.event(renderEditor);
+  services.documents.onDidChangeEol.event(renderEditor);
   services.editors.onDidChangeCursor.event(renderEditor);
 
   registerCommand('editor.changeLanguage', async () => {
@@ -107,8 +108,13 @@ export function activateStatusItems(): void {
     const m = activeModel();
     if (!m) return;
     const pick = await services.quickInput.pick({ placeholder: 'Select End of Line Sequence', items: [{ label: 'LF', data: 'lf' }, { label: 'CRLF', data: 'crlf' }] });
-    if (pick) {
-      m.model.pushEOL(pick.data === 'crlf' ? monaco.editor.EndOfLineSequence.CRLF : monaco.editor.EndOfLineSequence.LF);
+    const doc = services.documents.docOf(m.model);
+    if (pick && doc) {
+      try {
+        await services.documents.setEol(doc, pick.data === 'crlf' ? 'crlf' : 'lf');
+      } catch (e) {
+        services.notifications.error(`Could not change the line ending: ${(e as { message?: string }).message ?? String(e)}`);
+      }
       renderEditor();
     }
   }, { title: 'Change End of Line Sequence', category: 'View' });

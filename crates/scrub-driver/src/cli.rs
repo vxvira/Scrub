@@ -65,6 +65,38 @@ enum Cmd {
     },
     /// JSON-RPC sidecar for the app (NDJSON on stdin/stdout)
     Serve,
+    /// Share folders with paired devices from this machine (headless; the desktop app can do this too)
+    Host {
+        /// Folder to share (repeat for several)
+        #[arg(long = "root", required = true)]
+        roots: Vec<PathBuf>,
+        /// lan = reachable from the network, local = this machine only
+        #[arg(long, default_value = "lan", value_parser = ["lan", "local"])]
+        bind: String,
+        #[arg(long)]
+        port: Option<u16>,
+        /// Name shown on devices
+        #[arg(long)]
+        name: Option<String>,
+        /// Role of the first pairing link
+        #[arg(long, default_value = "control", value_parser = ["control", "view"])]
+        role: String,
+        /// Do not print a pairing link at start
+        #[arg(long)]
+        no_pair: bool,
+    },
+    /// Model Context Protocol server on stdin/stdout, for AI assistants (docs/user/mcp.md)
+    Mcp {
+        /// Folder the assistant may work in (default: the current folder)
+        #[arg(long)]
+        root: Option<PathBuf>,
+        /// Work on a Scrub host as a paired device: a pairing link (scrub://pair?...) or the name of a saved host
+        #[arg(long)]
+        connect: Option<String>,
+        /// Name this device shows on the host
+        #[arg(long, default_value = "Scrub MCP")]
+        device_name: String,
+    },
     /// Function catalog
     Catalog {
         #[command(subcommand)]
@@ -601,6 +633,8 @@ pub fn main_with_args() -> i32 {
         Cmd::Check { file, json } => cmd_check(file, json),
         Cmd::Fmt { file, write } => cmd_fmt(file, write),
         Cmd::Serve => serve::serve_stdio(),
+        Cmd::Host { roots, bind, port, name, role, no_pair } => crate::hostcli::run_host(crate::hostcli::HostArgs { roots, bind, port, name, role, no_pair }),
+        Cmd::Mcp { root, connect, device_name } => crate::mcp::serve_mcp(crate::mcp::McpOpts { root, connect, device_name }),
         Cmd::Catalog { cmd } => cmd_catalog(cmd),
         Cmd::Data { cmd } => cmd_data(cmd),
         Cmd::Toolchain { cmd } => cmd_toolchain(cmd),

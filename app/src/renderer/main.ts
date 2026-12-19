@@ -14,12 +14,13 @@ import './styles/panels.css';
 import { bus, executeCommand, services, type FeatureModule } from './api.ts';
 import { activateFileCommands, openPath } from './commands/file.ts';
 import { activateAppCommands } from './commands/app.ts';
+import { activateSyncCommands } from './commands/sync.ts';
 import { activateViewCommands } from './commands/view.ts';
 import { DocumentService } from './editors/documents.ts';
 import { EditorService } from './editors/editor-service.ts';
 import { activateTextEditor } from './editors/text-editor.ts';
 import { DisposableStore } from './lib/disposable.ts';
-import { dirname } from './lib/paths.ts';
+import { dirname, isUnder } from './lib/paths.ts';
 import { CatalogService } from './monaco/catalog.ts';
 import { registerProviders } from './monaco/providers.ts';
 import { registerLanguages } from './monaco/scrub-language.ts';
@@ -36,6 +37,7 @@ import { NotificationService } from './services/notifications.ts';
 import { RpcService } from './services/rpc.ts';
 import { RunService } from './services/run.ts';
 import { StorageService } from './services/storage.ts';
+import { SyncService } from './services/sync.ts';
 import { WorkspaceService } from './services/workspace.ts';
 import { activateThemeCommands, ThemeService } from './theme/theme-service.ts';
 import { activate as activateNotebookFeatures } from './features/index.ts';
@@ -68,6 +70,7 @@ const FEATURES: Array<FeatureModule['activate']> = [
   activateFileCommands,
   activateViewCommands,
   activateAppCommands,
+  activateSyncCommands,
   // Notebook editor, output renderers, Plots, data tools and Docs. Last, so the views it registers replace the stand-ins.
   activateNotebookFeatures,
 ];
@@ -90,10 +93,10 @@ function activateFeatures(): void {
 
 function createServices(root: HTMLElement): LayoutService {
   const isMac = window.scrub.app.platform === 'darwin';
-  const storage = new StorageService();
+  const storage = new StorageService(window.scrub.app.sync?.hostId ?? null);
   const contextKeys = new ContextKeyService();
-  // Constructors of the later services read storage, so it must be on `services` before they run.
-  Object.assign(services, { storage, contextKeys });
+  // Constructors of the later services read storage (and documents ask `sync`), so both must be on `services` first.
+  Object.assign(services, { storage, contextKeys, sync: new SyncService() });
   Object.assign(services, {
     notifications: new NotificationService(),
     dialogs: new DialogService(),
@@ -176,8 +179,12 @@ function installConfigWatch(): void {
 }
 
 async function loadInitialConfig(): Promise<void> {
-  const last = services.storage.get<string | null>('lastFolder', null);
-  const launch = window.scrub.app.launchPaths;
+  const remote = services.sync.remote;
+  const roots = services.sync.roots;
+  let last = services.storage.get<string | null>('lastFolder', null);
+  // on a host the folder must be one it still shares; the first time, start in its first shared folder
+  if (remote && (!last || !roots.some((r) => isUnder(last!, r)))) last = roots[0] ?? null;
+  const launch = remote ? [] : window.scrub.app.launchPaths; // command-line paths are files of this device
   let opened = false;
   if (launch.length === 0 && last) opened = await services.workspace.open(last);
   if (!opened) {
@@ -186,7 +193,7 @@ async function loadInitialConfig(): Promise<void> {
 }
 
 async function restoreWorkspace(): Promise<void> {
-  const launch = window.scrub.app.launchPaths;
+  const launch = services.sync.remote ? [] : window.scrub.app.launchPaths;
   if (launch.length > 0) {
     for (const p of launch) await openPath(p);
   } else if (services.workspace.root) {
@@ -217,12 +224,13 @@ async function boot(): Promise<void> {
   installFileDrop();
 
   window.scrub.on<{ id: string; args?: unknown }>('menu.command', (m) => { void executeCommand(m.id, ...(m.args === undefined ? [] : [m.args])).catch(() => undefined); });
-  window.scrub.on<{ paths: string[] }>('app.open-paths', (m) => { for (const p of m.paths) void openPath(p); });
+  window.scrub.on<{ paths: string[] }>('app.open-paths', (m) => { if (!services.sync.remote) for (const p of m.paths) void openPath(p); });
   window.scrub.on('window.close-requested', () => {
     void services.editors.confirmClose().then((ok) => { if (ok) void window.scrub.window.action('forceClose'); });
   });
 
   await services.rpc.init();
+  services.sync.init();
   services.runs.init();
   installConfigWatch();
   await loadInitialConfig();

@@ -19,6 +19,8 @@ scrub toolchain status    which C++ compiler Scrub will use
 scrub toolchain install   download the pinned Zig compiler into the cache
 scrub version             version and environment
 scrub serve               the JSON-RPC server the app talks to
+scrub host --root <dir>   share folders with paired devices, without the app (see Syncing devices)
+scrub mcp                 Model Context Protocol server for AI assistants (see The MCP server)
 ```
 
 ## Options
@@ -30,6 +32,8 @@ scrub serve               the JSON-RPC server the app talks to
 | `--cwd <dir>` | `run`, `build` | where relative paths in the program resolve |
 | `--json` | `check` | machine-readable diagnostics |
 | `--write` | `fmt` | rewrite the file in place |
+
+`scrub host` and `scrub mcp` are described in [Syncing devices](sync.md) and [The MCP server](mcp.md).
 
 ## Exit codes
 

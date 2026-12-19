@@ -1,6 +1,7 @@
 import { bus, registerCommand, registerEditor } from '../../api.ts';
 import { DisposableStore, type Disposable } from '../../lib/disposable.ts';
 import { basename } from '../../lib/paths.ts';
+import { pickSavePath } from '../../services/path-picker.ts';
 import { errMessage, writeText } from '../common/files.ts';
 import { notifyError, openPath, svc } from '../host.ts';
 import type { NbAction } from './keymap.ts';
@@ -52,10 +53,7 @@ export function registerNotebook(): Disposable {
   store.add(registerCommand('notebook.new', async () => {
     const base = svc().workspace.root ?? window.scrub.app.paths.documents;
     const sep = base.includes('\\') ? '\\' : '/';
-    const target = await window.scrub.dialog.save({
-      title: 'New Notebook', defaultPath: `${base}${sep}untitled.scrubnb`,
-      filters: [{ name: 'Scrub notebook', extensions: ['scrubnb'] }],
-    });
+    const target = await pickSavePath('New Notebook', `${base}${sep}untitled.scrubnb`, [{ name: 'Scrub notebook', extensions: ['scrubnb'] }]);
     if (!target) return;
     try {
       await writeText(target, newNotebookText());

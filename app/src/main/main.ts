@@ -1,13 +1,15 @@
 // Electron main process: single instance, secure frameless window, IPC to the renderer, sidecar lifecycle.
 
-import { app, BrowserWindow, dialog, ipcMain, screen, session, shell, type IpcMainEvent, type IpcMainInvokeEvent, type OpenDialogOptions, type SaveDialogOptions } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, safeStorage, screen, session, shell, type IpcMainEvent, type IpcMainInvokeEvent, type OpenDialogOptions, type SaveDialogOptions } from 'electron';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CH, fail, ok, isAbsolutePathLike, type Envelope, type SidecarStateEvent } from '../shared/ipc.ts';
 import { FsWatchHub, handleFs } from './fs-api.ts';
 import { installMenu } from './menu.ts';
 import { missingSidecarMessage, repoRootOf, resolveSidecar } from './paths.ts';
+import { HostStore, isLocalEngineEvent, parsePairLink, RemoteBackend, runsLocally, type SyncState } from './remote.ts';
 import { Sidecar } from './sidecar.ts';
 
 const IS_MAC = process.platform === 'darwin';
@@ -66,11 +68,95 @@ function sendTo(w: BrowserWindow, event: string, params: unknown): void {
   w.webContents.send(CH.event, { event, params });
 }
 
-sidecar.on('event', (event: string, params: unknown) => broadcast(event, params));
+// While a host is in charge, the local engine's run, terminal and file events are not for this window.
+sidecar.on('event', (event: string, params: unknown) => {
+  if (backend.active && isLocalEngineEvent(event)) return;
+  broadcast(event, params);
+});
 sidecar.on('state', (ev: SidecarStateEvent) => broadcast('sidecar.state', ev));
 sidecar.on('stderr', (line: string) => broadcast('sidecar.stderr', { text: line }));
 
 const watchHub = new FsWatchHub((changed) => broadcast('file.changed', { path: changed }));
+
+// --------------------------------------------------------------------------------------------------
+// Remote host (device sync): when connected, engine calls and file operations go to the host (docs/SYNC.md)
+
+const backend = new RemoteBackend(
+  new HostStore(path.join(app.getPath('userData'), 'sync-hosts.json'), {
+    encrypt: (plain) => (safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(plain).toString('base64') : null),
+    decrypt: (blob) => {
+      try { return safeStorage.decryptString(Buffer.from(blob, 'base64')); } catch { return null; }
+    },
+  }),
+  () => os.hostname() || 'device',
+);
+
+interface SyncStatus {
+  mode: 'local' | 'remote';
+  state: SyncState['state'];
+  hostId?: string;
+  name?: string;
+  role?: string;
+  roots?: string[];
+  platform?: string;
+  attempt?: number;
+  message?: string;
+}
+
+function syncStatus(): SyncStatus {
+  const s = backend.state;
+  if (s.state === 'local') return { mode: 'local', state: 'local' };
+  if (s.state === 'connecting') return { mode: 'local', state: 'connecting', hostId: s.hostId, name: s.name };
+  const base: SyncStatus = {
+    mode: 'remote', state: s.state, hostId: s.hostId, name: s.name, role: s.role, roots: backend.roots,
+    ...(typeof s.info.platform === 'string' ? { platform: s.info.platform } : {}),
+  };
+  return s.state === 'reconnecting' ? { ...base, attempt: s.attempt, message: s.message } : base;
+}
+
+backend.on('event', (event: string, params: unknown) => broadcast(event, params));
+// Going between local and remote swaps the whole world under the window (files, terminals, runs): reload it, the
+// renderer boots into the right mode from `app.sync`. Reconnecting after a dropped link does not reload.
+let lastMode: 'local' | 'remote' = 'local';
+let starting = true; // no window to reload yet while the app reconnects to the last host
+backend.on('state', () => {
+  const st = syncStatus();
+  broadcast('sync.state', st);
+  if (st.mode !== lastMode && st.state !== 'connecting') {
+    lastMode = st.mode;
+    if (!starting) reloadWindows();
+  }
+});
+backend.on('revoked', (message: string) => broadcast('sync.revoked', { message }));
+
+function reloadWindows(): void {
+  watchHub.closeAll();
+  setTimeout(() => {
+    for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.reload();
+  }, 60);
+}
+
+const MAX_WAIT_AUTOCONNECT_MS = 3000;
+
+/** Reconnects to the host of the last session before the window opens (bounded, so a missing host does not stall start). */
+async function autoConnect(): Promise<void> {
+  const id = backend.store.auto;
+  if (!id || E2E) return;
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    await Promise.race([
+      backend.connectSaved(id),
+      new Promise<void>((_, rej) => { timer = setTimeout(() => rej(new Error('timed out')), MAX_WAIT_AUTOCONNECT_MS); }),
+    ]);
+  } catch (e) {
+    console.error('[scrub] could not reconnect to the last host:', (e as Error).message);
+    pendingSyncNotice = `Could not reach the host from last time (${(e as Error).message}). Working on this device.`;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+let pendingSyncNotice: string | null = null;
 
 // --------------------------------------------------------------------------------------------------
 // Window state
@@ -201,17 +287,61 @@ function handle<T>(channel: string, fn: (e: IpcMainInvokeEvent, ...args: any[]) 
   });
 }
 
+async function syncRpc(method: string, p: Record<string, unknown>): Promise<unknown> {
+  const bad = (m: string) => Object.assign(new Error(m), { code: 'E_PARAMS' });
+  switch (method) {
+    case 'sync.status':
+      return { ...syncStatus(), hosts: backend.store.list(), deviceName: os.hostname() || 'device', notice: pendingSyncNotice };
+    case 'sync.pair': {
+      if (typeof p.link !== 'string') throw bad('sync.pair needs the pairing link');
+      const h = await backend.connectNew(parsePairLink(p.link));
+      return { host: h };
+    }
+    case 'sync.connect': {
+      if (typeof p.id !== 'string') throw bad('sync.connect needs a host id');
+      return { host: await backend.connectSaved(p.id) };
+    }
+    case 'sync.disconnect':
+      backend.disconnect(p.forget === true);
+      return {};
+    case 'sync.forget':
+      if (typeof p.id !== 'string') throw bad('sync.forget needs a host id');
+      {
+        const st = backend.state;
+        if (st.state !== 'local' && st.hostId === p.id) backend.disconnect(true);
+        else backend.store.forget(p.id);
+      }
+      return {};
+    case 'sync.debugDrop':
+      if (!E2E) throw Object.assign(new Error('only available in end-to-end test runs'), { code: 'E_METHOD' });
+      backend.dropLinkForTest();
+      return {};
+    case 'sync.dismissNotice':
+      pendingSyncNotice = null;
+      return {};
+    default:
+      throw Object.assign(new Error(`unknown method ${method}`), { code: 'E_METHOD' });
+  }
+}
+
 function registerIpc(): void {
   handle(CH.rpc, async (_e, method: unknown, params: unknown) => {
     if (typeof method !== 'string' || !method) throw Object.assign(new Error('rpc: method must be a non-empty string'), { code: 'E_PARAMS' });
     if (method === 'sidecar.status') return sidecar.stateEvent();
     if (method === 'sidecar.restart') { await sidecar.restart(); return {}; }
     if (method === 'sidecar.stderr') return { text: sidecar.recentStderr() };
+    if (method.startsWith('sync.')) return syncRpc(method, (params ?? {}) as Record<string, unknown>);
+    if (backend.active && !runsLocally(method)) return backend.request(method, params);
     return sidecar.request(method, params);
   });
 
-  handle(CH.fs, (_e, op: string, args: unknown[]) =>
-    handleFs(String(op), Array.isArray(args) ? args : [], { trash: (p) => shell.trashItem(p), watchHub }));
+  handle(CH.fs, (_e, op: string, args: unknown[]) => {
+    const a = Array.isArray(args) ? args : [];
+    // `local:` operations always touch this device (saving an exported chart or CSV next to the user, not on the host)
+    if (typeof op === 'string' && op.startsWith('local:')) return handleFs(op.slice(6), a, { trash: (p) => shell.trashItem(p), watchHub });
+    if (backend.active) return backend.fs(String(op), a);
+    return handleFs(String(op), a, { trash: (p) => shell.trashItem(p), watchHub });
+  });
 
   handle(CH.dialogOpen, async (e, opts: Record<string, unknown>) => {
     const win = windowOf(e);
@@ -297,6 +427,7 @@ function registerIpc(): void {
         appRoot: app.isPackaged ? process.resourcesPath : repoRootOf(APP_PATH),
       },
       launchPaths,
+      sync: backend.active ? syncStatus() : null,
     };
   });
 
@@ -340,6 +471,7 @@ app.on('before-quit', (e) => {
   e.preventDefault();
   quitting = true;
   watchHub.closeAll();
+  backend.closeAll();
   void sidecar.stop().finally(() => app.quit());
 });
 
@@ -356,12 +488,14 @@ process.on('uncaughtException', (err) => {
 });
 
 if (gotLock) {
-  void app.whenReady().then(() => {
+  void app.whenReady().then(async () => {
     if (process.platform === 'win32') app.setAppUserModelId('app.scrub.desktop');
     hardenSession();
     registerIpc();
     installMenu((id, args) => { if (mainWindow) sendTo(mainWindow, 'menu.command', { id, args }); });
-    createWindow();
     sidecar.start();
+    await autoConnect();
+    starting = false;
+    createWindow();
   });
 }

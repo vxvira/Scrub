@@ -2,6 +2,7 @@
 
 pub mod cache;
 pub mod catalog;
+pub mod catalog_search;
 pub mod charts;
 pub mod cli;
 pub mod compile;
@@ -10,6 +11,9 @@ pub mod cppdiag;
 pub mod data;
 pub mod env;
 pub mod events;
+pub mod fsops;
+pub mod hostcli;
+pub mod mcp;
 pub mod notebook;
 pub mod paths;
 pub mod proc;

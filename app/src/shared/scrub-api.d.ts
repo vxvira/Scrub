@@ -49,6 +49,26 @@ interface ScrubFs {
   remove(path: string, opts?: { recursive?: boolean; trash?: boolean }): Promise<void>;
   /** Watches files/folders (folders recursively). `cb` receives the changed absolute path, debounced. Returns unsubscribe. */
   watch(paths: string[], cb: (path: string) => void): () => void;
+  /**
+   * The same operations, always on THIS device even while a host is in charge (exporting a chart or a CSV next to the
+   * user rather than onto the host). Without a host this is identical to the methods above.
+   */
+  local: Omit<ScrubFs, 'watch' | 'local'>;
+}
+
+/** Device sync state (docs/SYNC.md). `mode: 'remote'` means every engine call and file operation goes to a host. */
+interface ScrubSyncStatus {
+  mode: 'local' | 'remote';
+  state: 'local' | 'connecting' | 'connected' | 'reconnecting';
+  hostId?: string;
+  name?: string;
+  role?: 'control' | 'view';
+  /** The host's shared folders (absolute paths on the host). */
+  roots?: string[];
+  /** The host's operating system. */
+  platform?: string;
+  attempt?: number;
+  message?: string;
 }
 
 interface ScrubDialogFilter {
@@ -123,6 +143,8 @@ interface ScrubApi {
     pathForFile(file: File): string;
     /** Absolute paths passed on the command line (opened by the renderer at start). */
     launchPaths: string[];
+    /** Set when the window was opened while connected to a host; undefined/null on this device's own engine. */
+    sync: ScrubSyncStatus | null;
   };
   window: {
     minimize(): Promise<void>;

@@ -531,7 +531,7 @@ export class PlotView implements Disposable {
       if (!blob) throw new Error('the browser could not encode the image');
       const target = await window.scrub.dialog.save({ title: 'Save plot', defaultPath: imageFileName(this.title), filters: [{ name: 'PNG image', extensions: ['png'] }] });
       if (!target) return;
-      await window.scrub.fs.writeFile(target, new Uint8Array(await blob.arrayBuffer()));
+      await window.scrub.fs.local.writeFile(target, new Uint8Array(await blob.arrayBuffer())); // saved on this device, not on a host
     } catch (e) {
       this.opts.onError?.((e as { message?: string }).message ?? String(e));
     }

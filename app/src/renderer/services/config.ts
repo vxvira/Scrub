@@ -42,7 +42,8 @@ export class ConfigService {
 
   async load(projectDir?: string | null): Promise<void> {
     if (projectDir !== undefined) this.projectDir = projectDir;
-    const d = await services.rpc.call<ConfigData>('config.load', this.projectDir ? { projectDir: this.projectDir } : {});
+    // a folder on a host does not exist on this device: the settings are this device's own
+    const d = await services.rpc.call<ConfigData>('config.load', this.projectDir && !services.sync?.remote ? { projectDir: this.projectDir } : {});
     this.data = d;
     for (const e of d.errors ?? []) services.notifications.warn(`Config problem in ${e.file}: ${e.message}`, { id: `config:${e.file}` });
     this.onDidChange.fire();

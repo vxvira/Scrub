@@ -37,7 +37,18 @@ All paths are absolute. Line/column numbers are 1-based. Text offsets are UTF-16
 | `pty.close` | `{id}` | `{}` |
 | `toolchain.status` | `{}` | `{kind, path, version, installed:boolean, candidates:[...]}` |
 | `toolchain.install` | `{}` | `{path}` — downloads pinned zig, emits `toolchain.progress` |
-| `file.watch` | `{paths:[string]}` | `{}` — emits `file.changed {path}` (debounced) |
+| `file.watch` | `{paths:[string], replace?:boolean}` | `{}` — emits `file.changed {path}` (debounced). With `replace` the connection's watch list is replaced instead of extended |
+| `catalog.search` | `{query, limit?, kind?}` | `{results:[{name, kind, summary, category, score, aliases?, ...}], total}` — ranked search of functions, constants and keywords |
+| `catalog.describe` | `{name}` | the full catalog entry of one function, constant or keyword |
+| `docs.pages` | `{}` | `{pages:[{id, title, path, headings}]}` — the user guide |
+| `docs.page` | `{id}` | `{id, title, text}` (the Markdown source) |
+| `fs.readFile` | `{path, encoding?:"utf8"\|"base64", maxBytes?, limit?}` | `{encoding, data}` — see [SYNC.md](SYNC.md) for all `fs.*` and `doc.*` |
+| `fs.writeFile` / `fs.readDir` / `fs.stat` / `fs.mkdir` / `fs.rename` / `fs.copy` / `fs.remove` | see SYNC.md | file access on the engine's machine (used by a device connected to a host; the sandbox applies there) |
+| `doc.open` / `doc.op` / `doc.save` / `doc.reload` / `doc.eol` / `doc.close` / `doc.cursor` / `doc.snapshot` | see SYNC.md | live documents with operational transformation, shared by every connected editor |
+| `host.start` / `host.stop` / `host.status` / `host.newPairing` / `host.revoke` | see SYNC.md | start and manage sharing this machine with paired devices (local connection only) |
+
+`hello` also returns `features: ["doc.sync", "fs.remote", "host"]` so a client can tell which of the groups above the
+engine speaks (the mock engine of the test suite has none, and the app then falls back to plain file access).
 
 ### Diag
 
@@ -85,7 +96,21 @@ pty.data            {id, data}      # UTF-8 text chunk, lossy-decoded by the sid
 pty.exit            {id, code}
 file.changed        {path}
 log                 {level, message}
+doc.op              {path, rev, ops, by}        a collaborator's edit (see SYNC.md)
+doc.saved           {path, rev, mtime, by}      the file was written
+doc.disk            {path, mtime}               the file changed on disk while the document has unsaved edits
+doc.eol             {path, eol, by}             the line ending changed
+doc.cursor          {path, by, ...}             presence of another editor (relayed, not drawn yet)
+host.changed        {}                          devices connected or disconnected, hosting started or stopped
 ```
+
+### Connections
+
+`scrub serve` has one *local* connection (stdin/stdout, full access, connection id 1). While hosting
+(`host.start`), paired devices attach over TLS and speak this same protocol on their own connection (ids from 100):
+the handshake, roles, the per-connection method allow-list and the path sandbox are in [SYNC.md](SYNC.md).
+`scrub host` is the same engine without the app, and `scrub mcp` is a different front end (Model Context Protocol,
+see [user/mcp.md](user/mcp.md)) over the same engine.
 
 ## `catalog.json`
 
@@ -101,5 +126,22 @@ log                 {level, message}
 ## Preload API (renderer ↔ main)
 
 `window.scrub.rpc(method, params) -> Promise<result>`, `window.scrub.on(event, cb) -> unsubscribe`,
-`window.scrub.fs.{readFile,writeFile,readDir,stat,mkdir,rename,remove,watch}`, `window.scrub.dialog.{open,save}`,
-`window.scrub.shell.{showItemInFolder,openExternal}`, `window.scrub.app.{version,platform,paths}`, `window.scrub.window.{minimize,maximize,close,isMaximized}`.
+`window.scrub.fs.{readFile,writeFile,readDir,stat,mkdir,rename,remove,watch}`, `window.scrub.fs.local.*` (the same
+operations, always on *this* device even while connected to a host), `window.scrub.dialog.{open,save}`,
+`window.scrub.shell.{showItemInFolder,openExternal}`, `window.scrub.app.{version,platform,paths,sync}`, `window.scrub.window.{minimize,maximize,close,isMaximized}`.
+
+While the window is connected to a host the main process routes `rpc` and `fs` calls to it (everything except the methods
+that belong to this device: `hello`, `format`, `config.*`, `catalog.*`, `docs.*`, `sidecar.*`, `sync.*`, `host.*`) and drops
+the local engine's `run.*`, `pty.*`, `file.changed` and `doc.*` events. `window.scrub.app.sync` is `null` in local mode and
+`{mode:"remote", state, name, role, hostId, roots, ...}` when connected. The main process also answers these pseudo-methods:
+
+| Method | Params | Result |
+|---|---|---|
+| `sync.status` | `{}` | the status of `app.sync` (mode `local` or `remote`) plus `hosts` (saved hosts), `deviceName` and `notice` |
+| `sync.pair` | `{link}` | `{host}` — pairs, saves the host and connects (the window reloads) |
+| `sync.connect` | `{id}` | `{host}` — connects to a saved host |
+| `sync.disconnect` | `{forget?}` | back to this device's own files (the window reloads) |
+| `sync.forget` | `{id}` | deletes a saved host |
+| `sync.dismissNotice` | `{}` | clears the notice shown after an automatic reconnect |
+
+Events: `sync.state` (connection state changes) and `sync.revoked` (the host removed this device).

@@ -368,7 +368,7 @@ export class TableView implements Disposable {
       const base = (this.opts.name || this.data.title || 'table').replace(/[\\/:*?"<>|\s]+/g, '_');
       const file = await window.scrub.dialog.save({ title: 'Export CSV', defaultPath: `${base}.csv`, filters: [{ name: 'CSV', extensions: ['csv'] }] });
       if (!file) return;
-      await window.scrub.fs.writeFile(file, toCsv(this.data, this.order));
+      await window.scrub.fs.local.writeFile(file, toCsv(this.data, this.order)); // saved on this device, not on a host
     } catch (e) {
       this.opts.onError?.((e as { message?: string }).message ?? String(e));
     }

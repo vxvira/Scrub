@@ -44,6 +44,7 @@ import type { NotificationService } from './services/notifications.ts';
 import type { RpcService } from './services/rpc.ts';
 import type { RunService } from './services/run.ts';
 import type { StorageService } from './services/storage.ts';
+import type { SyncService } from './services/sync.ts';
 import type { WorkspaceService } from './services/workspace.ts';
 import type { ThemeService } from './theme/theme-service.ts';
 import type { ResolvedTheme } from './theme/resolve.ts';
@@ -417,6 +418,8 @@ export interface Services {
   contextMenu: ContextMenuService;
   catalog: CatalogService;
   storage: StorageService;
+  /** Device sync: whether this window works on a host, the connection state, hosting (docs/SYNC.md). */
+  sync: SyncService;
   /** Open text documents (models, dirty state, saving). */
   documents: DocumentService;
   /** Named output channels shown in the Output panel (services.output.channel('Run').appendLine(...)). */

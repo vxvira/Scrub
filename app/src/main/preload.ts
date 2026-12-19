@@ -58,6 +58,7 @@ interface AppInfo {
   platform: ScrubPlatform;
   paths: ScrubAppPaths;
   launchPaths: string[];
+  sync: ScrubSyncStatus | null;
 }
 const info = ipcRenderer.sendSync(CH.appInfo) as AppInfo;
 
@@ -74,6 +75,17 @@ const api: ScrubApi = {
     rename: (from, to) => call(CH.fs, 'rename', [from, to]),
     copy: (from, to) => call(CH.fs, 'copy', [from, to]),
     remove: (path, opts) => call(CH.fs, 'remove', [path, opts]),
+    local: {
+      readFile: ((path: string, encoding?: 'utf8' | null, opts?: ScrubReadOptions) =>
+        call(CH.fs, 'local:readFile', [path, encoding ?? null, opts])) as ScrubFs['readFile'],
+      writeFile: (path, data) => call(CH.fs, 'local:writeFile', [path, data]),
+      readDir: (path) => call(CH.fs, 'local:readDir', [path]),
+      stat: (path) => call(CH.fs, 'local:stat', [path]),
+      mkdir: (path, opts) => call(CH.fs, 'local:mkdir', [path, opts]),
+      rename: (from, to) => call(CH.fs, 'local:rename', [from, to]),
+      copy: (from, to) => call(CH.fs, 'local:copy', [from, to]),
+      remove: (path, opts) => call(CH.fs, 'local:remove', [path, opts]),
+    },
     watch(paths, cb) {
       const roots = [...paths];
       const off = on('file.changed', (p) => {
@@ -103,6 +115,7 @@ const api: ScrubApi = {
     platform: info.platform,
     paths: info.paths,
     launchPaths: info.launchPaths,
+    sync: info.sync,
     pathForFile: (file) => webUtils.getPathForFile(file),
   },
   window: {
