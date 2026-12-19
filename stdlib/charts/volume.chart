@@ -1,0 +1,15 @@
+# Volume bars. When open and close are supplied the bars are colored by the candle direction.
+#   plot volume px using time_, volume, open, close
+title "Volume"
+takes time, volume
+optional open, close
+option up = theme.up
+option down = theme.down
+option neutral = theme.muted
+option width = 0.8
+
+axis y is volume
+
+draw each row
+    bar at time to volume width width color (given(open) and given(close) then (close >= open then up otherwise down) otherwise neutral)
+end

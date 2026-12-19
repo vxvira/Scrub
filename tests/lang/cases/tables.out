@@ -1,0 +1,76 @@
+big 4
+top time_               | open |  high |   low | close | volume
+--------------------+------+-------+-------+-------+-------
+2024-03-15 09:41:00 |  109 |   112 | 108.5 |   111 |    120
+2024-03-15 09:39:00 |  106 |   111 | 105.5 |   110 |    100
+2024-03-15 09:40:00 |  110 | 110.5 |   108 |   109 |    110
+(3 rows, 6 columns: time_ (time), open (float), high (float), low (float), close (int), volume (int))
+
+time_               | open | high |  low | close | volume
+--------------------+------+------+------+-------+-------
+2024-03-15 09:30:00 | 99.5 |  101 |   99 |   100 |     10
+2024-03-15 09:31:00 |  100 |  102 | 99.5 |   101 |     20
+(2 rows, 6 columns: time_ (time), open (float), high (float), low (float), close (int), volume (int))
+
+time_               | open |  high |   low | close | volume
+--------------------+------+-------+-------+-------+-------
+2024-03-15 09:40:00 |  110 | 110.5 |   108 |   109 |    110
+2024-03-15 09:41:00 |  109 |   112 | 108.5 |   111 |    120
+(2 rows, 6 columns: time_ (time), open (float), high (float), low (float), close (int), volume (int))
+
+time_               | open | high |   low | close | volume | range | up
+--------------------+------+------+-------+-------+--------+-------+-----
+2024-03-15 09:30:00 | 99.5 |  101 |    99 |   100 |     10 |     2 | true
+2024-03-15 09:31:00 |  100 |  102 |  99.5 |   101 |     20 |   2.5 | true
+2024-03-15 09:32:00 |  101 |  104 | 100.5 |   103 |     30 |   3.5 | true
+(3 rows, 8 columns: time_ (time), open (float), high (float), low (float), close (int), volume (int), range (float), up (bool))
+
+time_               |  c2
+--------------------+----
+2024-03-15 09:30:00 | 200
+2024-03-15 09:31:00 | 202
+(2 rows, 2 columns: time_ (time), c2 (int))
+
+time_               | close | volume
+--------------------+-------+-------
+2024-03-15 09:30:00 |   100 |     10
+2024-03-15 09:31:00 |   101 |     20
+(2 rows, 3 columns: time_ (time), close (int), volume (int))
+
+time_               | open | high | low | px_close | volume
+--------------------+------+------+-----+----------+-------
+2024-03-15 09:30:00 | 99.5 |  101 |  99 |      100 |     10
+(1 row, 6 columns: time_ (time), open (float), high (float), low (float), px_close (int), volume (int))
+
+ n |   avg |  hi |   v
+---+-------+-----+----
+12 | 105.5 | 112 | 780
+(1 row, 4 columns: n (int), avg (float), hi (float), v (int))
+
+up    | n |   v | p50
+------+---+-----+----
+false | 4 | 300 | 106
+true  | 8 | 480 | 105
+(2 rows, 4 columns: up (bool), n (int), v (int), p50 (float))
+
+time_               | close | vol
+--------------------+-------+----
+2024-03-15 09:30:00 |   100 |  10
+2024-03-15 09:31:00 |   101 |  20
+2024-03-15 09:32:00 |   103 |  30
+(3 rows, 3 columns: time_ (time), close (int), vol (int))
+
+4 rows stacked
+stat    |   close |  volume
+--------+---------+--------
+count   |      12 |      12
+mean    |   105.5 |      65
+std     | 3.60555 | 36.0555
+min     |     100 |      10
+25%     |  102.75 |    37.5
+50%     |   105.5 |      65
+75%     |  108.25 |    92.5
+max     |     111 |     120
+nunique |      12 |      12
+nulls   |       0 |       0
+(10 rows, 3 columns: stat (text), close (float), volume (float))

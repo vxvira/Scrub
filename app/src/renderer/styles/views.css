@@ -1,0 +1,111 @@
+/* Sidebar views: explorer tree, outline, search, datasets, settings and welcome pages. */
+
+/* Virtualized tree (explorer, search results, datasets, problems) */
+.tree-scroller { position: relative; flex: 1; min-height: 0; overflow: auto; }
+.tree-canvas { position: relative; min-width: 100%; }
+.tree-rows { position: absolute; inset: 0; }
+.tree-row { position: absolute; left: 0; right: 0; height: 22px; display: flex; align-items: center; gap: 4px; padding-right: 8px; white-space: nowrap; cursor: pointer; }
+.tree-row:hover { background: var(--hover); }
+.tree-row.selected { background: var(--list-active); }
+.tree-row.drop-target { background: color-mix(in srgb, var(--accent) 30%, transparent); outline: 1px dashed var(--accent); outline-offset: -1px; }
+.tree-row.has-error .tree-label { color: var(--error); }
+.tree-row.has-warning .tree-label { color: var(--warning); }
+.tree-twistie, .tree-icon { flex: none; font-size: 16px; display: flex; align-items: center; }
+.tree-icon { color: var(--muted); }
+.tree-label { overflow: hidden; text-overflow: ellipsis; }
+.tree-spin { margin-left: auto; }
+.tree-input { flex: 1; min-width: 0; height: 20px; padding: 0 4px; border: 1px solid var(--focus); background: var(--input); border-radius: 2px; }
+.tree-input.invalid { border-color: var(--error); }
+.tree-error { position: absolute; left: 20px; top: 22px; z-index: 5; max-width: 90%; padding: 4px 8px; background: var(--error); color: #fff; font-size: 12px; white-space: normal; }
+
+.explorer { display: flex; flex-direction: column; }
+.explorer-tree { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.explorer-empty { padding: 12px 20px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.explorer-empty p { margin: 0; }
+
+/* Outline */
+.outline { flex: none; border-top: 1px solid var(--border); display: flex; flex-direction: column; max-height: 40%; min-height: 24px; }
+.outline-header { display: flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; text-transform: uppercase; font-size: 11px; font-weight: 600; color: var(--muted); text-align: left; }
+.outline-header:hover { color: var(--foreground); }
+.outline-list { overflow: auto; display: none; }
+.outline.open .outline-list { display: block; }
+.outline-item { display: flex; align-items: center; gap: 8px; width: 100%; height: 22px; padding: 0 12px 0 24px; text-align: left; white-space: nowrap; }
+.outline-item:hover { background: var(--hover); }
+.outline-line { margin-left: auto; color: var(--muted); font-size: 11px; }
+.outline-empty { padding: 4px 24px; color: var(--muted); }
+
+/* Search */
+.search-view { display: flex; flex-direction: column; }
+.search-form { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 4px 12px 8px 12px; }
+.search-fields { display: flex; flex-direction: column; gap: 4px; }
+.search-input-row, .search-fields > div { display: flex; align-items: center; gap: 2px; }
+.search-input { flex: 1; min-width: 0; height: 24px; padding: 2px 6px; background: var(--input); border: 1px solid var(--input-border); border-radius: 2px; }
+.search-input:focus { border-color: var(--focus); }
+.search-input.error { border-color: var(--error); }
+.search-toggles { display: flex; gap: 2px; }
+.search-toggle { width: 22px; height: 22px; border-radius: 3px; font-size: 11px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.search-toggle:hover { background: var(--hover); color: var(--foreground); }
+.search-toggle.on { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--foreground); outline: 1px solid var(--accent); }
+.search-expander { width: 16px; align-self: stretch; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.search-details-toggle { align-self: flex-start; width: 22px; height: 16px; color: var(--muted); }
+.search-details { display: flex; flex-direction: column; gap: 4px; }
+.search-details label { font-size: 11px; color: var(--muted); }
+.search-summary { padding: 0 12px 6px; color: var(--muted); font-size: 12px; min-height: 18px; }
+.search-results { flex: 1; min-height: 0; }
+.search-row-item.hit { padding-left: 28px; }
+.search-row-item.file { font-weight: 600; }
+.search-preview { overflow: hidden; text-overflow: ellipsis; font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; }
+.search-dir { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; margin-left: 6px; }
+.search-count { margin-left: auto; min-width: 18px; padding: 0 5px; border-radius: 9px; background: color-mix(in srgb, var(--foreground) 18%, transparent); font-size: 11px; line-height: 16px; text-align: center; }
+.row-action { margin-left: 4px; visibility: hidden; }
+.tree-row:hover .row-action { visibility: visible; }
+.search-row-item.file .search-count { margin-left: auto; }
+
+/* Datasets and placeholder views */
+.placeholder-view { padding: 12px 20px; }
+.placeholder p { color: var(--muted); }
+.view-toolbar { flex: none; padding: 4px 12px 8px; }
+.view-filter { width: 100%; height: 24px; padding: 2px 6px; }
+
+/* Settings page */
+.settings-head { position: sticky; top: 0; z-index: 3; padding: 16px 32px 8px; background: var(--background); border-bottom: 1px solid var(--border); }
+.settings-head h1 { margin: 0 0 8px; font-size: 20px; font-weight: 500; }
+.settings-search { width: 100%; max-width: 640px; height: 28px; padding: 3px 8px; }
+.settings-scopes { display: flex; gap: 4px; margin-top: 10px; }
+.settings-scope { padding: 3px 10px; color: var(--muted); border-bottom: 2px solid transparent; }
+.settings-scope:hover { color: var(--foreground); }
+.settings-scope.active { color: var(--foreground); border-bottom-color: var(--accent); }
+.settings-list { max-width: 760px; padding: 8px 32px 48px; }
+.settings-group { margin: 24px 0 8px; font-size: 14px; font-weight: 600; text-transform: capitalize; }
+.setting { position: relative; padding: 10px 0 12px 14px; }
+.setting.modified::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 14px; width: 2px; background: var(--accent); }
+.setting-title { display: flex; align-items: baseline; gap: 8px; }
+.setting-key { color: var(--muted); font-size: 11px; }
+.setting-reset { margin-left: auto; font-size: 12px; }
+.setting-desc { margin: 4px 0 8px; color: var(--muted); }
+.setting-control input[type="text"], .setting-control input[type="number"], .setting-control select, .setting-control textarea { width: 100%; max-width: 420px; padding: 3px 6px; }
+.setting-control textarea { min-height: 60px; font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; }
+.setting-control label { display: inline-flex; align-items: center; gap: 8px; }
+.settings-empty { padding: 32px; color: var(--muted); }
+
+/* Welcome page */
+.welcome-editor, .page-editor.welcome { padding: 48px 56px; }
+.page-editor.welcome h1 { margin: 0; font-size: 32px; font-weight: 300; }
+.welcome-sub { margin: 4px 0 28px; color: var(--muted); font-size: 16px; }
+.welcome-cols { display: flex; flex-wrap: wrap; gap: 48px; max-width: 900px; }
+.welcome-cols section { min-width: 260px; flex: 1; }
+.welcome-cols h2 { margin: 0 0 10px; font-size: 16px; font-weight: 400; }
+.welcome-action { display: flex; align-items: center; gap: 12px; width: 100%; padding: 3px 0; color: var(--accent); text-align: left; }
+.welcome-action:hover .wa-label { text-decoration: underline; }
+.wa-key { margin-left: auto; padding: 0 6px; border: 1px solid var(--border); border-radius: 3px; font-size: 11px; color: var(--muted); }
+.welcome-recent { display: flex; flex-direction: column; gap: 2px; }
+.recent-row { display: flex; align-items: center; gap: 8px; }
+.recent-link { display: flex; align-items: baseline; gap: 10px; min-width: 0; color: var(--accent); text-align: left; }
+.recent-link:hover .recent-name { text-decoration: underline; }
+.recent-name { white-space: nowrap; }
+.recent-path { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-remove { margin-left: auto; visibility: hidden; }
+.recent-row:hover .recent-remove { visibility: visible; }
+.welcome-empty { color: var(--muted); }
+.welcome-tips { margin: 0; padding-left: 18px; color: var(--muted); line-height: 1.8; }
+.welcome-tips kbd, .welcome-editor kbd { padding: 0 5px; border: 1px solid var(--border); border-radius: 3px; font-size: 11px; color: var(--foreground); }

@@ -1,0 +1,456 @@
+# Generated catalog for indicators_vol (volatility, ATR and band indicators). See docs/CATALOG.md.
+
+[[fn]]
+name = "true_range"
+aliases = ["tr"]
+category = "volatility/range"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float) -> float"
+cpp = "scrub::math::TrueRange"
+header = "math/indicators_vol.hpp"
+summary = "True range of a bar: max(high, previous close) - min(low, previous close)."
+formula = "\\mathrm{TR}_t = \\max(H_t, C_{t-1}) - \\min(L_t, C_{t-1})"
+description = "Wilder's true range: the bar's high-low range widened to include a gap from the previous close. Row 0 has no previous close and is NaN, so the first valid row is 1. A NaN in the high or low makes that row NaN; a NaN close makes the next row NaN as well (it is that row's previous close); the output recovers one row later. The building block of atr, natr and the other range-based indicators."
+keywords = ["true range", "bar range with gaps", "tr", "wilder true range", "volatility of one bar"]
+example_text = """
+over nq
+  tr = true_range(high, low, close)
+  when tr > 4
+    say "{idx}: wide bar, true range {tr}"
+  end
+end
+"""
+see_also = ["atr", "natr", "atr_sma"]
+
+[[fn]]
+name = "atr"
+aliases = ["average_true_range"]
+category = "volatility/range"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::Atr"
+header = "math/indicators_vol.hpp"
+summary = "Average true range with Wilder smoothing (TA-Lib seeding)."
+formula = "\\mathrm{ATR}_t = \\frac{(n-1)\\,\\mathrm{ATR}_{t-1} + \\mathrm{TR}_t}{n}"
+description = "Wilder ATR: the first value (row n) is the plain mean of the first n true ranges, afterwards ATR = (ATR_prev * (n - 1) + TR) / n (alpha = 1/n, the TA-Lib and TradingView convention). Row 0 has no true range, so the first valid row is n. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only. Invalid parameters (for example n < 1) give NaN on every row."
+keywords = ["average true range", "atr", "wilder volatility", "stop distance", "position sizing volatility", "trailing stop"]
+example_text = """
+over nq
+  range14 = atr(high, low, close, 14)
+  when idx mod 50 == 0
+    say "{idx}: ATR {range14}"
+  end
+end
+"""
+see_also = ["true_range", "natr", "atr_sma", "keltner", "chandelier_exit"]
+
+[[fn]]
+name = "natr"
+aliases = ["normalized_atr"]
+category = "volatility/range"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::Natr"
+header = "math/indicators_vol.hpp"
+summary = "Normalised ATR: 100 * ATR(n) / close, volatility in percent of price."
+formula = "\\mathrm{NATR}_t = 100\\,\\frac{\\mathrm{ATR}_t}{C_t}"
+description = "Wilder ATR divided by the current close and scaled to percent, so volatility can be compared across instruments and price levels. First valid row is n. NaN when the close is 0. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only. Invalid parameters (for example n < 1) give NaN on every row."
+keywords = ["normalized atr", "natr", "atr percent", "relative volatility", "volatility percent of price"]
+example_text = """
+over nq
+  pct = natr(high, low, close, 14)
+  when idx mod 60 == 0
+    say "{idx}: ATR is {pct} percent of price"
+  end
+end
+"""
+see_also = ["atr", "true_range"]
+
+[[fn]]
+name = "atr_sma"
+category = "volatility/range"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::AtrSma"
+header = "math/indicators_vol.hpp"
+summary = "Simple moving average of the true range (windowed ATR variant)."
+formula = "\\mathrm{ATR}^{sma}_t = \\frac{1}{n}\\sum_{i=0}^{n-1}\\mathrm{TR}_{t-i}"
+description = "Equal-weight mean of the last n true ranges, the variant used by Keltner channels in the squeeze indicators and by many charting packages. First valid row is n (row 0 has no true range). A NaN in the window makes the output NaN until it has left the window. Invalid parameters (for example n < 1) give NaN on every row."
+keywords = ["sma of true range", "simple atr", "windowed average true range", "atr sma"]
+example_text = """
+over nq
+  r = atr_sma(high, low, close, 20)
+  when idx mod 75 == 0
+    say "{idx}: mean true range {r}"
+  end
+end
+"""
+see_also = ["atr", "true_range"]
+
+[[fn]]
+name = "bollinger"
+aliases = ["bbands", "bollinger_bands"]
+category = "volatility/bands"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 20, k: float = 2.0) -> (upper: float, middle: float, lower: float)"
+cpp = "scrub::math::Bollinger"
+header = "math/indicators_vol.hpp"
+summary = "Bollinger bands: SMA(n) +/- k population standard deviations."
+formula = "\\mathrm{BB}_t = \\mathrm{SMA}_n(x)_t \\pm k\\,\\sigma_n(x)_t"
+description = "Returns (upper, middle, lower) = SMA(n) +/- k * sigma where sigma is the population standard deviation (ddof = 0) of the window, the TA-Lib and TradingView convention (pandas std() would use ddof = 1). First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window. Invalid n or NaN k give NaN."
+keywords = ["bollinger bands", "bbands", "volatility bands", "standard deviation bands", "mean reversion bands", "squeeze"]
+example_text = """
+over nq
+  upper, middle, lower = bollinger(close, 20, 2.0)
+  when close crosses above upper
+    say "{idx}: close broke the upper band {upper}"
+  end
+end
+"""
+see_also = ["bb_upper", "bb_lower", "bbands_width", "percent_b", "keltner", "donchian"]
+
+[[fn]]
+name = "bb_upper"
+aliases = ["bollinger_upper"]
+category = "volatility/bands"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 20, k: float = 2.0) -> float"
+cpp = "scrub::math::BbUpper"
+header = "math/indicators_vol.hpp"
+summary = "Upper Bollinger band: SMA(n) + k population standard deviations."
+description = "Single-output form of bollinger for use in expressions: the upper band. Population standard deviation (ddof = 0). First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["upper bollinger band", "upper band", "bollinger top", "resistance band"]
+example_text = """
+over nq
+  top = bb_upper(close, 20, 2.0)
+  when close > top
+    say "{idx}: above the upper band"
+  end
+end
+"""
+see_also = ["bollinger", "bb_lower", "percent_b"]
+
+[[fn]]
+name = "bb_lower"
+aliases = ["bollinger_lower"]
+category = "volatility/bands"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 20, k: float = 2.0) -> float"
+cpp = "scrub::math::BbLower"
+header = "math/indicators_vol.hpp"
+summary = "Lower Bollinger band: SMA(n) - k population standard deviations."
+description = "Single-output form of bollinger for use in expressions: the lower band. Population standard deviation (ddof = 0). First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["lower bollinger band", "lower band", "bollinger bottom", "support band"]
+example_text = """
+over nq
+  bottom = bb_lower(close, 20, 2.0)
+  when close < bottom
+    say "{idx}: below the lower band"
+  end
+end
+"""
+see_also = ["bollinger", "bb_upper", "percent_b"]
+
+[[fn]]
+name = "bbands_width"
+aliases = ["bb_width", "bollinger_bandwidth"]
+category = "volatility/bands"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 20, k: float = 2.0) -> float"
+cpp = "scrub::math::BbandsWidth"
+header = "math/indicators_vol.hpp"
+summary = "Bollinger bandwidth in percent: 100 * (upper - lower) / middle."
+formula = "\\mathrm{BBW}_t = 100\\,\\frac{U_t - L_t}{M_t}"
+description = "Width of the Bollinger bands relative to the middle band, in percent; low values mark a volatility squeeze. Population standard deviation (ddof = 0), so the value equals 100 * 2k * sigma / SMA. NaN when the middle band is 0. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["bollinger bandwidth", "band width", "squeeze detector", "volatility contraction", "bbw"]
+example_text = """
+over nq
+  width = bbands_width(close, 20, 2.0)
+  when idx mod 60 == 0
+    say "{idx}: bandwidth {width} percent"
+  end
+end
+"""
+see_also = ["bollinger", "percent_b", "squeeze_on"]
+
+[[fn]]
+name = "percent_b"
+aliases = ["bb_percent_b", "bollinger_percent_b"]
+category = "volatility/bands"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 20, k: float = 2.0) -> float"
+cpp = "scrub::math::PercentB"
+header = "math/indicators_vol.hpp"
+summary = "Bollinger %B: position of x between the lower (0) and upper (1) band."
+formula = "\\%B_t = \\frac{x_t - L_t}{U_t - L_t}"
+description = "(x - lower) / (upper - lower) with population-sd Bollinger bands: 0 on the lower band, 1 on the upper band, outside [0, 1] when price leaves the bands. NaN when the bands collapse (flat window). First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["percent b", "%b", "bollinger percent b", "band position", "overbought oversold band"]
+example_text = """
+over nq
+  pb = percent_b(close, 20, 2.0)
+  when pb > 1
+    say "{idx}: %B {pb} is above the upper band"
+  end
+end
+"""
+see_also = ["bollinger", "bbands_width", "bb_upper"]
+
+[[fn]]
+name = "keltner"
+aliases = ["keltner_channel"]
+category = "volatility/bands"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 20, atr_n: int = 10, mult: float = 2.0) -> (upper: float, middle: float, lower: float)"
+cpp = "scrub::math::Keltner"
+header = "math/indicators_vol.hpp"
+summary = "Keltner channel: EMA(close, n) +/- mult * Wilder ATR(atr_n)."
+formula = "K_t = \\mathrm{EMA}_n(C)_t \\pm m\\,\\mathrm{ATR}_{n_a}(t)"
+description = "Returns (upper, middle, lower). The middle line is the EMA of the close (SMA-seeded) and the half-width is mult times the Wilder ATR (TA-Lib seeding), the modern Keltner definition (Raschke) rather than the original typical-price version. First valid row is max(n - 1, atr_n). A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["keltner channel", "ema atr channel", "volatility channel", "keltner bands", "squeeze channel"]
+example_text = """
+over nq
+  upper, middle, lower = keltner(high, low, close, 20, 10, 2.0)
+  when close crosses above upper
+    say "{idx}: breakout above the channel {upper}"
+  end
+end
+"""
+see_also = ["bollinger", "donchian", "atr", "squeeze_on"]
+
+[[fn]]
+name = "donchian"
+aliases = ["donchian_channel"]
+category = "volatility/bands"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, n: int = 20) -> (upper: float, middle: float, lower: float)"
+cpp = "scrub::math::Donchian"
+header = "math/indicators_vol.hpp"
+summary = "Donchian channel: highest high, midpoint and lowest low of the last n rows."
+formula = "U_t = \\max_{i<n} H_{t-i},\\ L_t = \\min_{i<n} L_{t-i}"
+description = "Returns (upper, middle, lower) = (max high, (max high + min low) / 2, min low) over the last n rows including the current one. Breakouts above the previous upper value are the classic turtle entry. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["donchian channel", "highest high lowest low", "turtle breakout", "price channel", "n day high low"]
+example_text = """
+over nq
+  upper, middle, lower = donchian(high, low, 20)
+  when idx mod 50 == 0
+    say "{idx}: channel {lower} to {upper}"
+  end
+end
+"""
+see_also = ["bollinger", "keltner", "rolling_max"]
+
+[[fn]]
+name = "parkinson"
+aliases = ["parkinson_volatility"]
+category = "volatility/estimator"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, n: int, periods: float = 1.0) -> float"
+cpp = "scrub::math::Parkinson"
+header = "math/indicators_vol.hpp"
+summary = "Parkinson high-low volatility over n rows, optionally annualised."
+formula = "\\sigma_P = \\sqrt{\\frac{1}{4 n \\ln 2}\\sum_{i<n}\\ln^2(H_i/L_i)}\\sqrt{p}"
+description = "sqrt(mean(ln(H/L)^2) / (4 ln 2)) * sqrt(periods) over the last n rows. About 5 times more efficient than close-to-close volatility for driftless prices but biased down when price jumps between bars. Set periods to the number of bars per year (for example 252) to annualise; the default 1 leaves it per bar. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window. Needs high >= low > 0."
+keywords = ["parkinson volatility", "high low volatility", "range volatility", "range based estimator", "extreme value estimator"]
+example_text = """
+over nq
+  vol = parkinson(high, low, 20, 252)
+  when idx mod 75 == 0
+    say "{idx}: annualised range volatility {vol}"
+  end
+end
+"""
+see_also = ["garman_klass", "rogers_satchell", "yang_zhang", "historical_volatility"]
+
+[[fn]]
+name = "garman_klass"
+aliases = ["garman_klass_volatility"]
+category = "volatility/estimator"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float, n: int, periods: float = 1.0) -> float"
+cpp = "scrub::math::GarmanKlass"
+header = "math/indicators_vol.hpp"
+summary = "Garman-Klass OHLC volatility over n rows, optionally annualised."
+formula = "\\sigma_{GK}^2 = \\frac{1}{n}\\sum \\left[\\tfrac12\\ln^2\\frac{H}{L} - (2\\ln 2 - 1)\\ln^2\\frac{C}{O}\\right]"
+description = "sqrt(mean(0.5 ln(H/L)^2 - (2 ln 2 - 1) ln(C/O)^2)) * sqrt(periods). Uses the open, high, low and close of each bar, assumes zero drift and no opening gap. A negative window mean is clamped to 0. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["garman klass volatility", "ohlc volatility", "range volatility estimator", "intraday volatility"]
+example_text = """
+over nq
+  vol = garman_klass(open, high, low, close, 20, 252)
+  when idx mod 75 == 0
+    say "{idx}: Garman-Klass volatility {vol}"
+  end
+end
+"""
+see_also = ["parkinson", "rogers_satchell", "yang_zhang", "historical_volatility"]
+
+[[fn]]
+name = "rogers_satchell"
+aliases = ["rogers_satchell_volatility"]
+category = "volatility/estimator"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float, n: int, periods: float = 1.0) -> float"
+cpp = "scrub::math::RogersSatchell"
+header = "math/indicators_vol.hpp"
+summary = "Rogers-Satchell drift-independent OHLC volatility over n rows."
+formula = "\\sigma_{RS}^2 = \\frac{1}{n}\\sum \\left[\\ln\\frac{H}{C}\\ln\\frac{H}{O} + \\ln\\frac{L}{C}\\ln\\frac{L}{O}\\right]"
+description = "sqrt(mean(ln(H/C) ln(H/O) + ln(L/C) ln(L/O))) * sqrt(periods). Unbiased in the presence of a constant drift, unlike Parkinson and Garman-Klass; ignores the overnight gap. A negative window mean is clamped to 0. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["rogers satchell volatility", "drift independent volatility", "ohlc estimator", "range volatility"]
+example_text = """
+over nq
+  vol = rogers_satchell(open, high, low, close, 20, 252)
+  when idx mod 75 == 0
+    say "{idx}: Rogers-Satchell volatility {vol}"
+  end
+end
+"""
+see_also = ["parkinson", "garman_klass", "yang_zhang"]
+
+[[fn]]
+name = "yang_zhang"
+aliases = ["yang_zhang_volatility"]
+category = "volatility/estimator"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float, n: int, periods: float = 1.0) -> float"
+cpp = "scrub::math::YangZhang"
+header = "math/indicators_vol.hpp"
+summary = "Yang-Zhang volatility: overnight, open-to-close and Rogers-Satchell components."
+formula = "\\sigma_{YZ}^2 = \\sigma_o^2 + k\\,\\sigma_c^2 + (1-k)\\,\\sigma_{RS}^2"
+description = "sigma^2 = s_o^2 + k s_c^2 + (1 - k) s_rs^2 with s_o^2 the sample variance (ddof = 1) of the overnight log returns ln(O_t / C_{t-1}), s_c^2 the sample variance of ln(C/O), s_rs^2 the mean Rogers-Satchell term and k = 0.34 / (1.34 + (n + 1) / (n - 1)); result * sqrt(periods). Handles drift and opening jumps; needs n >= 2. First valid row is n (the overnight term needs a previous close). A NaN in the window makes the output NaN until it has left the window."
+keywords = ["yang zhang volatility", "overnight gap volatility", "ohlc volatility estimator", "opening jump volatility"]
+example_text = """
+over nq
+  vol = yang_zhang(open, high, low, close, 20, 252)
+  when idx mod 75 == 0
+    say "{idx}: Yang-Zhang volatility {vol}"
+  end
+end
+"""
+see_also = ["parkinson", "garman_klass", "rogers_satchell", "historical_volatility"]
+
+[[fn]]
+name = "historical_volatility"
+aliases = ["hist_vol", "close_to_close_volatility"]
+category = "volatility/estimator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 20, periods: float = 252.0) -> float"
+cpp = "scrub::math::HistoricalVolatility"
+header = "math/indicators_vol.hpp"
+summary = "Close-to-close volatility: sample sd of n log returns times sqrt(periods)."
+formula = "\\sigma_t = \\sqrt{p}\\,\\mathrm{sd}_{n}\\!\\left(\\ln\\frac{x_i}{x_{i-1}}\\right)"
+description = "Standard deviation with ddof = 1 of the last n log returns ln(x_t / x_{t-1}), multiplied by sqrt(periods) (default 252 trading days per year). First valid row is n (n returns need n + 1 prices); needs n >= 2. Non-positive prices make the affected returns, and every window containing them, NaN. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["historical volatility", "realised volatility annualised", "close to close volatility", "log return standard deviation", "hv"]
+example_text = """
+over nq
+  hv = historical_volatility(close, 20, 252)
+  when idx mod 75 == 0
+    say "{idx}: annualised volatility {hv}"
+  end
+end
+"""
+see_also = ["realized_volatility", "parkinson", "garman_klass", "yang_zhang"]
+
+[[fn]]
+name = "realized_volatility"
+aliases = ["realized_vol"]
+category = "volatility/estimator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 20, periods: float = 252.0) -> float"
+cpp = "scrub::math::RealizedVolatility"
+header = "math/indicators_vol.hpp"
+summary = "Realised volatility: root mean square of n log returns times sqrt(periods)."
+formula = "\\sigma_t = \\sqrt{\\frac{p}{n}\\sum_{i<n} r_{t-i}^2}"
+description = "sqrt(mean(r^2)) * sqrt(periods) over the last n log returns: the second moment about zero, without removing the mean (the estimator used for realised variance in high-frequency work). First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["realized volatility", "realised variance", "root mean square returns", "intraday realized vol", "rv"]
+example_text = """
+over nq
+  rv = realized_volatility(close, 20, 252)
+  when idx mod 75 == 0
+    say "{idx}: realised volatility {rv}"
+  end
+end
+"""
+see_also = ["historical_volatility", "parkinson"]
+
+[[fn]]
+name = "rolling_ulcer_index"
+aliases = ["rolling_ulcer"]
+category = "volatility/drawdown"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 14) -> float"
+cpp = "scrub::math::RollingUlcerIndex"
+header = "math/indicators_vol.hpp"
+summary = "Rolling Ulcer index: RMS of percent drawdowns from the n-row high."
+description = "sqrt(mean over n rows of (100 (x_i - max_n(x)_i) / max_n(x)_i)^2) where max_n is the highest value of the n rows ending at row i (Martin). Measures depth and duration of drawdowns; unlike the standard deviation it ignores upside moves. The whole-series ulcer_index covers a full equity curve. First valid row is 2n - 2. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["ulcer index", "drawdown volatility", "downside risk", "rolling drawdown rms", "martin ratio denominator"]
+example_text = """
+over nq
+  ui = rolling_ulcer_index(close, 14)
+  when idx mod 75 == 0
+    say "{idx}: ulcer index {ui}"
+  end
+end
+"""
+see_also = ["ulcer_index", "historical_volatility"]
+
+[[fn]]
+name = "chaikin_volatility"
+category = "volatility/range"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, ema_n: int = 10, roc_n: int = 10) -> float"
+cpp = "scrub::math::ChaikinVolatility"
+header = "math/indicators_vol.hpp"
+summary = "Chaikin volatility: percent change of the EMA of the high-low range."
+formula = "\\mathrm{CV}_t = 100\\,\\frac{E_t - E_{t-r}}{E_{t-r}}"
+description = "100 (E_t - E_{t-roc_n}) / E_{t-roc_n} with E the EMA(ema_n) of high - low (SMA-seeded). Rising values mean the bar ranges are expanding. NaN when the earlier EMA is 0. First valid row is ema_n - 1 + roc_n. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["chaikin volatility", "range expansion", "high low ema rate of change", "volatility momentum"]
+example_text = """
+over nq
+  cv = chaikin_volatility(high, low, 10, 10)
+  when idx mod 75 == 0
+    say "{idx}: Chaikin volatility {cv}"
+  end
+end
+"""
+see_also = ["atr", "true_range", "roc"]
+
+[[fn]]
+name = "squeeze_on"
+aliases = ["squeeze"]
+category = "volatility/bands"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 20, bb_k: float = 2.0, kc_mult: float = 1.5) -> float"
+cpp = "scrub::math::SqueezeOn"
+header = "math/indicators_vol.hpp"
+summary = "Squeeze flag: 1 when the Bollinger bands lie inside the Keltner channel, else 0."
+description = "TTM-style squeeze: 1 when SMA(n) +/- bb_k population sd sits inside SMA(n) +/- kc_mult * SMA(true range, n), i.e. bb_k * sd < kc_mult * mean TR; 0 otherwise. A squeeze signals compressed volatility that often precedes a breakout. First valid row is n (the true range needs a previous close). A NaN in the window makes the output NaN until it has left the window."
+keywords = ["ttm squeeze", "bollinger inside keltner", "volatility squeeze", "compression breakout setup"]
+example_text = """
+over nq
+  tight = squeeze_on(high, low, close, 20, 2.0, 1.5)
+  when tight crosses above 0.5
+    say "{idx}: squeeze starts"
+  end
+end
+"""
+see_also = ["bollinger", "keltner", "bbands_width"]
+

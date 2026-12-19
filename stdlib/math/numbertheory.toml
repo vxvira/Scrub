@@ -1,0 +1,1510 @@
+[[fn]]
+name        = "gcd"
+aliases     = ["hcf", "gcf"]
+category    = "numbertheory/gcd"
+kind        = "pure"
+sig         = "(a: int, b: int) -> int"
+cpp         = "scrub::math::gcd"
+header      = "math/numtheory.hpp"
+summary     = "Greatest common divisor of two whole numbers."
+formula     = '\gcd(a, b)'
+description = "The largest positive integer dividing both. gcd(0, n) is |n| and gcd(0, 0) is 0. Signs are ignored. Euclid's algorithm, O(log n)."
+keywords    = ["greatest common divisor", "hcf", "highest common factor", "gcf", "common divisor", "simplify fraction"]
+example     = "gcd(12, 18)"
+result      = "6"
+see_also    = ["lcm", "extended_gcd", "is_coprime"]
+
+[[fn]]
+name        = "lcm"
+category    = "numbertheory/gcd"
+kind        = "pure"
+sig         = "(a: int, b: int) -> int"
+cpp         = "scrub::math::lcm"
+header      = "math/numtheory.hpp"
+summary     = "Least common multiple of two whole numbers."
+formula     = '\operatorname{lcm}(a, b) = \frac{|ab|}{\gcd(a, b)}'
+description = "The smallest positive integer divisible by both; 0 if either is 0. Returns the invalid-int marker (-9223372036854775808) when the result does not fit in 64 bits."
+keywords    = ["least common multiple", "lowest common multiple", "common denominator", "smallest shared multiple", "scheduling cycle"]
+example     = "lcm(4, 6)"
+result      = "12"
+see_also    = ["gcd", "lcm_list", "lcm_range"]
+
+[[fn]]
+name        = "gcd_list"
+category    = "numbertheory/gcd"
+kind        = "series"
+sig         = "(xs: ints) -> int"
+cpp         = "scrub::math::gcd_list"
+header      = "math/numtheory.hpp"
+summary     = "Greatest common divisor of a whole list of numbers."
+description = "Folds gcd over the list. An empty list returns the invalid-int marker."
+keywords    = ["gcd of many numbers", "common divisor of list", "greatest common factor of several"]
+example     = "gcd_list([12, 18, 24])"
+result      = "6"
+see_also    = ["gcd", "lcm_list"]
+
+[[fn]]
+name        = "lcm_list"
+category    = "numbertheory/gcd"
+kind        = "series"
+sig         = "(xs: ints) -> int"
+cpp         = "scrub::math::lcm_list"
+header      = "math/numtheory.hpp"
+summary     = "Least common multiple of a whole list of numbers."
+description = "Folds lcm over the list. An empty list or an overflow returns the invalid-int marker."
+keywords    = ["lcm of many numbers", "common multiple of list", "least common multiple of several"]
+example     = "lcm_list([2, 3, 4])"
+result      = "12"
+see_also    = ["lcm", "gcd_list"]
+
+[[fn]]
+name        = "lcm_range"
+category    = "numbertheory/gcd"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::lcm_range"
+header      = "math/numtheory.hpp"
+summary     = "Least common multiple of 1, 2, ..., n."
+description = "Grows fast: lcm_range(20) is 232792560. n above 42 overflows and returns the invalid-int marker."
+keywords    = ["smallest number divisible by 1 to n", "lcm 1 to n", "evenly divisible"]
+example     = "lcm_range(10)"
+result      = "2520"
+see_also    = ["lcm", "primorial"]
+
+[[fn]]
+name        = "extended_gcd"
+category    = "numbertheory/gcd"
+kind        = "pure"
+sig         = "(a: int, b: int) -> (g: int, x: int, y: int)"
+cpp         = "scrub::math::extended_gcd"
+header      = "math/numtheory.hpp"
+summary     = "Bezout coefficients: g = gcd(a, b) with a*x + b*y = g."
+formula     = 'a x + b y = \gcd(a, b)'
+description = "Extended Euclidean algorithm. g is non-negative. Foundation for modular inverses and linear Diophantine equations."
+keywords    = ["bezout identity", "extended euclid", "linear diophantine", "modular inverse coefficients", "ax+by=gcd"]
+example     = "extended_gcd(240, 46)"
+result      = "(2, -9, 47)"
+see_also    = ["gcd", "mod_inverse", "chinese_remainder"]
+
+[[fn]]
+name        = "is_coprime"
+category    = "numbertheory/gcd"
+kind        = "pure"
+sig         = "(a: int, b: int) -> bool"
+cpp         = "scrub::math::is_coprime"
+header      = "math/numtheory.hpp"
+summary     = "True if a and b share no factor other than 1."
+description = "Relatively prime means gcd(a, b) = 1."
+keywords    = ["relatively prime", "coprime", "mutually prime", "no common factor"]
+example     = "is_coprime(8, 15)"
+result      = "true"
+see_also    = ["gcd"]
+
+[[fn]]
+name        = "is_even"
+category    = "numbertheory/gcd"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_even"
+header      = "math/numtheory.hpp"
+summary     = "True if n is even."
+description = "Works for negative numbers and zero (zero is even)."
+keywords    = ["even number", "divisible by two", "parity check", "odd or even"]
+example     = "is_even(4)"
+result      = "true"
+see_also    = ["is_odd", "parity"]
+
+[[fn]]
+name        = "is_odd"
+category    = "numbertheory/gcd"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_odd"
+header      = "math/numtheory.hpp"
+summary     = "True if n is odd."
+description = "Works for negative numbers."
+keywords    = ["odd number", "not divisible by two", "parity check", "odd or even"]
+example     = "is_odd(7)"
+result      = "true"
+see_also    = ["is_even", "parity"]
+
+[[fn]]
+name        = "is_prime"
+aliases     = ["is_prime_number"]
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_prime"
+header      = "math/numtheory.hpp"
+summary     = "True if n is a prime number."
+description = "Deterministic Miller-Rabin using twelve fixed bases, exact for every 64-bit integer. Numbers below 2 are not prime."
+keywords    = ["prime test", "primality", "is it prime", "prime check", "miller rabin", "prime number"]
+example     = "is_prime(97)"
+result      = "true"
+see_also    = ["next_prime", "prime_factors", "primes_up_to"]
+
+[[fn]]
+name        = "next_prime"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::next_prime"
+header      = "math/numtheory.hpp"
+summary     = "Smallest prime strictly greater than n."
+description = "next_prime(10) is 11; next_prime(-5) is 2. Searches odd candidates with Miller-Rabin. Returns the invalid-int marker (-9223372036854775808) when the result does not fit in 64 bits."
+keywords    = ["following prime", "upcoming prime", "round up to prime", "next prime number", "prime after"]
+example     = "next_prime(10)"
+result      = "11"
+see_also    = ["prev_prime", "is_prime", "nth_prime"]
+
+[[fn]]
+name        = "prev_prime"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::prev_prime"
+header      = "math/numtheory.hpp"
+summary     = "Largest prime strictly less than n."
+description = "prev_prime(10) is 7. Numbers 2 or less have no previous prime and return the invalid-int marker."
+keywords    = ["preceding prime", "previous prime number", "round down to prime", "prime before"]
+example     = "prev_prime(10)"
+result      = "7"
+see_also    = ["next_prime", "is_prime"]
+
+[[fn]]
+name        = "prime_pi"
+aliases     = ["prime_count"]
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::prime_pi"
+header      = "math/numtheory.hpp"
+summary     = "Number of primes less than or equal to n, pi(n)."
+formula     = '\pi(n) = \#\{p \le n : p \text{ prime}\}'
+description = "Counted with the Lucy_Hedgehog sieve in O(n^(3/4)): pi(10^9) takes well under a second and pi(10^11) a few seconds. n above 10^12 returns the invalid-int marker."
+keywords    = ["prime counting function", "how many primes below", "count primes", "pi of x", "number of primes up to"]
+example     = "prime_pi(100)"
+result      = "25"
+see_also    = ["nth_prime", "primes_up_to"]
+
+[[fn]]
+name        = "nth_prime"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::nth_prime"
+header      = "math/numtheory.hpp"
+summary     = "The n-th prime number (1-based): nth_prime(1) is 2."
+description = "Segmented sieve; n up to 10^8 (about 2e9). Outside 1..10^8 returns the invalid-int marker."
+keywords    = ["kth prime", "prime number at position", "100th prime", "nth prime number", "prime index"]
+example     = "nth_prime(1)"
+result      = "2"
+see_also    = ["prime_pi", "next_prime"]
+
+[[fn]]
+name        = "primes_up_to"
+category    = "numbertheory/primes"
+kind        = "series"
+sig         = "(n: int) -> ints"
+cpp         = "scrub::math::primes_up_to"
+header      = "math/numtheory.hpp"
+summary     = "All primes up to and including n, as a list."
+description = "Sieve of Eratosthenes. n above 200,000,000 returns an empty list (memory guard); n below 2 gives an empty list."
+keywords    = ["list of primes", "sieve of eratosthenes", "all primes below", "generate primes", "prime list"]
+example     = "primes_up_to(30)"
+result      = "[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]"
+see_also    = ["primes_between", "prime_pi", "is_prime"]
+
+[[fn]]
+name        = "primes_between"
+category    = "numbertheory/primes"
+kind        = "series"
+sig         = "(lo: int, hi: int) -> ints"
+cpp         = "scrub::math::primes_between"
+header      = "math/numtheory.hpp"
+summary     = "All primes p with lo <= p <= hi."
+description = "Efficient for narrow windows at any height (Miller-Rabin each odd number) and for ranges up to 200,000,000 (sieve)."
+keywords    = ["primes in range", "prime numbers between", "primes in interval", "list primes from a to b"]
+example     = "primes_between(10, 30)"
+result      = "[11, 13, 17, 19, 23, 29]"
+see_also    = ["primes_up_to", "is_prime"]
+
+[[fn]]
+name        = "smallest_prime_factor"
+aliases     = ["least_prime_factor"]
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::smallest_prime_factor"
+header      = "math/numtheory.hpp"
+summary     = "Smallest prime dividing n."
+description = "For primes it is n itself. n below 2 returns the invalid-int marker."
+keywords    = ["least prime factor", "lpf", "spf", "first prime divisor", "smallest factor"]
+example     = "smallest_prime_factor(91)"
+result      = "7"
+see_also    = ["largest_prime_factor", "prime_factors"]
+
+[[fn]]
+name        = "largest_prime_factor"
+aliases     = ["greatest_prime_factor"]
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::largest_prime_factor"
+header      = "math/numtheory.hpp"
+summary     = "Largest prime dividing n."
+description = "largest_prime_factor(600851475143) is 6857. Uses Pollard rho for big numbers. n below 2 returns the invalid-int marker."
+keywords    = ["greatest prime factor", "gpf", "biggest prime divisor", "project euler 3", "largest factor"]
+example     = "largest_prime_factor(600851475143)"
+result      = "6857"
+see_also    = ["smallest_prime_factor", "prime_factors"]
+
+[[fn]]
+name        = "prime_factor_count"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::prime_factor_count"
+header      = "math/numtheory.hpp"
+summary     = "Number of prime factors of n counted with multiplicity (big omega)."
+formula     = '\Omega(n)'
+description = "prime_factor_count(12) is 3 because 12 = 2*2*3. prime_factor_count(1) is 0."
+keywords    = ["big omega", "number of prime factors", "count prime factors with repetition", "omega"]
+example     = "prime_factor_count(12)"
+result      = "3"
+see_also    = ["distinct_prime_factor_count", "prime_factors"]
+
+[[fn]]
+name        = "distinct_prime_factor_count"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::distinct_prime_factor_count"
+header      = "math/numtheory.hpp"
+summary     = "Number of different primes dividing n (small omega)."
+formula     = '\omega(n)'
+description = "distinct_prime_factor_count(12) is 2 (the primes 2 and 3)."
+keywords    = ["small omega", "number of distinct primes", "unique prime factors count"]
+example     = "distinct_prime_factor_count(12)"
+result      = "2"
+see_also    = ["prime_factor_count", "distinct_prime_factors"]
+
+[[fn]]
+name        = "prime_factors"
+aliases     = ["factorize"]
+category    = "numbertheory/primes"
+kind        = "series"
+sig         = "(n: int) -> ints"
+cpp         = "scrub::math::prime_factors"
+header      = "math/numtheory.hpp"
+summary     = "Prime factorisation as a sorted list, repeats included."
+description = "prime_factors(360) is [2, 2, 2, 3, 3, 5]. Returns an empty list for n below 2. Pollard rho handles 64-bit semiprimes in milliseconds."
+keywords    = ["factorize", "factorization", "prime decomposition", "integer factorisation", "factor a number", "prime factor list"]
+example     = "prime_factors(360)"
+result      = "[2, 2, 2, 3, 3, 5]"
+see_also    = ["distinct_prime_factors", "divisors", "is_prime"]
+
+[[fn]]
+name        = "distinct_prime_factors"
+category    = "numbertheory/primes"
+kind        = "series"
+sig         = "(n: int) -> ints"
+cpp         = "scrub::math::distinct_prime_factors"
+header      = "math/numtheory.hpp"
+summary     = "The different primes dividing n, sorted, without repeats."
+description = "distinct_prime_factors(360) is [2, 3, 5]."
+keywords    = ["unique prime factors", "prime divisors", "set of prime factors", "radical primes"]
+example     = "distinct_prime_factors(360)"
+result      = "[2, 3, 5]"
+see_also    = ["prime_factors", "radical"]
+
+[[fn]]
+name        = "radical"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::radical"
+header      = "math/numtheory.hpp"
+summary     = "Product of the distinct primes dividing n."
+formula     = '\operatorname{rad}(n) = \prod_{p \mid n} p'
+description = "radical(360) is 30. Squarefree kernel of n."
+keywords    = ["squarefree kernel", "rad n", "product of distinct primes", "abc conjecture radical"]
+example     = "radical(360)"
+result      = "30"
+see_also    = ["distinct_prime_factors", "is_squarefree"]
+
+[[fn]]
+name        = "is_squarefree"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_squarefree"
+header      = "math/numtheory.hpp"
+summary     = "True if no square greater than 1 divides n."
+description = "Equivalent to mobius(n) being non-zero."
+keywords    = ["square free", "squarefree number", "no repeated prime factors"]
+example     = "is_squarefree(30)"
+result      = "true"
+see_also    = ["mobius", "radical"]
+
+[[fn]]
+name        = "is_semiprime"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_semiprime"
+header      = "math/numtheory.hpp"
+summary     = "True if n is a product of exactly two primes (equal allowed)."
+description = "4, 6, 9, 10, 14, 15 are semiprimes; the basis of RSA moduli."
+keywords    = ["semiprime", "biprime", "product of two primes", "rsa modulus", "almost prime"]
+example     = "is_semiprime(15)"
+result      = "true"
+see_also    = ["is_prime", "prime_factor_count"]
+
+[[fn]]
+name        = "is_prime_power"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_prime_power"
+header      = "math/numtheory.hpp"
+summary     = "True if n = p^k for a prime p and k >= 1."
+description = "is_prime_power(8) is true; 1 and 6 are not."
+keywords    = ["power of a prime", "prime power", "p to the k"]
+example     = "is_prime_power(8)"
+result      = "true"
+see_also    = ["is_prime", "is_perfect_power"]
+
+[[fn]]
+name        = "is_smooth"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int, bound: int) -> bool"
+cpp         = "scrub::math::is_smooth"
+header      = "math/numtheory.hpp"
+summary     = "True if every prime factor of n is at most bound."
+description = "bound-smooth numbers matter for factoring algorithms and FFT sizes: is_smooth(n, 5) tests for a 5-smooth (regular) number."
+keywords    = ["smooth number", "b smooth", "regular number", "hamming number", "only small prime factors"]
+example     = "is_smooth(360, 5)"
+result      = "true"
+see_also    = ["prime_factors", "largest_prime_factor"]
+
+[[fn]]
+name        = "is_twin_prime"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_twin_prime"
+header      = "math/numtheory.hpp"
+summary     = "True if n is prime and n - 2 or n + 2 is also prime."
+description = "Twin primes come in pairs like (11, 13) and (17, 19)."
+keywords    = ["twin primes", "prime pair", "primes two apart"]
+example     = "is_twin_prime(11)"
+result      = "true"
+see_also    = ["is_prime", "is_sophie_germain"]
+
+[[fn]]
+name        = "is_sophie_germain"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(p: int) -> bool"
+cpp         = "scrub::math::is_sophie_germain"
+header      = "math/numtheory.hpp"
+summary     = "True if p and 2p + 1 are both prime."
+description = "Sophie Germain primes: 2, 3, 5, 11, 23, 29, 41, ..."
+keywords    = ["sophie germain prime", "safe prime partner", "2p+1 prime"]
+example     = "is_sophie_germain(11)"
+result      = "true"
+see_also    = ["is_safe_prime", "is_prime"]
+
+[[fn]]
+name        = "is_safe_prime"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(p: int) -> bool"
+cpp         = "scrub::math::is_safe_prime"
+header      = "math/numtheory.hpp"
+summary     = "True if p and (p - 1) / 2 are both prime."
+description = "Safe primes: 5, 7, 11, 23, 47, 59, ... used in Diffie-Hellman."
+keywords    = ["safe prime", "diffie hellman prime", "(p-1)/2 prime"]
+example     = "is_safe_prime(23)"
+result      = "true"
+see_also    = ["is_sophie_germain"]
+
+[[fn]]
+name        = "primorial"
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::primorial"
+header      = "math/numtheory.hpp"
+summary     = "Product of all primes up to n."
+formula     = 'n\# = \prod_{p \le n} p'
+description = "primorial(10) is 2*3*5*7 = 210. n above 52 overflows and returns the invalid-int marker."
+keywords    = ["product of primes", "n primorial", "euclid numbers"]
+example     = "primorial(10)"
+result      = "210"
+see_also    = ["lcm_range", "prime_pi"]
+
+[[fn]]
+name        = "carmichael_number_test"
+aliases     = ["is_carmichael_number"]
+category    = "numbertheory/primes"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_carmichael_number"
+header      = "math/numtheory.hpp"
+summary     = "True if n is a Carmichael number (Korselt's criterion)."
+description = "Composite n with a^(n-1) = 1 mod n for every a coprime to n: 561, 1105, 1729, 2465, ..."
+keywords    = ["carmichael number", "fermat pseudoprime", "korselt criterion", "absolute pseudoprime"]
+example     = "carmichael_number_test(561)"
+result      = "true"
+see_also    = ["carmichael_lambda", "is_prime"]
+
+[[fn]]
+name        = "divisors"
+aliases     = ["factors"]
+category    = "numbertheory/divisors"
+kind        = "series"
+sig         = "(n: int) -> ints"
+cpp         = "scrub::math::divisors"
+header      = "math/numtheory.hpp"
+summary     = "All positive divisors of n, ascending."
+description = "divisors(28) is [1, 2, 4, 7, 14, 28]. Empty for n below 1. Numbers near 10^18 can have over 100,000 divisors."
+keywords    = ["factors of a number", "all factors", "divisor list", "list divisors", "proper and improper divisors"]
+example     = "divisors(28)"
+result      = "[1, 2, 4, 7, 14, 28]"
+see_also    = ["divisor_count", "divisor_sum", "prime_factors"]
+
+[[fn]]
+name        = "divisor_count"
+aliases     = ["tau"]
+category    = "numbertheory/divisors"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::divisor_count"
+header      = "math/numtheory.hpp"
+summary     = "Number of positive divisors of n, tau(n)."
+formula     = '\tau(n) = \prod (e_i + 1)'
+description = "divisor_count(360) is 24. Multiplicative: the product of (exponent + 1) over the prime factorisation."
+keywords    = ["number of divisors", "tau function", "how many factors", "d(n)", "divisor function"]
+example     = "divisor_count(360)"
+result      = "24"
+see_also    = ["divisors", "divisor_sum", "divisor_sigma"]
+
+[[fn]]
+name        = "divisor_sum"
+aliases     = ["sigma"]
+category    = "numbertheory/divisors"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::divisor_sum"
+header      = "math/numtheory.hpp"
+summary     = "Sum of the positive divisors of n, sigma(n)."
+formula     = '\sigma(n) = \sum_{d \mid n} d'
+description = "divisor_sum(28) is 56 (28 is perfect: sigma = 2n). Returns the invalid-int marker (-9223372036854775808) when the result does not fit in 64 bits."
+keywords    = ["sigma function", "sum of divisors", "sum of factors", "sigma 1", "divisor sigma"]
+example     = "divisor_sum(28)"
+result      = "56"
+see_also    = ["aliquot_sum", "divisor_sigma", "is_perfect"]
+
+[[fn]]
+name        = "divisor_sigma"
+category    = "numbertheory/divisors"
+kind        = "pure"
+sig         = "(n: int, k: int) -> int"
+cpp         = "scrub::math::divisor_sigma"
+header      = "math/numtheory.hpp"
+summary     = "Sum of the k-th powers of the divisors of n, sigma_k(n)."
+formula     = '\sigma_k(n) = \sum_{d \mid n} d^k'
+description = "k = 0 counts divisors, k = 1 sums them, k = 2 sums the squares. Returns the invalid-int marker (-9223372036854775808) when the result does not fit in 64 bits."
+keywords    = ["sigma k", "divisor power sum", "generalized divisor function", "sum of squares of divisors"]
+example     = "divisor_sigma(12, 0)"
+result      = "6"
+see_also    = ["divisor_sum", "divisor_count"]
+
+[[fn]]
+name        = "aliquot_sum"
+category    = "numbertheory/divisors"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::aliquot_sum"
+header      = "math/numtheory.hpp"
+summary     = "Sum of the proper divisors of n (divisors less than n)."
+formula     = 's(n) = \sigma(n) - n'
+description = "aliquot_sum(12) is 16. n is perfect when this equals n. Returns the invalid-int marker (-9223372036854775808) when the result does not fit in 64 bits."
+keywords    = ["proper divisor sum", "aliquot", "s(n)", "sum of proper divisors", "aliquot sequence"]
+example     = "aliquot_sum(12)"
+result      = "16"
+see_also    = ["divisor_sum", "is_perfect", "is_amicable"]
+
+[[fn]]
+name        = "euler_phi"
+aliases     = ["totient"]
+category    = "numbertheory/divisors"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::euler_phi"
+header      = "math/numtheory.hpp"
+summary     = "Euler's totient: how many of 1..n are coprime to n."
+formula     = '\varphi(n) = n \prod_{p \mid n}\left(1 - \frac{1}{p}\right)'
+description = "euler_phi(10) is 4 (1, 3, 7, 9). Key to RSA and modular exponent reduction."
+keywords    = ["totient", "euler totient function", "phi function", "count coprime numbers", "rsa totient", "reduced residues"]
+example     = "euler_phi(10)"
+result      = "4"
+see_also    = ["carmichael_lambda", "mobius", "primitive_root"]
+
+[[fn]]
+name        = "mobius"
+aliases     = ["moebius"]
+category    = "numbertheory/divisors"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::mobius"
+header      = "math/numtheory.hpp"
+summary     = "Moebius function: 0 if n has a square factor, else (-1)^(number of primes)."
+formula     = '\mu(n)'
+description = "mobius(1) = 1, mobius(6) = 1, mobius(30) = -1, mobius(12) = 0. Used in inclusion-exclusion and inversion formulas."
+keywords    = ["moebius function", "mobius mu", "squarefree sign", "mobius inversion"]
+example     = "mobius(30)"
+result      = "-1"
+see_also    = ["is_squarefree", "euler_phi"]
+
+[[fn]]
+name        = "carmichael_lambda"
+category    = "numbertheory/divisors"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::carmichael_lambda"
+header      = "math/numtheory.hpp"
+summary     = "Carmichael function: smallest m with a^m = 1 (mod n) for every a coprime to n."
+formula     = '\lambda(n)'
+description = "The exponent of the multiplicative group modulo n; divides euler_phi(n). carmichael_lambda(8) is 2."
+keywords    = ["carmichael function", "reduced totient", "universal exponent", "group exponent"]
+example     = "carmichael_lambda(8)"
+result      = "2"
+see_also    = ["euler_phi", "multiplicative_order"]
+
+[[fn]]
+name        = "is_perfect"
+category    = "numbertheory/divisors"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_perfect"
+header      = "math/numtheory.hpp"
+summary     = "True if n equals the sum of its proper divisors."
+description = "6, 28, 496, 8128, 33550336, ... (all even perfect numbers come from Mersenne primes)."
+keywords    = ["perfect number", "equals sum of proper divisors", "euclid perfect"]
+example     = "is_perfect(6)"
+result      = "true"
+see_also    = ["is_abundant", "is_deficient", "aliquot_sum"]
+
+[[fn]]
+name        = "is_abundant"
+category    = "numbertheory/divisors"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_abundant"
+header      = "math/numtheory.hpp"
+summary     = "True if the proper divisors of n sum to more than n."
+description = "12, 18, 20, 24, ... are abundant."
+keywords    = ["abundant number", "excessive number", "divisors sum exceeds"]
+example     = "is_abundant(12)"
+result      = "true"
+see_also    = ["is_perfect", "is_deficient"]
+
+[[fn]]
+name        = "is_deficient"
+category    = "numbertheory/divisors"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_deficient"
+header      = "math/numtheory.hpp"
+summary     = "True if the proper divisors of n sum to less than n."
+description = "All primes and prime powers are deficient."
+keywords    = ["deficient number", "defective number", "divisors sum less"]
+example     = "is_deficient(8)"
+result      = "true"
+see_also    = ["is_perfect", "is_abundant"]
+
+[[fn]]
+name        = "is_amicable"
+category    = "numbertheory/divisors"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_amicable"
+header      = "math/numtheory.hpp"
+summary     = "True if n is part of an amicable pair (like 220 and 284)."
+description = "n and m = aliquot_sum(n) are different and aliquot_sum(m) = n."
+keywords    = ["amicable numbers", "friendly numbers", "amicable pair", "220 284"]
+example     = "is_amicable(220)"
+result      = "true"
+see_also    = ["aliquot_sum", "is_perfect"]
+
+[[fn]]
+name        = "isqrt"
+category    = "numbertheory/powers"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::isqrt"
+header      = "math/numtheory.hpp"
+summary     = "Integer square root: the largest r with r*r <= n."
+formula     = '\lfloor \sqrt{n} \rfloor'
+description = "Exact for every 64-bit n (no floating-point rounding errors). Negative n returns the invalid-int marker."
+keywords    = ["integer square root", "floor sqrt", "exact square root", "floor of square root"]
+example     = "isqrt(99)"
+result      = "9"
+see_also    = ["sqrt", "is_square", "icbrt"]
+
+[[fn]]
+name        = "icbrt"
+category    = "numbertheory/powers"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::icbrt"
+header      = "math/numtheory.hpp"
+summary     = "Integer cube root, rounded toward zero."
+formula     = '\lfloor \sqrt[3]{n} \rfloor'
+description = "icbrt(26) is 2 and icbrt(27) is 3; negatives mirror: icbrt(-28) is -3."
+keywords    = ["integer cube root", "floor cbrt", "exact cube root"]
+example     = "icbrt(27)"
+result      = "3"
+see_also    = ["isqrt", "cbrt", "is_cube"]
+
+[[fn]]
+name        = "is_square"
+category    = "numbertheory/powers"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_square"
+header      = "math/numtheory.hpp"
+summary     = "True if n is a perfect square."
+description = "is_square(49) is true. Exact for 64-bit values."
+keywords    = ["perfect square", "square number", "is a square"]
+example     = "is_square(49)"
+result      = "true"
+see_also    = ["isqrt", "is_cube", "is_perfect_power"]
+
+[[fn]]
+name        = "is_cube"
+category    = "numbertheory/powers"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_cube"
+header      = "math/numtheory.hpp"
+summary     = "True if n is a perfect cube (negatives allowed)."
+description = "is_cube(-27) is true."
+keywords    = ["perfect cube", "cube number", "is a cube"]
+example     = "is_cube(27)"
+result      = "true"
+see_also    = ["icbrt", "is_square"]
+
+[[fn]]
+name        = "is_power_of"
+category    = "numbertheory/powers"
+kind        = "pure"
+sig         = "(n: int, base: int) -> bool"
+cpp         = "scrub::math::is_power_of"
+header      = "math/numtheory.hpp"
+summary     = "True if n is a power of base (including base^0 = 1)."
+description = "is_power_of(81, 3) is true; is_power_of(1, 7) is true. base must be at least 2."
+keywords    = ["is power of", "exact power", "power check", "power of two three ten"]
+example     = "is_power_of(81, 3)"
+result      = "true"
+see_also    = ["is_power_of_two", "is_perfect_power", "int_pow"]
+
+[[fn]]
+name        = "is_perfect_power"
+category    = "numbertheory/powers"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_perfect_power"
+header      = "math/numtheory.hpp"
+summary     = "True if n = a^k for integers a >= 2 and k >= 2."
+description = "8, 9, 16, 25, 27, 32, ... are perfect powers."
+keywords    = ["perfect power", "power of an integer", "square cube or higher power"]
+example     = "is_perfect_power(64)"
+result      = "true"
+see_also    = ["perfect_power_decompose", "is_square", "is_cube"]
+
+[[fn]]
+name        = "perfect_power_decompose"
+category    = "numbertheory/powers"
+kind        = "pure"
+sig         = "(n: int) -> (base: int, exponent: int)"
+cpp         = "scrub::math::perfect_power_decompose"
+header      = "math/numtheory.hpp"
+summary     = "Writes n as base^exponent with the largest possible exponent."
+description = "perfect_power_decompose(64) is (2, 6); a number that is not a perfect power gives (n, 1)."
+keywords    = ["perfect power root", "find base and exponent", "decompose power", "a to the k"]
+example     = "perfect_power_decompose(64)"
+result      = "(2, 6)"
+see_also    = ["is_perfect_power"]
+
+[[fn]]
+name        = "is_sum_of_two_squares"
+category    = "numbertheory/powers"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_sum_of_two_squares"
+header      = "math/numtheory.hpp"
+summary     = "True if n = a^2 + b^2 for some integers a, b (Fermat)."
+description = "n qualifies exactly when every prime factor 3 mod 4 appears to an even power."
+keywords    = ["sum of two squares", "fermat two squares", "pythagorean sum", "gaussian norm"]
+example     = "is_sum_of_two_squares(25)"
+result      = "true"
+see_also    = ["sum_of_two_squares", "is_sum_of_three_squares"]
+
+[[fn]]
+name        = "sum_of_two_squares"
+category    = "numbertheory/powers"
+kind        = "pure"
+sig         = "(n: int) -> (a: int, b: int)"
+cpp         = "scrub::math::sum_of_two_squares"
+header      = "math/numtheory.hpp"
+summary     = "Finds a <= b with a^2 + b^2 = n."
+description = "Uses Gaussian-integer factorisation, fast for 64-bit n. When several decompositions exist (as for 25 = 0 + 25 = 9 + 16) any one may be returned. If n is not a sum of two squares both results are the invalid-int marker."
+keywords    = ["write as sum of two squares", "cornacchia", "gaussian integer decomposition", "two square representation"]
+example     = "sum_of_two_squares(13)"
+result      = "(2, 3)"
+see_also    = ["is_sum_of_two_squares"]
+
+[[fn]]
+name        = "is_sum_of_three_squares"
+category    = "numbertheory/powers"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_sum_of_three_squares"
+header      = "math/numtheory.hpp"
+summary     = "True if n is a sum of three squares (Legendre's three-square theorem)."
+description = "Fails exactly for n of the form 4^a * (8b + 7)."
+keywords    = ["sum of three squares", "legendre three square theorem", "8b+7"]
+example     = "is_sum_of_three_squares(6)"
+result      = "true"
+see_also    = ["is_sum_of_two_squares"]
+
+[[fn]]
+name        = "mod_pow"
+aliases     = ["powmod"]
+category    = "numbertheory/modular"
+kind        = "pure"
+sig         = "(base: int, exp: int, mod: int) -> int"
+cpp         = "scrub::math::mod_pow"
+header      = "math/numtheory.hpp"
+summary     = "base^exp mod m, computed by repeated squaring."
+formula     = 'b^{e} \bmod m'
+description = "Safe for 64-bit moduli (uses 128-bit products). A negative base is reduced first. exp < 0 or mod < 1 returns the invalid-int marker."
+keywords    = ["modular exponentiation", "powmod", "pow mod", "modular power", "fast exponentiation mod", "rsa encrypt"]
+example     = "mod_pow(2, 10, 1000)"
+result      = "24"
+see_also    = ["mod_inverse", "int_pow"]
+
+[[fn]]
+name        = "mod_inverse"
+category    = "numbertheory/modular"
+kind        = "pure"
+sig         = "(a: int, m: int) -> int"
+cpp         = "scrub::math::mod_inverse"
+header      = "math/numtheory.hpp"
+summary     = "Multiplicative inverse of a modulo m."
+formula     = 'a x \equiv 1 \pmod m'
+description = "The x in 0..m-1 with a*x = 1 (mod m); exists only when gcd(a, m) = 1, otherwise the invalid-int marker."
+keywords    = ["modular inverse", "modular reciprocal", "inverse mod", "invmod", "division mod prime"]
+example     = "mod_inverse(3, 11)"
+result      = "4"
+see_also    = ["extended_gcd", "mod_pow"]
+
+[[fn]]
+name        = "jacobi"
+category    = "numbertheory/modular"
+kind        = "pure"
+sig         = "(a: int, n: int) -> int"
+cpp         = "scrub::math::jacobi"
+header      = "math/numtheory.hpp"
+summary     = "Jacobi symbol (a/n) for odd positive n: -1, 0 or 1."
+formula     = '\left(\frac{a}{n}\right)'
+description = "Generalises the Legendre symbol to composite n. Even or non-positive n returns the invalid-int marker."
+keywords    = ["jacobi symbol", "quadratic reciprocity symbol", "(a/n)", "residue symbol"]
+example     = "jacobi(2, 15)"
+result      = "1"
+see_also    = ["legendre", "is_quadratic_residue"]
+
+[[fn]]
+name        = "legendre"
+category    = "numbertheory/modular"
+kind        = "pure"
+sig         = "(a: int, p: int) -> int"
+cpp         = "scrub::math::legendre"
+header      = "math/numtheory.hpp"
+summary     = "Legendre symbol (a/p) for an odd prime p: 1 if a is a square mod p, -1 if not, 0 if p divides a."
+formula     = '\left(\frac{a}{p}\right) \equiv a^{(p-1)/2} \pmod p'
+description = "p must be an odd prime, otherwise the invalid-int marker."
+keywords    = ["legendre symbol", "quadratic residue indicator", "euler criterion", "residue symbol"]
+example     = "legendre(2, 7)"
+result      = "1"
+see_also    = ["jacobi", "is_quadratic_residue", "mod_sqrt"]
+
+[[fn]]
+name        = "is_quadratic_residue"
+category    = "numbertheory/modular"
+kind        = "pure"
+sig         = "(a: int, n: int) -> bool"
+cpp         = "scrub::math::is_quadratic_residue"
+header      = "math/numtheory.hpp"
+summary     = "True if x^2 = a (mod n) has a solution."
+description = "Works for any modulus n >= 1 (prime or composite) by checking each prime power. 0 counts as a residue."
+keywords    = ["quadratic residue", "square mod n", "is square modulo", "has square root mod n"]
+example     = "is_quadratic_residue(2, 7)"
+result      = "true"
+see_also    = ["legendre", "mod_sqrt", "jacobi"]
+
+[[fn]]
+name        = "mod_sqrt"
+category    = "numbertheory/modular"
+kind        = "pure"
+sig         = "(a: int, p: int) -> int"
+cpp         = "scrub::math::mod_sqrt"
+header      = "math/numtheory.hpp"
+summary     = "A square root of a modulo the prime p (Tonelli-Shanks), the smaller one."
+description = "Returns r with r*r = a (mod p) and r <= p/2. The other root is p - r. Non-residues and non-prime p return the invalid-int marker."
+keywords    = ["modular square root", "tonelli shanks", "sqrt mod p", "cipolla", "root mod prime"]
+example     = "mod_sqrt(2, 7)"
+result      = "3"
+see_also    = ["legendre", "is_quadratic_residue"]
+
+[[fn]]
+name        = "multiplicative_order"
+category    = "numbertheory/modular"
+kind        = "pure"
+sig         = "(a: int, n: int) -> int"
+cpp         = "scrub::math::multiplicative_order"
+header      = "math/numtheory.hpp"
+summary     = "Smallest k >= 1 with a^k = 1 (mod n)."
+description = "Requires gcd(a, n) = 1, otherwise the invalid-int marker. The order always divides carmichael_lambda(n)."
+keywords    = ["order of an element", "multiplicative order modulo n", "period of powers", "cycle length of a^k mod n"]
+example     = "multiplicative_order(2, 7)"
+result      = "3"
+see_also    = ["carmichael_lambda", "primitive_root"]
+
+[[fn]]
+name        = "primitive_root"
+category    = "numbertheory/modular"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::primitive_root"
+header      = "math/numtheory.hpp"
+summary     = "Smallest primitive root modulo n, if one exists."
+description = "Primitive roots exist for n = 1, 2, 4, p^k and 2*p^k (p odd prime); otherwise the invalid-int marker. primitive_root(1) is 0."
+keywords    = ["generator of multiplicative group", "primitive root", "cyclic group generator", "discrete log base"]
+example     = "primitive_root(7)"
+result      = "3"
+see_also    = ["multiplicative_order", "euler_phi"]
+
+[[fn]]
+name        = "chinese_remainder"
+category    = "numbertheory/modular"
+kind        = "pure"
+sig         = "(r1: int, m1: int, r2: int, m2: int) -> int"
+cpp         = "scrub::math::chinese_remainder"
+header      = "math/numtheory.hpp"
+summary     = "Smallest x >= 0 with x = r1 (mod m1) and x = r2 (mod m2)."
+description = "Moduli need not be coprime, but then the residues must agree modulo gcd(m1, m2). No solution or overflow returns the invalid-int marker."
+keywords    = ["crt", "chinese remainder theorem", "simultaneous congruences", "solve x mod a and x mod b"]
+example     = "chinese_remainder(2, 3, 3, 5)"
+result      = "8"
+see_also    = ["crt", "extended_gcd"]
+
+[[fn]]
+name        = "crt"
+category    = "numbertheory/modular"
+kind        = "series"
+sig         = "(residues: ints, moduli: ints) -> int"
+cpp         = "scrub::math::crt"
+header      = "math/numtheory.hpp"
+summary     = "Chinese remainder theorem for a whole system of congruences."
+description = "Finds the smallest x >= 0 with x = residues[i] (mod moduli[i]) for all i. Mismatched list lengths, no solution or overflow return the invalid-int marker."
+keywords    = ["chinese remainder theorem list", "system of congruences", "solve many modular equations", "garner"]
+example     = "crt([2, 3, 2], [3, 5, 7])"
+result      = "23"
+see_also    = ["chinese_remainder"]
+
+[[fn]]
+name        = "digit_sum"
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(n: int, base: int = 10) -> int"
+cpp         = "scrub::math::digit_sum"
+header      = "math/numtheory.hpp"
+summary     = "Sum of the digits of n in the given base (sign ignored)."
+description = "digit_sum(9875) is 29; digit_sum(255, 16) is 30 (F + F). base must be at least 2."
+keywords    = ["sum of digits", "digit total", "cast out nines", "checksum digits", "add digits"]
+example     = "digit_sum(9875, 10)"
+result      = "29"
+see_also    = ["digital_root", "digit_count"]
+
+[[fn]]
+name        = "digital_root"
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::digital_root"
+header      = "math/numtheory.hpp"
+summary     = "Repeatedly adding the digits of n until one digit remains."
+description = "digital_root(9875) is 2 (9875 -> 29 -> 11 -> 2). Equals 1 + (n - 1) mod 9 for n > 0."
+keywords    = ["digital root", "repeated digit sum", "casting out nines", "additive persistence endpoint"]
+example     = "digital_root(9875)"
+result      = "2"
+see_also    = ["digit_sum"]
+
+[[fn]]
+name        = "digit_count"
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(n: int, base: int = 10) -> int"
+cpp         = "scrub::math::digit_count"
+header      = "math/numtheory.hpp"
+summary     = "Number of digits of n in the given base (sign ignored)."
+description = "digit_count(0) is 1; digit_count(1000) is 4; digit_count(255, 2) is 8."
+keywords    = ["number of digits", "length of number", "how many digits", "count digits", "magnitude"]
+example     = "digit_count(1000, 10)"
+result      = "4"
+see_also    = ["digit_sum", "bit_length"]
+
+[[fn]]
+name        = "reverse_digits"
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::reverse_digits"
+header      = "math/numtheory.hpp"
+summary     = "Writes the decimal digits of n backwards, keeping the sign."
+description = "reverse_digits(1200) is 21. Overflow returns the invalid-int marker."
+keywords    = ["reverse a number", "flip digits", "mirror number", "digit reversal", "reverse integer"]
+example     = "reverse_digits(12345)"
+result      = "54321"
+see_also    = ["is_palindrome"]
+
+[[fn]]
+name        = "is_palindrome"
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(n: int, base: int = 10) -> bool"
+cpp         = "scrub::math::is_palindrome"
+header      = "math/numtheory.hpp"
+summary     = "True if the digits of n read the same forwards and backwards."
+description = "is_palindrome(12321) is true; is_palindrome(5, 2) is true (101). Negative numbers are not palindromes. base 2 to 36."
+keywords    = ["palindromic number", "reads the same backwards", "palindrome check", "binary palindrome"]
+example     = "is_palindrome(12321, 10)"
+result      = "true"
+see_also    = ["reverse_digits", "to_base"]
+
+[[fn]]
+name        = "to_base"
+aliases     = ["int_to_base"]
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(n: int, base: int) -> text"
+cpp         = "scrub::math::to_base"
+header      = "math/numtheory.hpp"
+summary     = "Writes n in another base (2 to 36) using digits 0-9 and a-z."
+description = "to_base(255, 16) is ff; to_base(5, 2) is 101; negatives get a leading minus. Out-of-range base returns empty text."
+keywords    = ["convert to binary", "decimal to hex", "number base conversion", "radix", "to octal", "binary representation", "base 36"]
+example     = "to_base(255, 16)"
+result      = "ff"
+see_also    = ["from_base", "to_roman"]
+
+[[fn]]
+name        = "from_base"
+aliases     = ["base_to_int"]
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(text: text, base: int) -> int"
+cpp         = "scrub::math::from_base"
+header      = "math/numtheory.hpp"
+summary     = "Reads digits in a base (2 to 36, letters not case-sensitive) into a number."
+description = "from_base(\"ff\", 16) is 255. An optional leading sign is accepted. Bad digits, empty text or overflow return the invalid-int marker."
+keywords    = ["parse binary", "hex to decimal", "parse number in base", "convert from radix", "base to integer"]
+example     = "from_base(\"ff\", 16)"
+result      = "255"
+see_also    = ["to_base"]
+
+[[fn]]
+name        = "to_roman"
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(n: int) -> text"
+cpp         = "scrub::math::to_roman"
+header      = "math/numtheory.hpp"
+summary     = "Roman numeral for 1 to 3999."
+description = "to_roman(1994) is MCMXCIV. Other values return empty text."
+keywords    = ["roman numerals", "convert to roman", "arabic to roman", "mcm", "roman numeral generator"]
+example     = "to_roman(1994)"
+result      = "MCMXCIV"
+see_also    = ["from_roman", "to_base"]
+
+[[fn]]
+name        = "from_roman"
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(text: text) -> int"
+cpp         = "scrub::math::from_roman"
+header      = "math/numtheory.hpp"
+summary     = "Value of a Roman numeral (upper case, canonical form)."
+description = "from_roman(\"MCMXCIV\") is 1994. Non-canonical or invalid numerals such as IIII or IC return the invalid-int marker."
+keywords    = ["roman to arabic", "parse roman numerals", "read roman numeral", "mcm to number"]
+example     = "from_roman(\"MCMXCIV\")"
+result      = "1994"
+see_also    = ["to_roman"]
+
+[[fn]]
+name        = "is_happy"
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_happy"
+header      = "math/numtheory.hpp"
+summary     = "True if repeatedly summing the squares of the digits reaches 1."
+description = "7 is happy (7 -> 49 -> 97 -> 130 -> 10 -> 1); 4 is not (it enters the cycle 4, 16, 37, ...)."
+keywords    = ["happy number", "sum of squares of digits", "digit square cycle"]
+example     = "is_happy(7)"
+result      = "true"
+see_also    = ["digit_sum"]
+
+[[fn]]
+name        = "is_harshad"
+aliases     = ["is_niven"]
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_harshad"
+header      = "math/numtheory.hpp"
+summary     = "True if n is divisible by the sum of its digits (Niven number)."
+description = "18 is Harshad: 1 + 8 = 9 and 9 divides 18."
+keywords    = ["harshad number", "niven number", "divisible by digit sum"]
+example     = "is_harshad(18)"
+result      = "true"
+see_also    = ["digit_sum"]
+
+[[fn]]
+name        = "is_narcissistic"
+aliases     = ["is_armstrong"]
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(n: int) -> bool"
+cpp         = "scrub::math::is_narcissistic"
+header      = "math/numtheory.hpp"
+summary     = "True if n equals the sum of its digits each raised to the number of digits."
+description = "153 = 1^3 + 5^3 + 3^3. Also known as Armstrong numbers."
+keywords    = ["armstrong number", "narcissistic number", "pluperfect digital invariant", "digit power sum"]
+example     = "is_narcissistic(153)"
+result      = "true"
+see_also    = ["digit_sum"]
+
+[[fn]]
+name        = "collatz_steps"
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::collatz_steps"
+header      = "math/numtheory.hpp"
+summary     = "Steps for the 3n+1 (Collatz) sequence starting at n to reach 1."
+description = "collatz_steps(27) is 111. Even n becomes n/2, odd n becomes 3n+1. n below 1 returns the invalid-int marker."
+keywords    = ["collatz conjecture", "3n+1 problem", "hailstone sequence length", "syracuse steps", "total stopping time"]
+example     = "collatz_steps(27)"
+result      = "111"
+see_also    = ["collatz_peak"]
+
+[[fn]]
+name        = "collatz_peak"
+category    = "numbertheory/digits"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::collatz_peak"
+header      = "math/numtheory.hpp"
+summary     = "Highest value reached by the 3n+1 sequence starting at n."
+description = "collatz_peak(27) is 9232. Overflow returns the invalid-int marker."
+keywords    = ["hailstone maximum", "collatz maximum value", "highest point of 3n+1"]
+example     = "collatz_peak(27)"
+result      = "9232"
+see_also    = ["collatz_steps"]
+
+[[fn]]
+name        = "fibonacci"
+aliases     = ["fib"]
+category    = "numbertheory/sequences"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::fibonacci"
+header      = "math/numtheory.hpp"
+summary     = "The n-th Fibonacci number, F(0) = 0, F(1) = 1."
+formula     = 'F_n = F_{n-1} + F_{n-2}'
+description = "Exact up to F(92) = 7540113804746346429; |n| above 92 returns the invalid-int marker. Negative n follows F(-n) = (-1)^(n+1) F(n). For huge n use fibonacci_f."
+keywords    = ["fibonacci sequence", "fib", "golden sequence", "fibonacci number", "nth fibonacci", "rabbit sequence"]
+example     = "fibonacci(10)"
+result      = "55"
+see_also    = ["fibonacci_f", "lucas"]
+
+[[fn]]
+name        = "fibonacci_f"
+category    = "numbertheory/sequences"
+kind        = "pure"
+sig         = "(n: int) -> float"
+cpp         = "scrub::math::fibonacci_f"
+header      = "math/numtheory.hpp"
+summary     = "The n-th Fibonacci number as a float, valid up to F(1476)."
+formula     = 'F_n \approx \varphi^n / \sqrt{5}'
+description = "Fast doubling in floating point: exact up to F(78), within a few ulps beyond. n above 1476 gives infinity, negative n NaN."
+keywords    = ["fibonacci large", "fibonacci float", "big fibonacci", "binet formula"]
+example     = "fibonacci_f(10)"
+result      = "55"
+see_also    = ["fibonacci"]
+
+[[fn]]
+name        = "lucas"
+category    = "numbertheory/sequences"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::lucas"
+header      = "math/numtheory.hpp"
+summary     = "The n-th Lucas number, L(0) = 2, L(1) = 1."
+formula     = 'L_n = L_{n-1} + L_{n-2}'
+description = "Same recurrence as Fibonacci with different start; exact up to L(90). Larger |n| returns the invalid-int marker."
+keywords    = ["lucas numbers", "lucas sequence", "companion fibonacci"]
+example     = "lucas(10)"
+result      = "123"
+see_also    = ["fibonacci"]
+
+[[fn]]
+name        = "tribonacci"
+category    = "numbertheory/sequences"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::tribonacci"
+header      = "math/numtheory.hpp"
+summary     = "Tribonacci number: each term is the sum of the previous three (0, 0, 1, 1, 2, 4, 7, 13, ...)."
+description = "T(0) = T(1) = 0, T(2) = 1. Overflow returns the invalid-int marker."
+keywords    = ["tribonacci sequence", "three term fibonacci", "sum of previous three"]
+example     = "tribonacci(10)"
+result      = "81"
+see_also    = ["fibonacci", "padovan"]
+
+[[fn]]
+name        = "pell"
+category    = "numbertheory/sequences"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::pell"
+header      = "math/numtheory.hpp"
+summary     = "Pell number: P(0) = 0, P(1) = 1, P(n) = 2 P(n-1) + P(n-2)."
+description = "0, 1, 2, 5, 12, 29, 70, ... Ratios approach 1 + sqrt(2). Overflow returns the invalid-int marker."
+keywords    = ["pell numbers", "pell sequence", "silver ratio sequence", "sqrt 2 convergent denominators"]
+example     = "pell(10)"
+result      = "2378"
+see_also    = ["fibonacci", "jacobsthal"]
+
+[[fn]]
+name        = "jacobsthal"
+category    = "numbertheory/sequences"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::jacobsthal"
+header      = "math/numtheory.hpp"
+summary     = "Jacobsthal number: J(n) = J(n-1) + 2 J(n-2), i.e. (2^n - (-1)^n) / 3."
+formula     = '\frac{2^n - (-1)^n}{3}'
+description = "0, 1, 1, 3, 5, 11, 21, 43, ..."
+keywords    = ["jacobsthal numbers", "jacobsthal sequence", "2^n minus minus one over 3"]
+example     = "jacobsthal(10)"
+result      = "341"
+see_also    = ["pell", "fibonacci"]
+
+[[fn]]
+name        = "padovan"
+category    = "numbertheory/sequences"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::padovan"
+header      = "math/numtheory.hpp"
+summary     = "Padovan number: P(n) = P(n-2) + P(n-3), starting 1, 1, 1."
+description = "1, 1, 1, 2, 2, 3, 4, 5, 7, 9, 12, ... Ratios approach the plastic number."
+keywords    = ["padovan sequence", "plastic number sequence", "spiral triangles"]
+example     = "padovan(10)"
+result      = "12"
+see_also    = ["tribonacci"]
+
+[[fn]]
+name        = "bernoulli_number"
+category    = "numbertheory/sequences"
+kind        = "pure"
+sig         = "(n: int) -> float"
+cpp         = "scrub::math::bernoulli_number"
+header      = "math/numtheory.hpp"
+summary     = "Bernoulli number B(n) (with B(1) = -1/2)."
+description = "Exact table for n up to 60 and the zeta-function formula beyond (about 1e-13 relative). Odd n above 1 give 0. Appears in Faulhaber's formula and the Euler-Maclaurin sum. Overflows to +-infinity above n = 258; negative n gives NaN."
+keywords    = ["bernoulli numbers", "faulhaber coefficients", "euler maclaurin", "zeta of negative integers", "B_n"]
+example     = "bernoulli_number(0)"
+result      = "1"
+see_also    = ["fibonacci", "partition_count"]
+
+[[fn]]
+name        = "partition_count"
+category    = "numbertheory/sequences"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::partition_count"
+header      = "math/numtheory.hpp"
+summary     = "Number of ways to write n as a sum of positive integers, ignoring order, p(n)."
+formula     = 'p(n)'
+description = "p(5) = 7; p(100) = 190569292. Euler's pentagonal recurrence; exact for n up to 405, beyond that the invalid-int marker."
+keywords    = ["integer partitions", "partition function", "ways to write as a sum", "ramanujan partitions", "p(n)"]
+example     = "partition_count(5)"
+result      = "7"
+see_also    = ["partitions_distinct", "bell"]
+
+[[fn]]
+name        = "partitions_distinct"
+category    = "numbertheory/sequences"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::partitions_distinct"
+header      = "math/numtheory.hpp"
+summary     = "Number of partitions of n into distinct parts."
+description = "q(6) = 4: 6, 5+1, 4+2, 3+2+1. Equals the number of partitions into odd parts."
+keywords    = ["partitions into distinct parts", "strict partitions", "partitions into odd parts"]
+example     = "partitions_distinct(6)"
+result      = "4"
+see_also    = ["partition_count"]
+
+[[fn]]
+name        = "polygonal_number"
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(n: int, sides: int) -> int"
+cpp         = "scrub::math::polygonal_number"
+header      = "math/numtheory.hpp"
+summary     = "The n-th s-gonal number: ((s-2) n^2 - (s-4) n) / 2."
+formula     = 'P(s, n) = \frac{(s - 2) n^2 - (s - 4) n}{2}'
+description = "sides = 3 gives triangular numbers, 4 squares, 5 pentagonal, 6 hexagonal. Negative n gives the generalised polygonal numbers. Returns the invalid-int marker (-9223372036854775808) when the result does not fit in 64 bits."
+keywords    = ["figurate number", "polygonal number", "nth polygon number", "s-gonal"]
+example     = "polygonal_number(5, 3)"
+result      = "15"
+see_also    = ["triangular", "is_polygonal"]
+
+[[fn]]
+name        = "triangular"
+aliases     = ["triangle_number"]
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::triangular"
+header      = "math/numtheory.hpp"
+summary     = "Triangular number n(n+1)/2: 1, 3, 6, 10, 15, ..."
+formula     = 'T_n = \frac{n(n+1)}{2}'
+description = "The sum 1 + 2 + ... + n. Negative n mirrors. Returns the invalid-int marker (-9223372036854775808) when the result does not fit in 64 bits."
+keywords    = ["triangle number", "sum of first n integers", "gauss sum", "handshake count", "1 to n sum"]
+example     = "triangular(10)"
+result      = "55"
+see_also    = ["is_triangular", "polygonal_number"]
+
+[[fn]]
+name        = "pentagonal"
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::pentagonal"
+header      = "math/numtheory.hpp"
+summary     = "Pentagonal number n(3n-1)/2: 1, 5, 12, 22, ..."
+formula     = 'P_n = \frac{n(3n - 1)}{2}'
+description = "Negative n gives the generalised pentagonal numbers 2, 7, 15, ... used in Euler's partition recurrence."
+keywords    = ["pentagonal number", "generalized pentagonal numbers", "euler pentagonal"]
+example     = "pentagonal(5)"
+result      = "35"
+see_also    = ["is_pentagonal", "partition_count"]
+
+[[fn]]
+name        = "hexagonal"
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::hexagonal"
+header      = "math/numtheory.hpp"
+summary     = "Hexagonal number n(2n-1): 1, 6, 15, 28, ..."
+formula     = 'H_n = n(2n - 1)'
+description = "Every hexagonal number is triangular."
+keywords    = ["hexagonal number", "honeycomb number", "hex number", "figurate number"]
+example     = "hexagonal(5)"
+result      = "45"
+see_also    = ["is_hexagonal", "triangular"]
+
+[[fn]]
+name        = "heptagonal"
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::heptagonal"
+header      = "math/numtheory.hpp"
+summary     = "Heptagonal number n(5n-3)/2: 1, 7, 18, 34, ..."
+formula     = '\frac{n(5n - 3)}{2}'
+description = "Seven-sided figurate numbers."
+keywords    = ["heptagonal number", "seven sided figurate", "heptagon number", "polygonal number"]
+example     = "heptagonal(5)"
+result      = "55"
+see_also    = ["polygonal_number"]
+
+[[fn]]
+name        = "octagonal"
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::octagonal"
+header      = "math/numtheory.hpp"
+summary     = "Octagonal number n(3n-2): 1, 8, 21, 40, ..."
+formula     = 'n(3n - 2)'
+description = "Eight-sided figurate numbers."
+keywords    = ["octagonal number", "eight sided figurate", "octagon number", "polygonal number"]
+example     = "octagonal(5)"
+result      = "65"
+see_also    = ["polygonal_number"]
+
+[[fn]]
+name        = "pronic"
+aliases     = ["oblong"]
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::pronic"
+header      = "math/numtheory.hpp"
+summary     = "Pronic (oblong) number n(n+1): 2, 6, 12, 20, ..."
+formula     = 'n(n + 1)'
+description = "Twice a triangular number: the area of an n by n+1 rectangle."
+keywords    = ["oblong number", "rectangular number", "promic", "heteromecic"]
+example     = "pronic(5)"
+result      = "30"
+see_also    = ["is_pronic", "triangular"]
+
+[[fn]]
+name        = "tetrahedral"
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::tetrahedral"
+header      = "math/numtheory.hpp"
+summary     = "Tetrahedral number n(n+1)(n+2)/6: 1, 4, 10, 20, ..."
+formula     = '\frac{n(n+1)(n+2)}{6}'
+description = "Cannonballs in a triangular pyramid."
+keywords    = ["tetrahedral number", "triangular pyramidal number", "pyramid of cannonballs"]
+example     = "tetrahedral(5)"
+result      = "35"
+see_also    = ["triangular", "square_pyramidal"]
+
+[[fn]]
+name        = "square_pyramidal"
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::square_pyramidal"
+header      = "math/numtheory.hpp"
+summary     = "Square pyramidal number n(n+1)(2n+1)/6: 1, 5, 14, 30, ..."
+formula     = '\frac{n(n+1)(2n+1)}{6} = \sum_{k=1}^{n} k^2'
+description = "The sum of the first n squares."
+keywords    = ["square pyramid number", "sum of squares formula", "stack of squares"]
+example     = "square_pyramidal(5)"
+result      = "55"
+see_also    = ["tetrahedral"]
+
+[[fn]]
+name        = "is_polygonal"
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(x: int, sides: int) -> bool"
+cpp         = "scrub::math::is_polygonal"
+header      = "math/numtheory.hpp"
+summary     = "True if x is an s-gonal number for some n >= 1."
+description = "is_polygonal(15, 3) and is_polygonal(15, 6) are true (15 is triangular and hexagonal)."
+keywords    = ["is figurate number", "polygonal number test", "check polygon number"]
+example     = "is_polygonal(15, 3)"
+result      = "true"
+see_also    = ["polygonal_number", "is_triangular"]
+
+[[fn]]
+name        = "is_triangular"
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(x: int) -> bool"
+cpp         = "scrub::math::is_triangular"
+header      = "math/numtheory.hpp"
+summary     = "True if x is a triangular number."
+description = "x is triangular exactly when 8x + 1 is a perfect square."
+keywords    = ["triangle number test", "is triangular", "triangular number check", "8x+1 square"]
+example     = "is_triangular(28)"
+result      = "true"
+see_also    = ["triangular", "is_polygonal"]
+
+[[fn]]
+name        = "is_pentagonal"
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(x: int) -> bool"
+cpp         = "scrub::math::is_pentagonal"
+header      = "math/numtheory.hpp"
+summary     = "True if x is a (positive-index) pentagonal number."
+description = "x is pentagonal when (1 + sqrt(24x + 1)) / 6 is a whole number."
+keywords    = ["pentagonal number test", "is pentagonal", "pentagon number test", "figurate number test"]
+example     = "is_pentagonal(22)"
+result      = "true"
+see_also    = ["pentagonal", "is_polygonal"]
+
+[[fn]]
+name        = "is_hexagonal"
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(x: int) -> bool"
+cpp         = "scrub::math::is_hexagonal"
+header      = "math/numtheory.hpp"
+summary     = "True if x is a hexagonal number."
+description = "Hexagonal numbers are the odd-indexed triangular numbers."
+keywords    = ["hexagonal number test", "is hexagonal", "hex number test", "figurate number test"]
+example     = "is_hexagonal(28)"
+result      = "true"
+see_also    = ["hexagonal", "is_triangular"]
+
+[[fn]]
+name        = "is_pronic"
+category    = "numbertheory/figurate"
+kind        = "pure"
+sig         = "(x: int) -> bool"
+cpp         = "scrub::math::is_pronic"
+header      = "math/numtheory.hpp"
+summary     = "True if x = n(n+1) for some n >= 0."
+description = "0, 2, 6, 12, 20, 30, ... Equivalent to 4x + 1 being a perfect square."
+keywords    = ["pronic test", "oblong number test", "is oblong"]
+example     = "is_pronic(30)"
+result      = "true"
+see_also    = ["pronic"]
+
+[[fn]]
+name        = "continued_fraction"
+category    = "numbertheory/approximation"
+kind        = "series"
+sig         = "(x: float, terms: int = 10) -> ints"
+cpp         = "scrub::math::continued_fraction"
+header      = "math/numtheory.hpp"
+summary     = "Continued fraction expansion [a0; a1, a2, ...] of x."
+description = "continued_fraction(3.14159265358979, 5) is [3, 7, 15, 1, 292]. Stops early for rationals. Terms are limited by double precision (about 15 terms for irrational x)."
+keywords    = ["continued fraction", "cf expansion", "convergents", "simple continued fraction", "partial quotients"]
+example     = "continued_fraction(3.141592653589793, 5)"
+result      = "[3, 7, 15, 1, 292]"
+see_also    = ["rational_approx"]
+
+[[fn]]
+name        = "rational_approx"
+category    = "numbertheory/approximation"
+kind        = "pure"
+sig         = "(x: float, max_den: int) -> (num: int, den: int)"
+cpp         = "scrub::math::rational_approx"
+header      = "math/numtheory.hpp"
+summary     = "Best fraction p/q for x with q at most max_den."
+description = "Closest fraction to x whose denominator is at most max_den: (22, 7) for pi with max_den 10 and (355, 113) with 1000. Found through continued-fraction convergents and semiconvergents; accurate for max_den up to about 1e7."
+keywords    = ["best rational approximation", "fraction from decimal", "limit denominator", "decimal to fraction", "convert to fraction"]
+example     = "rational_approx(3.141592653589793, 10)"
+result      = "(22, 7)"
+see_also    = ["continued_fraction"]

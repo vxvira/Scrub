@@ -1,0 +1,473 @@
+# Generated catalog for indicators_trend (trend and directional indicators). See docs/CATALOG.md.
+
+[[fn]]
+name = "plus_di"
+aliases = ["di_plus"]
+category = "trend/directional"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::PlusDi"
+header = "math/indicators_trend.hpp"
+summary = "Plus directional indicator +DI: smoothed upward movement over smoothed true range (0 to 100)."
+formula = "+\\mathrm{DI}_t = 100\\,\\frac{\\overline{+DM}_t}{\\overline{TR}_t}"
+description = "100 * smoothed(+DM) / smoothed(TR) with Wilder's directional movement (+DM = high - previous high when that is the larger and positive move, else 0). Wilder smoothing with TA-Lib seeding: the first n - 1 directional movements and true ranges are summed, smoothing starts on row n. A zero true range or a zero DI sum gives 0 (TA-Lib). First valid row is n. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["plus di", "+di", "positive directional indicator", "upward movement", "directional movement index"]
+example_text = """
+over nq
+  p = plus_di(high, low, close, 14)
+  when p > 25
+    say "{idx}: +DI {p}"
+  end
+end
+"""
+see_also = ["minus_di", "adx", "dmi"]
+
+[[fn]]
+name = "minus_di"
+aliases = ["di_minus"]
+category = "trend/directional"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::MinusDi"
+header = "math/indicators_trend.hpp"
+summary = "Minus directional indicator -DI: smoothed downward movement over smoothed true range (0 to 100)."
+description = "100 * smoothed(-DM) / smoothed(TR) with Wilder's directional movement (-DM = previous low - low when that is the larger and positive move, else 0). Wilder smoothing with TA-Lib seeding: the first n - 1 directional movements and true ranges are summed, smoothing starts on row n. A zero true range or a zero DI sum gives 0 (TA-Lib). First valid row is n. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["minus di", "-di", "negative directional indicator", "downward movement", "directional movement index"]
+example_text = """
+over nq
+  m = minus_di(high, low, close, 14)
+  when m > 25
+    say "{idx}: -DI {m}"
+  end
+end
+"""
+see_also = ["plus_di", "adx", "dmi"]
+
+[[fn]]
+name = "dx"
+category = "trend/directional"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::Dx"
+header = "math/indicators_trend.hpp"
+summary = "Directional movement index DX: 100 |+DI - -DI| / (+DI + -DI)."
+formula = "\\mathrm{DX}_t = 100\\,\\frac{|{+DI}_t - {-DI}_t|}{{+DI}_t + {-DI}_t}"
+description = "The unsmoothed trend-strength reading that ADX averages. Wilder smoothing with TA-Lib seeding: the first n - 1 directional movements and true ranges are summed, smoothing starts on row n. A zero true range or a zero DI sum gives 0 (TA-Lib). First valid row is n. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["dx", "directional movement index", "trend strength raw", "di spread"]
+example_text = """
+over nq
+  d = dx(high, low, close, 14)
+  when d > 40
+    say "{idx}: strong directional move, DX {d}"
+  end
+end
+"""
+see_also = ["adx", "plus_di", "minus_di"]
+
+[[fn]]
+name = "adx"
+category = "trend/directional"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::Adx"
+header = "math/indicators_trend.hpp"
+summary = "Average directional index: Wilder-smoothed DX, trend strength 0 to 100."
+description = "ADX = Wilder average of DX: the first value (row 2n - 1) is the mean of the first n DX values, afterwards ADX = (ADX_prev (n - 1) + DX) / n. Above about 25 the market is trending; the direction comes from +DI versus -DI. Wilder smoothing with TA-Lib seeding: the first n - 1 directional movements and true ranges are summed, smoothing starts on row n. A zero true range or a zero DI sum gives 0 (TA-Lib). First valid row is 2n - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["average directional index", "adx", "trend strength", "wilder adx", "trending or ranging"]
+example_text = """
+over nq
+  a = adx(high, low, close, 14)
+  when a crosses above 25
+    say "{idx}: trend strength building, ADX {a}"
+  end
+end
+"""
+see_also = ["adxr", "dx", "plus_di", "minus_di", "dmi", "choppiness_index"]
+
+[[fn]]
+name = "adxr"
+category = "trend/directional"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::Adxr"
+header = "math/indicators_trend.hpp"
+summary = "ADX rating: average of ADX and the ADX from n - 1 rows earlier."
+description = "(ADX_t + ADX_{t-(n-1)}) / 2 (TA-Lib ADXR), a smoother trend-strength reading. First valid row is 3n - 2. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["adx rating", "adxr", "smoothed adx", "trend strength rating"]
+example_text = """
+over nq
+  a = adxr(high, low, close, 14)
+  when idx mod 75 == 0
+    say "{idx}: ADXR {a}"
+  end
+end
+"""
+see_also = ["adx", "dx"]
+
+[[fn]]
+name = "dmi"
+category = "trend/directional"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> (plus_di: float, minus_di: float, adx: float)"
+cpp = "scrub::math::Dmi"
+header = "math/indicators_trend.hpp"
+summary = "Directional movement system in one call: (+DI, -DI, ADX)."
+description = "Returns (plus_di, minus_di, adx) with the Wilder/TA-Lib conventions of the single-output functions; computing them together shares the smoothing state. +DI and -DI are first valid at row n, ADX at row 2n - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["dmi", "directional movement", "adx di lines", "plus minus di adx"]
+example_text = """
+over nq
+  p, m, a = dmi(high, low, close, 14)
+  when p crosses above m and a > 20
+    say "{idx}: +DI crossed above -DI with ADX {a}"
+  end
+end
+"""
+see_also = ["adx", "plus_di", "minus_di"]
+
+[[fn]]
+name = "supertrend"
+category = "trend/overlay"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 10, mult: float = 3.0) -> (line: float, direction: float)"
+cpp = "scrub::math::Supertrend"
+header = "math/indicators_trend.hpp"
+summary = "Supertrend line and direction (+1 up, -1 down) from ATR bands."
+description = "TradingView formulation: bands = (H + L) / 2 +/- mult * Wilder ATR(n); the final bands only tighten while the close stays on their side, and the trend flips when the close crosses the active band. Returns (line, direction): direction +1 means uptrend (line is the lower band), -1 downtrend (line is the upper band). The first valid row (row n) starts in a downtrend. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["supertrend", "atr trailing stop", "trend following line", "trend direction", "atr bands"]
+example_text = """
+over nq
+  line, dir = supertrend(high, low, close, 10, 3.0)
+  when dir crosses above 0
+    say "{idx}: supertrend flipped up, line {line}"
+  end
+end
+"""
+see_also = ["supertrend_line", "supertrend_direction", "chandelier_exit", "parabolic_sar", "atr"]
+
+[[fn]]
+name = "supertrend_line"
+category = "trend/overlay"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 10, mult: float = 3.0) -> float"
+cpp = "scrub::math::SupertrendLine"
+header = "math/indicators_trend.hpp"
+summary = "Supertrend line only (the active ATR band)."
+description = "First output of supertrend. First valid row is n. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["supertrend line", "atr trailing stop line", "supertrend value"]
+example_text = """
+over nq
+  s = supertrend_line(high, low, close, 10, 3.0)
+  when close < s
+    say "{idx}: close below the supertrend line {s}"
+  end
+end
+"""
+see_also = ["supertrend", "supertrend_direction"]
+
+[[fn]]
+name = "supertrend_direction"
+category = "trend/overlay"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 10, mult: float = 3.0) -> float"
+cpp = "scrub::math::SupertrendDirection"
+header = "math/indicators_trend.hpp"
+summary = "Supertrend direction: +1 uptrend, -1 downtrend."
+description = "Second output of supertrend. First valid row is n. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["supertrend direction", "supertrend trend flag", "trend sign"]
+example_text = """
+over nq
+  d = supertrend_direction(high, low, close, 10, 3.0)
+  when d crosses below 0
+    say "{idx}: supertrend turned down"
+  end
+end
+"""
+see_also = ["supertrend", "supertrend_line"]
+
+[[fn]]
+name = "parabolic_sar"
+aliases = ["psar", "sar"]
+category = "trend/overlay"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, step: float = 0.02, max_step: float = 0.2) -> float"
+cpp = "scrub::math::ParabolicSar"
+header = "math/indicators_trend.hpp"
+summary = "Wilder's parabolic stop-and-reverse (SAR) trailing stop."
+description = "Wilder's SAR following the TA-Lib algorithm: the acceleration factor starts at `step`, grows by `step` on every new extreme and is capped at `max_step`; the stop never moves into the last two bars' range and flips to the opposite side when price touches it. The initial direction comes from the first bar's minus DM. The value is the stop in force on that bar; below price in an uptrend, above it in a downtrend. First valid row is 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["parabolic sar", "sar", "stop and reverse", "wilder stop", "trailing stop", "acceleration factor"]
+example_text = """
+over nq
+  sar = parabolic_sar(high, low, 0.02, 0.2)
+  when close crosses above sar
+    say "{idx}: SAR flipped below price at {sar}"
+  end
+end
+"""
+see_also = ["supertrend", "chandelier_exit", "atr"]
+
+[[fn]]
+name = "ichimoku"
+aliases = ["ichimoku_cloud"]
+category = "trend/overlay"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, tenkan: int = 9, kijun: int = 26, senkou_b: int = 52, displacement: int = 26) -> (tenkan: float, kijun: float, span_a: float, span_b: float)"
+cpp = "scrub::math::Ichimoku"
+header = "math/indicators_trend.hpp"
+summary = "Ichimoku lines (tenkan, kijun, senkou span A and B) as drawn at the current row."
+description = "tenkan = (highest high + lowest low) / 2 over `tenkan` rows, kijun likewise over `kijun` rows, span_a = (tenkan + kijun) / 2 and span_b = midpoint over `senkou_b` rows, both spans taken from `displacement` rows ago so they line up with the cloud drawn at the current row. The chikou span (close shifted back) needs future rows and is omitted. First valid rows: tenkan - 1, kijun - 1, span_a max(tenkan, kijun) - 1 + displacement, span_b senkou_b - 1 + displacement. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["ichimoku", "ichimoku kinko hyo", "cloud", "tenkan kijun", "senkou span", "japanese trend system"]
+example_text = """
+over nq
+  tenkan, kijun, span_a, span_b = ichimoku(high, low, 9, 26, 52, 26)
+  when tenkan crosses above kijun
+    say "{idx}: tenkan crossed above kijun"
+  end
+end
+"""
+see_also = ["ichimoku_tenkan", "ichimoku_kijun", "ichimoku_span_a", "ichimoku_span_b", "donchian"]
+
+[[fn]]
+name = "ichimoku_tenkan"
+category = "trend/overlay"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, tenkan: int = 9, kijun: int = 26, senkou_b: int = 52, displacement: int = 26) -> float"
+cpp = "scrub::math::IchimokuTenkan"
+header = "math/indicators_trend.hpp"
+summary = "Ichimoku conversion line (tenkan-sen): midpoint of the tenkan-row range."
+description = "Single-output form of ichimoku (same parameters). The spans are taken from `displacement` rows ago; the chikou span is not available because it needs future rows. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["tenkan sen", "conversion line", "ichimoku fast line", "ichimoku"]
+example_text = """
+over nq
+  v = ichimoku_tenkan(high, low, 9, 26, 52, 26)
+  when idx mod 75 == 0
+    say "{idx}: ichimoku_tenkan {v}"
+  end
+end
+"""
+see_also = ["ichimoku", "ichimoku_kijun", "ichimoku_span_a"]
+
+[[fn]]
+name = "ichimoku_kijun"
+category = "trend/overlay"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, tenkan: int = 9, kijun: int = 26, senkou_b: int = 52, displacement: int = 26) -> float"
+cpp = "scrub::math::IchimokuKijun"
+header = "math/indicators_trend.hpp"
+summary = "Ichimoku base line (kijun-sen): midpoint of the kijun-row range."
+description = "Single-output form of ichimoku (same parameters). The spans are taken from `displacement` rows ago; the chikou span is not available because it needs future rows. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["kijun sen", "base line", "ichimoku slow line", "ichimoku"]
+example_text = """
+over nq
+  v = ichimoku_kijun(high, low, 9, 26, 52, 26)
+  when idx mod 75 == 0
+    say "{idx}: ichimoku_kijun {v}"
+  end
+end
+"""
+see_also = ["ichimoku", "ichimoku_tenkan", "ichimoku_span_a"]
+
+[[fn]]
+name = "ichimoku_span_a"
+category = "trend/overlay"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, tenkan: int = 9, kijun: int = 26, senkou_b: int = 52, displacement: int = 26) -> float"
+cpp = "scrub::math::IchimokuSpanA"
+header = "math/indicators_trend.hpp"
+summary = "Ichimoku leading span A: (tenkan + kijun) / 2 shifted forward by displacement."
+description = "Single-output form of ichimoku (same parameters). The spans are taken from `displacement` rows ago; the chikou span is not available because it needs future rows. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["senkou span a", "leading span a", "cloud edge a", "ichimoku"]
+example_text = """
+over nq
+  v = ichimoku_span_a(high, low, 9, 26, 52, 26)
+  when idx mod 75 == 0
+    say "{idx}: ichimoku_span_a {v}"
+  end
+end
+"""
+see_also = ["ichimoku", "ichimoku_tenkan", "ichimoku_kijun"]
+
+[[fn]]
+name = "ichimoku_span_b"
+category = "trend/overlay"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, tenkan: int = 9, kijun: int = 26, senkou_b: int = 52, displacement: int = 26) -> float"
+cpp = "scrub::math::IchimokuSpanB"
+header = "math/indicators_trend.hpp"
+summary = "Ichimoku leading span B: midpoint of the senkou_b-row range, shifted by displacement."
+description = "Single-output form of ichimoku (same parameters). The spans are taken from `displacement` rows ago; the chikou span is not available because it needs future rows. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["senkou span b", "leading span b", "cloud edge b", "ichimoku"]
+example_text = """
+over nq
+  v = ichimoku_span_b(high, low, 9, 26, 52, 26)
+  when idx mod 75 == 0
+    say "{idx}: ichimoku_span_b {v}"
+  end
+end
+"""
+see_also = ["ichimoku", "ichimoku_tenkan", "ichimoku_kijun"]
+
+[[fn]]
+name = "linreg_angle"
+category = "trend/regression"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 14) -> float"
+cpp = "scrub::math::LinregAngle"
+header = "math/indicators_trend.hpp"
+summary = "Angle in degrees of the n-row least-squares regression line: atan(slope)."
+description = "atan(slope) * 180 / pi of the least-squares line fitted to the last n values (x against 0..n-1), in degrees, so the unit depends on the price scale; a slope of 1 is 45 degrees. The slope itself is available as linreg_slope. Needs n >= 2. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["linear regression angle", "regression slope angle", "trend angle", "linreg angle", "slope in degrees"]
+example_text = """
+over nq
+  a = linreg_angle(close, 14)
+  when a crosses above 0
+    say "{idx}: regression slope turned up"
+  end
+end
+"""
+see_also = ["linreg_slope", "linreg_channel"]
+
+[[fn]]
+name = "linreg_channel"
+category = "trend/regression"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 20, k: float = 2.0) -> (upper: float, middle: float, lower: float)"
+cpp = "scrub::math::LinregChannel"
+header = "math/indicators_trend.hpp"
+summary = "Linear regression channel: fitted value +/- k residual standard deviations."
+description = "Returns (upper, middle, lower): the least-squares line over the last n rows evaluated at the current row, +/- k times the population standard deviation (ddof = 0) of the residuals. Needs n >= 2. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["regression channel", "linear regression bands", "standard error channel", "trend channel", "linreg bands"]
+example_text = """
+over nq
+  upper, middle, lower = linreg_channel(close, 20, 2.0)
+  when close crosses above upper
+    say "{idx}: close above the regression channel"
+  end
+end
+"""
+see_also = ["linreg", "linreg_angle", "bollinger"]
+
+[[fn]]
+name = "efficiency_ratio"
+aliases = ["er"]
+category = "trend/trend_strength"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 10) -> float"
+cpp = "scrub::math::EfficiencyRatio"
+header = "math/indicators_trend.hpp"
+summary = "Kaufman efficiency ratio: net change over n rows / sum of absolute changes (0 to 1)."
+description = "|x_t - x_{t-n}| / sum |x_i - x_{i-1}| over the last n rows: 1 for a straight line, near 0 for pure noise. NaN for a flat window. First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["efficiency ratio", "kaufman efficiency", "er", "noise ratio", "trend efficiency", "fractal efficiency"]
+example_text = """
+over nq
+  er = efficiency_ratio(close, 10)
+  when er > 0.6
+    say "{idx}: efficient trend, ER {er}"
+  end
+end
+"""
+see_also = ["kama", "vhf", "choppiness_index"]
+
+[[fn]]
+name = "vhf"
+category = "trend/trend_strength"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 28) -> float"
+cpp = "scrub::math::Vhf"
+header = "math/indicators_trend.hpp"
+summary = "Vertical horizontal filter: (highest - lowest) / sum of absolute changes over n rows."
+description = "Adam White's VHF: net range of the last n rows over the total path length; high values mean trending, low values mean a trading range. NaN for a flat window. First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["vertical horizontal filter", "vhf", "trending versus ranging", "range or trend filter"]
+example_text = """
+over nq
+  v = vhf(close, 28)
+  when v > 0.4
+    say "{idx}: trending, VHF {v}"
+  end
+end
+"""
+see_also = ["efficiency_ratio", "choppiness_index", "adx"]
+
+[[fn]]
+name = "chandelier_exit"
+category = "trend/overlay"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 22, mult: float = 3.0) -> (long_exit: float, short_exit: float)"
+cpp = "scrub::math::ChandelierExit"
+header = "math/indicators_trend.hpp"
+summary = "Chandelier exit: highest high - mult * ATR and lowest low + mult * ATR."
+description = "Returns (long_exit, short_exit) = (highest high(n) - mult * ATR(n), lowest low(n) + mult * ATR(n)) with Wilder ATR: trailing stops that hang from the extreme like a chandelier. First valid row is n. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["chandelier exit", "atr trailing stop", "volatility stop", "lebeau stop"]
+example_text = """
+over nq
+  long_exit, short_exit = chandelier_exit(high, low, close, 22, 3.0)
+  when close crosses below long_exit
+    say "{idx}: long stop hit at {long_exit}"
+  end
+end
+"""
+see_also = ["supertrend", "parabolic_sar", "atr"]
+
+[[fn]]
+name = "swing_high"
+aliases = ["pivot_high", "fractal_high"]
+category = "trend/structure"
+kind = "stream"
+inputs = 1
+sig = "(high: float, left: int = 2, right: int = 2) -> float"
+cpp = "scrub::math::SwingHigh"
+header = "math/indicators_trend.hpp"
+summary = "Confirmed swing high: the high `right` rows ago if above its left rows and not below its right rows."
+description = "The high of the row `right` rows back is a swing high when it is strictly above the `left` rows before it and at least as high as the `right` rows after it; that price is reported on the row where the pattern is confirmed (right rows late, so it never repaints) and every other row is NaN. Use it for support/resistance and market-structure code. First possible row is left + right. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["swing high", "pivot high", "fractal high", "local maximum", "market structure", "resistance point"]
+example_text = """
+over nq
+  s = swing_high(high, 2, 2)
+  when s > 0
+    say "{idx}: confirmed swing high at {s}"
+  end
+end
+"""
+see_also = ["swing_low", "donchian"]
+
+[[fn]]
+name = "swing_low"
+aliases = ["pivot_low", "fractal_low"]
+category = "trend/structure"
+kind = "stream"
+inputs = 1
+sig = "(low: float, left: int = 2, right: int = 2) -> float"
+cpp = "scrub::math::SwingLow"
+header = "math/indicators_trend.hpp"
+summary = "Confirmed swing low: the low `right` rows ago if below its left rows and not above its right rows."
+description = "Mirror image of swing_high: strictly below the `left` rows before and at most the `right` rows after; reported `right` rows late, NaN on every other row. First possible row is left + right. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["swing low", "pivot low", "fractal low", "local minimum", "market structure", "support point"]
+example_text = """
+over nq
+  s = swing_low(low, 2, 2)
+  when s > 0
+    say "{idx}: confirmed swing low at {s}"
+  end
+end
+"""
+see_also = ["swing_high", "donchian"]
+

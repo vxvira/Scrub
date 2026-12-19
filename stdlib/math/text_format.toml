@@ -1,0 +1,391 @@
+# Numbers and text: strict and tolerant parsing, number extraction, fixed/grouped/percent/money/compact formatting, ordinals and English number words. Locale independent: '.' is the decimal point. See docs/CATALOG.md.
+
+[[fn]]
+name        = "to_number"
+aliases     = ["text_to_number"]
+category    = "text/parse"
+kind        = "pure"
+sig         = "(s: text) -> float"
+cpp         = "scrub::math::to_number"
+header      = "math/text_format.hpp"
+summary     = "Parse a text as a decimal number; NaN if it is not exactly a number."
+description = "Strict: optional sign, digits, optional decimal part and exponent (3.5e2), also inf and nan; surrounding whitespace is allowed. Currency signs, thousands separators and units make it NaN; use parse_number to accept those."
+keywords    = ["text to number", "string to float", "convert text to number", "parse float", "atof"]
+example     = "to_number(\"  3.5e2 \")"
+result      = "350"
+see_also    = ["to_number_or", "parse_number", "is_numeric", "to_int"]
+
+[[fn]]
+name        = "to_number_or"
+category    = "text/parse"
+kind        = "pure"
+sig         = "(s: text, fallback: float) -> float"
+cpp         = "scrub::math::to_number_or"
+header      = "math/text_format.hpp"
+summary     = "Parse a text as a number, returning fallback if it is not one."
+description = "Same strict rules as to_number; avoids NaN in later calculations."
+keywords    = ["number with default", "safe text to number", "parse or default", "convert with fallback"]
+example     = "to_number_or(\"n/a\", -1)"
+result      = "-1"
+see_also    = ["to_number", "to_int_or"]
+
+[[fn]]
+name        = "to_int"
+aliases     = ["text_to_int"]
+category    = "text/parse"
+kind        = "pure"
+sig         = "(s: text) -> int"
+cpp         = "scrub::math::to_int"
+header      = "math/text_format.hpp"
+summary     = "Parse a text as a whole number; the smallest 64-bit integer (-9223372036854775808) if invalid."
+description = "Strict: optional sign and digits only, whitespace around is allowed. A decimal point, exponent or overflow is invalid. Use to_int_or for a fallback value."
+keywords    = ["text to integer", "string to int", "parse integer", "atoi", "convert text to whole number"]
+example     = "to_int(\" 42 \")"
+result      = "42"
+see_also    = ["to_int_or", "to_number", "is_integer_text"]
+
+[[fn]]
+name        = "to_int_or"
+category    = "text/parse"
+kind        = "pure"
+sig         = "(s: text, fallback: int) -> int"
+cpp         = "scrub::math::to_int_or"
+header      = "math/text_format.hpp"
+summary     = "Parse a text as a whole number, returning fallback if it is not one."
+description = "Same strict rules as to_int."
+keywords    = ["integer with default", "safe text to int", "parse int or default"]
+example     = "to_int_or(\"4.5\", 0)"
+result      = "0"
+see_also    = ["to_int", "to_number_or"]
+
+[[fn]]
+name        = "is_numeric"
+category    = "text/parse"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_numeric"
+header      = "math/text_format.hpp"
+summary     = "True if the text is a finite decimal number (to_number would succeed and not give nan or inf)."
+description = "Whitespace around the number is allowed. Use it to validate input before converting."
+keywords    = ["is a number", "numeric check", "valid number text", "isnumeric", "can convert to number"]
+example     = "is_numeric(\"1e3\")"
+result      = "true"
+see_also    = ["is_integer_text", "to_number", "is_digit"]
+
+[[fn]]
+name        = "is_integer_text"
+category    = "text/parse"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_integer_text"
+header      = "math/text_format.hpp"
+summary     = "True if the text is a whole number (optional sign and digits) that fits in 64 bits."
+description = "A decimal point or exponent makes it false."
+keywords    = ["is an integer", "integer check", "whole number text", "valid int"]
+example     = "is_integer_text(\"-123\")"
+result      = "true"
+see_also    = ["is_numeric", "to_int"]
+
+[[fn]]
+name        = "parse_number"
+category    = "text/parse"
+kind        = "pure"
+sig         = "(s: text) -> float"
+cpp         = "scrub::math::parse_number"
+header      = "math/text_format.hpp"
+summary     = "Tolerant number parser for currency signs, separators, percent signs and (1,234) negatives."
+description = "Accepts $ \u20ac \u00a3 \u00a5 \u20b9 symbols, comma/space/underscore/apostrophe grouping (groups of three), a percent sign (divides by 100), accounting negatives like (1,234) and a trailing minus. NaN if the text is not a recognizable number. Use parse_number_eu for 1.234,56."
+keywords    = ["parse currency", "clean number text", "money to number", "parse percentage", "dirty number", "remove thousands separators"]
+example     = "parse_number(\"$1,234.50\")"
+result      = "1234.5"
+see_also    = ["to_number", "parse_number_eu", "parse_short_number", "extract_number"]
+
+[[fn]]
+name        = "parse_number_eu"
+category    = "text/parse"
+kind        = "pure"
+sig         = "(s: text) -> float"
+cpp         = "scrub::math::parse_number_eu"
+header      = "math/text_format.hpp"
+summary     = "Like parse_number but European style: '.' groups thousands and ',' is the decimal point."
+description = "Reads 1.234,56 as 1234.56. NaN if the text is not a recognizable number."
+keywords    = ["european number format", "comma decimal", "parse german number", "decimal comma", "eu locale number"]
+example     = "parse_number_eu(\"1.234,50\")"
+result      = "1234.5"
+see_also    = ["parse_number", "to_number"]
+
+[[fn]]
+name        = "parse_short_number"
+category    = "text/parse"
+kind        = "pure"
+sig         = "(s: text) -> float"
+cpp         = "scrub::math::parse_short_number"
+header      = "math/text_format.hpp"
+summary     = "Parse numbers with a K, M, B or T suffix: 2.5M is 2500000."
+description = "K = thousand, M = million, B = billion, T = trillion (case-insensitive); the rest follows parse_number. NaN if invalid."
+keywords    = ["parse 10k", "short scale number", "million suffix", "abbreviated number to number", "1.5M to number"]
+example     = "parse_short_number(\"2.5M\")"
+result      = "2500000"
+see_also    = ["format_compact", "parse_number"]
+
+[[fn]]
+name        = "to_numbers"
+category    = "text/parse"
+kind        = "series"
+sig         = "(xs: texts) -> series"
+cpp         = "scrub::math::to_numbers"
+header      = "math/text_format.hpp"
+summary     = "Convert every text of a list to a number with to_number (NaN for invalid ones)."
+description = "The list version of to_number; strict parsing."
+keywords    = ["list of texts to numbers", "convert strings to floats", "map to number", "parse column of text"]
+example     = "to_numbers([\"1\", \"2.5\", \"x\"])"
+result      = "[1, 2.5, nan]"
+see_also    = ["to_number", "parse_numbers"]
+
+[[fn]]
+name        = "parse_numbers"
+category    = "text/parse"
+kind        = "series"
+sig         = "(xs: texts) -> series"
+cpp         = "scrub::math::parse_numbers"
+header      = "math/text_format.hpp"
+summary     = "Convert every text of a list to a number with the tolerant parse_number."
+description = "Currency signs, thousands separators and percent signs are accepted; invalid entries become NaN."
+keywords    = ["clean list of numbers", "parse messy numbers", "map parse number", "currency column to numbers"]
+example     = "parse_numbers([\"$1,000\", \"5%\", \"bad\"])"
+result      = "[1000, 0.05, nan]"
+see_also    = ["parse_number", "to_numbers"]
+
+[[fn]]
+name        = "extract_number"
+category    = "text/parse"
+kind        = "pure"
+sig         = "(s: text) -> float"
+cpp         = "scrub::math::extract_number"
+header      = "math/text_format.hpp"
+summary     = "The first number found inside a text (NaN if there is none)."
+description = "Finds numbers such as 12, -3.5, 1,234.5 and 2e5 inside surrounding words. A minus sign directly after a letter or digit is treated as a hyphen, not a sign."
+keywords    = ["find number in text", "pull number from string", "first number in sentence", "extract numeric value"]
+example     = "extract_number(\"Total: $1,234.50 due\")"
+result      = "1234.5"
+see_also    = ["extract_all_numbers", "parse_number", "only_digits"]
+
+[[fn]]
+name        = "extract_all_numbers"
+category    = "text/parse"
+kind        = "series"
+sig         = "(s: text) -> series"
+cpp         = "scrub::math::extract_all_numbers"
+header      = "math/text_format.hpp"
+summary     = "Every number found inside a text, in order."
+description = "Uses the same rules as extract_number. An empty list if there are no numbers."
+keywords    = ["find all numbers in text", "numbers from string", "all numeric values", "scan numbers"]
+example     = "extract_all_numbers(\"3 apples and 4.5 pears, -2 left\")"
+result      = "[3, 4.5, -2]"
+see_also    = ["extract_number", "regex_find_all"]
+
+[[fn]]
+name        = "to_text"
+aliases     = ["number_to_text"]
+category    = "text/format"
+kind        = "pure"
+sig         = "(x: float, decimals: int = -1) -> text"
+cpp         = "scrub::math::to_text"
+header      = "math/text_format.hpp"
+summary     = "Convert a number to text: shortest exact form, or a fixed number of decimals."
+description = "With the default decimals = -1 the shortest text that reads back as the same number is produced (0.1 gives 0.1). With decimals 0 to 30 the number is rounded to that many places. nan, inf and -inf print as such."
+keywords    = ["number to text", "float to string", "format decimals", "round to text", "str of number"]
+example     = "to_text(3.14159, 2)"
+result      = "3.14"
+see_also    = ["int_to_text", "format_number", "to_number"]
+
+[[fn]]
+name        = "int_to_text"
+category    = "text/format"
+kind        = "pure"
+sig         = "(n: int) -> text"
+cpp         = "scrub::math::int_to_text"
+header      = "math/text_format.hpp"
+summary     = "Convert a whole number to text."
+description = "No grouping or padding; see format_number and zfill for those."
+keywords    = ["integer to string", "int to text", "whole number to string"]
+example     = "int_to_text(42)"
+result      = "42"
+see_also    = ["to_text", "zfill"]
+
+[[fn]]
+name        = "format_number"
+aliases     = ["group_digits"]
+category    = "text/format"
+kind        = "pure"
+sig         = "(x: float, decimals: int = 2) -> text"
+cpp         = "scrub::math::format_number"
+header      = "math/text_format.hpp"
+summary     = "Format a number with thousands separators and a fixed number of decimals."
+description = "Uses ',' between thousands and '.' as decimal point; decimals 0 to 30. For other separators use format_number_sep."
+keywords    = ["thousands separator", "format with commas", "pretty print number", "group digits", "number with commas"]
+example     = "format_number(1234567.891, 2)"
+result      = "1,234,567.89"
+see_also    = ["format_number_sep", "format_money", "to_text"]
+
+[[fn]]
+name        = "format_number_sep"
+category    = "text/format"
+kind        = "pure"
+sig         = "(x: float, decimals: int, thousands: text, point: text) -> text"
+cpp         = "scrub::math::format_number_sep"
+header      = "math/text_format.hpp"
+summary     = "Format a number with your own thousands separator and decimal point."
+description = "For example a dot for thousands and a comma for the decimal point gives the German style 1.234.567,89."
+keywords    = ["custom number separators", "european number formatting", "locale number format", "space as thousands separator"]
+example     = "format_number_sep(1234567.891, 2, \".\", \",\")"
+result      = "1.234.567,89"
+see_also    = ["format_number", "parse_number_eu"]
+
+[[fn]]
+name        = "format_percent"
+aliases     = ["percent_text"]
+category    = "text/format"
+kind        = "pure"
+sig         = "(x: float, decimals: int = 1) -> text"
+cpp         = "scrub::math::format_percent"
+header      = "math/text_format.hpp"
+summary     = "Format a fraction as a percentage: 0.1234 becomes 12.3%."
+description = "Multiplies by 100, rounds to the given decimals and appends %. nan and inf print without the sign."
+keywords    = ["percent text", "fraction to percent", "format as percentage", "show percent"]
+example     = "format_percent(0.1234, 1)"
+result      = "12.3%"
+see_also    = ["format_number", "parse_number"]
+
+[[fn]]
+name        = "format_money"
+aliases     = ["format_currency"]
+category    = "text/format"
+kind        = "pure"
+sig         = "(x: float, decimals: int = 2, symbol: text = \"$\") -> text"
+cpp         = "scrub::math::format_money"
+header      = "math/text_format.hpp"
+summary     = "Format an amount with a currency symbol, thousands separators and decimals."
+description = "The symbol goes after the minus sign: -$1,234.50. Pass any symbol or code as the third argument."
+keywords    = ["currency format", "dollar amount", "format price", "money text", "format as currency"]
+example     = "format_money(-1234.5, 2, \"EUR \")"
+result      = "-EUR 1,234.50"
+see_also    = ["format_number", "parse_number"]
+
+[[fn]]
+name        = "format_scientific"
+aliases     = ["format_exponent"]
+category    = "text/format"
+kind        = "pure"
+sig         = "(x: float, decimals: int = 3) -> text"
+cpp         = "scrub::math::format_scientific"
+header      = "math/text_format.hpp"
+summary     = "Format a number in scientific notation with a clean exponent (1.235e4)."
+description = "The exponent has no plus sign and no leading zeros."
+keywords    = ["scientific notation", "exponent format", "engineering style text", "1e5 style"]
+example     = "format_scientific(12345.678, 3)"
+result      = "1.235e4"
+see_also    = ["to_text", "format_compact"]
+
+[[fn]]
+name        = "format_bytes"
+aliases     = ["human_bytes", "format_size"]
+category    = "text/format"
+kind        = "pure"
+sig         = "(n: float, decimals: int = 1) -> text"
+cpp         = "scrub::math::format_bytes"
+header      = "math/text_format.hpp"
+summary     = "Format a byte count with binary units: B, KiB, MiB, GiB, TiB, PiB, EiB."
+description = "Divides by 1024 until the value is below 1024. Plain bytes print without decimals."
+keywords    = ["human readable file size", "bytes to megabytes", "file size text", "memory size format", "kib mib gib"]
+example     = "format_bytes(123456789, 1)"
+result      = "117.7 MiB"
+see_also    = ["format_compact", "byte_length"]
+
+[[fn]]
+name        = "format_compact"
+aliases     = ["compact_number", "abbreviate_number"]
+category    = "text/format"
+kind        = "pure"
+sig         = "(x: float, decimals: int = 1) -> text"
+cpp         = "scrub::math::format_compact"
+header      = "math/text_format.hpp"
+summary     = "Abbreviate a number with K, M, B or T: 1234567 becomes 1.2M."
+description = "Trailing zeros after the decimal point are dropped (1.0K prints as 1K). Values from 1e15 up stay in T."
+keywords    = ["abbreviate number", "1.2k style", "short number format", "compact notation", "thousands millions billions"]
+example     = "format_compact(1234567, 1)"
+result      = "1.2M"
+see_also    = ["parse_short_number", "format_number"]
+
+[[fn]]
+name        = "ordinal_suffix"
+category    = "text/numerals"
+kind        = "pure"
+sig         = "(n: int) -> text"
+cpp         = "scrub::math::ordinal_suffix"
+header      = "math/text_format.hpp"
+summary     = "The English ordinal suffix for a whole number: st, nd, rd or th."
+description = "11, 12 and 13 take th (11th, 12th, 13th); the rule uses the absolute value."
+keywords    = ["st nd rd th", "ordinal ending", "number suffix", "1st 2nd 3rd"]
+example     = "ordinal_suffix(22)"
+result      = "nd"
+see_also    = ["ordinal", "ordinal_words"]
+
+[[fn]]
+name        = "ordinal"
+aliases     = ["ordinal_number"]
+category    = "text/numerals"
+kind        = "pure"
+sig         = "(n: int) -> text"
+cpp         = "scrub::math::ordinal"
+header      = "math/text_format.hpp"
+summary     = "A whole number with its English ordinal suffix: 1st, 2nd, 3rd, 4th."
+description = "Negative numbers keep their sign (-3 gives -3rd)."
+keywords    = ["1st 2nd 3rd", "ordinal number", "number to ordinal", "rank text", "ordinal suffix"]
+example     = "ordinal(22)"
+result      = "22nd"
+see_also    = ["ordinal_suffix", "ordinal_words", "number_to_words"]
+
+[[fn]]
+name        = "number_to_words"
+aliases     = ["spell_number", "number_in_words"]
+category    = "text/numerals"
+kind        = "pure"
+sig         = "(n: int) -> text"
+cpp         = "scrub::math::number_to_words"
+header      = "math/text_format.hpp"
+summary     = "Write a whole number in English words: 1234 becomes one thousand two hundred thirty-four."
+description = "Handles values up to the quintillions; negative numbers start with minus. Compound numbers between 21 and 99 use a hyphen."
+keywords    = ["number in words", "spell out number", "number to english", "write a cheque amount", "numbers to text words"]
+example     = "number_to_words(1234)"
+result      = "one thousand two hundred thirty-four"
+see_also    = ["words_to_number", "ordinal_words"]
+
+[[fn]]
+name        = "ordinal_words"
+category    = "text/numerals"
+kind        = "pure"
+sig         = "(n: int) -> text"
+cpp         = "scrub::math::ordinal_words"
+header      = "math/text_format.hpp"
+summary     = "Write a whole number as an ordinal in English words: 21 becomes twenty-first."
+description = "Only the last word changes (one, two, three become first, second, third; twelve becomes twelfth)."
+keywords    = ["spell ordinal", "first second third", "ordinal in words", "ordinal to english"]
+example     = "ordinal_words(21)"
+result      = "twenty-first"
+see_also    = ["number_to_words", "ordinal"]
+
+[[fn]]
+name        = "words_to_number"
+aliases     = ["parse_number_words"]
+category    = "text/numerals"
+kind        = "pure"
+sig         = "(s: text) -> float"
+cpp         = "scrub::math::words_to_number"
+header      = "math/text_format.hpp"
+summary     = "Read an English number written in words: two thousand and five is 2005."
+description = "Understands zero to nineteen, tens, hundred and the scales thousand to quintillion, minus or negative at the start, and ignores 'and', commas and hyphens. NaN if a word is not recognized."
+keywords    = ["words to number", "parse spelled number", "english number to digits", "text number to numeric", "spelled out to integer"]
+example     = "words_to_number(\"two thousand and five\")"
+result      = "2005"
+see_also    = ["number_to_words", "to_number"]

@@ -1,0 +1,560 @@
+# Bit-level integer catalog. Every int is viewed as its 64-bit two's complement pattern; invalid input gives int_invalid (the smallest 64-bit int). See docs/CATALOG.md.
+
+[[const]]
+name        = "int_invalid"
+category    = "constants/computing"
+type        = "int"
+value       = "-9223372036854775808"
+cpp         = "scrub::math::int_invalid"
+header      = "math/bits.hpp"
+summary     = "Marker (smallest 64-bit int) returned by integer functions for invalid input."
+keywords    = ["invalid integer", "error marker int", "int64 min", "overflow marker", "no valid result"]
+
+[[fn]]
+name        = "popcount"
+aliases     = ["bit_count", "count_ones", "hamming_weight"]
+category    = "bits/count"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::popcount"
+header      = "math/bits.hpp"
+summary     = "Number of 1 bits in the 64-bit pattern of x."
+description = "Negative numbers use two's complement, so popcount(-1) is 64."
+keywords    = ["count set bits", "hamming weight", "number of ones in binary", "bit count", "how many 1 bits"]
+example     = "popcount(255)"
+result      = "8"
+see_also    = ["parity", "hamming_distance", "clz"]
+
+[[fn]]
+name        = "parity"
+aliases     = ["bit_parity"]
+category    = "bits/count"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::parity"
+header      = "math/bits.hpp"
+summary     = "1 when x has an odd number of 1 bits, otherwise 0."
+description = "The XOR of all bits (popcount modulo 2); used for error detection."
+keywords    = ["parity bit", "odd or even number of ones", "xor of all bits", "bit parity check"]
+example     = "parity(7)"
+result      = "1"
+see_also    = ["popcount"]
+
+[[fn]]
+name        = "clz"
+aliases     = ["count_leading_zeros"]
+category    = "bits/count"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::clz"
+header      = "math/bits.hpp"
+summary     = "Number of leading zero bits (out of 64)."
+description = "clz(0) is 64 and clz of a negative number is 0."
+keywords    = ["count leading zeros", "leading zero count", "zeros before the first one bit", "lzcnt"]
+example     = "clz(1)"
+result      = "63"
+see_also    = ["ctz", "bit_length", "highest_bit_index"]
+
+[[fn]]
+name        = "ctz"
+aliases     = ["count_trailing_zeros"]
+category    = "bits/count"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::ctz"
+header      = "math/bits.hpp"
+summary     = "Number of trailing zero bits (out of 64)."
+description = "ctz(0) is 64. For a non-zero x, ctz(x) is the index of the lowest 1 bit, and 2 to the power ctz(x) is the largest power of two dividing x."
+keywords    = ["count trailing zeros", "trailing zero count", "tzcnt", "power of two dividing x", "index of lowest set bit"]
+example     = "ctz(48)"
+result      = "4"
+see_also    = ["clz", "lowest_bit_index", "lowest_set_bit"]
+
+[[fn]]
+name        = "leading_ones"
+category    = "bits/count"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::leading_ones"
+header      = "math/bits.hpp"
+summary     = "Number of leading 1 bits (out of 64)."
+description = "leading_ones(-1) is 64; positive numbers have none."
+keywords    = ["count leading ones", "leading one bits", "ones before the first zero", "clo"]
+example     = "leading_ones(-8)"
+result      = "61"
+see_also    = ["trailing_ones", "clz"]
+
+[[fn]]
+name        = "trailing_ones"
+category    = "bits/count"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::trailing_ones"
+header      = "math/bits.hpp"
+summary     = "Number of trailing 1 bits."
+description = "trailing_ones(7) is 3: the length of the run of ones at the bottom."
+keywords    = ["count trailing ones", "low order ones", "run of ones at the end", "cto"]
+example     = "trailing_ones(23)"
+result      = "3"
+see_also    = ["leading_ones", "ctz"]
+
+[[fn]]
+name        = "bit_length"
+category    = "bits/count"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::bit_length"
+header      = "math/bits.hpp"
+summary     = "Number of bits needed to write |x| in binary."
+formula     = "\\lfloor\\log_2|x|\\rfloor+1"
+description = "bit_length(0) is 0, bit_length(255) is 8, bit_length(256) is 9; the sign is ignored (as in Python int.bit_length)."
+keywords    = ["number of binary digits", "bits needed", "binary width", "size in bits", "floor log2 plus one"]
+example     = "bit_length(1000)"
+result      = "10"
+see_also    = ["highest_bit_index", "clz"]
+
+[[fn]]
+name        = "highest_bit_index"
+aliases     = ["msb_index"]
+category    = "bits/count"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::highest_bit_index"
+header      = "math/bits.hpp"
+summary     = "Index (0 = lowest) of the highest 1 bit, or -1 for 0."
+description = "Equals floor(log2(x)) for positive x; for negative x it is 63."
+keywords    = ["position of most significant bit", "msb index", "floor log2", "highest set bit position"]
+example     = "highest_bit_index(1000)"
+result      = "9"
+see_also    = ["lowest_bit_index", "highest_set_bit"]
+
+[[fn]]
+name        = "lowest_bit_index"
+aliases     = ["lsb_index"]
+category    = "bits/count"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::lowest_bit_index"
+header      = "math/bits.hpp"
+summary     = "Index (0 = lowest) of the lowest 1 bit, or -1 for 0."
+description = "Same as ctz for non-zero x."
+keywords    = ["position of least significant set bit", "lsb index", "find first set", "ffs"]
+example     = "lowest_bit_index(48)"
+result      = "4"
+see_also    = ["highest_bit_index", "ctz"]
+
+[[fn]]
+name        = "lowest_set_bit"
+aliases     = ["lsb"]
+category    = "bits/count"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::lowest_set_bit"
+header      = "math/bits.hpp"
+summary     = "Value of the lowest 1 bit: x & -x."
+formula     = "x\\,\\&\\,(-x)"
+description = "For example 12 (1100) gives 4. 0 gives 0. The step size of Fenwick trees."
+keywords    = ["isolate lowest set bit", "x and minus x", "least significant one bit value", "fenwick step", "blsi"]
+example     = "lowest_set_bit(12)"
+result      = "4"
+see_also    = ["highest_set_bit", "ctz"]
+
+[[fn]]
+name        = "highest_set_bit"
+aliases     = ["msb"]
+category    = "bits/count"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::highest_set_bit"
+header      = "math/bits.hpp"
+summary     = "Value of the highest 1 bit: the largest power of two not above x."
+description = "0 gives 0; negative numbers give the sign bit (the smallest int)."
+keywords    = ["isolate highest set bit", "round down to power of two", "most significant one bit value", "bit floor"]
+example     = "highest_set_bit(100)"
+result      = "64"
+see_also    = ["lowest_set_bit", "prev_power_of_two"]
+
+[[fn]]
+name        = "rotate_left"
+aliases     = ["rotl", "rol"]
+category    = "bits/shift"
+kind        = "pure"
+sig         = "(x: int, k: int) -> int"
+cpp         = "scrub::math::rotl"
+header      = "math/bits.hpp"
+summary     = "Rotate the 64-bit pattern of x left by k places (bits wrap around)."
+description = "k is taken modulo 64 and may be negative (which rotates right)."
+keywords    = ["circular shift left", "rotl", "rol", "bit rotation", "cyclic shift"]
+example     = "rotate_left(1, 3)"
+result      = "8"
+see_also    = ["rotate_right", "shift_left"]
+
+[[fn]]
+name        = "rotate_right"
+aliases     = ["rotr", "ror"]
+category    = "bits/shift"
+kind        = "pure"
+sig         = "(x: int, k: int) -> int"
+cpp         = "scrub::math::rotr"
+header      = "math/bits.hpp"
+summary     = "Rotate the 64-bit pattern of x right by k places (bits wrap around)."
+description = "k is taken modulo 64 and may be negative (which rotates left). rotate_right(1, 1) is the smallest int (the sign bit)."
+keywords    = ["circular shift right", "rotr", "ror", "bit rotation right", "cyclic shift right"]
+example     = "rotate_right(1, 1)"
+result      = "-9223372036854775808"
+see_also    = ["rotate_left", "shift_right"]
+
+[[fn]]
+name        = "shift_left"
+aliases     = ["shl"]
+category    = "bits/shift"
+kind        = "pure"
+sig         = "(x: int, k: int) -> int"
+cpp         = "scrub::math::shift_left"
+header      = "math/bits.hpp"
+summary     = "Shift the bits of x left by k places, filling with zeros (x * 2^k without overflow check)."
+description = "Bits shifted out of the top are lost. k >= 64 gives 0; negative k gives int_invalid."
+keywords    = ["left shift", "multiply by power of two", "<<", "shl", "bit shift left"]
+example     = "shift_left(5, 3)"
+result      = "40"
+see_also    = ["shift_right", "rotate_left"]
+
+[[fn]]
+name        = "shift_right"
+aliases     = ["shr", "shift_right_arithmetic"]
+category    = "bits/shift"
+kind        = "pure"
+sig         = "(x: int, k: int) -> int"
+cpp         = "scrub::math::shift_right"
+header      = "math/bits.hpp"
+summary     = "Arithmetic right shift: floor(x / 2^k), keeping the sign."
+description = "Negative numbers stay negative (sign extension): shift_right(-8, 1) is -4. k >= 64 gives 0 or -1; negative k gives int_invalid."
+keywords    = ["right shift", "divide by power of two", ">>", "sar", "signed shift right"]
+example     = "shift_right(-8, 1)"
+result      = "-4"
+see_also    = ["shift_right_logical", "shift_left"]
+
+[[fn]]
+name        = "shift_right_logical"
+aliases     = ["ushr", "shift_right_unsigned"]
+category    = "bits/shift"
+kind        = "pure"
+sig         = "(x: int, k: int) -> int"
+cpp         = "scrub::math::shift_right_logical"
+header      = "math/bits.hpp"
+summary     = "Logical right shift: zeros enter from the left, ignoring the sign."
+description = "On negative numbers the result is huge and positive (or wraps to negative only for k = 0). k >= 64 gives 0; negative k gives int_invalid."
+keywords    = ["unsigned shift right", ">>>", "zero fill right shift", "shr logical"]
+example     = "shift_right_logical(-8, 60)"
+result      = "15"
+see_also    = ["shift_right", "shift_left"]
+
+[[fn]]
+name        = "bit_and"
+category    = "bits/logic"
+kind        = "pure"
+sig         = "(a: int, b: int) -> int"
+cpp         = "scrub::math::bit_and"
+header      = "math/bits.hpp"
+summary     = "Bitwise AND of two integers."
+description = "Each result bit is 1 only where both inputs have a 1."
+keywords    = ["and mask", "&", "bitwise and", "mask bits", "intersection of flags"]
+example     = "bit_and(12, 10)"
+result      = "8"
+see_also    = ["bit_or", "bit_xor", "bit_andnot"]
+
+[[fn]]
+name        = "bit_or"
+category    = "bits/logic"
+kind        = "pure"
+sig         = "(a: int, b: int) -> int"
+cpp         = "scrub::math::bit_or"
+header      = "math/bits.hpp"
+summary     = "Bitwise OR of two integers."
+description = "Each result bit is 1 where either input has a 1."
+keywords    = ["or flags", "|", "bitwise or", "combine flags", "union of flags"]
+example     = "bit_or(12, 10)"
+result      = "14"
+see_also    = ["bit_and", "bit_xor"]
+
+[[fn]]
+name        = "bit_xor"
+category    = "bits/logic"
+kind        = "pure"
+sig         = "(a: int, b: int) -> int"
+cpp         = "scrub::math::bit_xor"
+header      = "math/bits.hpp"
+summary     = "Bitwise exclusive OR of two integers."
+description = "Each result bit is 1 where the inputs differ. xor of x with itself is 0."
+keywords    = ["xor", "^", "exclusive or", "toggle bits", "difference flags"]
+example     = "bit_xor(12, 10)"
+result      = "6"
+see_also    = ["bit_and", "bit_or", "hamming_distance"]
+
+[[fn]]
+name        = "bit_not"
+aliases     = ["bit_invert"]
+category    = "bits/logic"
+kind        = "pure"
+sig         = "(a: int) -> int"
+cpp         = "scrub::math::bit_not"
+header      = "math/bits.hpp"
+summary     = "Bitwise NOT (flip every bit): -a - 1."
+formula     = "\\sim a=-a-1"
+description = "In two's complement ~a equals -a - 1."
+keywords    = ["invert bits", "~", "complement", "ones complement", "flip all bits"]
+example     = "bit_not(5)"
+result      = "-6"
+see_also    = ["bit_xor", "flip_bit"]
+
+[[fn]]
+name        = "bit_andnot"
+category    = "bits/logic"
+kind        = "pure"
+sig         = "(a: int, b: int) -> int"
+cpp         = "scrub::math::bit_andnot"
+header      = "math/bits.hpp"
+summary     = "a AND NOT b: clear in a every bit that is set in b."
+description = "Useful to remove flags: bit_andnot(flags, mask)."
+keywords    = ["clear flags", "and not", "remove bits", "bic", "mask out"]
+example     = "bit_andnot(15, 5)"
+result      = "10"
+see_also    = ["bit_and", "clear_bit"]
+
+[[fn]]
+name        = "bit_xnor"
+category    = "bits/logic"
+kind        = "pure"
+sig         = "(a: int, b: int) -> int"
+cpp         = "scrub::math::bit_xnor"
+header      = "math/bits.hpp"
+summary     = "Bitwise XNOR: 1 where the inputs agree."
+description = "Equals bit_not(bit_xor(a, b))."
+keywords    = ["equivalence", "xnor", "bits equal", "not xor", "equality mask"]
+example     = "bit_xnor(12, 10)"
+result      = "-7"
+see_also    = ["bit_xor", "bit_not"]
+
+[[fn]]
+name        = "gray_code"
+aliases     = ["binary_to_gray"]
+category    = "bits/transform"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::gray_code"
+header      = "math/bits.hpp"
+summary     = "Binary-reflected Gray code of n: n XOR (n >> 1)."
+formula     = "g=n\\oplus(n\\gg1)"
+description = "Neighbouring numbers differ in exactly one bit. Negative n gives int_invalid."
+keywords    = ["gray code", "reflected binary code", "one bit changes", "encode gray", "binary to gray"]
+example     = "gray_code(5)"
+result      = "7"
+see_also    = ["gray_decode"]
+
+[[fn]]
+name        = "gray_decode"
+aliases     = ["gray_to_binary"]
+category    = "bits/transform"
+kind        = "pure"
+sig         = "(g: int) -> int"
+cpp         = "scrub::math::gray_decode"
+header      = "math/bits.hpp"
+summary     = "Inverse of gray_code: the number whose Gray code is g."
+description = "Negative g gives int_invalid."
+keywords    = ["gray to binary", "decode gray code", "reverse gray", "gray decode"]
+example     = "gray_decode(7)"
+result      = "5"
+see_also    = ["gray_code"]
+
+[[fn]]
+name        = "bit_reverse"
+category    = "bits/transform"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::bit_reverse"
+header      = "math/bits.hpp"
+summary     = "Reverse the order of all 64 bits."
+description = "bit_reverse(1) is the smallest int (bit 63)."
+keywords    = ["reverse bits", "mirror bits", "bit reversal permutation", "fft bit reverse"]
+example     = "bit_reverse(1)"
+result      = "-9223372036854775808"
+see_also    = ["bit_reverse_n", "byte_swap"]
+
+[[fn]]
+name        = "bit_reverse_n"
+category    = "bits/transform"
+kind        = "pure"
+sig         = "(x: int, nbits: int) -> int"
+cpp         = "scrub::math::bit_reverse_n"
+header      = "math/bits.hpp"
+summary     = "Reverse the lowest nbits bits of x (higher bits are dropped)."
+description = "For nbits = 3, bit_reverse_n(1, 3) is 4. nbits must be 0 to 64 or the result is int_invalid. Used for FFT index permutations."
+keywords    = ["reverse low bits", "bit reversal of n bits", "fft index reversal", "reverse bits in width"]
+example     = "bit_reverse_n(1, 3)"
+result      = "4"
+see_also    = ["bit_reverse"]
+
+[[fn]]
+name        = "byte_swap"
+aliases     = ["bswap"]
+category    = "bits/transform"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::byte_swap"
+header      = "math/bits.hpp"
+summary     = "Reverse the byte order of the 64-bit pattern (endianness swap)."
+description = "byte_swap(1) is 2^56."
+keywords    = ["swap bytes", "endian conversion", "bswap", "big endian to little endian", "reverse byte order"]
+example     = "byte_swap(1)"
+result      = "72057594037927936"
+see_also    = ["bit_reverse"]
+
+[[fn]]
+name        = "is_power_of_two"
+aliases     = ["is_pow2"]
+category    = "bits/power_of_two"
+kind        = "pure"
+sig         = "(x: int) -> bool"
+cpp         = "scrub::math::is_power_of_two"
+header      = "math/bits.hpp"
+summary     = "True when x is 1, 2, 4, 8, ... (a positive power of two)."
+description = "Zero and negative numbers are not powers of two. Uses the x & (x - 1) trick."
+keywords    = ["power of 2 check", "is pow2", "single bit set", "check power of two"]
+example     = "is_power_of_two(1024)"
+result      = "true"
+see_also    = ["next_power_of_two", "prev_power_of_two", "is_power_of"]
+
+[[fn]]
+name        = "next_power_of_two"
+aliases     = ["ceil_pow2", "bit_ceil"]
+category    = "bits/power_of_two"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::next_power_of_two"
+header      = "math/bits.hpp"
+summary     = "Smallest power of two that is at least x."
+description = "x <= 1 gives 1; x above 2^62 gives int_invalid. Useful for FFT lengths and buffer sizes."
+keywords    = ["round up to power of two", "ceil pow2", "next pow2", "fft size", "bit ceil"]
+example     = "next_power_of_two(1000)"
+result      = "1024"
+see_also    = ["prev_power_of_two", "is_power_of_two"]
+
+[[fn]]
+name        = "prev_power_of_two"
+aliases     = ["floor_pow2", "bit_floor"]
+category    = "bits/power_of_two"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::prev_power_of_two"
+header      = "math/bits.hpp"
+summary     = "Largest power of two that is at most x."
+description = "x < 1 gives int_invalid."
+keywords    = ["round down to power of two", "floor pow2", "previous pow2", "bit floor"]
+example     = "prev_power_of_two(1000)"
+result      = "512"
+see_also    = ["next_power_of_two", "highest_set_bit"]
+
+[[fn]]
+name        = "get_bit"
+aliases     = ["test_bit", "bit_at"]
+category    = "bits/fields"
+kind        = "pure"
+sig         = "(x: int, i: int) -> bool"
+cpp         = "scrub::math::get_bit"
+header      = "math/bits.hpp"
+summary     = "Value of bit i (0 = lowest) of x."
+description = "False for an index outside 0-63."
+keywords    = ["test bit", "read bit", "is bit set", "check flag bit", "bit at position"]
+example     = "get_bit(10, 1)"
+result      = "true"
+see_also    = ["set_bit", "clear_bit", "extract_bits"]
+
+[[fn]]
+name        = "set_bit"
+category    = "bits/fields"
+kind        = "pure"
+sig         = "(x: int, i: int) -> int"
+cpp         = "scrub::math::set_bit"
+header      = "math/bits.hpp"
+summary     = "x with bit i set to 1."
+description = "An index outside 0-63 gives int_invalid."
+keywords    = ["turn on bit", "set flag", "enable bit", "bit or mask"]
+example     = "set_bit(8, 1)"
+result      = "10"
+see_also    = ["clear_bit", "flip_bit", "get_bit"]
+
+[[fn]]
+name        = "clear_bit"
+category    = "bits/fields"
+kind        = "pure"
+sig         = "(x: int, i: int) -> int"
+cpp         = "scrub::math::clear_bit"
+header      = "math/bits.hpp"
+summary     = "x with bit i cleared to 0."
+description = "An index outside 0-63 gives int_invalid."
+keywords    = ["turn off bit", "clear flag", "disable bit", "reset bit"]
+example     = "clear_bit(15, 2)"
+result      = "11"
+see_also    = ["set_bit", "flip_bit", "bit_andnot"]
+
+[[fn]]
+name        = "flip_bit"
+aliases     = ["toggle_bit"]
+category    = "bits/fields"
+kind        = "pure"
+sig         = "(x: int, i: int) -> int"
+cpp         = "scrub::math::flip_bit"
+header      = "math/bits.hpp"
+summary     = "x with bit i toggled."
+description = "An index outside 0-63 gives int_invalid."
+keywords    = ["toggle bit", "invert one bit", "flip flag", "xor with single bit"]
+example     = "flip_bit(5, 1)"
+result      = "7"
+see_also    = ["set_bit", "clear_bit"]
+
+[[fn]]
+name        = "bit_mask"
+aliases     = ["low_mask"]
+category    = "bits/fields"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::bit_mask"
+header      = "math/bits.hpp"
+summary     = "A mask with the lowest n bits set: 2^n - 1."
+formula     = "2^n-1"
+description = "bit_mask(0) is 0 and bit_mask(64) is -1 (all ones). n outside 0-64 gives int_invalid."
+keywords    = ["low bits mask", "n ones", "create mask", "2^n minus 1", "mask of width n"]
+example     = "bit_mask(5)"
+result      = "31"
+see_also    = ["extract_bits", "bit_and"]
+
+[[fn]]
+name        = "extract_bits"
+aliases     = ["bit_field", "bit_slice"]
+category    = "bits/fields"
+kind        = "pure"
+sig         = "(x: int, lo: int, count: int) -> int"
+cpp         = "scrub::math::extract_bits"
+header      = "math/bits.hpp"
+summary     = "The `count` bits of x starting at bit lo, as a number (bit field extraction)."
+description = "extract_bits(0xABCD, 4, 8) is 0xBC = 188. lo and count must satisfy 0 <= lo and lo + count <= 64, otherwise int_invalid."
+keywords    = ["bit field", "slice bits", "get bits", "bextr", "substring of binary", "extract field"]
+example     = "extract_bits(43981, 4, 8)"
+result      = "188"
+see_also    = ["bit_mask", "get_bit", "shift_right_logical"]
+
+[[fn]]
+name        = "bit_hamming_distance"
+aliases     = ["hamming_distance_bits", "bit_difference_count"]
+category    = "bits/fields"
+kind        = "pure"
+sig         = "(a: int, b: int) -> int"
+cpp         = "scrub::math::hamming_distance"
+header      = "math/bits.hpp"
+summary     = "Number of bit positions in which a and b differ."
+formula     = "\\mathrm{popcount}(a\\oplus b)"
+description = "popcount(a XOR b); the Hamming distance between two integer codes."
+keywords    = ["bit difference", "hamming", "number of differing bits", "edit distance of bit strings", "bit error count"]
+example     = "bit_hamming_distance(255, 15)"
+result      = "4"
+see_also    = ["popcount", "bit_xor", "hamming_distance"]

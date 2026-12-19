@@ -1,0 +1,1483 @@
+# Statistics catalog: statistics_descriptive. Generated from the definitions in the authoring script; see docs/CATALOG.md.
+
+[[fn]]
+name        = "sum"
+aliases     = ["total"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::sum"
+header      = "math/stats_desc.hpp"
+summary     = "Sum of the non-missing values."
+formula     = "S = \\sum_{i=1}^{n} x_i"
+description = "Adds all values using compensated (Neumaier) summation so long series keep full double precision. The sum of an empty series is 0. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["total", "add up", "summation", "sigma"]
+example     = "sum([1.5, 2.5, 3, 4])"
+result      = "11"
+see_also    = ["mean", "product", "sum_of_squares"]
+
+[[fn]]
+name        = "product"
+aliases     = ["prod"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::product"
+header      = "math/stats_desc.hpp"
+summary     = "Product of the non-missing values."
+formula     = "P = \\prod_{i=1}^{n} x_i"
+description = "Multiplies all values. The product of an empty series is 1. Large products overflow to infinity; for long series work with `sum` of logarithms instead. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["multiply", "cumulative product", "factorial like", "times"]
+example     = "product([1.5, 2, 4, 0.5])"
+result      = "6"
+see_also    = ["sum", "geometric_mean"]
+
+[[fn]]
+name        = "count_valid"
+aliases     = ["count_non_nan", "valid_count", "n_valid"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> int"
+cpp         = "scrub::math::stats::count_valid"
+header      = "math/stats_desc.hpp"
+summary     = "Number of non-missing (non-NaN) values."
+description = "Counts the entries that are not NaN. Infinite values count as valid. Use `count_missing` for the complement. Complexity O(n)."
+keywords    = ["count non-missing", "number of observations", "n", "sample size", "non nan count"]
+example     = "count_valid([1, nan, 3, 4, nan])"
+result      = "3"
+see_also    = ["count_missing", "count_unique"]
+
+[[fn]]
+name        = "count_missing"
+aliases     = ["count_nan", "nan_count", "missing_count"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> int"
+cpp         = "scrub::math::stats::count_missing"
+header      = "math/stats_desc.hpp"
+summary     = "Number of missing (NaN) values."
+description = "Counts the NaN entries of the series, the complement of `count_valid`. Complexity O(n)."
+keywords    = ["count nan", "missing values", "null count", "how many gaps"]
+example     = "count_missing([1, nan, 3, 4, nan])"
+result      = "2"
+see_also    = ["count_valid"]
+
+[[fn]]
+name        = "count_unique"
+aliases     = ["distinct_count"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> int"
+cpp         = "scrub::math::stats::count_unique"
+header      = "math/stats_desc.hpp"
+summary     = "Number of distinct non-missing values."
+description = "Counts distinct values after dropping NaN. Values are compared exactly, so 0.1 + 0.2 and 0.3 are different. Complexity O(n log n)."
+keywords    = ["distinct", "unique values", "cardinality", "number of different values"]
+example     = "count_unique([3, 1, 3, 2, 2, 3])"
+result      = "3"
+see_also    = ["mode", "multimode", "entropy_values"]
+
+[[fn]]
+name        = "mean"
+aliases     = ["average", "arithmetic_mean"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::mean"
+header      = "math/stats_desc.hpp"
+summary     = "Arithmetic mean of the non-missing values."
+formula     = "\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i"
+description = "Sum divided by the count of non-missing values, computed with compensated summation. Empty input gives NaN. A single infinite value gives infinity. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["average", "arithmetic mean", "expected value", "mu", "x bar"]
+example     = "mean([2, 4, 4, 4, 5, 5, 7, 9])"
+result      = "5"
+see_also    = ["median", "geometric_mean", "trimmed_mean", "weighted_mean"]
+
+[[fn]]
+name        = "median"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::median"
+header      = "math/stats_desc.hpp"
+summary     = "Middle value of the sorted non-missing values."
+formula     = "\\tilde{x} = x_{((n+1)/2)}"
+description = "For an even count the median is the average of the two middle values. Robust to outliers; breakdown point 50 percent. Uses selection rather than a full sort. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["middle value", "50th percentile", "p50", "second quartile", "midpoint of sorted"]
+example     = "median([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "5.1"
+see_also    = ["mean", "median_low", "median_high", "quantile", "median_abs_deviation"]
+
+[[fn]]
+name        = "median_low"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::median_low"
+header      = "math/stats_desc.hpp"
+summary     = "Lower of the two middle values for even counts."
+description = "Returns an actual data point: the element at sorted position floor((n-1)/2). For odd counts it equals the median. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["lower median", "low median", "left median"]
+example     = "median_low([1, 3, 5, 7])"
+result      = "3"
+see_also    = ["median", "median_high"]
+
+[[fn]]
+name        = "median_high"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::median_high"
+header      = "math/stats_desc.hpp"
+summary     = "Upper of the two middle values for even counts."
+description = "Returns an actual data point: the element at sorted position floor(n/2). For odd counts it equals the median. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["upper median", "high median", "right median"]
+example     = "median_high([1, 3, 5, 7])"
+result      = "5"
+see_also    = ["median", "median_low"]
+
+[[fn]]
+name        = "mode"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::mode"
+header      = "math/stats_desc.hpp"
+summary     = "Most frequent value (smallest one when several tie)."
+description = "Values are compared exactly, so it is meant for discrete or rounded data. With several equally frequent values the smallest is returned; use `multimode` to get all of them. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["most common", "most frequent", "modal value", "peak of distribution"]
+example     = "mode([1, 3, 3, 5, 5, 7])"
+result      = "3"
+see_also    = ["multimode", "mode_count", "median"]
+
+[[fn]]
+name        = "multimode"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::stats::multimode"
+header      = "math/stats_desc.hpp"
+summary     = "All most-frequent values in ascending order."
+description = "Returns every value that attains the maximum frequency, sorted ascending. Empty input returns an empty series. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["all modes", "bimodal values", "modes", "ties for most common"]
+example     = "multimode([1, 3, 3, 5, 5, 7])"
+result      = "[3, 5]"
+see_also    = ["mode", "mode_count"]
+
+[[fn]]
+name        = "mode_count"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> int"
+cpp         = "scrub::math::stats::mode_count"
+header      = "math/stats_desc.hpp"
+summary     = "Frequency of the most common value."
+description = "Number of occurrences of the mode, 0 for empty input. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["modal frequency", "highest count", "max frequency", "how often the mode occurs"]
+example     = "mode_count([1, 3, 3, 5, 5, 5, 7])"
+result      = "3"
+see_also    = ["mode", "multimode"]
+
+[[fn]]
+name        = "min"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::series_min"
+header      = "math/stats_desc.hpp"
+summary     = "Smallest non-missing value of a series."
+formula     = "\\min_i x_i"
+description = "Whole-series minimum; NaN values are skipped and empty input gives NaN. The two-argument scalar `min(a, b)` is a different overload. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["minimum", "smallest", "lowest value", "floor of series"]
+example     = "min([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "1.8"
+see_also    = ["max", "value_range", "five_number_summary"]
+
+[[fn]]
+name        = "max"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::series_max"
+header      = "math/stats_desc.hpp"
+summary     = "Largest non-missing value of a series."
+formula     = "\\max_i x_i"
+description = "Whole-series maximum; NaN values are skipped and empty input gives NaN. The two-argument scalar `max(a, b)` is a different overload. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["maximum", "largest", "highest value", "peak", "ceiling of series"]
+example     = "max([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "8.9"
+see_also    = ["min", "value_range", "five_number_summary"]
+
+[[fn]]
+name        = "value_range"
+aliases     = ["ptp", "peak_to_peak"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::value_range"
+header      = "math/stats_desc.hpp"
+summary     = "Largest minus smallest value."
+formula     = "R = x_{\\max} - x_{\\min}"
+description = "Range of the data, also called peak-to-peak. Very sensitive to outliers; see `iqr` for a robust alternative. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["range", "peak to peak", "spread max minus min", "extent"]
+example     = "value_range([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "7.1"
+see_also    = ["iqr", "midrange", "min", "max"]
+
+[[fn]]
+name        = "midrange"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::midrange"
+header      = "math/stats_desc.hpp"
+summary     = "Average of the smallest and largest value."
+formula     = "\\frac{x_{\\min} + x_{\\max}}{2}"
+description = "A crude, outlier-sensitive measure of centre: (min + max) / 2. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["mid range", "mid extreme", "centre of range", "average of extremes"]
+example     = "midrange([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "5.35"
+see_also    = ["median", "mean", "midhinge"]
+
+[[fn]]
+name        = "variance"
+aliases     = ["var", "sample_variance"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::variance"
+header      = "math/stats_desc.hpp"
+summary     = "Sample variance (n-1 denominator)."
+formula     = "s^2 = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i-\\bar{x})^2"
+description = "Unbiased estimator of the population variance, computed with a corrected two-pass algorithm. Needs at least two values, otherwise NaN. Alias `var`. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["sample variance", "dispersion", "spread squared", "sigma squared", "unbiased variance"]
+example     = "variance([2, 4, 4, 4, 5, 5, 7, 9])"
+result      = "4.57142857142857"
+see_also    = ["variance_pop", "stdev", "mean_absolute_deviation"]
+
+[[fn]]
+name        = "variance_pop"
+aliases     = ["var_pop", "population_variance"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::variance_pop"
+header      = "math/stats_desc.hpp"
+summary     = "Population variance (n denominator)."
+formula     = "\\sigma^2 = \\frac{1}{n}\\sum_{i=1}^{n}(x_i-\\bar{x})^2"
+description = "Variance treating the data as the whole population. Defined for a single value (result 0); NaN for empty input. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["population variance", "biased variance", "ddof 0", "variance n"]
+example     = "variance_pop([2, 4, 4, 4, 5, 5, 7, 9])"
+result      = "4"
+see_also    = ["variance", "stdev_pop"]
+
+[[fn]]
+name        = "stdev"
+aliases     = ["std", "sample_stdev", "stddev"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::stdev"
+header      = "math/stats_desc.hpp"
+summary     = "Sample standard deviation (n-1 denominator)."
+formula     = "s = \\sqrt{\\frac{1}{n-1}\\sum_{i=1}^{n}(x_i-\\bar{x})^2}"
+description = "Square root of `variance`. Needs at least two values. Alias `std`. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["standard deviation", "sd", "sigma", "volatility", "dispersion"]
+example     = "stdev([2, 4, 4, 4, 5, 5, 7, 9])"
+result      = "2.1380899352994"
+see_also    = ["stdev_pop", "variance", "sem", "median_abs_deviation"]
+
+[[fn]]
+name        = "stdev_pop"
+aliases     = ["std_pop", "population_stdev"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::stdev_pop"
+header      = "math/stats_desc.hpp"
+summary     = "Population standard deviation (n denominator)."
+formula     = "\\sigma = \\sqrt{\\frac{1}{n}\\sum_{i=1}^{n}(x_i-\\bar{x})^2}"
+description = "Square root of `variance_pop`. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["population standard deviation", "sigma population", "ddof 0 std"]
+example     = "stdev_pop([2, 4, 4, 4, 5, 5, 7, 9])"
+result      = "2"
+see_also    = ["stdev", "variance_pop"]
+
+[[fn]]
+name        = "sem"
+aliases     = ["standard_error_of_mean"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::sem"
+header      = "math/stats_desc.hpp"
+summary     = "Standard error of the mean."
+formula     = "\\mathrm{SEM} = \\frac{s}{\\sqrt{n}}"
+description = "Sample standard deviation divided by the square root of the count. Estimates how far the sample mean is likely to be from the population mean. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["standard error", "standard error of the mean", "se of mean", "uncertainty of mean"]
+example     = "sem([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "0.883580378751297"
+see_also    = ["stdev", "se_median", "se_stdev"]
+
+[[fn]]
+name        = "coefficient_of_variation"
+aliases     = ["cv", "relative_stdev"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, ddof: int = 1) -> float"
+cpp         = "scrub::math::stats::coefficient_of_variation"
+header      = "math/stats_desc.hpp"
+summary     = "Standard deviation divided by the mean."
+formula     = "CV = \\frac{s}{\\bar{x}}"
+description = "Relative dispersion, unitless. `ddof` is 1 for the sample and 0 for the population standard deviation. Undefined (inf or NaN) when the mean is 0; only meaningful for ratio-scale positive data. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["cv", "relative standard deviation", "rsd", "relative dispersion", "noise to signal"]
+example     = "coefficient_of_variation([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "0.504877315182562"
+see_also    = ["index_of_dispersion", "stdev"]
+
+[[fn]]
+name        = "index_of_dispersion"
+aliases     = ["fano_factor", "variance_to_mean_ratio"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::index_of_dispersion"
+header      = "math/stats_desc.hpp"
+summary     = "Variance divided by the mean (Fano factor)."
+formula     = "D = \\frac{s^2}{\\bar{x}}"
+description = "Equals 1 for Poisson counts; above 1 means over-dispersed, below 1 under-dispersed. Use on non-negative count data. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["fano factor", "variance to mean ratio", "overdispersion", "vmr", "poisson dispersion"]
+example     = "index_of_dispersion([2, 3, 5, 4, 8, 6, 3])"
+result      = "0.967741935483871"
+see_also    = ["coefficient_of_variation", "variance"]
+
+[[fn]]
+name        = "quartile_coefficient_of_dispersion"
+aliases     = ["qcd"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::quartile_coefficient_of_dispersion"
+header      = "math/stats_desc.hpp"
+summary     = "Robust relative spread (Q3 - Q1) / (Q3 + Q1)."
+formula     = "\\mathrm{QCD} = \\frac{Q_3 - Q_1}{Q_3 + Q_1}"
+description = "Quartile-based analogue of the coefficient of variation, insensitive to outliers. Uses type-7 quartiles. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["qcd", "quartile dispersion", "robust coefficient of variation", "quartile coefficient"]
+example     = "quartile_coefficient_of_dispersion([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])"
+result      = "0.409090909090909"
+see_also    = ["iqr", "coefficient_of_variation"]
+
+[[fn]]
+name        = "mean_square"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::mean_square"
+header      = "math/stats_desc.hpp"
+summary     = "Mean of the squared values."
+formula     = "\\frac{1}{n}\\sum x_i^2"
+description = "Second raw moment, (1/n) sum x^2; the square of `quadratic_mean`. Note it is not centred, unlike variance. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["mean of squares", "second raw moment", "power", "average power"]
+example     = "mean_square([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "29.9675"
+see_also    = ["sum_of_squares", "quadratic_mean", "variance_pop"]
+
+[[fn]]
+name        = "sum_of_squares"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::sum_of_squares"
+header      = "math/stats_desc.hpp"
+summary     = "Sum of squared values."
+formula     = "\\sum x_i^2"
+description = "Uncentred sum of squares, sum x^2. See `sum_squared_deviations` for the centred version. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["sum squares", "energy", "squared sum", "uncentered sum of squares"]
+example     = "sum_of_squares([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "239.74"
+see_also    = ["sum_squared_deviations", "mean_square"]
+
+[[fn]]
+name        = "sum_squared_deviations"
+aliases     = ["css", "ssd"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::sum_squared_deviations"
+header      = "math/stats_desc.hpp"
+summary     = "Sum of squared deviations from the mean."
+formula     = "\\sum (x_i-\\bar{x})^2"
+description = "Centred sum of squares, the numerator of the variance (also called CSS or SSD). Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["css", "ssd", "corrected sum of squares", "total sum of squares", "sst"]
+example     = "sum_squared_deviations([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "43.72"
+see_also    = ["variance", "sum_of_squares"]
+
+[[fn]]
+name        = "sum_abs"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::sum_abs"
+header      = "math/stats_desc.hpp"
+summary     = "Sum of absolute values (L1 norm)."
+formula     = "\\sum |x_i|"
+description = "Total of |x|, the L1 norm of the series. Empty input gives 0. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["l1 norm", "manhattan norm", "absolute total", "sum of magnitudes"]
+example     = "sum_abs([1.5, -2, 3, -0.5])"
+result      = "7"
+see_also    = ["sum_of_squares", "l1_normalize"]
+
+[[fn]]
+name        = "mean_absolute_deviation"
+aliases     = ["mean_abs_dev", "avedev"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::mean_absolute_deviation"
+header      = "math/stats_desc.hpp"
+summary     = "Mean absolute deviation about the mean."
+formula     = "\\frac{1}{n}\\sum |x_i-\\bar{x}|"
+description = "Average distance from the mean. Less sensitive to outliers than the standard deviation, more than `median_abs_deviation`. Not the same as the median absolute deviation (alias `mad` belongs to that). Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["mean deviation", "average absolute deviation", "mean abs dev", "avedev"]
+example     = "mean_absolute_deviation([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "2"
+see_also    = ["median_abs_deviation", "mean_deviation_from_median", "stdev"]
+
+[[fn]]
+name        = "mean_deviation_from_median"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::mean_deviation_from_median"
+header      = "math/stats_desc.hpp"
+summary     = "Mean absolute deviation about the median."
+formula     = "\\frac{1}{n}\\sum |x_i-\\tilde{x}|"
+description = "Average of |x - median|. The minimum over all centres of the mean absolute deviation, attained at the median. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["average absolute deviation from median", "mean abs deviation median", "l1 spread"]
+example     = "mean_deviation_from_median([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "2"
+see_also    = ["mean_absolute_deviation", "median_abs_deviation"]
+
+[[fn]]
+name        = "skewness"
+aliases     = ["skew", "sample_skewness"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::skewness"
+header      = "math/stats_desc.hpp"
+summary     = "Sample skewness (adjusted Fisher-Pearson G1)."
+formula     = "G_1 = \\frac{\\sqrt{n(n-1)}}{n-2}\\,\\frac{m_3}{m_2^{3/2}}"
+description = "Third standardised moment with the small-sample correction used by Excel SKEW and pandas. Positive means a longer right tail. Needs at least 3 values; constant data gives NaN. Use `skewness_biased` for the plain moment estimator. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["skew", "asymmetry", "third moment", "right tail", "fisher pearson"]
+example     = "skewness([1, 2, 2, 3, 3, 3, 4, 4, 5, 12])"
+result      = "2.36079529259378"
+see_also    = ["skewness_biased", "kurtosis", "bowley_skewness"]
+
+[[fn]]
+name        = "skewness_biased"
+aliases     = ["skewness_pop"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::skewness_biased"
+header      = "math/stats_desc.hpp"
+summary     = "Moment skewness g1 (no small-sample correction)."
+formula     = "g_1 = \\frac{m_3}{m_2^{3/2}},\\; m_k=\\frac1n\\sum(x_i-\\bar{x})^k"
+description = "g1 = m3 / m2^(3/2) with population central moments; equals scipy.stats.skew default. NaN for constant data or fewer than 2 values. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["population skewness", "g1", "moment skewness", "biased skew"]
+example     = "skewness_biased([1, 2, 2, 3, 3, 3, 4, 4, 5, 12])"
+result      = "1.9907973904"
+see_also    = ["skewness", "standardized_moment"]
+
+[[fn]]
+name        = "kurtosis"
+aliases     = ["kurt", "excess_kurtosis"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::kurtosis"
+header      = "math/stats_desc.hpp"
+summary     = "Sample excess kurtosis (adjusted G2)."
+formula     = "G_2 = \\frac{n-1}{(n-2)(n-3)}\\left[(n+1)g_2 + 6\\right]"
+description = "Excess kurtosis (normal distribution = 0) with the unbiased small-sample correction used by Excel KURT and pandas. Positive means heavier tails than normal. Needs at least 4 values; constant data gives NaN. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["excess kurtosis", "fat tails", "tailedness", "fourth moment", "peakedness"]
+example     = "kurtosis([1, 2, 2, 3, 3, 3, 4, 4, 5, 12])"
+result      = "6.4642906195429"
+see_also    = ["kurtosis_biased", "kurtosis_pearson", "skewness"]
+
+[[fn]]
+name        = "kurtosis_biased"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::kurtosis_biased"
+header      = "math/stats_desc.hpp"
+summary     = "Moment excess kurtosis g2 = m4/m2^2 - 3."
+formula     = "g_2 = \\frac{m_4}{m_2^{2}} - 3"
+description = "Population estimator without small-sample correction (scipy.stats.kurtosis default). NaN for constant data. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["population kurtosis", "g2", "moment kurtosis", "biased excess kurtosis"]
+example     = "kurtosis_biased([1, 2, 2, 3, 3, 3, 4, 4, 5, 12])"
+result      = "3.11111388580204"
+see_also    = ["kurtosis", "kurtosis_pearson"]
+
+[[fn]]
+name        = "kurtosis_pearson"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::kurtosis_pearson"
+header      = "math/stats_desc.hpp"
+summary     = "Pearson kurtosis m4/m2^2 (normal = 3)."
+formula     = "b_2 = \\frac{m_4}{m_2^{2}}"
+description = "Non-excess kurtosis: the biased excess kurtosis plus 3. A normal distribution gives 3. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["pearson kurtosis", "raw kurtosis", "kurtosis normal is 3", "b2"]
+example     = "kurtosis_pearson([1, 2, 2, 3, 3, 3, 4, 4, 5, 12])"
+result      = "6.11111388580204"
+see_also    = ["kurtosis", "kurtosis_biased"]
+
+[[fn]]
+name        = "central_moment"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, k: int) -> float"
+cpp         = "scrub::math::stats::central_moment"
+header      = "math/stats_desc.hpp"
+summary     = "k-th central moment (1/n) sum (x - mean)^k."
+formula     = "m_k = \\frac{1}{n}\\sum_{i=1}^{n}(x_i-\\bar{x})^k"
+description = "Biased (population) central moment of order k. Order 0 is 1, order 1 is 0, order 2 is the population variance. Negative k gives NaN. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["moment about the mean", "nth central moment", "mu k", "moment"]
+example     = "central_moment([1, 2, 2, 3, 3, 3, 4, 4, 5, 12], 3)"
+result      = "49.248"
+see_also    = ["raw_moment", "standardized_moment", "variance_pop"]
+
+[[fn]]
+name        = "raw_moment"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, k: int) -> float"
+cpp         = "scrub::math::stats::raw_moment"
+header      = "math/stats_desc.hpp"
+summary     = "k-th raw moment (1/n) sum x^k."
+formula     = "\\mu'_k = \\frac{1}{n}\\sum x_i^k"
+description = "Moment about zero of order k. Order 1 is the mean. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["moment about the origin", "nth raw moment", "uncentered moment", "power sum average"]
+example     = "raw_moment([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3], 3)"
+result      = "204.6795"
+see_also    = ["central_moment", "mean_square"]
+
+[[fn]]
+name        = "standardized_moment"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, k: int) -> float"
+cpp         = "scrub::math::stats::standardized_moment"
+header      = "math/stats_desc.hpp"
+summary     = "k-th central moment divided by sigma^k."
+formula     = "\\frac{m_k}{m_2^{k/2}}"
+description = "Scale-free moment using the population standard deviation: order 3 is biased skewness, order 4 is Pearson kurtosis. NaN for constant data. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["normalized moment", "standardised moment", "scaled moment", "higher moments"]
+example     = "standardized_moment([1, 2, 2, 3, 3, 3, 4, 4, 5, 12], 4)"
+result      = "6.11111388580204"
+see_also    = ["skewness_biased", "kurtosis_pearson", "central_moment"]
+
+[[fn]]
+name        = "l_moment"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, r: int) -> float"
+cpp         = "scrub::math::stats::l_moment"
+header      = "math/stats_desc.hpp"
+summary     = "Sample L-moment of order r (1 to 4)."
+formula     = "\\lambda_2 = 2\\beta_1-\\beta_0,\\ \\beta_r=\\tfrac1n\\sum_j \\tfrac{\\binom{j-1}{r}}{\\binom{n-1}{r}}x_{(j)}"
+description = "Linear-combination moments from order statistics (Hosking). l1 is the mean, l2 a scale measure (half the Gini mean difference), l3 and l4 describe asymmetry and tail weight. More robust to outliers than conventional moments. Needs at least r values; r outside 1..4 gives NaN. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["lmoment", "l moments", "hosking", "probability weighted moments", "order statistic moments"]
+example     = "l_moment([12, 15, 18, 22, 30, 41, 55, 80, 120, 300], 2)"
+result      = "41.6333333333333"
+see_also    = ["l_skewness", "l_kurtosis", "gini_mean_difference"]
+
+[[fn]]
+name        = "l_skewness"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::l_skewness"
+header      = "math/stats_desc.hpp"
+summary     = "L-skewness tau3 = l3 / l2."
+formula     = "\\tau_3 = \\lambda_3/\\lambda_2"
+description = "Bounded (-1 to 1) robust measure of asymmetry built from L-moments. 0 for symmetric data. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["l skewness", "tau3", "robust skewness", "lmoment ratio"]
+example     = "l_skewness([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "0.61208967173739"
+see_also    = ["l_kurtosis", "l_moment", "skewness"]
+
+[[fn]]
+name        = "l_kurtosis"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::l_kurtosis"
+header      = "math/stats_desc.hpp"
+summary     = "L-kurtosis tau4 = l4 / l2."
+formula     = "\\tau_4 = \\lambda_4/\\lambda_2"
+description = "Robust, bounded measure of tail weight built from L-moments. About 0.1226 for a normal distribution. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["l kurtosis", "tau4", "robust kurtosis", "lmoment ratio"]
+example     = "l_kurtosis([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "0.417534027221773"
+see_also    = ["l_skewness", "l_moment", "kurtosis"]
+
+[[fn]]
+name        = "geometric_mean"
+aliases     = ["gmean"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::geometric_mean"
+header      = "math/stats_desc.hpp"
+summary     = "Geometric mean: n-th root of the product."
+formula     = "G = \\left(\\prod x_i\\right)^{1/n} = \\exp\\!\\left(\\tfrac1n\\sum\\ln x_i\\right)"
+description = "Appropriate for growth factors and ratios. Computed as exp(mean(ln x)). Values must be positive: a zero gives 0, a negative value gives NaN. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["gmean", "growth rate average", "multiplicative mean", "compound average", "nth root of product"]
+example     = "geometric_mean([1, 2, 4, 8, 16])"
+result      = "4"
+see_also    = ["arithmetic_mean", "harmonic_mean", "geometric_stdev", "power_mean"]
+
+[[fn]]
+name        = "geometric_stdev"
+aliases     = ["gstd", "geometric_sd"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::geometric_stdev"
+header      = "math/stats_desc.hpp"
+summary     = "Geometric standard deviation exp(sd(ln x))."
+formula     = "\\exp\\!\\big(s_{\\ln x}\\big)"
+description = "Multiplicative spread of positive data (a factor, always at least 1). Uses the sample standard deviation of the logarithms. Non-positive values give NaN. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["gstd", "multiplicative standard deviation", "log normal spread", "geometric sd"]
+example     = "geometric_stdev([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "1.77702449467212"
+see_also    = ["geometric_mean", "stdev"]
+
+[[fn]]
+name        = "harmonic_mean"
+aliases     = ["hmean"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::harmonic_mean"
+header      = "math/stats_desc.hpp"
+summary     = "Harmonic mean: n divided by the sum of reciprocals."
+formula     = "H = \\frac{n}{\\sum 1/x_i}"
+description = "Right average for rates and ratios such as speeds over equal distances or price-to-earnings. A zero value gives 0, negative values give NaN. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["hmean", "average of rates", "reciprocal mean", "average speed"]
+example     = "harmonic_mean([1, 2, 4])"
+result      = "1.71428571428571"
+see_also    = ["geometric_mean", "mean", "power_mean"]
+
+[[fn]]
+name        = "quadratic_mean"
+aliases     = ["rms", "root_mean_square"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::quadratic_mean"
+header      = "math/stats_desc.hpp"
+summary     = "Root mean square."
+formula     = "\\sqrt{\\frac1n\\sum x_i^2}"
+description = "Square root of the mean of squares, computed with overflow-safe scaling. Equals the standard deviation of zero-mean data. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["rms", "root mean square", "quadratic average", "effective value"]
+example     = "quadratic_mean([3, -4, 12])"
+result      = "7.50555349946513"
+see_also    = ["mean_square", "cubic_mean", "power_mean"]
+
+[[fn]]
+name        = "cubic_mean"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::cubic_mean"
+header      = "math/stats_desc.hpp"
+summary     = "Cube root of the mean of cubes."
+formula     = "\\sqrt[3]{\\frac1n\\sum x_i^3}"
+description = "Power mean of order 3, sign preserving (negative data allowed). Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["cubic average", "power mean 3", "cube root mean cube"]
+example     = "cubic_mean([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "5.893294114258"
+see_also    = ["quadratic_mean", "power_mean"]
+
+[[fn]]
+name        = "power_mean"
+aliases     = ["generalized_mean", "holder_mean", "pmean"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, p: float) -> float"
+cpp         = "scrub::math::stats::power_mean"
+header      = "math/stats_desc.hpp"
+summary     = "Generalised (Holder) mean of order p."
+formula     = "M_p = \\left(\\tfrac1n\\sum x_i^p\\right)^{1/p}"
+description = "p = 1 is the arithmetic, 2 the quadratic, -1 the harmonic mean; p = 0 returns the geometric mean and +-inf the maximum/minimum. For non-integer or negative p all values must be positive. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["generalized mean", "holder mean", "pmean", "mean of order p"]
+example     = "power_mean([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3], 3)"
+result      = "5.893294114258"
+see_also    = ["geometric_mean", "harmonic_mean", "quadratic_mean", "lehmer_mean"]
+
+[[fn]]
+name        = "contraharmonic_mean"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::contraharmonic_mean"
+header      = "math/stats_desc.hpp"
+summary     = "Sum of squares divided by the sum."
+formula     = "\\frac{\\sum x_i^2}{\\sum x_i}"
+description = "Contraharmonic mean sum(x^2)/sum(x); always at least the arithmetic mean for positive data. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["contra harmonic", "lehmer mean 2", "weighted by itself mean"]
+example     = "contraharmonic_mean([1, 2, 3, 4])"
+result      = "3"
+see_also    = ["lehmer_mean", "mean"]
+
+[[fn]]
+name        = "lehmer_mean"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, p: float) -> float"
+cpp         = "scrub::math::stats::lehmer_mean"
+header      = "math/stats_desc.hpp"
+summary     = "Lehmer mean sum(x^p) / sum(x^(p-1))."
+formula     = "L_p = \\frac{\\sum x_i^p}{\\sum x_i^{p-1}}"
+description = "p = 1 is the arithmetic mean, p = 2 the contraharmonic mean, p = 0 the harmonic mean. Data should be positive. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["lehmer", "weighted power ratio mean", "generalized contraharmonic"]
+example     = "lehmer_mean([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3], 2.5)"
+result      = "6.4821760969289"
+see_also    = ["contraharmonic_mean", "power_mean"]
+
+[[fn]]
+name        = "weighted_mean"
+aliases     = ["wmean", "weighted_average"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, ws: series) -> float"
+cpp         = "scrub::math::stats::weighted_mean"
+header      = "math/stats_desc.hpp"
+summary     = "Mean weighted by non-negative weights."
+formula     = "\\bar{x}_w = \\frac{\\sum w_i x_i}{\\sum w_i}"
+description = "Sum(w x) / sum(w). Weights must be finite and non-negative with a positive total, otherwise NaN. Pairs with a missing value or weight are dropped. Uses pairwise-complete observations: positions where either series is NaN are dropped; series of different length give NaN. Complexity O(n)."
+keywords    = ["wmean", "weighted average", "average with weights", "vwap like", "frequency weights"]
+example     = "weighted_mean([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3], [1, 2, 3, 1, 1, 2, 2, 1])"
+result      = "4.35384615384615"
+see_also    = ["mean", "weighted_variance", "weighted_median"]
+
+[[fn]]
+name        = "weighted_variance"
+aliases     = ["wvar"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, ws: series, unbiased: bool = true) -> float"
+cpp         = "scrub::math::stats::weighted_variance"
+header      = "math/stats_desc.hpp"
+summary     = "Weighted variance with reliability weights."
+formula     = "s_w^2 = \\frac{\\sum w_i (x_i-\\bar{x}_w)^2}{V_1 - V_2/V_1}"
+description = "With unbiased = true the denominator is V1 - V2/V1 (V1 = sum w, V2 = sum w^2), matching numpy.cov with aweights; with false it is V1. Needs enough effective observations, else NaN. Uses pairwise-complete observations: positions where either series is NaN are dropped; series of different length give NaN. Complexity O(n)."
+keywords    = ["wvar", "weighted dispersion", "reliability weights variance", "aweights variance"]
+example     = "weighted_variance([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3], [1, 2, 3, 1, 1, 2, 2, 1])"
+result      = "5.91611111111111"
+see_also    = ["weighted_stdev", "variance", "weighted_mean"]
+
+[[fn]]
+name        = "weighted_stdev"
+aliases     = ["wstdev", "wstd"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, ws: series, unbiased: bool = true) -> float"
+cpp         = "scrub::math::stats::weighted_stdev"
+header      = "math/stats_desc.hpp"
+summary     = "Weighted standard deviation."
+formula     = "s_w = \\sqrt{s_w^2}"
+description = "Square root of `weighted_variance`, with the same weights and `unbiased` convention. Uses pairwise-complete observations: positions where either series is NaN are dropped; series of different length give NaN. Complexity O(n)."
+keywords    = ["wstd", "weighted standard deviation", "weighted sd", "weighted sigma"]
+example     = "weighted_stdev([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3], [1, 2, 3, 1, 1, 2, 2, 1])"
+result      = "2.4323057190886"
+see_also    = ["weighted_variance", "stdev"]
+
+[[fn]]
+name        = "weighted_quantile"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, ws: series, q: float) -> float"
+cpp         = "scrub::math::stats::weighted_quantile"
+header      = "math/stats_desc.hpp"
+summary     = "Weighted quantile (inverted CDF)."
+description = "Smallest value whose cumulative normalised weight reaches q (numpy method inverted_cdf with weights). q must be in [0, 1]. Uses pairwise-complete observations: positions where either series is NaN are dropped; series of different length give NaN. Complexity O(n log n)."
+keywords    = ["weighted percentile", "quantile with weights", "wquantile", "weighted order statistic"]
+example     = "weighted_quantile([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3], [1, 2, 3, 1, 1, 2, 2, 1], 0.3)"
+result      = "2.2"
+see_also    = ["weighted_median", "quantile"]
+
+[[fn]]
+name        = "weighted_median"
+aliases     = ["wmedian"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, ws: series) -> float"
+cpp         = "scrub::math::stats::weighted_median"
+header      = "math/stats_desc.hpp"
+summary     = "Weighted median (lower weighted median)."
+description = "Smallest value at which the cumulative weight reaches half of the total. With equal weights it equals `median_low` of an odd or even sample. Uses pairwise-complete observations: positions where either series is NaN are dropped; series of different length give NaN. Complexity O(n log n)."
+keywords    = ["wmedian", "weighted middle value", "median with weights"]
+example     = "weighted_median([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3], [1, 2, 3, 1, 1, 2, 2, 1])"
+result      = "4.7"
+see_also    = ["weighted_quantile", "median"]
+
+[[fn]]
+name        = "trimmed_mean"
+aliases     = ["trim_mean"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, proportion: float = 0.1) -> float"
+cpp         = "scrub::math::stats::trimmed_mean"
+header      = "math/stats_desc.hpp"
+summary     = "Mean after cutting a share from both tails."
+description = "Removes floor(proportion * n) values from each end of the sorted data and averages the rest (scipy.stats.trim_mean). `proportion` must be in [0, 0.5). 0 is the mean, values near 0.5 approach the median. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["trim mean", "truncated mean proportion", "robust mean", "cut tails", "olympic average"]
+example     = "trimmed_mean([1, 2, 2, 3, 3, 3, 4, 4, 5, 12], 0.2)"
+result      = "3.16666666666667"
+see_also    = ["winsorized_mean", "truncated_mean", "mean", "median"]
+
+[[fn]]
+name        = "trimmed_variance"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, proportion: float = 0.1) -> float"
+cpp         = "scrub::math::stats::trimmed_variance"
+header      = "math/stats_desc.hpp"
+summary     = "Sample variance of the trimmed data."
+description = "Variance (n-1 denominator) of the values left after removing floor(proportion * n) from each end. Note it estimates the spread of the trimmed distribution, not the original. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["trimmed var", "variance after trimming", "robust variance"]
+example     = "trimmed_variance([1, 2, 2, 3, 3, 3, 4, 4, 5, 12], 0.2)"
+result      = "0.566666666666667"
+see_also    = ["trimmed_stdev", "winsorized_variance"]
+
+[[fn]]
+name        = "trimmed_stdev"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, proportion: float = 0.1) -> float"
+cpp         = "scrub::math::stats::trimmed_stdev"
+header      = "math/stats_desc.hpp"
+summary     = "Sample standard deviation of the trimmed data."
+description = "Square root of `trimmed_variance`. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["trimmed std", "trimmed sd", "robust standard deviation"]
+example     = "trimmed_stdev([1, 2, 2, 3, 3, 3, 4, 4, 5, 12], 0.2)"
+result      = "0.752772652709081"
+see_also    = ["trimmed_variance", "winsorized_stdev"]
+
+[[fn]]
+name        = "winsorized_mean"
+aliases     = ["winsor_mean"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, proportion: float = 0.1) -> float"
+cpp         = "scrub::math::stats::winsorized_mean"
+header      = "math/stats_desc.hpp"
+summary     = "Mean after clamping a share of each tail."
+description = "Replaces the floor(proportion * n) smallest values by the next smallest and the largest likewise, then averages (scipy mstats.winsorize). Keeps the sample size, unlike trimming. `proportion` in [0, 0.5). Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["winsorised mean", "clamped mean", "capped mean", "winsor mean"]
+example     = "winsorized_mean([1, 2, 2, 3, 3, 3, 4, 4, 5, 12], 0.2)"
+result      = "3.1"
+see_also    = ["trimmed_mean", "winsorize", "mean"]
+
+[[fn]]
+name        = "winsorized_variance"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, proportion: float = 0.1) -> float"
+cpp         = "scrub::math::stats::winsorized_variance"
+header      = "math/stats_desc.hpp"
+summary     = "Sample variance of the winsorized data."
+description = "Variance (n-1 denominator) after winsorizing both tails; used for robust standard errors of the trimmed mean. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["winsorised variance", "winsor var", "capped variance"]
+example     = "winsorized_variance([1, 2, 2, 3, 3, 3, 4, 4, 5, 12], 0.2)"
+result      = "0.766666666666667"
+see_also    = ["winsorized_stdev", "winsorized_mean"]
+
+[[fn]]
+name        = "winsorized_stdev"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, proportion: float = 0.1) -> float"
+cpp         = "scrub::math::stats::winsorized_stdev"
+header      = "math/stats_desc.hpp"
+summary     = "Sample standard deviation of the winsorized data."
+description = "Square root of `winsorized_variance`. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["winsorised standard deviation", "winsor sd", "capped standard deviation"]
+example     = "winsorized_stdev([1, 2, 2, 3, 3, 3, 4, 4, 5, 12], 0.2)"
+result      = "0.875595035770913"
+see_also    = ["winsorized_variance", "stdev"]
+
+[[fn]]
+name        = "truncated_mean"
+aliases     = ["tmean"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, lower: float, upper: float) -> float"
+cpp         = "scrub::math::stats::truncated_mean"
+header      = "math/stats_desc.hpp"
+summary     = "Mean of the values inside [lower, upper]."
+description = "Value-based truncation (scipy.stats.tmean): only observations with lower <= x <= upper are averaged. NaN when none qualify. Not the same as `trimmed_mean`, which cuts by proportion. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["tmean", "bounded mean", "clipped range mean", "limits mean"]
+example     = "truncated_mean([1, 2, 2, 3, 3, 3, 4, 4, 5, 12], 2, 6)"
+result      = "3.25"
+see_also    = ["trimmed_mean", "truncated_variance"]
+
+[[fn]]
+name        = "truncated_variance"
+aliases     = ["tvar"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, lower: float, upper: float) -> float"
+cpp         = "scrub::math::stats::truncated_variance"
+header      = "math/stats_desc.hpp"
+summary     = "Sample variance of the values inside [lower, upper]."
+description = "Value-based truncation (scipy.stats.tvar, ddof 1). Needs at least two qualifying values. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["tvar", "bounded variance", "limited variance"]
+example     = "truncated_variance([1, 2, 2, 3, 3, 3, 4, 4, 5, 12], 2, 6)"
+result      = "1.07142857142857"
+see_also    = ["truncated_stdev", "truncated_mean"]
+
+[[fn]]
+name        = "truncated_stdev"
+aliases     = ["tstd"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, lower: float, upper: float) -> float"
+cpp         = "scrub::math::stats::truncated_stdev"
+header      = "math/stats_desc.hpp"
+summary     = "Sample standard deviation of the values inside [lower, upper]."
+description = "Value-based truncation (scipy.stats.tstd, ddof 1). Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["tstd", "bounded standard deviation", "limited std"]
+example     = "truncated_stdev([1, 2, 2, 3, 3, 3, 4, 4, 5, 12], 2, 6)"
+result      = "1.03509833901353"
+see_also    = ["truncated_variance"]
+
+[[fn]]
+name        = "interquartile_mean"
+aliases     = ["iqm", "midmean"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::interquartile_mean"
+header      = "math/stats_desc.hpp"
+summary     = "Mean of the values between Q1 and Q3."
+description = "Averages the observations lying inside the type-7 interquartile range (inclusive). A robust mean that ignores the outer 25 percent each side. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["iqm", "midmean", "interquartile average", "middle fifty percent mean"]
+example     = "interquartile_mean([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "37"
+see_also    = ["trimmed_mean", "iqr", "trimean"]
+
+[[fn]]
+name        = "quantile"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, q: float, method: int = 7) -> float"
+cpp         = "scrub::math::stats::quantile"
+header      = "math/stats_desc.hpp"
+summary     = "Sample quantile for probability q in [0, 1]."
+formula     = "Q(p) = x_{\\lfloor h\\rfloor} + (h-\\lfloor h\\rfloor)(x_{\\lfloor h\\rfloor+1}-x_{\\lfloor h\\rfloor}),\\ h=(n-1)p+1"
+description = "Implements the nine Hyndman-Fan definitions selected by `method` (1 inverted CDF, 2 averaged, 3 nearest even, 4 interpolated CDF, 5 Hazen, 6 Weibull, 7 linear (R and numpy default), 8 median-unbiased, 9 normal-unbiased). Result equals numpy.quantile with the matching method. q outside [0, 1] or an unknown method gives NaN. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["percentile", "order statistic", "cut point", "hyndman fan", "empirical quantile"]
+example     = "quantile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0.25)"
+result      = "3.25"
+see_also    = ["percentile", "quantiles", "median", "iqr"]
+
+[[fn]]
+name        = "percentile"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, p: float, method: int = 7) -> float"
+cpp         = "scrub::math::stats::percentile"
+header      = "math/stats_desc.hpp"
+summary     = "Sample percentile for p in [0, 100]."
+description = "Same as `quantile` with p / 100. `method` selects the Hyndman-Fan definition (default 7). Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["percentile of data", "pct", "centile", "nth percentile"]
+example     = "percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 90)"
+result      = "9.1"
+see_also    = ["quantile", "percentile_rank", "percentiles"]
+
+[[fn]]
+name        = "quantiles"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, qs: series, method: int = 7) -> series"
+cpp         = "scrub::math::stats::quantiles"
+header      = "math/stats_desc.hpp"
+summary     = "Several quantiles with one sort."
+description = "Returns the quantile for every probability in `qs`; each probability outside [0, 1] gives NaN in its slot. Cheaper than repeated `quantile` calls. Missing values (NaN) are skipped. Complexity O(n log n + k)."
+keywords    = ["multiple quantiles", "quantile list", "cut points", "vector of quantiles"]
+example     = "quantiles([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0.1, 0.5, 0.9])"
+result      = "[1.9, 5.5, 9.1]"
+see_also    = ["quantile", "percentiles", "deciles"]
+
+[[fn]]
+name        = "percentiles"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, ps: series, method: int = 7) -> series"
+cpp         = "scrub::math::stats::percentiles"
+header      = "math/stats_desc.hpp"
+summary     = "Several percentiles with one sort."
+description = "Returns the percentile for every p in `ps` (0 to 100). Missing values (NaN) are skipped. Complexity O(n log n + k)."
+keywords    = ["multiple percentiles", "percentile list", "vector of percentiles"]
+example     = "percentiles([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [10, 50, 90])"
+result      = "[1.9, 5.5, 9.1]"
+see_also    = ["percentile", "quantiles"]
+
+[[fn]]
+name        = "quartiles"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, method: int = 7) -> (q1: float, q2: float, q3: float)"
+cpp         = "scrub::math::stats::quartiles"
+header      = "math/stats_desc.hpp"
+summary     = "Lower quartile, median and upper quartile."
+description = "Returns the 25th, 50th and 75th percentiles as a tuple using the chosen Hyndman-Fan method. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["q1 q2 q3", "quarter points", "lower upper quartile", "fourths"]
+example     = "quartiles([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])"
+result      = "(3.25, 5.5, 7.75)"
+see_also    = ["iqr", "five_number_summary", "quantile"]
+
+[[fn]]
+name        = "five_number_summary"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, method: int = 7) -> (min: float, q1: float, median: float, q3: float, max: float)"
+cpp         = "scrub::math::stats::five_number_summary"
+header      = "math/stats_desc.hpp"
+summary     = "Minimum, quartiles and maximum (Tukey)."
+description = "The numbers behind a box plot. Quartiles follow the chosen Hyndman-Fan method. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["tukey five numbers", "box plot numbers", "min q1 median q3 max", "boxplot summary"]
+example     = "five_number_summary([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])"
+result      = "(1, 3.25, 5.5, 7.75, 10)"
+see_also    = ["quartiles", "summary_stats", "iqr"]
+
+[[fn]]
+name        = "summary_stats"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> (n: int, mean: float, stdev: float, min: float, q1: float, median: float, q3: float, max: float)"
+cpp         = "scrub::math::stats::summary_stats"
+header      = "math/stats_desc.hpp"
+summary     = "Count, mean, sd and five-number summary in one pass over a sorted copy."
+description = "Convenience bundle similar to a describe table: n, mean, sample stdev, min, q1, median, q3, max (type-7 quartiles). Empty input gives n = 0 and NaN elsewhere. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["describe", "descriptive statistics", "summary", "overview of a series", "eda"]
+example     = "summary_stats([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "(8, 4.95, 2.49914271015368, 1.8, 2.875, 5.1, 6.4, 8.9)"
+see_also    = ["five_number_summary", "quartiles"]
+
+[[fn]]
+name        = "deciles"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, method: int = 7) -> series"
+cpp         = "scrub::math::stats::deciles"
+header      = "math/stats_desc.hpp"
+summary     = "The nine decile cut points (10th to 90th percentile)."
+description = "Returns a series of 9 values splitting the data into ten equal-probability groups. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["tenths", "decile cut points", "p10 to p90", "ten groups"]
+example     = "deciles([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])"
+result      = "[1.9, 2.8, 3.7, 4.6, 5.5, 6.4, 7.3, 8.2, 9.1]"
+see_also    = ["quintiles", "quartiles", "quantiles"]
+
+[[fn]]
+name        = "quintiles"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, method: int = 7) -> series"
+cpp         = "scrub::math::stats::quintiles"
+header      = "math/stats_desc.hpp"
+summary     = "The four quintile cut points (20th to 80th percentile)."
+description = "Returns a series of 4 values splitting the data into five equal-probability groups. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["fifths", "quintile cut points", "five groups", "p20 p40 p60 p80"]
+example     = "quintiles([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])"
+result      = "[2.8, 4.6, 6.4, 8.2]"
+see_also    = ["deciles", "quartiles", "quantile_bins"]
+
+[[fn]]
+name        = "iqr"
+aliases     = ["interquartile_range"]
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, method: int = 7) -> float"
+cpp         = "scrub::math::stats::iqr"
+header      = "math/stats_desc.hpp"
+summary     = "Interquartile range Q3 - Q1."
+formula     = "\\mathrm{IQR} = Q_3 - Q_1"
+description = "Spread of the middle half of the data, robust to outliers. Used for Tukey fences and box plots. Use `iqr_scale` for a standard-deviation-consistent version. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["interquartile range", "midspread", "q3 minus q1", "hspread", "box width"]
+example     = "iqr([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])"
+result      = "4.5"
+see_also    = ["quartiles", "iqr_scale", "tukey_fences", "median_abs_deviation"]
+
+[[fn]]
+name        = "se_proportion"
+category    = "statistics/descriptive"
+kind        = "pure"
+sig         = "(p: float, n: int) -> float"
+cpp         = "scrub::math::stats::se_proportion"
+header      = "math/stats_desc.hpp"
+summary     = "Standard error of a sample proportion."
+formula     = "\\sqrt{p(1-p)/n}"
+description = "sqrt(p (1 - p) / n) for a proportion p estimated from n trials. NaN when p is outside [0, 1] or n < 1."
+keywords    = ["standard error of proportion", "binomial standard error", "se of p", "poll margin"]
+example     = "se_proportion(0.4, 100)"
+result      = "0.0489897948556636"
+see_also    = ["sem", "se_correlation"]
+
+[[fn]]
+name        = "se_stdev"
+category    = "statistics/descriptive"
+kind        = "pure"
+sig         = "(s: float, n: int) -> float"
+cpp         = "scrub::math::stats::se_stdev"
+header      = "math/stats_desc.hpp"
+summary     = "Approximate standard error of a standard deviation (normal data)."
+formula     = "\\frac{s}{\\sqrt{2(n-1)}}"
+description = "s / sqrt(2 (n - 1)); the large-sample result for normally distributed data. NaN when n < 2."
+keywords    = ["standard error of standard deviation", "se of sigma", "uncertainty of std"]
+example     = "se_stdev(2.5, 30)"
+result      = "0.328266082149306"
+see_also    = ["sem", "stdev"]
+
+[[fn]]
+name        = "se_skewness"
+category    = "statistics/descriptive"
+kind        = "pure"
+sig         = "(n: int) -> float"
+cpp         = "scrub::math::stats::se_skewness"
+header      = "math/stats_desc.hpp"
+summary     = "Standard error of sample skewness under normality."
+formula     = "\\sqrt{\\frac{6n(n-1)}{(n-2)(n+1)(n+3)}}"
+description = "Used to judge whether a skewness estimate differs from 0: compare |G1| with two standard errors. Needs n > 2."
+keywords    = ["standard error of skewness", "ses", "skew uncertainty"]
+example     = "se_skewness(50)"
+result      = "0.336600708549359"
+see_also    = ["skewness", "se_kurtosis"]
+
+[[fn]]
+name        = "se_kurtosis"
+category    = "statistics/descriptive"
+kind        = "pure"
+sig         = "(n: int) -> float"
+cpp         = "scrub::math::stats::se_kurtosis"
+header      = "math/stats_desc.hpp"
+summary     = "Standard error of sample excess kurtosis under normality."
+formula     = "2\\,\\mathrm{SES}\\sqrt{\\frac{n^2-1}{(n-3)(n+5)}}"
+description = "Used to judge whether an excess kurtosis estimate differs from 0. Needs n > 3."
+keywords    = ["standard error of kurtosis", "sek", "kurtosis uncertainty"]
+example     = "se_kurtosis(50)"
+result      = "0.661908374514148"
+see_also    = ["kurtosis", "se_skewness"]
+
+[[fn]]
+name        = "se_correlation"
+category    = "statistics/descriptive"
+kind        = "pure"
+sig         = "(r: float, n: int) -> float"
+cpp         = "scrub::math::stats::se_correlation"
+header      = "math/stats_desc.hpp"
+summary     = "Standard error of a Pearson correlation coefficient."
+formula     = "\\sqrt{\\frac{1-r^2}{n-2}}"
+description = "sqrt((1 - r^2) / (n - 2)), the denominator of the t statistic for testing r = 0. NaN when |r| > 1 or n <= 2. For confidence intervals use the Fisher z transform."
+keywords    = ["standard error of r", "se r", "correlation uncertainty"]
+example     = "se_correlation(0.6, 25)"
+result      = "0.16681153124566"
+see_also    = ["corr", "fisher_z", "sem"]
+
+[[fn]]
+name        = "se_median"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::se_median"
+header      = "math/stats_desc.hpp"
+summary     = "Asymptotic standard error of the median (normal data)."
+formula     = "\\sqrt{\\tfrac{\\pi}{2}}\\,\\frac{s}{\\sqrt{n}}"
+description = "sqrt(pi/2) times the standard error of the mean, valid for large samples from roughly normal data; for other data bootstrap instead. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["standard error of median", "median uncertainty", "se median"]
+example     = "se_median([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "1.10740378014358"
+see_also    = ["sem", "median"]
+
+[[fn]]
+name        = "entropy"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(counts: series, base: float = 2.0) -> float"
+cpp         = "scrub::math::stats::entropy"
+header      = "math/stats_desc.hpp"
+summary     = "Shannon entropy of a distribution given as counts."
+formula     = "H = -\\sum_i p_i \\log_b p_i"
+description = "Counts or probabilities are normalised to sum to 1. The result is in bits for base 2 (default), nats for base e (2.718281828459045), hartleys for 10. Zero counts contribute nothing. Negative counts or an all-zero input give NaN. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["shannon entropy", "information content", "uncertainty", "bits", "randomness", "impurity"]
+example     = "entropy([10, 20, 30, 40])"
+result      = "1.84643934467102"
+see_also    = ["entropy_samples", "entropy_values", "kl_divergence", "renyi_entropy"]
+
+[[fn]]
+name        = "entropy_samples"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, bins: int = 10, base: float = 2.0) -> float"
+cpp         = "scrub::math::stats::entropy_samples"
+header      = "math/stats_desc.hpp"
+summary     = "Entropy of continuous samples via an equal-width histogram."
+description = "Bins the data into `bins` equal-width bins between min and max (numpy.histogram rules) and returns the Shannon entropy of the bin frequencies. The estimate depends on `bins`; it is biased for small samples. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["differential entropy estimate", "histogram entropy", "binned entropy", "entropy of data", "information content of series"]
+example     = "entropy_samples([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3], 4)"
+result      = "1.90563906222957"
+see_also    = ["entropy", "entropy_values", "mutual_information"]
+
+[[fn]]
+name        = "entropy_values"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(xs: series, base: float = 2.0) -> float"
+cpp         = "scrub::math::stats::entropy_values"
+header      = "math/stats_desc.hpp"
+summary     = "Entropy of the empirical distribution of distinct values."
+description = "Treats every distinct value as a category (exact comparison), so it suits discrete data such as labels coded as numbers. 0 when all values are equal. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["categorical entropy", "entropy of labels", "discrete entropy", "symbol entropy"]
+example     = "entropy_values([1, 1, 2, 3, 3, 3, 4, 4])"
+result      = "1.90563906222957"
+see_also    = ["entropy", "entropy_samples", "count_unique"]
+
+[[fn]]
+name        = "kl_divergence"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(p: series, q: series, base: float = 2.0) -> float"
+cpp         = "scrub::math::stats::kl_divergence"
+header      = "math/stats_desc.hpp"
+summary     = "Kullback-Leibler divergence D(p || q)."
+formula     = "D_{KL}(p\\|q) = \\sum_i p_i \\log_b \\frac{p_i}{q_i}"
+description = "Both series are normalised to probability distributions. Asymmetric; infinite when q is 0 where p is positive. Equals scipy.stats.entropy(p, q). Uses pairwise-complete observations: positions where either series is NaN are dropped; series of different length give NaN. Complexity O(n)."
+keywords    = ["relative entropy", "kl divergence", "information gain", "kullback leibler", "distribution distance"]
+example     = "kl_divergence([0.5, 0.3, 0.2], [0.4, 0.4, 0.2])"
+result      = "0.036452797660028"
+see_also    = ["js_divergence", "cross_entropy", "entropy"]
+
+[[fn]]
+name        = "cross_entropy"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(p: series, q: series, base: float = 2.0) -> float"
+cpp         = "scrub::math::stats::cross_entropy"
+header      = "math/stats_desc.hpp"
+summary     = "Cross entropy H(p, q) of q relative to p."
+formula     = "H(p,q) = -\\sum_i p_i \\log_b q_i"
+description = "Normalises both series, then returns -sum p log q = H(p) + D(p || q). Infinite when q is 0 where p is positive. Uses pairwise-complete observations: positions where either series is NaN are dropped; series of different length give NaN. Complexity O(n)."
+keywords    = ["log loss distribution", "coding cost", "cross entropy loss", "nll between distributions"]
+example     = "cross_entropy([0.5, 0.3, 0.2], [0.4, 0.4, 0.2])"
+result      = "1.52192809488736"
+see_also    = ["kl_divergence", "entropy", "log_loss"]
+
+[[fn]]
+name        = "js_divergence"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(p: series, q: series, base: float = 2.0) -> float"
+cpp         = "scrub::math::stats::js_divergence"
+header      = "math/stats_desc.hpp"
+summary     = "Jensen-Shannon divergence (symmetric, bounded)."
+formula     = "JS = \\tfrac12 D(p\\|m)+\\tfrac12 D(q\\|m),\\ m=\\tfrac{p+q}{2}"
+description = "Average KL divergence of p and q to their mixture. Symmetric, finite, between 0 and 1 for base 2. Its square root is a metric. Uses pairwise-complete observations: positions where either series is NaN are dropped; series of different length give NaN. Complexity O(n)."
+keywords    = ["jensen shannon", "js distance squared", "symmetric kl", "mixture divergence"]
+example     = "js_divergence([0.5, 0.3, 0.2], [0.4, 0.4, 0.2])"
+result      = "0.00918592546081207"
+see_also    = ["kl_divergence", "entropy"]
+
+[[fn]]
+name        = "renyi_entropy"
+category    = "statistics/descriptive"
+kind        = "series"
+sig         = "(counts: series, alpha: float, base: float = 2.0) -> float"
+cpp         = "scrub::math::stats::renyi_entropy"
+header      = "math/stats_desc.hpp"
+summary     = "Renyi entropy of order alpha."
+formula     = "H_\\alpha = \\frac{1}{1-\\alpha}\\log_b \\sum_i p_i^\\alpha"
+description = "Generalises Shannon entropy: alpha = 0 is the log of the support size (Hartley), alpha -> 1 Shannon, alpha = 2 collision entropy, alpha = inf min-entropy. alpha must be non-negative. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["renyi", "collision entropy", "min entropy", "hartley entropy", "generalized entropy"]
+example     = "renyi_entropy([10, 20, 30, 40], 2)"
+result      = "1.73696559416621"
+see_also    = ["entropy", "kl_divergence"]
+
+[[fn]]
+name        = "gini"
+aliases     = ["gini_coefficient"]
+category    = "statistics/inequality"
+kind        = "series"
+sig         = "(xs: series, corrected: bool = false) -> float"
+cpp         = "scrub::math::stats::gini"
+header      = "math/stats_desc.hpp"
+summary     = "Gini coefficient of inequality (0 equal, 1 maximal)."
+formula     = "G = \\frac{\\sum_i (2i-n-1)\\,x_{(i)}}{n\\sum_i x_i}"
+description = "Half the relative mean absolute difference of non-negative data. `corrected = true` multiplies by n/(n-1) so a single owner among n gives exactly 1. Negative values or a zero total give NaN. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["gini coefficient", "inequality", "income inequality", "wealth concentration", "lorenz area"]
+example     = "gini([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "0.540692640692641"
+see_also    = ["lorenz_curve", "theil_t", "atkinson", "gini_mean_difference"]
+
+[[fn]]
+name        = "gini_mean_difference"
+category    = "statistics/inequality"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::gini_mean_difference"
+header      = "math/stats_desc.hpp"
+summary     = "Mean absolute difference between all pairs (Gini mean difference)."
+formula     = "\\frac{1}{n(n-1)}\\sum_{i\\ne j}|x_i-x_j|"
+description = "Average of |x_i - x_j| over distinct pairs; a robust-ish spread estimate and twice the second L-moment. Computed with a sort, not O(n^2) pairs. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["mean difference", "mean absolute difference", "gmd", "pairwise spread"]
+example     = "gini_mean_difference([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "3.03571428571429"
+see_also    = ["gini", "l_moment", "mean_absolute_deviation"]
+
+[[fn]]
+name        = "theil_t"
+aliases     = ["theil"]
+category    = "statistics/inequality"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::theil_t"
+header      = "math/stats_desc.hpp"
+summary     = "Theil T inequality index (entropy based)."
+formula     = "T = \\frac1n\\sum \\frac{x_i}{\\mu}\\ln\\frac{x_i}{\\mu}"
+description = "Mean of (x/mean) ln(x/mean); 0 for perfect equality, ln(n) at most. Zero values are allowed (they contribute 0); negatives or a non-positive mean give NaN. Decomposable across groups. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["theil index", "theil entropy index", "inequality entropy", "generalized entropy 1"]
+example     = "theil_t([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "0.525423552833214"
+see_also    = ["theil_l", "gini", "atkinson"]
+
+[[fn]]
+name        = "theil_l"
+aliases     = ["mean_log_deviation"]
+category    = "statistics/inequality"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::theil_l"
+header      = "math/stats_desc.hpp"
+summary     = "Theil L (mean log deviation) inequality index."
+formula     = "L = \\frac1n\\sum \\ln\\frac{\\mu}{x_i}"
+description = "Mean of ln(mean / x); 0 for equality. All values must be strictly positive, otherwise NaN. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["mean log deviation", "mld", "theil second index", "generalized entropy 0"]
+example     = "theil_l([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "0.521467451410282"
+see_also    = ["theil_t", "gini", "atkinson"]
+
+[[fn]]
+name        = "atkinson"
+category    = "statistics/inequality"
+kind        = "series"
+sig         = "(xs: series, epsilon: float = 0.5) -> float"
+cpp         = "scrub::math::stats::atkinson"
+header      = "math/stats_desc.hpp"
+summary     = "Atkinson inequality index with aversion epsilon."
+formula     = "A_\\varepsilon = 1-\\frac{1}{\\mu}\\Big(\\tfrac1n\\sum x_i^{1-\\varepsilon}\\Big)^{\\frac{1}{1-\\varepsilon}}"
+description = "1 minus the ratio of the equally-distributed-equivalent value to the mean. epsilon = 0 gives 0 regardless of data; larger epsilon weights the bottom more. epsilon = 1 uses the geometric mean. Data must be non-negative (strictly positive for epsilon >= 1). Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["atkinson index", "inequality aversion", "equally distributed equivalent", "welfare inequality"]
+example     = "atkinson([12, 15, 18, 22, 30, 41, 55, 80, 120, 300], 0.5)"
+result      = "0.235528099125622"
+see_also    = ["gini", "theil_t"]
+
+[[fn]]
+name        = "lorenz_curve"
+category    = "statistics/inequality"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::stats::lorenz_curve"
+header      = "math/stats_desc.hpp"
+summary     = "Cumulative share of the total held by the poorest k of n, k = 0..n."
+description = "Returns n+1 points: 0 first, 1 last, rising with increasing slope. The k-th point is the share of the lowest k values. The plot of these against k/n is the Lorenz curve; the Gini coefficient is twice the area between it and the diagonal. Negative values or a zero total give an empty series. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["lorenz", "cumulative share", "income distribution curve", "inequality plot"]
+example     = "lorenz_curve([1, 2, 3, 4])"
+result      = "[0, 0.1, 0.3, 0.6, 1]"
+see_also    = ["gini", "palma_ratio", "concentration_ratio"]
+
+[[fn]]
+name        = "concentration_ratio"
+aliases     = ["top_share"]
+category    = "statistics/inequality"
+kind        = "series"
+sig         = "(xs: series, k: int = 4) -> float"
+cpp         = "scrub::math::stats::concentration_ratio"
+header      = "math/stats_desc.hpp"
+summary     = "Share of the total held by the k largest values (CR_k)."
+formula     = "CR_k = \\frac{\\sum_{i=1}^{k} x_{(n-i+1)}}{\\sum x_i}"
+description = "Industry-concentration measure: CR4 is the market share of the four biggest firms. k larger than n gives 1. Data must be non-negative with a positive total. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["cr4", "top k share", "market concentration", "top share", "dominance"]
+example     = "concentration_ratio([40, 25, 15, 10, 5, 3, 2], 3)"
+result      = "0.8"
+see_also    = ["herfindahl_index", "gini"]
+
+[[fn]]
+name        = "herfindahl_index"
+aliases     = ["hhi"]
+category    = "statistics/inequality"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::herfindahl_index"
+header      = "math/stats_desc.hpp"
+summary     = "Herfindahl-Hirschman index: sum of squared shares."
+formula     = "HHI = \\sum_i s_i^2,\\ s_i=\\frac{x_i}{\\sum x}"
+description = "Between 1/n (all equal) and 1 (single holder); multiply by 10000 for the antitrust scale. Data must be non-negative. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["hhi", "herfindahl hirschman", "market concentration index", "sum of squared shares"]
+example     = "herfindahl_index([40, 25, 15, 10, 5, 3, 2])"
+result      = "0.2588"
+see_also    = ["concentration_ratio", "gini"]
+
+[[fn]]
+name        = "hoover_index"
+aliases     = ["robin_hood_index"]
+category    = "statistics/inequality"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::hoover_index"
+header      = "math/stats_desc.hpp"
+summary     = "Hoover (Robin Hood) index: share to redistribute for equality."
+formula     = "H = \\tfrac12\\sum_i \\left|\\frac{x_i}{\\sum x}-\\frac1n\\right|"
+description = "Half the sum of absolute differences between each share and the equal share 1/n; the fraction of the total that would have to move to make everything equal. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["robin hood index", "pietra ratio", "redistribution share", "schutz coefficient"]
+example     = "hoover_index([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "0.421500721500722"
+see_also    = ["gini", "lorenz_curve"]
+
+[[fn]]
+name        = "palma_ratio"
+category    = "statistics/inequality"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::palma_ratio"
+header      = "math/stats_desc.hpp"
+summary     = "Share of the top 10 percent divided by the share of the bottom 40 percent."
+formula     = "\\frac{1-L(0.9)}{L(0.4)}"
+description = "Computed on the piecewise-linear Lorenz curve so it works for any n. Large values mean concentration at the top. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["palma", "top 10 bottom 40", "inequality ratio", "tail share ratio"]
+example     = "palma_ratio([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "4.47761194029851"
+see_also    = ["quintile_share_ratio", "lorenz_curve", "gini"]
+
+[[fn]]
+name        = "quintile_share_ratio"
+aliases     = ["s80_s20"]
+category    = "statistics/inequality"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::quintile_share_ratio"
+header      = "math/stats_desc.hpp"
+summary     = "S80/S20: top quintile share over bottom quintile share."
+formula     = "\\frac{1-L(0.8)}{L(0.2)}"
+description = "Standard EU inequality indicator computed on the piecewise-linear Lorenz curve. 1 means perfect equality. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["s80 s20", "quintile ratio", "income quintile share ratio", "80 20 ratio"]
+example     = "quintile_share_ratio([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "15.5555555555556"
+see_also    = ["palma_ratio", "gini"]

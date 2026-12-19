@@ -1,0 +1,13 @@
+# Band (envelope): the region between lo and hi, with the edges drawn and an optional middle line.
+#   plot band px using time_, lower, upper, middle
+title "Band"
+takes x, lo, hi
+optional mid
+option edge = 0.7                  # opacity of the edge lines
+
+draw all
+    band at x from lo to hi
+    line at x to lo width 1 opacity edge
+    line at x to hi width 1 opacity edge
+    line at x to mid width 1.5 where given(mid)
+end

@@ -1,0 +1,618 @@
+# Cumulative (running since the first row) stream functions catalog. Verified in whole-column mode against pandas. See docs/CATALOG.md.
+
+[[fn]]
+name        = "cum_sum"
+aliases     = ["cumsum", "running_sum"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::CumSum"
+header      = "math/cumulative.hpp"
+summary     = "Running total of x since the first row."
+formula     = "S_t=\\sum_{i=0}^{t}x_i"
+description = "Neumaier-compensated sum of all values so far, so long series do not drift. Output on row t is x[0] + ... + x[t]. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped). No warm-up: row 0 already has a value."
+keywords    = ["running total", "cumulative sum", "cumsum", "sum so far", "accumulate", "running sum of volume"]
+example_text = """
+over nq
+  value = cum_sum(volume)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_prod", "cum_mean", "rolling_sum"]
+
+[[fn]]
+name        = "cum_prod"
+aliases     = ["cumprod", "running_product"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::CumProd"
+header      = "math/cumulative.hpp"
+summary     = "Running product of x since the first row."
+formula     = "\\prod_{i=0}^{t}x_i"
+description = "Product of all values so far (for example growth factors 1 + r). Grows or shrinks quickly: it can overflow to inf or underflow to 0 on long series. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["cumulative product", "cumprod", "running product", "compound growth factors", "product so far"]
+example_text = """
+over nq
+  value = cum_prod(1 + close / 1000)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_sum", "cum_return"]
+
+[[fn]]
+name        = "cum_max"
+aliases     = ["cummax", "running_max", "expanding_max"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::CumMax"
+header      = "math/cumulative.hpp"
+summary     = "Highest value seen so far (running maximum)."
+formula     = "M_t=\\max_{i\\le t}x_i"
+description = "Running maximum since the first row; never decreases. The base of drawdown and breakout logic. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["running maximum", "cummax", "highest so far", "all time high", "expanding max", "high water mark"]
+example_text = """
+over nq
+  value = cum_max(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_min", "running_drawdown", "cum_argmax"]
+
+[[fn]]
+name        = "cum_min"
+aliases     = ["cummin", "running_min", "expanding_min"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::CumMin"
+header      = "math/cumulative.hpp"
+summary     = "Lowest value seen so far (running minimum)."
+formula     = "m_t=\\min_{i\\le t}x_i"
+description = "Running minimum since the first row; never increases. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["running minimum", "cummin", "lowest so far", "all time low", "expanding min"]
+example_text = """
+over nq
+  value = cum_min(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_max", "run_up", "cum_argmin"]
+
+[[fn]]
+name        = "cum_mean"
+aliases     = ["running_mean", "expanding_mean", "cumulative_average"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::CumMean"
+header      = "math/cumulative.hpp"
+summary     = "Average of all values since the first row."
+formula     = "\\bar x_t=\\frac1{t+1}\\sum_{i\\le t}x_i"
+description = "Expanding mean: compensated running sum divided by the count of valid values so far. Equals pandas expanding().mean(). NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["expanding mean", "running average", "average so far", "cumulative average", "mean since start"]
+example_text = """
+over nq
+  value = cum_mean(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_sum", "cum_std", "rolling_mean"]
+
+[[fn]]
+name        = "cum_var"
+aliases     = ["running_variance", "expanding_var"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, ddof: int = 1) -> float"
+cpp         = "scrub::math::CumVar"
+header      = "math/cumulative.hpp"
+summary     = "Variance of all values since the first row."
+formula     = "s^2_t=\\frac{1}{n-\\mathrm{ddof}}\\sum_{i\\le t}(x_i-\\bar x_t)^2"
+description = "Expanding variance by Welford's online algorithm, divisor n - ddof (ddof = 1 sample, 0 population). NaN until more than ddof valid values have been seen. Negative ddof gives NaN. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["expanding variance", "running variance", "variance so far", "cumulative variance", "online variance"]
+example_text = """
+over nq
+  value = cum_var(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_std", "cum_mean", "rolling_var"]
+
+[[fn]]
+name        = "cum_std"
+aliases     = ["running_stdev", "expanding_std"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, ddof: int = 1) -> float"
+cpp         = "scrub::math::CumStd"
+header      = "math/cumulative.hpp"
+summary     = "Standard deviation of all values since the first row."
+description = "Square root of cum_var: expanding standard deviation with divisor n - ddof. NaN until more than ddof valid values have been seen. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["expanding standard deviation", "running stdev", "volatility so far", "cumulative std", "std since start"]
+example_text = """
+over nq
+  value = cum_std(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_var", "cum_mean", "rolling_std"]
+
+[[fn]]
+name        = "cum_count"
+aliases     = ["running_count", "expanding_count"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::CumCount"
+header      = "math/cumulative.hpp"
+summary     = "Number of valid (non-NaN) values seen so far."
+description = "Counts rows with a real value, so it grows by 1 on every non-NaN row and stays the same on NaN rows. Never NaN."
+keywords    = ["running count", "how many values so far", "count non missing so far", "expanding count", "rows seen"]
+example_text = """
+over nq
+  value = cum_count(gappy)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_count_if", "rolling_count"]
+
+[[fn]]
+name        = "cum_count_if"
+aliases     = ["running_count_if"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(cond: bool) -> float"
+cpp         = "scrub::math::CumCountIf"
+header      = "math/cumulative.hpp"
+summary     = "Number of rows so far where a condition was true."
+description = "Counts true rows (nonzero and not NaN) since the first row; never NaN, a NaN condition counts as false."
+keywords    = ["count true so far", "running count of signals", "how many times condition happened", "number of up days so far", "cumulative count of true"]
+example_text = """
+over nq
+  signal = close > open
+  value = cum_count_if(signal)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_count", "consecutive_true", "rolling_count_true"]
+
+[[fn]]
+name        = "cum_sum_if"
+aliases     = ["running_sum_if"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 2
+sig         = "(x: float, cond: bool) -> float"
+cpp         = "scrub::math::CumSumIf"
+header      = "math/cumulative.hpp"
+summary     = "Running sum of x over the rows where a condition is true."
+description = "Adds x on every row whose condition is true and carries the total otherwise. A true row with NaN x outputs NaN and is skipped. Examples: volume on up days, profit on winning trades."
+keywords    = ["conditional running total", "cumulative sum where", "sumif so far", "sum of x when condition", "running sum filtered"]
+example_text = """
+over nq
+  signal = close > open
+  value = cum_sum_if(volume, signal)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_sum", "cum_count_if"]
+
+[[fn]]
+name        = "cum_abs_sum"
+aliases     = ["running_abs_sum"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::CumAbsSum"
+header      = "math/cumulative.hpp"
+summary     = "Running sum of the absolute values of x."
+description = "|x[0]| + ... + |x[t]|: total movement or total turnover so far. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["cumulative absolute value", "total absolute change so far", "path length", "running turnover", "sum of absolute"]
+example_text = """
+over nq
+  value = cum_abs_sum(close - open)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_sum", "cum_sum_sq"]
+
+[[fn]]
+name        = "cum_sum_sq"
+aliases     = ["running_sum_squares"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::CumSumSq"
+header      = "math/cumulative.hpp"
+summary     = "Running sum of the squares of x."
+formula     = "\\sum_{i\\le t}x_i^2"
+description = "x[0]^2 + ... + x[t]^2, the quantity behind realised variance and energy. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["cumulative sum of squares", "realized variance so far", "running energy", "sum x squared so far"]
+example_text = """
+over nq
+  value = cum_sum_sq(close - open)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_sum", "cum_var"]
+
+[[fn]]
+name        = "cum_range"
+aliases     = ["running_range", "expanding_range"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::CumRange"
+header      = "math/cumulative.hpp"
+summary     = "Distance between the highest and lowest value so far."
+description = "Running maximum minus running minimum: an expanding high-low range that never shrinks. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["expanding range", "running high minus low", "max minus min so far", "range since start"]
+example_text = """
+over nq
+  value = cum_range(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_max", "cum_min", "rolling_range"]
+
+[[fn]]
+name        = "cum_argmax"
+aliases     = ["running_argmax"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::CumArgmax"
+header      = "math/cumulative.hpp"
+summary     = "Row number (0-based) where the running maximum was first reached."
+description = "Index of the first occurrence of the highest value so far; NaN rows are counted in the numbering but output NaN. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["when was the high", "index of running maximum", "row of all time high", "argmax so far"]
+example_text = """
+over nq
+  value = cum_argmax(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_max", "cum_argmin", "bars_since_high"]
+
+[[fn]]
+name        = "cum_argmin"
+aliases     = ["running_argmin"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::CumArgmin"
+header      = "math/cumulative.hpp"
+summary     = "Row number (0-based) where the running minimum was first reached."
+description = "Index of the first occurrence of the lowest value so far; NaN rows are counted in the numbering but output NaN. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["when was the low", "index of running minimum", "row of all time low", "argmin so far"]
+example_text = """
+over nq
+  value = cum_argmin(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_min", "cum_argmax", "bars_since_low"]
+
+[[fn]]
+name        = "running_drawdown"
+aliases     = ["drawdown_from_peak", "underwater"]
+category    = "performance/running"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::RunningDrawdown"
+header      = "math/cumulative.hpp"
+summary     = "Fractional drawdown from the running peak: x / peak - 1 (zero or negative)."
+formula     = "d_t=\\frac{x_t}{\\max_{i\\le t}x_i}-1"
+description = "0 at a new high, -0.1 when 10 percent below the highest value so far. Works on prices or on an equity curve. NaN while the peak is 0. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["drawdown from peak", "percent below high", "underwater curve", "distance from all time high", "drawdown so far", "equity drawdown"]
+example_text = """
+over nq
+  value = running_drawdown(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["running_max_drawdown", "running_drawdown_abs", "drawdown_series"]
+
+[[fn]]
+name        = "running_drawdown_abs"
+aliases     = ["drawdown_from_peak_abs"]
+category    = "performance/running"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::RunningDrawdownAbs"
+header      = "math/cumulative.hpp"
+summary     = "Drawdown from the running peak in the units of x: x - peak."
+formula     = "d_t=x_t-\\max_{i\\le t}x_i"
+description = "Zero at a new high and negative below it, in price points or currency units, which suits profit-and-loss curves that can be near zero. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["drawdown in dollars", "points below the high", "absolute drawdown from peak", "pnl drawdown", "currency drawdown"]
+example_text = """
+over nq
+  value = running_drawdown_abs(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["running_drawdown", "drawdown_absolute"]
+
+[[fn]]
+name        = "running_max_drawdown"
+aliases     = ["max_drawdown_so_far"]
+category    = "performance/running"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::RunningMaxDrawdown"
+header      = "math/cumulative.hpp"
+summary     = "Worst fractional drawdown so far (the most negative running_drawdown)."
+description = "The maximum drawdown of the series up to this row, as a negative fraction; it can only get worse as time passes. NaN while the peak is 0. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["max drawdown so far", "worst drawdown to date", "maximum drawdown running", "mdd so far"]
+example_text = """
+over nq
+  value = running_max_drawdown(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["running_drawdown", "max_drawdown"]
+
+[[fn]]
+name        = "run_up"
+aliases     = ["runup", "rise_from_low"]
+category    = "performance/running"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::RunUp"
+header      = "math/cumulative.hpp"
+summary     = "Fractional rise above the running low: x / lowest so far - 1 (zero or positive)."
+formula     = "u_t=\\frac{x_t}{\\min_{i\\le t}x_i}-1"
+description = "The mirror image of running_drawdown: 0 at a new low, 0.2 when 20 percent above the lowest value so far. NaN while the running minimum is 0. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["rise from low", "percent above the low", "gain from trough", "runup from bottom", "distance from all time low"]
+example_text = """
+over nq
+  value = run_up(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["running_drawdown", "cum_min"]
+
+[[fn]]
+name        = "drawdown_duration"
+aliases     = ["bars_in_drawdown", "bars_underwater"]
+category    = "performance/running"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::DrawdownDuration"
+header      = "math/cumulative.hpp"
+summary     = "Rows since the running peak was last matched or exceeded."
+description = "0 on a new or equal high and then counts up while the series stays below its peak: how long you have been underwater. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["bars in drawdown", "time under water", "how long since the high", "bars underwater", "days since peak"]
+example_text = """
+over nq
+  value = drawdown_duration(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["running_drawdown", "drawdown_duration_series", "bars_since_high"]
+
+[[fn]]
+name        = "bars_since"
+aliases     = ["rows_since", "since_true"]
+category    = "changes/events"
+kind        = "stream"
+inputs      = 1
+sig         = "(cond: bool) -> float"
+cpp         = "scrub::math::BarsSince"
+header      = "math/cumulative.hpp"
+summary     = "Rows since a condition was last true (0 on a true row)."
+description = "NaN until the condition has been true once. A NaN condition counts as false. Use it for time stops and 'it has been N bars since the signal'."
+keywords    = ["rows since event", "bars since signal", "days since condition", "time since last true", "how long ago did it happen"]
+example_text = """
+over nq
+  signal = close > open
+  value = bars_since(signal)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["bars_since_change", "consecutive_true", "bars_since_high"]
+
+[[fn]]
+name        = "streak_up"
+aliases     = ["up_streak"]
+category    = "changes/streaks"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::StreakUp"
+header      = "math/cumulative.hpp"
+summary     = "Number of consecutive rises in x ending on this row."
+description = "Counts rows in a row where x was greater than on the previous valid row; resets to 0 on a flat or falling row. NaN on the first row. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["consecutive up days", "winning streak", "number of higher closes in a row", "up streak length", "rising run"]
+example_text = """
+over nq
+  value = streak_up(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["streak_down", "streak", "consecutive_true"]
+
+[[fn]]
+name        = "streak_down"
+aliases     = ["down_streak"]
+category    = "changes/streaks"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::StreakDown"
+header      = "math/cumulative.hpp"
+summary     = "Number of consecutive falls in x ending on this row."
+description = "Counts rows in a row where x was lower than on the previous valid row; resets to 0 on a flat or rising row. NaN on the first row. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["consecutive down days", "losing streak", "number of lower closes in a row", "down streak length", "falling run"]
+example_text = """
+over nq
+  value = streak_down(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["streak_up", "streak"]
+
+[[fn]]
+name        = "streak"
+aliases     = ["signed_streak", "run_length"]
+category    = "changes/streaks"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::Streak"
+header      = "math/cumulative.hpp"
+summary     = "Signed streak: +k after k rises in a row, -k after k falls, 0 when unchanged."
+description = "Combines streak_up and streak_down into one series that is positive during a run of higher values and negative during a run of lower values. NaN on the first row. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["signed run length", "up and down streak", "consecutive moves", "run of rises and falls", "momentum streak"]
+example_text = """
+over nq
+  value = streak(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["streak_up", "streak_down", "current_streak"]
+
+[[fn]]
+name        = "consecutive_true"
+aliases     = ["true_run"]
+category    = "changes/streaks"
+kind        = "stream"
+inputs      = 1
+sig         = "(cond: bool) -> float"
+cpp         = "scrub::math::ConsecutiveTrue"
+header      = "math/cumulative.hpp"
+summary     = "Length of the current run of true rows (0 when the condition is false)."
+description = "Resets to 0 on any false row; a NaN condition counts as false. Use `consecutive_true(close > open) >= 3` for 'three up bars in a row'."
+keywords    = ["consecutive true", "run of true values", "how many bars in a row", "streak of signals", "in a row condition"]
+example_text = """
+over nq
+  signal = close > open
+  value = consecutive_true(signal)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["consecutive_false", "streak", "cum_count_if"]
+
+[[fn]]
+name        = "consecutive_false"
+aliases     = ["false_run"]
+category    = "changes/streaks"
+kind        = "stream"
+inputs      = 1
+sig         = "(cond: bool) -> float"
+cpp         = "scrub::math::ConsecutiveFalse"
+header      = "math/cumulative.hpp"
+summary     = "Length of the current run of false rows (0 when the condition is true)."
+description = "Counts rows in a row where the condition was false or NaN; resets to 0 on a true row. NaN counts as false."
+keywords    = ["consecutive false", "rows without signal", "quiet period length", "bars in a row not true", "gap since last true run"]
+example_text = """
+over nq
+  signal = close > open
+  value = consecutive_false(signal)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["consecutive_true", "bars_since"]
+
+[[fn]]
+name        = "cum_return"
+aliases     = ["running_return"]
+category    = "performance/running"
+kind        = "stream"
+inputs      = 1
+sig         = "(r: float) -> float"
+cpp         = "scrub::math::CumReturn"
+header      = "math/cumulative.hpp"
+summary     = "Compounded return since the first row: prod(1 + r) - 1."
+formula     = "\\prod_{i\\le t}(1+r_i)-1"
+description = "Feed it period returns (0.01 for 1 percent) to get the total return so far, with compounding. Streaming counterpart of cum_returns. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["compounded return", "total return so far", "cumulative performance", "growth since start", "running return", "chain linked return"]
+example_text = """
+over nq
+  value = cum_return(close / open - 1)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["equity_curve", "cum_returns", "cum_prod"]
+
+[[fn]]
+name        = "equity_curve"
+aliases     = ["wealth_curve"]
+category    = "performance/running"
+kind        = "stream"
+inputs      = 1
+sig         = "(r: float, start: float = 1.0) -> float"
+cpp         = "scrub::math::EquityCurve"
+header      = "math/cumulative.hpp"
+summary     = "Equity curve: start * prod(1 + r), the account value after compounding returns."
+formula     = "E_t=E_0\\prod_{i\\le t}(1+r_i)"
+description = "With start = 1 it is the growth of one unit; with start = 10000 the account balance. Feed period returns as fractions. NaN policy: a row whose input is NaN outputs NaN and leaves the running state untouched (the row is skipped)."
+keywords    = ["account balance from returns", "growth of 1", "equity from returns", "wealth curve", "portfolio value path"]
+example_text = """
+over nq
+  value = equity_curve(close / open - 1, 10000)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_return", "equity_from_returns"]
+
+[[fn]]
+name        = "ffill"
+aliases     = ["forward_fill", "fill_forward", "locf"]
+category    = "series/missing"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::Ffill"
+header      = "math/cumulative.hpp"
+summary     = "Forward fill: carry the last real value over NaN gaps."
+description = "Outputs x when it is valid and otherwise the most recent valid value; NaN until the first valid value. Unlike other cumulative functions it never skips a row."
+keywords    = ["forward fill", "fill missing with previous", "last observation carried forward", "locf", "carry forward gaps", "fill gaps"]
+example_text = """
+over nq
+  value = ffill(gappy)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_first", "fill_nan_linear"]
+
+[[fn]]
+name        = "cum_first"
+aliases     = ["anchor"]
+category    = "statistics/cumulative"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::CumFirst"
+header      = "math/cumulative.hpp"
+summary     = "The first valid value of x, repeated on every row (an anchor)."
+description = "NaN before the first valid value, then that value forever. Handy for rebasing: x / cum_first(x)."
+keywords    = ["first value anchor", "initial value", "starting value of series", "base value", "first observation repeated"]
+example_text = """
+over nq
+  value = cum_first(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["normalize_first", "ffill"]

@@ -1,0 +1,50 @@
+/* Data viewer, column map editor, grid tab, Datasets and Variables views. */
+
+.fx-dataview { display: flex; flex-direction: column; height: 100%; min-height: 0; color: var(--foreground); background: var(--background); font-size: 12px; }
+.fx-data-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 12px; border-bottom: 1px solid var(--border); flex: none; }
+.fx-data-facts dt { display: inline; color: var(--muted); margin-right: 6px; }
+.fx-data-facts dd { display: inline; margin: 0; }
+.fx-data-facts div { white-space: nowrap; }
+.fx-data-warnings { margin: 0; padding: 6px 12px 6px 28px; border-bottom: 1px solid var(--border); color: var(--warning); flex: none; max-height: 96px; overflow: auto; }
+.fx-data-error { padding: 6px 12px; border-bottom: 1px solid var(--border); color: var(--error); flex: none; white-space: pre-wrap; }
+.fx-data-error .fx-hint { color: var(--muted); display: block; }
+.fx-tabs { display: flex; gap: 2px; }
+.fx-tab { height: 24px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+.fx-tab:hover { color: var(--foreground); }
+.fx-tab:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
+.fx-tab[aria-selected="true"] { color: var(--foreground); border-bottom-color: var(--accent); }
+.fx-data-body { flex: 1; min-height: 0; position: relative; }
+.fx-data-body > .fx-table { position: absolute; inset: 0; }
+
+.fx-mapeditor { display: flex; height: 100%; min-height: 0; background: var(--background); color: var(--foreground); font-size: 12px; }
+.fx-map-left { flex: none; min-width: 180px; position: relative; }
+.fx-map-sash { flex: none; width: 5px; cursor: col-resize; background: var(--border); }
+.fx-map-sash:hover, .fx-map-sash:focus-visible, .fx-map-sash.dragging { background: var(--accent); outline: none; }
+.fx-map-right { flex: 1; min-width: 200px; display: flex; flex-direction: column; min-height: 0; }
+.fx-map-right .fx-toolbar { border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.fx-map-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; color: var(--muted); }
+.fx-map-cols { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--border); max-height: 92px; overflow: auto; flex: none; }
+.fx-map-col { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 1px 7px; border: 1px solid var(--border); border-radius: 3px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.fx-map-col:hover { background: var(--hover); }
+.fx-map-col:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+.fx-map-col .fx-src { color: var(--muted); }
+.fx-map-col .fx-name { font-family: var(--font-mono, Consolas, monospace); }
+.fx-map-col .fx-type { color: var(--syntax-type, var(--info)); font-size: 11px; }
+.fx-map-col .fx-by { font-size: 10px; padding: 0 4px; border-radius: 8px; background: var(--list-active); }
+.fx-map-col .fx-by.map { color: var(--success); }
+.fx-map-col .fx-by.auto { color: var(--muted); }
+.fx-map-nodata { padding: 24px; color: var(--muted); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+
+.fx-side { display: flex; flex-direction: column; height: 100%; min-height: 0; color: var(--foreground); font-size: 12px; }
+.fx-side .fx-toolbar { border-bottom: 1px solid var(--border); }
+.fx-side .fx-input { flex: 1; }
+.fx-side-body { flex: 1; min-height: 0; overflow: auto; scrollbar-color: var(--scrollbar) transparent; }
+.fx-side-head { padding: 6px 10px 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.fx-row-item { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 22px; padding: 1px 10px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; box-sizing: border-box; }
+.fx-row-item:hover { background: var(--hover); }
+.fx-row-item:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
+.fx-row-item .fx-grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.fx-row-item .fx-sub { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
+.fx-row-item .fx-vname { font-family: var(--font-mono, Consolas, monospace); color: var(--syntax-variable, var(--foreground)); }
+.fx-row-item .fx-vtype { color: var(--syntax-type, var(--info)); font-size: 11px; }
+.fx-row-item .codicon { flex: none; color: var(--muted); }

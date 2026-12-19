@@ -1,0 +1,116 @@
+/* Base styles, the workbench skeleton (title bar slot, activity bar, sidebar, panel, status bar) and shared controls.
+   Colors come only from the theme variables in ui-vars.json (--background, --foreground, --accent ...). */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; overflow: hidden; }
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font: 13px/1.4 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
+.muted { color: var(--muted); }
+code { font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar); border: 3px solid transparent; background-clip: content-box; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Skeleton */
+.workbench { position: relative; display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
+.main { flex: 1; display: flex; min-height: 0; }
+.center { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.editor-area { flex: 1; min-height: 0; display: flex; background: var(--background); }
+
+/* Sashes */
+.sash { flex: none; position: relative; z-index: 6; background: transparent; transition: background-color .1s .15s; }
+.sash.vertical { width: 5px; margin: 0 -2px; cursor: col-resize; }
+.sash.horizontal { height: 5px; margin: -2px 0; cursor: row-resize; }
+.sash:hover, .sash.active { background: var(--focus); }
+body.resizing-col, body.resizing-col * { cursor: col-resize !important; }
+body.resizing-row, body.resizing-row * { cursor: row-resize !important; }
+
+/* Activity bar */
+.activitybar { width: 48px; flex: none; display: flex; flex-direction: column; justify-content: space-between; background: var(--activity-bar); color: var(--activity-bar-inactive); }
+.ab-item { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: var(--activity-bar-inactive); }
+.ab-item .codicon { font-size: 24px; }
+.ab-item:hover, .ab-item.active { color: var(--activity-bar-foreground); }
+.ab-item.active::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--accent); }
+.ab-item:focus-visible { outline-offset: -4px; }
+.ab-badge { position: absolute; right: 6px; bottom: 6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--accent); color: var(--accent-foreground); font-size: 9px; font-weight: 600; line-height: 16px; text-align: center; }
+
+/* Sidebar and panel chrome */
+.sidebar { width: var(--sidebar-width, 280px); flex: none; min-width: 0; display: flex; flex-direction: column; background: var(--sidebar); }
+.no-sidebar .sidebar, .no-sidebar .sash-sidebar { display: none; }
+.pane-header { height: 35px; flex: none; display: flex; align-items: center; padding: 0 8px 0 20px; text-transform: uppercase; font-size: 11px; letter-spacing: .02em; color: var(--muted); }
+.pane-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pane-actions { display: flex; gap: 2px; }
+.pane-body { flex: 1; min-height: 0; position: relative; }
+.view-body { position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; }
+.view-body.active { display: flex; }
+/* A view's own root class (.explorer, .problems ...) may set `display`; an inactive view must still be hidden. */
+.view-body:not(.active) { display: none !important; }
+
+.panel { height: var(--panel-height, 260px); flex: none; display: flex; flex-direction: column; background: var(--panel); border-top: 1px solid var(--border); min-height: 0; }
+.no-panel .panel, .no-panel .sash-panel { display: none; }
+.panel-maximized .editor-area, .panel-maximized .sash-panel { display: none; }
+.panel-maximized .panel { flex: 1; height: auto; }
+.panel-header { padding: 0 8px 0 12px; }
+.panel-tabs { flex: 1; display: flex; min-width: 0; overflow: hidden; }
+.panel-tab { position: relative; padding: 0 10px; height: 35px; display: flex; align-items: center; gap: 6px; color: var(--muted); text-transform: uppercase; font-size: 11px; }
+.panel-tab:hover { color: var(--foreground); }
+.panel-tab.active { color: var(--foreground); }
+.panel-tab.active::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 1px; background: var(--accent); }
+.panel-tab .badge { min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--accent-foreground); font-size: 10px; line-height: 16px; text-align: center; }
+.panel-right { display: flex; align-items: center; gap: 4px; }
+
+.icon-btn { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; color: inherit; }
+.icon-btn:hover { background: var(--hover); color: var(--foreground); }
+.icon-btn .codicon { font-size: 16px; }
+
+/* Status bar */
+.statusbar { height: 22px; flex: none; display: flex; align-items: center; justify-content: space-between; background: var(--status-bar); color: var(--status-bar-foreground); font-size: 12px; overflow: hidden; }
+.no-statusbar .statusbar { display: none; }
+.status-left, .status-right, .status-message { display: flex; align-items: center; height: 100%; min-width: 0; }
+.status-message { flex: 1; padding: 0 10px; white-space: nowrap; }
+.status-item { display: flex; align-items: center; gap: 4px; height: 100%; padding: 0 7px; white-space: nowrap; color: inherit; }
+.status-item.clickable:hover { background: rgba(127, 127, 127, .25); }
+.status-item .codicon { font-size: 14px; }
+.status-item.tone-error { background: var(--error); color: #fff; }
+.status-item.tone-warning { background: var(--warning); color: #000; }
+.status-item.tone-prominent { background: var(--accent); color: var(--accent-foreground); }
+
+/* Overlays (toasts live here) */
+.overlays { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
+.overlays > * { pointer-events: auto; }
+body.drop-files::after { content: "Drop files or a folder to open them"; position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--background) 70%, transparent); border: 2px dashed var(--accent); font-size: 18px; pointer-events: none; }
+
+/* Shared controls */
+:where(input[type="text"], input[type="search"], input[type="number"], input:not([type]), select, textarea) {
+  background: var(--input); color: var(--foreground); border: 1px solid var(--input-border); border-radius: 3px; padding: 3px 6px; outline: none; user-select: text;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--focus); }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+input.invalid, textarea.invalid { border-color: var(--error); }
+input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; }
+
+.btn, .btn-primary, .btn-secondary { padding: 4px 12px; border-radius: 2px; background: color-mix(in srgb, var(--foreground) 14%, transparent); color: var(--foreground); }
+.btn:hover, .btn-secondary:hover { background: color-mix(in srgb, var(--foreground) 22%, transparent); }
+.btn.primary, .btn-primary { background: var(--button); color: var(--button-foreground); }
+.btn.primary:hover, .btn-primary:hover { background: var(--button-hover); }
+.btn.danger { background: var(--error); color: #fff; }
+.link { color: var(--accent); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+
+mark { background: var(--match-highlight); color: inherit; border-radius: 2px; }
+b.hl { color: var(--accent); font-weight: 600; }

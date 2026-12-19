@@ -1,0 +1,55 @@
+{
+  "name": "scrub-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Scrub: notebook-style data app with a plain-English language that compiles to C++",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && electron .",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "search-eval": "node test/search-eval.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@vscode/codicons": "^0.0.46-24",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "katex": "^0.19.1",
+    "marked": "^18.4.2",
+    "monaco-editor": "^0.58.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  },
+  "build": {
+    "appId": "dev.scrub.app",
+    "productName": "Scrub",
+    "copyright": "Scrub",
+    "directories": { "output": "release" },
+    "files": ["dist/**/*", "package.json", "!**/*.map"],
+    "asar": true,
+    "extraResources": [
+      { "from": "../runtime", "to": "runtime", "filter": ["**/*", "!**/__pycache__/**", "!**/*.pyc"] },
+      { "from": "../stdlib", "to": "stdlib" },
+      { "from": "../docs/user", "to": "docs/user", "filter": ["*.md"] }
+    ],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "extraResources": [{ "from": "../target/release/scrub.exe", "to": "bin/scrub.exe" }]
+    },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "perMachine": false },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["arm64"] }],
+      "category": "public.app-category.developer-tools",
+      "identity": null,
+      "extraResources": [{ "from": "../target/release/scrub", "to": "bin/scrub" }]
+    },
+    "dmg": { "title": "Scrub" }
+  }
+}

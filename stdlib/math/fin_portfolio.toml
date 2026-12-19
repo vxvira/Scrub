@@ -1,0 +1,664 @@
+# fin_portfolio. Portfolio statistics, mean-variance and risk-parity optimisation, risk decomposition, Black-Litterman, Ledoit-Wolf, Kelly and rebalancing helpers; example results come from the independent Python reference. See docs/CATALOG.md.
+
+[[fn]]
+name        = "portfolio_return"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, mean_returns: series) -> float"
+cpp         = "scrub::math::fin::portfolio_return"
+header      = "math/fin_portfolio.hpp"
+summary     = "Expected return of a portfolio: the weighted sum of asset mean returns."
+formula     = '\mu_p=w^\top\mu'
+description = "sum(weights * mean_returns). Weights are fractions of portfolio value (they normally sum to 1); mean_returns use any single period convention (for example annual). NaN for empty, mismatched or non-finite input."
+keywords    = ["portfolio return", "expected portfolio return", "weighted average return", "asset allocation"]
+example     = "portfolio_return([0.3, 0.4, 0.3], [0.08, 0.12, 0.06])"
+result      = "0.09"
+see_also    = ["portfolio_volatility", "portfolio_variance"]
+
+[[fn]]
+name        = "portfolio_volatility"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, cov: matrix) -> float"
+cpp         = "scrub::math::fin::portfolio_volatility"
+header      = "math/fin_portfolio.hpp"
+summary     = "Standard deviation of a portfolio: sqrt(w' S w)."
+formula     = '\sigma_p=\sqrt{w^\top\Sigma w}'
+description = "cov is the n x n covariance matrix of asset returns in the same period units as the result (annual covariance gives annual volatility). NaN for a shape mismatch, non-finite input or a negative quadratic form."
+keywords    = ["portfolio volatility", "portfolio standard deviation", "portfolio risk", "quadratic form covariance"]
+example     = "portfolio_volatility([0.3, 0.4, 0.3], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3))"
+result      = "0.155643824162734"
+see_also    = ["portfolio_variance", "ex_ante_tracking_error"]
+
+[[fn]]
+name        = "portfolio_sharpe"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, mean_returns: series, cov: matrix, rf: float = 0.0) -> float"
+cpp         = "scrub::math::fin::portfolio_sharpe"
+header      = "math/fin_portfolio.hpp"
+summary     = "Ex-ante Sharpe ratio of a portfolio from asset means and covariance."
+formula     = 'S=\frac{w^\top\mu-r_f}{\sqrt{w^\top\Sigma w}}'
+description = "(w' mu - rf) / sqrt(w' S w) with mean_returns, rf and cov in the same period units (no annualisation is applied). NaN for a zero-variance portfolio or invalid input."
+keywords    = ["portfolio sharpe ratio", "ex ante sharpe", "risk adjusted return", "mean variance"]
+example     = "portfolio_sharpe([0.3, 0.4, 0.3], [0.08, 0.12, 0.06], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3), 0.02)"
+result      = "0.449744796342265"
+see_also    = ["sharpe_ratio", "max_sharpe_ratio"]
+
+[[fn]]
+name        = "portfolio_beta"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, betas: series) -> float"
+cpp         = "scrub::math::fin::portfolio_beta"
+header      = "math/fin_portfolio.hpp"
+summary     = "Portfolio beta: the weighted average of the asset betas."
+description = "sum(weights * betas); valid because beta is linear in the weights. NaN for empty, mismatched or non-finite input."
+keywords    = ["portfolio beta", "weighted beta", "market exposure", "capm beta aggregation"]
+example     = "portfolio_beta([0.5, 0.3, 0.2], [1.2, 0.8, 1])"
+result      = "1.04"
+see_also    = ["capm_beta", "capm_expected_return"]
+
+[[fn]]
+name        = "active_share"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, benchmark_weights: series) -> float"
+cpp         = "scrub::math::fin::active_share"
+header      = "math/fin_portfolio.hpp"
+summary     = "Active share (Cremers-Petajisto): half the sum of absolute weight differences from the benchmark."
+formula     = 'AS=\tfrac12\sum_i|w_i-b_i|'
+description = "0.5 * sum|w_i - b_i|, between 0 (index fund) and 1 (no overlap) for long-only portfolios; also the one-way turnover between two weight vectors. NaN for mismatched, empty or non-finite input."
+keywords    = ["active share", "benchmark overlap", "active management", "weight difference"]
+example     = "active_share([0.5, 0.3, 0.2], [0.4, 0.4, 0.2])"
+result      = "0.1"
+see_also    = ["portfolio_turnover", "ex_ante_tracking_error"]
+
+[[fn]]
+name        = "ex_ante_tracking_error"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, benchmark_weights: series, cov: matrix) -> float"
+cpp         = "scrub::math::fin::ex_ante_tracking_error"
+header      = "math/fin_portfolio.hpp"
+summary     = "Ex-ante tracking error: volatility of the active weights, sqrt((w-b)' S (w-b))."
+formula     = 'TE=\sqrt{(w-b)^\top\Sigma(w-b)}'
+description = "cov is in the units of the desired result (annual covariance gives annual tracking error). NaN for mismatched lengths or invalid input. For realised tracking error from return series see tracking_error."
+keywords    = ["ex ante tracking error", "active risk", "forecast tracking error", "benchmark relative risk"]
+example     = "ex_ante_tracking_error([0.3, 0.4, 0.3], [0.4, 0.4, 0.2], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3))"
+result      = "0.0241867732448957"
+see_also    = ["tracking_error", "active_share"]
+
+[[fn]]
+name        = "tracking_error"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(returns: series, benchmark_returns: series, periods: float = 252.0) -> float"
+cpp         = "scrub::math::fin::tracking_error"
+header      = "math/fin_portfolio.hpp"
+summary     = "Realised tracking error: annualised standard deviation of active returns."
+formula     = 'TE=\sqrt{P}\,s(r-b)'
+description = "stdev(r - b, n - 1) * sqrt(periods) over the pairs where both are finite. Needs at least 2 valid pairs. See information_ratio for the matching ratio."
+keywords    = ["tracking error", "active return volatility", "benchmark tracking", "realised tracking error"]
+example     = "tracking_error([0.01, -0.02, 0.015, 0.003, -0.007, 0.012], [0.008, -0.015, 0.01, 0.004, -0.01, 0.009])"
+result      = "0.0571629250476216"
+see_also    = ["information_ratio", "ex_ante_tracking_error"]
+
+[[fn]]
+name        = "capm_expected_return"
+aliases     = ["security_market_line"]
+category    = "finance/portfolio"
+kind        = "pure"
+sig         = "(rf: float, beta: float, market_return: float) -> float"
+cpp         = "scrub::math::fin::capm_expected_return"
+header      = "math/fin_portfolio.hpp"
+summary     = "CAPM / security market line expected return: rf + beta (market - rf)."
+formula     = 'E[r]=r_f+\beta\,(E[r_m]-r_f)'
+description = "All rates in the same period units. NaN for non-finite input."
+keywords    = ["capm", "required return", "cost of equity capm", "security market line", "beta"]
+example     = "capm_expected_return(0.03, 1.2, 0.08)"
+result      = "0.09"
+see_also    = ["capm_beta", "apt_expected_return", "cost_of_equity_capm"]
+
+[[fn]]
+name        = "apt_expected_return"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(rf: float, betas: series, factor_premia: series) -> float"
+cpp         = "scrub::math::fin::apt_expected_return"
+header      = "math/fin_portfolio.hpp"
+summary     = "Arbitrage pricing theory expected return: rf + sum of factor betas times factor premia."
+formula     = 'E[r]=r_f+\sum_k\beta_k\lambda_k'
+description = "rf + sum(betas * factor_premia); premia are expected excess returns of the factor portfolios. NaN for mismatched, empty or non-finite input."
+keywords    = ["apt", "arbitrage pricing theory", "multi factor expected return", "factor model required return", "fama french expected return"]
+example     = "apt_expected_return(0.03, [1.1, 0.4, -0.2], [0.05, 0.02, 0.03])"
+result      = "0.087"
+see_also    = ["capm_expected_return"]
+
+[[fn]]
+name        = "certainty_equivalent"
+category    = "finance/portfolio"
+kind        = "pure"
+sig         = "(mean: float, variance: float, risk_aversion: float) -> float"
+cpp         = "scrub::math::fin::certainty_equivalent"
+header      = "math/fin_portfolio.hpp"
+summary     = "Mean-variance certainty equivalent: mean - (A/2) variance."
+formula     = 'CE=\mu-\tfrac{A}{2}\sigma^2'
+description = "The sure return an investor with quadratic utility and risk aversion A would trade for the risky one. NaN for a negative variance or non-finite input."
+keywords    = ["certainty equivalent", "mean variance utility", "risk aversion", "investor utility"]
+example     = "certainty_equivalent(0.12, 0.04, 3)"
+result      = "0.06"
+see_also    = ["mean_variance_utility", "optimal_risky_allocation"]
+
+[[fn]]
+name        = "optimal_risky_allocation"
+category    = "finance/portfolio"
+kind        = "pure"
+sig         = "(expected_return: float, rf: float, volatility: float, risk_aversion: float) -> float"
+cpp         = "scrub::math::fin::optimal_risky_allocation"
+header      = "math/fin_portfolio.hpp"
+summary     = "Optimal fraction in the risky asset: (E[r] - rf) / (A sigma^2)."
+formula     = 'y^*=\frac{E[r]-r_f}{A\sigma^2}'
+description = "Mean-variance investor with risk aversion A choosing between one risky asset and cash; the result may exceed 1 (leverage) or be negative. NaN for non-positive volatility or risk aversion."
+keywords    = ["optimal risky allocation", "capital allocation line", "complete portfolio", "risk aversion allocation"]
+example     = "optimal_risky_allocation(0.15, 0.07, 0.22, 4)"
+result      = "0.413223140495868"
+see_also    = ["certainty_equivalent", "kelly_gaussian"]
+
+[[fn]]
+name        = "market_implied_risk_aversion"
+category    = "finance/portfolio"
+kind        = "pure"
+sig         = "(market_return: float, rf: float, market_volatility: float) -> float"
+cpp         = "scrub::math::fin::market_implied_risk_aversion"
+header      = "math/fin_portfolio.hpp"
+summary     = "Market-implied risk aversion: (market return - rf) / market variance."
+formula     = '\delta=\frac{E[r_m]-r_f}{\sigma_m^2}'
+description = "The delta used in reverse optimisation (implied_equilibrium_returns). All inputs in the same period units. NaN for non-positive volatility."
+keywords    = ["market implied risk aversion", "reverse optimization", "equilibrium risk aversion", "black litterman delta"]
+example     = "market_implied_risk_aversion(0.08, 0.03, 0.18)"
+result      = "1.54320987654321"
+see_also    = ["implied_equilibrium_returns", "black_litterman_returns"]
+
+[[fn]]
+name        = "mean_variance_utility"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, mean_returns: series, cov: matrix, risk_aversion: float) -> float"
+cpp         = "scrub::math::fin::mean_variance_utility"
+header      = "math/fin_portfolio.hpp"
+summary     = "Mean-variance utility of a portfolio: w'mu - (A/2) w'S w."
+formula     = 'U=w^\top\mu-\tfrac{A}{2}w^\top\Sigma w'
+description = "The objective maximised by mean_variance_weights. NaN for invalid input."
+keywords    = ["mean variance utility", "quadratic utility", "markowitz objective", "portfolio utility"]
+example     = "mean_variance_utility([0.3, 0.4, 0.3], [0.08, 0.12, 0.06], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3), 3)"
+result      = "0.0536625"
+see_also    = ["mean_variance_weights", "certainty_equivalent"]
+
+[[fn]]
+name        = "tangency_weights"
+aliases     = ["max_sharpe_weights"]
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(mean_returns: series, cov: matrix, rf: float = 0.0) -> series"
+cpp         = "scrub::math::fin::tangency_weights"
+header      = "math/fin_portfolio.hpp"
+summary     = "Tangency (maximum Sharpe ratio) portfolio weights, unconstrained, summing to 1."
+formula     = 'w=\frac{\Sigma^{-1}(\mu-r_f\mathbf 1)}{\mathbf 1^\top\Sigma^{-1}(\mu-r_f\mathbf 1)}'
+description = "w = S^-1 (mu - rf) / 1' S^-1 (mu - rf). Shorting and leverage are allowed (weights may be negative). mean_returns, rf and cov in the same period units. NaN vector for a singular covariance, mismatched input or a zero-sum direction."
+keywords    = ["tangency portfolio", "maximum sharpe ratio portfolio", "optimal risky portfolio", "markowitz", "mean variance optimization"]
+example     = "tangency_weights([0.08, 0.12, 0.06], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3), 0.02)"
+result      = "[0.377272381531908, 0.255495550315661, 0.36723206815243]"
+see_also    = ["max_sharpe_ratio", "min_variance_weights", "efficient_frontier_weights"]
+
+[[fn]]
+name        = "max_sharpe_ratio"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(mean_returns: series, cov: matrix, rf: float = 0.0) -> float"
+cpp         = "scrub::math::fin::max_sharpe_ratio"
+header      = "math/fin_portfolio.hpp"
+summary     = "Maximum attainable Sharpe ratio: sqrt((mu - rf)' S^-1 (mu - rf))."
+formula     = 'S^*=\sqrt{(\mu-r_f)^\top\Sigma^{-1}(\mu-r_f)}'
+description = "The Sharpe ratio of tangency_weights (unconstrained). Same period units as the inputs; no annualisation. NaN for a singular covariance or invalid input."
+keywords    = ["maximum sharpe ratio", "tangency sharpe", "optimal sharpe", "ex ante best sharpe"]
+example     = "max_sharpe_ratio([0.08, 0.12, 0.06], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3), 0.02)"
+result      = "0.466188165105686"
+see_also    = ["tangency_weights", "portfolio_sharpe"]
+
+[[fn]]
+name        = "efficient_frontier_weights"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(mean_returns: series, cov: matrix, target_return: float) -> series"
+cpp         = "scrub::math::fin::efficient_frontier_weights"
+header      = "math/fin_portfolio.hpp"
+summary     = "Minimum-variance weights for a target return (fully invested, shorting allowed)."
+description = "Solves min w'Sw subject to w'mu = target_return and sum(w) = 1 in closed form (Merton). NaN vector if the covariance is singular, the assets have identical means (degenerate frontier) or input is invalid."
+keywords    = ["efficient frontier", "markowitz frontier", "target return portfolio", "minimum variance for return", "mean variance optimization"]
+example     = "efficient_frontier_weights([0.08, 0.12, 0.06], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3), 0.09)"
+result      = "[0.406730769230769, 0.364423076923077, 0.228846153846154]"
+see_also    = ["efficient_frontier_volatility", "efficient_frontier_curve", "min_variance_weights"]
+
+[[fn]]
+name        = "efficient_frontier_volatility"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(mean_returns: series, cov: matrix, target_return: float) -> float"
+cpp         = "scrub::math::fin::efficient_frontier_volatility"
+header      = "math/fin_portfolio.hpp"
+summary     = "Volatility of the minimum-variance portfolio that achieves a target return."
+formula     = '\sigma^2(r)=\frac{Ar^2-2Br+C}{AC-B^2}'
+description = "sqrt((A r^2 - 2 B r + C) / D) with the Merton constants A = 1'S^-1 1, B = 1'S^-1 mu, C = mu'S^-1 mu, D = AC - B^2. NaN for degenerate input as in efficient_frontier_weights."
+keywords    = ["efficient frontier volatility", "frontier risk", "minimum risk for return", "merton frontier"]
+example     = "efficient_frontier_volatility([0.08, 0.12, 0.06], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3), 0.09)"
+result      = "0.153514907820306"
+see_also    = ["efficient_frontier_weights", "gmv_stats"]
+
+[[fn]]
+name        = "gmv_stats"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(mean_returns: series, cov: matrix) -> (expected_return: float, volatility: float)"
+cpp         = "scrub::math::fin::gmv_stats"
+header      = "math/fin_portfolio.hpp"
+summary     = "Expected return and volatility of the global minimum-variance portfolio."
+description = "The vertex of the efficient frontier: return = B/A and volatility = 1/sqrt(A) in the Merton constants of efficient_frontier_volatility. NaN pair for invalid or degenerate input."
+keywords    = ["global minimum variance", "gmv portfolio", "frontier vertex", "minimum variance return"]
+example     = "gmv_stats([0.08, 0.12, 0.06], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3))"
+result      = "(0.0711655964195369, 0.121665487123328)"
+see_also    = ["min_variance_weights", "efficient_frontier_curve"]
+
+[[fn]]
+name        = "efficient_frontier_curve"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(mean_returns: series, cov: matrix, min_return: float, max_return: float, points: int = 20) -> matrix"
+cpp         = "scrub::math::fin::efficient_frontier_curve"
+header      = "math/fin_portfolio.hpp"
+summary     = "Points on the efficient frontier: rows of (volatility, return) between two target returns."
+description = "points targets evenly spaced from min_return to max_return (2 <= points <= 100000), each with its minimum-variance volatility (see efficient_frontier_volatility). All-NaN matrix for degenerate input, empty matrix for an invalid point count."
+keywords    = ["efficient frontier curve", "frontier points", "risk return curve", "markowitz bullet"]
+example     = "efficient_frontier_curve([0.08, 0.12, 0.06], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3), 0.07, 0.12, 5)"
+result      = "[[0.121803356654518, 0.07], [0.134076591737421, 0.0825], [0.16981713864308, 0.095], [0.217761433838289, 0.1075], [0.271519938352742, 0.12]]"
+see_also    = ["efficient_frontier_volatility", "efficient_frontier_weights"]
+
+[[fn]]
+name        = "inverse_volatility_weights"
+aliases     = ["inverse_vol_weights"]
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(volatilities: series) -> series"
+cpp         = "scrub::math::fin::inverse_volatility_weights"
+header      = "math/fin_portfolio.hpp"
+summary     = "Inverse-volatility weights: proportional to 1/sigma, summing to 1."
+description = "w_i = (1/sigma_i) / sum(1/sigma_j). The naive risk-parity portfolio that ignores correlations (exact risk parity when correlations are all equal). NaN vector for a non-positive or non-finite volatility."
+keywords    = ["inverse volatility", "naive risk parity", "volatility weighting", "risk weighted portfolio"]
+example     = "inverse_volatility_weights([0.2, 0.3, 0.15])"
+result      = "[0.333333333333333, 0.222222222222222, 0.444444444444444]"
+see_also    = ["risk_parity_weights", "inverse_variance_weights"]
+
+[[fn]]
+name        = "inverse_variance_weights"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(cov: matrix) -> series"
+cpp         = "scrub::math::fin::inverse_variance_weights"
+header      = "math/fin_portfolio.hpp"
+summary     = "Inverse-variance weights from the covariance diagonal, summing to 1."
+description = "w_i = (1/S_ii) / sum(1/S_jj); correlations are ignored. This is the minimum-variance portfolio when assets are uncorrelated. NaN vector for a non-positive variance or invalid matrix."
+keywords    = ["inverse variance", "diagonal minimum variance", "variance weighting", "naive minimum variance"]
+example     = "inverse_variance_weights(mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3))"
+result      = "[0.310344827586207, 0.137931034482759, 0.551724137931034]"
+see_also    = ["inverse_volatility_weights", "min_variance_weights"]
+
+[[fn]]
+name        = "max_diversification_weights"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(cov: matrix) -> series"
+cpp         = "scrub::math::fin::max_diversification_weights"
+header      = "math/fin_portfolio.hpp"
+summary     = "Maximum-diversification portfolio (Choueifaty), unconstrained: w proportional to S^-1 sigma."
+description = "Maximises the diversification ratio sum(w sigma)/sqrt(w'Sw); equivalent to the tangency portfolio with mean returns equal to the volatilities and rf = 0. Weights sum to 1 and may be negative (no long-only constraint). NaN vector for a singular matrix."
+keywords    = ["maximum diversification", "most diversified portfolio", "diversification ratio optimization", "choueifaty"]
+example     = "max_diversification_weights(mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3))"
+result      = "[0.363666192715739, 0.205184293995406, 0.431149513288855]"
+see_also    = ["diversification_ratio", "tangency_weights"]
+
+[[fn]]
+name        = "mean_variance_weights"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(mean_excess_returns: series, cov: matrix, risk_aversion: float) -> series"
+cpp         = "scrub::math::fin::mean_variance_weights"
+header      = "math/fin_portfolio.hpp"
+summary     = "Unconstrained mean-variance weights S^-1 mu / A (no budget constraint, remainder in cash)."
+formula     = 'w=\frac1A\Sigma^{-1}\mu'
+description = "Maximises w'mu - (A/2) w'S w without requiring the weights to sum to 1 (the rest is held at the risk-free rate); mu is the mean excess return. NaN vector for singular covariance or non-positive A."
+keywords    = ["mean variance weights", "markowitz utility maximization", "risk aversion portfolio", "unconstrained mean variance"]
+example     = "mean_variance_weights([0.08, 0.12, 0.06], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3), 3)"
+result      = "[0.582796547040007, 0.328819946540467, 0.690942552911792]"
+see_also    = ["mean_variance_utility", "kelly_multi_asset", "tangency_weights"]
+
+[[fn]]
+name        = "risk_budget_weights"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(cov: matrix, budgets: series, tol: float = 1e-12) -> series"
+cpp         = "scrub::math::fin::risk_budget_weights"
+header      = "math/fin_portfolio.hpp"
+summary     = "Long-only weights whose risk contributions are proportional to the given budgets."
+description = "Solves w_i (S w)_i / (w'Sw) = budget_i / sum(budgets) with positive weights summing to 1, via Newton's method on Spinu's convex formulation (tol bounds the largest residual risk contribution). Budgets must be positive. NaN vector if no solution is found or input is invalid."
+keywords    = ["risk budgeting", "risk budget portfolio", "risk contribution target", "risk parity weights", "spinu"]
+example     = "risk_budget_weights(mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3), [0.5, 0.3, 0.2])"
+result      = "[0.449535496029644, 0.213004919048787, 0.337459584921569]"
+see_also    = ["risk_parity_weights", "percent_risk_contributions"]
+
+[[fn]]
+name        = "risk_parity_weights"
+aliases     = ["erc_weights", "equal_risk_contribution_weights"]
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(cov: matrix, tol: float = 1e-12) -> series"
+cpp         = "scrub::math::fin::risk_parity_weights"
+header      = "math/fin_portfolio.hpp"
+summary     = "Equal-risk-contribution (risk parity) long-only weights."
+description = "Each asset contributes the same share of portfolio variance, w_i (S w)_i equal for all i (Maillard-Roncalli-Teiletche, Spinu's convex solver). With zero correlations the result is proportional to 1/sigma. Weights are positive and sum to 1. NaN vector if the solver fails."
+keywords    = ["risk parity", "equal risk contribution", "erc portfolio", "risk balanced portfolio", "all weather"]
+example     = "risk_parity_weights(mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3))"
+result      = "[0.346778050418456, 0.215281043323228, 0.437940906258316]"
+see_also    = ["risk_budget_weights", "inverse_volatility_weights", "percent_risk_contributions"]
+
+[[fn]]
+name        = "marginal_risk_contributions"
+aliases     = ["marginal_contribution_to_risk"]
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, cov: matrix) -> series"
+cpp         = "scrub::math::fin::marginal_risk_contributions"
+header      = "math/fin_portfolio.hpp"
+summary     = "Marginal contribution to volatility of each asset: (S w)_i / sigma_p."
+formula     = 'MRC_i=\frac{(\Sigma w)_i}{\sigma_p}'
+description = "The derivative of portfolio volatility with respect to each weight. Multiplying by the weights gives the component contributions (see risk_contributions), which sum to sigma_p. NaN vector for zero portfolio volatility or invalid input."
+keywords    = ["marginal risk contribution", "marginal contribution to risk", "mctr", "risk sensitivity", "euler decomposition"]
+example     = "marginal_risk_contributions([0.3, 0.4, 0.3], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3))"
+result      = "[0.0963738849304853, 0.26213696701092, 0.0729229062640672]"
+see_also    = ["risk_contributions", "percent_risk_contributions"]
+
+[[fn]]
+name        = "percent_risk_contributions"
+aliases     = ["percent_contribution_to_risk"]
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, cov: matrix) -> series"
+cpp         = "scrub::math::fin::percent_risk_contributions"
+header      = "math/fin_portfolio.hpp"
+summary     = "Percentage (fraction) contribution of each asset to portfolio variance; sums to 1."
+formula     = 'PRC_i=\frac{w_i(\Sigma w)_i}{w^\top\Sigma w}'
+description = "w_i (S w)_i / (w'S w). Negative entries mean the asset hedges the rest of the portfolio. NaN vector for non-positive portfolio variance or invalid input."
+keywords    = ["percent risk contribution", "pctr", "risk share", "variance contribution", "risk attribution"]
+example     = "percent_risk_contributions([0.3, 0.4, 0.3], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3))"
+result      = "[0.185758513931889, 0.673684210526316, 0.140557275541796]"
+see_also    = ["risk_contributions", "marginal_risk_contributions", "risk_parity_weights"]
+
+[[fn]]
+name        = "diversification_ratio"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, cov: matrix) -> float"
+cpp         = "scrub::math::fin::diversification_ratio"
+header      = "math/fin_portfolio.hpp"
+summary     = "Diversification ratio: weighted average volatility divided by portfolio volatility."
+formula     = 'DR=\frac{\sum_i w_i\sigma_i}{\sqrt{w^\top\Sigma w}}'
+description = "sum(|w_i| sigma_i) / sqrt(w'Sw) with sigma_i the asset volatilities from the covariance diagonal. Equals 1 for a single asset or perfectly correlated assets, higher is more diversified. NaN for zero portfolio volatility or invalid input."
+keywords    = ["diversification ratio", "choueifaty", "portfolio diversification", "volatility ratio"]
+example     = "diversification_ratio([0.3, 0.4, 0.3], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3))"
+result      = "1.44560827395728"
+see_also    = ["effective_number_of_bets", "max_diversification_weights"]
+
+[[fn]]
+name        = "effective_number_of_bets"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, cov: matrix) -> float"
+cpp         = "scrub::math::fin::effective_number_of_bets"
+header      = "math/fin_portfolio.hpp"
+summary     = "Effective number of bets (Meucci): exp of the entropy of principal-portfolio risk shares."
+description = "Rotates the weights onto the eigenvectors of the covariance (principal portfolios), takes each one's share of variance p_k = (e_k'w)^2 lambda_k / w'Sw and returns exp(-sum p_k ln p_k). Between 1 and n; PCA basis, not minimum torsion. Ill-defined when eigenvalues repeat (the basis is then arbitrary). NaN for invalid input."
+keywords    = ["effective number of bets", "enb", "meucci", "diversification entropy", "principal portfolios"]
+example     = "effective_number_of_bets([0.3, 0.4, 0.3], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3))"
+result      = "1.67960138777336"
+see_also    = ["diversification_ratio", "effective_number_of_assets"]
+
+[[fn]]
+name        = "effective_number_of_assets"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series) -> float"
+cpp         = "scrub::math::fin::effective_number_of_assets"
+header      = "math/fin_portfolio.hpp"
+summary     = "Effective number of assets: (sum w)^2 / sum w^2, the inverse Herfindahl index of the weights."
+formula     = 'N_{eff}=\frac{(\sum w_i)^2}{\sum w_i^2}'
+description = "For weights summing to 1 this is 1 / sum w^2 (n for equal weights, 1 for a single holding). See hhi for the concentration index itself. NaN for empty, all-zero or non-finite input."
+keywords    = ["effective number of assets", "inverse herfindahl", "portfolio concentration", "diversification count"]
+example     = "effective_number_of_assets([0.25, 0.25, 0.25, 0.25])"
+result      = "4"
+see_also    = ["hhi", "effective_number_of_bets"]
+
+[[fn]]
+name        = "implied_equilibrium_returns"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(cov: matrix, market_weights: series, risk_aversion: float = 2.5) -> series"
+cpp         = "scrub::math::fin::implied_equilibrium_returns"
+header      = "math/fin_portfolio.hpp"
+summary     = "Reverse-optimised equilibrium excess returns: Pi = A S w_mkt."
+formula     = '\Pi=\delta\,\Sigma\,w_{mkt}'
+description = "The prior of Black-Litterman (He-Litterman): the excess returns that make the market-cap weights mean-variance optimal for risk aversion A (market_implied_risk_aversion estimates it, 2.5 is the common default). NaN vector for invalid input."
+keywords    = ["implied equilibrium returns", "reverse optimization", "black litterman prior", "capm equilibrium returns"]
+example     = "implied_equilibrium_returns(mat_from_rows([0.0225, 0.009, 0.0075, 0.0045, 0.009, 0.04000000000000001, 0.020000000000000004, 0.015, 0.0075, 0.020000000000000004, 0.0625, 0.0375, 0.0045, 0.015, 0.0375, 0.09], 4), [0.4, 0.3, 0.2, 0.1])"
+result      = "[0.034125, 0.05275, 0.063125, 0.057]"
+see_also    = ["black_litterman_returns", "market_implied_risk_aversion"]
+
+[[fn]]
+name        = "black_litterman_returns"
+aliases     = ["bl_expected_returns"]
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(cov: matrix, market_weights: series, views_p: matrix, views_q: series, view_variances: series, risk_aversion: float = 2.5, tau: float = 0.05) -> series"
+cpp         = "scrub::math::fin::black_litterman_returns"
+header      = "math/fin_portfolio.hpp"
+summary     = "Black-Litterman posterior expected excess returns blending equilibrium returns with views."
+description = "mu = Pi + tau S P' (P tau S P' + Omega)^-1 (Q - P Pi) with Pi = risk_aversion * S * market_weights. views_p is the k x n pick matrix (rows are views), views_q the k view returns, view_variances the k diagonal entries of Omega (all > 0; black_litterman_default_view_variances gives the He-Litterman choice), tau the prior uncertainty scale (0.05 typical). NaN vector for invalid input."
+keywords    = ["black litterman", "posterior returns", "bayesian portfolio views", "he litterman", "investor views"]
+example     = "black_litterman_returns(mat_from_rows([0.0225, 0.009, 0.0075, 0.0045, 0.009, 0.04000000000000001, 0.020000000000000004, 0.015, 0.0075, 0.020000000000000004, 0.0625, 0.0375, 0.0045, 0.015, 0.0375, 0.09], 4), [0.4, 0.3, 0.2, 0.1], mat_from_rows([0, 1, 0, 0, 0, 0, 1, -1], 4), [0.12, 0.02], [0.0004, 0.0009])"
+result      = "[0.0468835545075674, 0.108851941215179, 0.092803383417416, 0.0741053136652774]"
+see_also    = ["black_litterman_covariance", "implied_equilibrium_returns", "black_litterman_default_view_variances"]
+
+[[fn]]
+name        = "black_litterman_covariance"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(cov: matrix, views_p: matrix, view_variances: series, tau: float = 0.05) -> matrix"
+cpp         = "scrub::math::fin::black_litterman_covariance"
+header      = "math/fin_portfolio.hpp"
+summary     = "Black-Litterman posterior covariance of returns: S + M with M the posterior uncertainty of the mean."
+description = "S + [(tau S)^-1 + P' Omega^-1 P]^-1 (He-Litterman), the covariance to use together with black_litterman_returns for optimisation; evaluated as S + tau S - tau S P'(P tau S P' + Omega)^-1 P tau S. NaN matrix for invalid input."
+keywords    = ["black litterman covariance", "posterior covariance", "estimation uncertainty", "he litterman"]
+example     = "black_litterman_covariance(mat_from_rows([0.0225, 0.009, 0.0075, 0.0045, 0.009, 0.04000000000000001, 0.020000000000000004, 0.015, 0.0075, 0.020000000000000004, 0.0625, 0.0375, 0.0045, 0.015, 0.0375, 0.09], 4), mat_from_rows([0, 1, 0, 0, 0, 0, 1, -1], 4), [0.0004, 0.0009])"
+result      = "[[0.0235383856108796, 0.00907409519631498, 0.00766261789866199, 0.00464307413906558], [0.00907409519631498, 0.0403329677560869, 0.0201566132923887, 0.0151487168238649], [0.00766261789866199, 0.0201566132923887, 0.0649318655406887, 0.0397147126562843], [0.00464307413906558, 0.0151487168238649, 0.0397147126562843, 0.0927269960517657]]"
+see_also    = ["black_litterman_returns"]
+
+[[fn]]
+name        = "black_litterman_default_view_variances"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(cov: matrix, views_p: matrix, tau: float = 0.05) -> series"
+cpp         = "scrub::math::fin::black_litterman_default_view_variances"
+header      = "math/fin_portfolio.hpp"
+summary     = "He-Litterman default view variances: the diagonal of P (tau S) P'."
+formula     = '\Omega=\mathrm{diag}(P\,\tau\Sigma\,P^\top)'
+description = "Makes each view as uncertain as the prior is about the portfolio it picks, so confidence scales with that portfolio's volatility. NaN vector for invalid input."
+keywords    = ["black litterman omega", "view uncertainty", "default view variances", "he litterman omega"]
+example     = "black_litterman_default_view_variances(mat_from_rows([0.0225, 0.009, 0.0075, 0.0045, 0.009, 0.04000000000000001, 0.020000000000000004, 0.015, 0.0075, 0.020000000000000004, 0.0625, 0.0375, 0.0045, 0.015, 0.0375, 0.09], 4), mat_from_rows([0, 1, 0, 0, 0, 0, 1, -1], 4))"
+result      = "[0.002, 0.003875]"
+see_also    = ["black_litterman_returns"]
+
+[[fn]]
+name        = "ledoit_wolf_cc_shrinkage"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(data: matrix) -> float"
+cpp         = "scrub::math::fin::ledoit_wolf_cc_shrinkage"
+header      = "math/fin_portfolio.hpp"
+summary     = "Ledoit-Wolf shrinkage intensity towards the constant-correlation target (2004)."
+description = "data has one row per observation and one column per asset; rows containing NaN are dropped. Sample covariance divides by T (not T - 1) as in the paper; the target keeps the variances and imposes the average sample correlation. The optimal intensity (kappa/T) is clipped to [0, 1]. Implements the paper's formulas (pi, rho, gamma); see ledoit_wolf_shrinkage for the identity target. NaN for fewer than 3 usable rows or 2 assets."
+keywords    = ["ledoit wolf", "constant correlation", "covariance shrinkage", "shrinkage intensity", "honey i shrunk"]
+example     = "ledoit_wolf_cc_shrinkage(mat_from_rows([-0.10476, 0.00047, 0.00378, 0.18072, -0.01028, -0.06861, 0.00562, 0.08898, 0.02776, 0.00183, 0.0158, 0.05652, 0.04817, 0.07935, 0.10918, 0.09456, 0.04099, 0.0321, 0.02597, 0.08269, 0.06557, -0.0136, -0.00262, -0.09518, 0.05414, -0.03124, -0.07052, -0.06965, 0.03149, -0.01522, -0.00419, 0.12264, -0.0211, -0.06601, -0.04863, -0.05747, 0.03642, 0.1202, 0.04247, 0.0638, -0.00022, 0.01695, -0.11574, -0.13013, -0.02475, -0.11399, 0.00671, -0.10552, -0.05327, -0.01156, 0.04471, -0.05487, 0.11128, -0.01824, -0.12019, -0.04263, 0.02972, -0.00979, -0.03629, -0.10933, -0.03854, 0.02055, -0.01142, -0.03516, 0.05374, -0.02952, -0.07836, -0.04796, -0.0504, -0.10256, -0.02708, -0.05521, -0.05815, -0.08761, -0.0934, -0.15101, -0.00918, -0.13596, -0.14825, -0.20814, 0.04265, -0.01717, 0.0083, 0.001, -0.02425, 0.03276, 0.06592, 0.0467, -0.04938, -0.0802, 0.15025, 0.05682, 0.05612, -0.02798, 0.09054, 0.15407, 0.04642, 0.02239, 0.04304, 0.08951, 0.04795, 0.1339, 0.22215, 0.17006, 0.04951, 0.13863, 0.0722, 0.11954, -0.02027, -0.00248, 0.12855, 0.01306, 0.02295, -0.08084, -0.00546, -0.22092, 0.00172, 0.0109, 0.12659, 0.12484, -0.00158, 0.06239, 0.14184, 0.05321, 0.00316, -0.09653, -0.04148, -0.13795, 0.0025, -0.03469, -0.05432, 0.02871, 0.06835, -0.01204, -0.00955, 0.03446, 0.07234, 0.03354, 0.01702, -0.04752, 0.08408, 0.04183, 0.05089, 0.13528, -0.11046, -0.09086, -0.13849, -0.01787, -0.02105, -0.02886, -0.11324, -0.12151, -0.00493, -0.00376, 0.06816, -0.00359, -0.00558, 0.0046, -0.12054, -0.05319, 0.07558, 0.01877, 0.02789, 0.03912, 0.03249, 0.01751, -0.00167, -0.01013, -0.01424, -0.0242, 0.08818, 0.06019, -0.04238, -0.05444, 0.12087, 0.19177, 0.01209, 0.00205, 0.0132, 0.01735, 0.00188, 0.07485, -0.04774, 0.02177, 0.02367, -0.09396, 0.00217, 0.01978, 0.00319, -0.03459, -0.12659, -0.11034], 4))"
+result      = "0.299110583959573"
+see_also    = ["ledoit_wolf_cc_covariance", "ledoit_wolf_shrinkage", "covariance_shrunk"]
+
+[[fn]]
+name        = "ledoit_wolf_cc_covariance"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(data: matrix) -> matrix"
+cpp         = "scrub::math::fin::ledoit_wolf_cc_covariance"
+header      = "math/fin_portfolio.hpp"
+summary     = "Ledoit-Wolf shrunk covariance towards the constant-correlation target (2004)."
+description = "delta F + (1 - delta) S with S the 1/T sample covariance, F the constant-correlation target (sample variances, average correlation off the diagonal) and delta from ledoit_wolf_cc_shrinkage. data rows are observations, columns assets; NaN rows dropped. NaN matrix if the estimator is undefined."
+keywords    = ["ledoit wolf covariance", "constant correlation target", "shrunk covariance", "covariance estimation", "high dimensional covariance"]
+example     = "ledoit_wolf_cc_covariance(mat_from_rows([-0.10476, 0.00047, 0.00378, 0.18072, -0.01028, -0.06861, 0.00562, 0.08898, 0.02776, 0.00183, 0.0158, 0.05652, 0.04817, 0.07935, 0.10918, 0.09456, 0.04099, 0.0321, 0.02597, 0.08269, 0.06557, -0.0136, -0.00262, -0.09518, 0.05414, -0.03124, -0.07052, -0.06965, 0.03149, -0.01522, -0.00419, 0.12264, -0.0211, -0.06601, -0.04863, -0.05747, 0.03642, 0.1202, 0.04247, 0.0638, -0.00022, 0.01695, -0.11574, -0.13013, -0.02475, -0.11399, 0.00671, -0.10552, -0.05327, -0.01156, 0.04471, -0.05487, 0.11128, -0.01824, -0.12019, -0.04263, 0.02972, -0.00979, -0.03629, -0.10933, -0.03854, 0.02055, -0.01142, -0.03516, 0.05374, -0.02952, -0.07836, -0.04796, -0.0504, -0.10256, -0.02708, -0.05521, -0.05815, -0.08761, -0.0934, -0.15101, -0.00918, -0.13596, -0.14825, -0.20814, 0.04265, -0.01717, 0.0083, 0.001, -0.02425, 0.03276, 0.06592, 0.0467, -0.04938, -0.0802, 0.15025, 0.05682, 0.05612, -0.02798, 0.09054, 0.15407, 0.04642, 0.02239, 0.04304, 0.08951, 0.04795, 0.1339, 0.22215, 0.17006, 0.04951, 0.13863, 0.0722, 0.11954, -0.02027, -0.00248, 0.12855, 0.01306, 0.02295, -0.08084, -0.00546, -0.22092, 0.00172, 0.0109, 0.12659, 0.12484, -0.00158, 0.06239, 0.14184, 0.05321, 0.00316, -0.09653, -0.04148, -0.13795, 0.0025, -0.03469, -0.05432, 0.02871, 0.06835, -0.01204, -0.00955, 0.03446, 0.07234, 0.03354, 0.01702, -0.04752, 0.08408, 0.04183, 0.05089, 0.13528, -0.11046, -0.09086, -0.13849, -0.01787, -0.02105, -0.02886, -0.11324, -0.12151, -0.00493, -0.00376, 0.06816, -0.00359, -0.00558, 0.0046, -0.12054, -0.05319, 0.07558, 0.01877, 0.02789, 0.03912, 0.03249, 0.01751, -0.00167, -0.01013, -0.01424, -0.0242, 0.08818, 0.06019, -0.04238, -0.05444, 0.12087, 0.19177, 0.01209, 0.00205, 0.0132, 0.01735, 0.00188, 0.07485, -0.04774, 0.02177, 0.02367, -0.09396, 0.00217, 0.01978, 0.00319, -0.03459, -0.12659, -0.11034], 4))"
+result      = "[[0.00214872155763889, 0.00112119740008688, 0.000685745400739047, 0.000832076952415855], [0.00112119740008688, 0.00370181502899306, 0.00217330756383655, 0.00285542586302013], [0.000685745400739047, 0.00217330756383655, 0.00696136165828993, 0.00490779328267422], [0.000832076952415855, 0.00285542586302013, 0.00490779328267422, 0.00990434286766493]]"
+see_also    = ["ledoit_wolf_cc_shrinkage", "ledoit_wolf_covariance", "oas_covariance"]
+
+[[fn]]
+name        = "correlation_to_covariance"
+aliases     = ["cor2cov"]
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(corr: matrix, volatilities: series) -> matrix"
+cpp         = "scrub::math::fin::correlation_to_covariance"
+header      = "math/fin_portfolio.hpp"
+summary     = "Covariance matrix from a correlation matrix and volatilities: C_ij sigma_i sigma_j."
+description = "Inverse of covariance_to_correlation. NaN matrix for a shape mismatch or non-finite input."
+keywords    = ["correlation to covariance", "cor2cov", "covariance from correlation", "volatility scaling"]
+example     = "correlation_to_covariance(mat_from_rows([1, 0.3, 0.2, 0.1, 0.3, 1, 0.4, 0.25, 0.2, 0.4, 1, 0.5, 0.1, 0.25, 0.5, 1], 4), [0.15, 0.2, 0.25, 0.3])"
+result      = "[[0.0225, 0.009, 0.0075, 0.0045], [0.009, 0.04, 0.02, 0.015], [0.0075, 0.02, 0.0625, 0.0375], [0.0045, 0.015, 0.0375, 0.09]]"
+see_also    = ["covariance_to_correlation"]
+
+[[fn]]
+name        = "kelly_multi_asset"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(mean_excess_returns: series, cov: matrix) -> series"
+cpp         = "scrub::math::fin::kelly_multi_asset"
+header      = "math/fin_portfolio.hpp"
+summary     = "Growth-optimal (Kelly) leverage per asset: S^-1 mu (continuous-time approximation)."
+formula     = 'f^*=\Sigma^{-1}\mu'
+description = "With normally distributed returns the log-growth maximising fractions are S^-1 mu (mu = mean excess returns, S = covariance, same period); a single asset gives mu / variance (kelly_gaussian). Unconstrained, can be large; practitioners use a fraction of it. NaN vector for singular covariance."
+keywords    = ["kelly criterion multiple assets", "growth optimal portfolio", "log optimal leverage", "multi asset kelly"]
+example     = "kelly_multi_asset([0.08, 0.12, 0.06], mat_from_rows([0.04, 0.006, 0.002, 0.006, 0.09, 0.01, 0.002, 0.01, 0.0225], 3))"
+result      = "[1.74838964112002, 0.986459839621401, 2.07282765873537]"
+see_also    = ["kelly_gaussian", "mean_variance_weights", "kelly_discrete"]
+
+[[fn]]
+name        = "kelly_discrete"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(probabilities: series, returns: series) -> float"
+cpp         = "scrub::math::fin::kelly_discrete"
+header      = "math/fin_portfolio.hpp"
+summary     = "Kelly fraction for a discrete return distribution: maximises E[ln(1 + f r)]."
+formula     = '\sum_i\frac{p_i r_i}{1+f r_i}=0'
+description = "probabilities (non-negative, summing to 1) and the matching simple returns of one bet (-1 = total loss). Needs at least one gain and one loss. The root of sum p_i r_i / (1 + f r_i) = 0 is bracketed between -1/max(r) and -1/min(r) (negative when the edge is negative). For a win/lose bet this is p - q/b. NaN for invalid input."
+keywords    = ["kelly criterion", "discrete kelly", "log growth optimal", "bet sizing", "optimal fraction"]
+example     = "kelly_discrete([0.6, 0.4], [1, -1])"
+result      = "0.2"
+see_also    = ["kelly_fraction", "kelly_growth_rate", "optimal_f"]
+
+[[fn]]
+name        = "drift_weights"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, returns: series) -> series"
+cpp         = "scrub::math::fin::drift_weights"
+header      = "math/fin_portfolio.hpp"
+summary     = "Weights after a period of unequal returns, with no rebalancing."
+formula     = "w_i'=\\frac{w_i(1+r_i)}{\\sum_j w_j(1+r_j)}"
+description = "w_i (1 + r_i) / sum_j w_j (1 + r_j). NaN vector for non-finite input or if the portfolio value is zero, empty for mismatched lengths."
+keywords    = ["weight drift", "portfolio drift", "buy and hold weights", "rebalancing drift"]
+example     = "drift_weights([0.5, 0.5], [0.2, -0.1])"
+result      = "[0.571428571428571, 0.428571428571429]"
+see_also    = ["rebalance_amounts", "threshold_rebalance_weights"]
+
+[[fn]]
+name        = "portfolio_turnover"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(old_weights: series, new_weights: series) -> float"
+cpp         = "scrub::math::fin::portfolio_turnover"
+header      = "math/fin_portfolio.hpp"
+summary     = "One-way portfolio turnover: half the sum of absolute weight changes."
+description = "0.5 * sum|new - old| (the fraction of the portfolio that is traded; round-trip turnover is twice this). Same formula as active_share. NaN for mismatched or invalid input."
+keywords    = ["portfolio turnover", "trading volume fraction", "one way turnover", "rebalancing cost driver"]
+example     = "portfolio_turnover([0.5, 0.3, 0.2], [0.4, 0.4, 0.2])"
+result      = "0.1"
+see_also    = ["active_share", "rebalance_amounts"]
+
+[[fn]]
+name        = "rebalance_amounts"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(holdings: series, target_weights: series) -> series"
+cpp         = "scrub::math::fin::rebalance_amounts"
+header      = "math/fin_portfolio.hpp"
+summary     = "Trades (in value) that bring current holdings back to target weights; positive = buy."
+description = "target_weight_i * total value - holding_i, where holdings are market values; the trades sum to target total - holdings total (0 when the target weights sum to 1). NaN vector for non-finite input, empty for mismatched lengths."
+keywords    = ["rebalance trades", "rebalancing amounts", "target allocation trades", "buy sell to target"]
+example     = "rebalance_amounts([6000, 3000, 1000], [0.5, 0.3, 0.2])"
+result      = "[-1000, 0, 1000]"
+see_also    = ["drift_weights", "threshold_rebalance_weights", "portfolio_turnover"]
+
+[[fn]]
+name        = "rebalance_breaches"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, target_weights: series, band: float) -> int"
+cpp         = "scrub::math::fin::rebalance_breaches"
+header      = "math/fin_portfolio.hpp"
+summary     = "Number of assets whose weight is further than band from target (absolute difference)."
+description = "Counts |w_i - target_i| > band (strict). Returns -1 for invalid input (mismatched, empty, non-finite or negative band)."
+keywords    = ["rebalancing band", "tolerance band breach", "threshold rebalancing", "drift limit"]
+example     = "rebalance_breaches([0.6, 0.3, 0.1], [0.5, 0.3, 0.2], 0.05)"
+result      = "2"
+see_also    = ["threshold_rebalance_weights", "drift_weights"]
+
+[[fn]]
+name        = "threshold_rebalance_weights"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(weights: series, target_weights: series, band: float) -> series"
+cpp         = "scrub::math::fin::threshold_rebalance_weights"
+header      = "math/fin_portfolio.hpp"
+summary     = "Threshold rebalancing: reset only the assets outside the band; the others scale pro rata."
+description = "Assets with |w_i - target_i| > band go back to target; the remaining assets keep their relative sizes and are scaled so the total is unchanged. If no asset breaches the weights are returned as they are. A policy helper, not a unique optimum. NaN vector for invalid input."
+keywords    = ["threshold rebalancing", "partial rebalancing", "band rebalancing", "rebalance outside tolerance"]
+example     = "threshold_rebalance_weights([0.6, 0.3, 0.1], [0.5, 0.3, 0.2], 0.05)"
+result      = "[0.5, 0.3, 0.2]"
+see_also    = ["rebalance_breaches", "rebalance_amounts"]
+
+[[fn]]
+name        = "portfolio_returns"
+category    = "finance/portfolio"
+kind        = "series"
+sig         = "(returns: matrix, weights: series) -> series"
+cpp         = "scrub::math::fin::portfolio_returns"
+header      = "math/fin_portfolio.hpp"
+summary     = "Return series of a fixed-weight portfolio: each row of asset returns times the weights."
+description = "returns has one row per period and one column per asset; the result has one entry per row (NaN if any asset return of that row is NaN) and assumes the weights are held constant, that is rebalanced every period. Empty for a shape mismatch."
+keywords    = ["portfolio return series", "weighted returns", "fixed weight portfolio", "constant mix portfolio"]
+example     = "portfolio_returns(mat_from_rows([-0.10476, 0.00047, 0.00378, 0.18072, -0.01028, -0.06861, 0.00562, 0.08898, 0.02776, 0.00183, 0.0158, 0.05652, 0.04817, 0.07935, 0.10918, 0.09456, 0.04099, 0.0321, 0.02597, 0.08269, 0.06557, -0.0136, -0.00262, -0.09518], 4), [0.25, 0.25, 0.25, 0.25])"
+result      = "[0.0200525, 0.0039275, 0.0254775, 0.082815, 0.0454375, -0.0114575]"
+see_also    = ["portfolio_return", "drift_weights"]

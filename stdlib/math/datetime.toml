@@ -1,0 +1,1990 @@
+[[fn]]
+name        = "make_time"
+aliases     = ["datetime_from_parts"]
+category    = "datetime/construct"
+kind        = "pure"
+sig         = "(y: int, mo: int, d: int, h: int = 0, mi: int = 0, s: int = 0, ns: int = 0) -> time"
+cpp         = "scrub::math::make_time"
+header      = "math/datetime.hpp"
+summary     = "Build a UTC time from year, month, day, hour, minute, second and nanosecond."
+description = "Assembles a `time` (int64 nanoseconds since 1970-01-01T00:00:00Z) from calendar fields in the proleptic Gregorian calendar. Fields are validated strictly: month 1-12, day within the month (leap years respected), hour 0-23, minute 0-59, second 0-59, nanosecond 0-999999999; no overflow into the next unit (hour 24 and second 60 are rejected). Because time is an int64 of nanoseconds the representable range is 1677-09-21T00:12:43.145224193Z to 2262-04-11T23:47:16.854775807Z; dates outside it are invalid. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["build date", "construct timestamp", "create datetime", "date from parts", "combine year month day", "timestamp from fields"]
+example     = "format_iso(make_time(2024, 3, 15, 9, 30))"
+result      = "2024-03-15T09:30:00Z"
+see_also    = ["make_date", "parse_iso", "from_yyyymmdd"]
+
+[[fn]]
+name        = "make_date"
+category    = "datetime/construct"
+kind        = "pure"
+sig         = "(y: int, mo: int, d: int) -> time"
+cpp         = "scrub::math::make_date"
+header      = "math/datetime.hpp"
+summary     = "Build a date (midnight UTC) from year, month and day."
+description = "Same validation and range as make_time with the time of day fixed at 00:00:00. Useful as a calendar-day key for comparisons and joins. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["date from parts", "midnight of date", "create date", "year month day to time"]
+example     = "format_iso(make_date(2024, 2, 29))"
+result      = "2024-02-29T00:00:00Z"
+see_also    = ["make_time", "start_of_day"]
+
+[[fn]]
+name        = "is_valid_time"
+category    = "datetime/construct"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::is_valid_time"
+header      = "math/datetime.hpp"
+summary     = "True unless the time is the invalid sentinel (INT64_MIN)."
+description = "Scrub has no NaT value for integer-valued times. Every time function that cannot produce a result (failed parse, impossible date, overflow, unknown time zone) returns INT64_MIN. This predicate is the portable way to test for it, for example to filter out rows whose timestamp failed to parse. Any other int64, including negative values before 1970, is a valid time. O(1)."
+keywords    = ["not a time", "NaT", "missing date", "invalid timestamp", "parse failed", "is null date"]
+example     = "is_valid_time(parse_iso(\"2024-02-30\"))"
+result      = "false"
+see_also    = ["parse_iso", "make_time"]
+
+[[fn]]
+name        = "from_yyyymmdd"
+category    = "datetime/construct"
+kind        = "pure"
+sig         = "(n: int) -> time"
+cpp         = "scrub::math::from_yyyymmdd"
+header      = "math/datetime.hpp"
+summary     = "Convert an integer such as 20240315 to a date (midnight UTC)."
+description = "Interprets the decimal digits as YYYYMMDD, a common encoding in CSV exports. The month and day are validated (20240230 is invalid). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["integer date", "20240315", "yyyymmdd to date", "compact date number", "numeric date"]
+example     = "format_date(from_yyyymmdd(20240315))"
+result      = "2024-03-15"
+see_also    = ["yyyymmdd", "parse_iso"]
+
+[[fn]]
+name        = "yyyymmdd"
+category    = "datetime/construct"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::yyyymmdd"
+header      = "math/datetime.hpp"
+summary     = "Encode the UTC date as an integer such as 20240315."
+description = "Returns year*10000 + month*100 + day of the UTC date. Handy as a compact date key for grouping. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["date as integer", "date key", "integer date", "day key", "compact date"]
+example     = "yyyymmdd(parse_iso(\"2024-03-15T09:30:00Z\"))"
+result      = "20240315"
+see_also    = ["from_yyyymmdd", "hhmmss"]
+
+[[fn]]
+name        = "hhmmss"
+category    = "datetime/construct"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::hhmmss"
+header      = "math/datetime.hpp"
+summary     = "Encode the UTC time of day as an integer such as 93015."
+description = "Returns hour*10000 + minute*100 + second (fractional seconds dropped), so 09:30:15 becomes 93015 and 00:00:05 becomes 5. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["time as integer", "hhmmss", "time key", "integer clock", "compact time"]
+example     = "hhmmss(parse_iso(\"2024-03-15T09:30:15Z\"))"
+result      = "93015"
+see_also    = ["clock_from_hhmmss", "yyyymmdd"]
+
+[[fn]]
+name        = "year"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::year"
+header      = "math/datetime.hpp"
+summary     = "Calendar year of a time (UTC)."
+description = "Returns the proleptic Gregorian year of the UTC date, for example 2024. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["extract year", "year of date", "get year", "year number"]
+example     = "year(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "2024"
+see_also    = ["month", "day", "iso_year"]
+
+[[fn]]
+name        = "month"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::month"
+header      = "math/datetime.hpp"
+summary     = "Month number 1-12 of a time (UTC)."
+description = "January is 1 and December is 12. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["extract month", "month of date", "get month", "month number"]
+example     = "month(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "3"
+see_also    = ["month_name", "quarter"]
+
+[[fn]]
+name        = "day"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::day"
+header      = "math/datetime.hpp"
+summary     = "Day of the month 1-31 of a time (UTC)."
+description = "The day-of-month of the UTC date. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["day of month", "extract day", "get day", "date number"]
+example     = "day(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "15"
+see_also    = ["day_of_year", "weekday"]
+
+[[fn]]
+name        = "hour"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::hour"
+header      = "math/datetime.hpp"
+summary     = "Hour 0-23 of a time (UTC)."
+description = "Use to_zone first to read the hour in a local time zone. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["extract hour", "hour of day", "get hour", "time of day hour"]
+example     = "hour(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "9"
+see_also    = ["minute", "second", "to_zone"]
+
+[[fn]]
+name        = "minute"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::minute"
+header      = "math/datetime.hpp"
+summary     = "Minute 0-59 of a time (UTC)."
+description = "Minute within the hour. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["extract minute", "minute of hour", "get minute"]
+example     = "minute(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "30"
+see_also    = ["hour", "second"]
+
+[[fn]]
+name        = "second"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::second"
+header      = "math/datetime.hpp"
+summary     = "Whole second 0-59 of a time (UTC)."
+description = "The second within the minute, without the fractional part (see nanosecond). Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["extract second", "second of minute", "get second"]
+example     = "second(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "45"
+see_also    = ["nanosecond", "minute"]
+
+[[fn]]
+name        = "millisecond"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::millisecond"
+header      = "math/datetime.hpp"
+summary     = "Millisecond part 0-999 of the sub-second fraction."
+description = "The sub-second fraction expressed in milliseconds (truncated). Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["milliseconds", "ms part", "fractional second ms", "sub second"]
+example     = "millisecond(parse_iso(\"2024-03-15T09:30:45.123456789Z\"))"
+result      = "123"
+see_also    = ["microsecond", "nanosecond"]
+
+[[fn]]
+name        = "microsecond"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::microsecond"
+header      = "math/datetime.hpp"
+summary     = "Microsecond part 0-999999 of the sub-second fraction."
+description = "The sub-second fraction expressed in microseconds (truncated); this is the whole fraction, not the sub-millisecond remainder. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["microseconds", "us part", "fractional second us", "sub second"]
+example     = "microsecond(parse_iso(\"2024-03-15T09:30:45.123456789Z\"))"
+result      = "123456"
+see_also    = ["millisecond", "nanosecond"]
+
+[[fn]]
+name        = "nanosecond"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::nanosecond"
+header      = "math/datetime.hpp"
+summary     = "Nanosecond part 0-999999999 of the sub-second fraction."
+description = "The whole sub-second fraction expressed in nanoseconds. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["nanoseconds", "ns part", "fractional second ns", "sub second"]
+example     = "nanosecond(parse_iso(\"2024-03-15T09:30:45.123456789Z\"))"
+result      = "123456789"
+see_also    = ["microsecond", "second"]
+
+[[fn]]
+name        = "weekday"
+aliases     = ["day_of_week"]
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::weekday"
+header      = "math/datetime.hpp"
+summary     = "Day of the week as 0 = Monday ... 6 = Sunday."
+description = "Monday-based numbering, like Python's datetime.weekday(). The Unix epoch (1970-01-01) was a Thursday, which is 3. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["day of week", "dow", "which weekday", "monday is zero", "weekday number"]
+example     = "weekday(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "4"
+see_also    = ["iso_weekday", "weekday_name", "is_weekend"]
+
+[[fn]]
+name        = "iso_weekday"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::iso_weekday"
+header      = "math/datetime.hpp"
+summary     = "ISO day of the week, 1 = Monday ... 7 = Sunday."
+description = "ISO 8601 numbering. Equals weekday + 1. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["iso day of week", "monday is one", "weekday 1 to 7"]
+example     = "iso_weekday(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "5"
+see_also    = ["weekday"]
+
+[[fn]]
+name        = "day_of_year"
+aliases     = ["doy"]
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::day_of_year"
+header      = "math/datetime.hpp"
+summary     = "Ordinal day of the year, 1-366."
+description = "January 1 is 1; December 31 is 365 or 366 in a leap year. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["ordinal date", "julian day of year", "doy", "day number in year", "yday"]
+example     = "day_of_year(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "75"
+see_also    = ["days_in_year", "week_of_year"]
+
+[[fn]]
+name        = "week_of_year"
+aliases     = ["iso_week"]
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::week_of_year"
+header      = "math/datetime.hpp"
+summary     = "ISO 8601 week number 1-53."
+description = "Weeks start on Monday; week 1 is the week containing the first Thursday of the year, so early January can belong to week 52/53 of the previous ISO year and late December to week 1 of the next (use iso_year for the matching year). Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["iso week", "week number", "weeknum", "calendar week", "week of the year"]
+example     = "week_of_year(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "11"
+see_also    = ["iso_year", "from_iso_week", "iso_week_text"]
+
+[[fn]]
+name        = "iso_year"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::iso_year"
+header      = "math/datetime.hpp"
+summary     = "ISO 8601 week-numbering year."
+description = "The year that owns the ISO week of the date. It differs from year() for a few days around New Year: 2021-01-03 belongs to ISO year 2020. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["iso week year", "week based year", "year of iso week"]
+example     = "iso_year(parse_iso(\"2021-01-03\"))"
+result      = "2020"
+see_also    = ["week_of_year", "year"]
+
+[[fn]]
+name        = "quarter"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::quarter"
+header      = "math/datetime.hpp"
+summary     = "Calendar quarter 1-4."
+description = "Jan-Mar is 1, Apr-Jun 2, Jul-Sep 3, Oct-Dec 4. For fiscal quarters see fiscal_quarter. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["quarter of year", "q1 q2 q3 q4", "calendar quarter", "fiscal quarter"]
+example     = "quarter(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "1"
+see_also    = ["fiscal_quarter", "start_of_quarter"]
+
+[[fn]]
+name        = "month_end_day"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::month_end_day"
+header      = "math/datetime.hpp"
+summary     = "Number of days in the month of the time (28-31)."
+description = "Equivalent to days_in_month(year(t), month(t)); the day number of the last day of the month. Returns -1 for an invalid time (INT64_MIN). O(1)."
+keywords    = ["last day of month", "days in this month", "month length", "end of month day", "eom day"]
+example     = "month_end_day(parse_iso(\"2024-02-10\"))"
+result      = "29"
+see_also    = ["days_in_month", "end_of_month"]
+
+[[fn]]
+name        = "days_in_month"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(y: int, m: int) -> int"
+cpp         = "scrub::math::days_in_month"
+header      = "math/datetime.hpp"
+summary     = "Number of days in a month of a year (28-31)."
+description = "Leap years follow the Gregorian rule (divisible by 4, except centuries not divisible by 400). Returns -1 when the month is not 1-12 or the year is outside 1-9999. O(1)."
+keywords    = ["month length", "last day of month", "how many days in february", "days per month"]
+example     = "days_in_month(2024, 2)"
+result      = "29"
+see_also    = ["month_end_day", "is_leap_year", "days_in_year"]
+
+[[fn]]
+name        = "days_in_year"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(y: int) -> int"
+cpp         = "scrub::math::days_in_year"
+header      = "math/datetime.hpp"
+summary     = "365 or 366 depending on the leap-year rule."
+description = "Returns 366 for leap years and 365 otherwise. Returns -1 when the year is outside 1-9999. O(1)."
+keywords    = ["year length", "leap year days", "days per year", "365 or 366"]
+example     = "days_in_year(2100)"
+result      = "365"
+see_also    = ["is_leap_year", "days_in_month"]
+
+[[fn]]
+name        = "is_leap_year"
+aliases     = ["leap_year"]
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(y: int) -> bool"
+cpp         = "scrub::math::is_leap_year"
+header      = "math/datetime.hpp"
+summary     = "True when the Gregorian year is a leap year."
+description = "A year is a leap year when divisible by 4, except years divisible by 100 that are not divisible by 400: 2000 and 2024 are leap years, 1900 and 2100 are not. Works for any int, including years before 1. O(1)."
+keywords    = ["leap year test", "february 29", "gregorian leap", "is this a leap year"]
+example     = "is_leap_year(2024)"
+result      = "true"
+see_also    = ["days_in_year", "days_in_month"]
+
+[[fn]]
+name        = "weekday_name"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> text"
+cpp         = "scrub::math::weekday_name"
+header      = "math/datetime.hpp"
+summary     = "English weekday name, such as Friday."
+description = "Full English name of the UTC weekday (Monday ... Sunday). Returns empty text for an invalid time. O(1)."
+keywords    = ["day name", "name of weekday", "day of week text", "monday tuesday"]
+example     = "weekday_name(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "Friday"
+see_also    = ["weekday", "weekday_short"]
+
+[[fn]]
+name        = "weekday_short"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> text"
+cpp         = "scrub::math::weekday_short"
+header      = "math/datetime.hpp"
+summary     = "Three-letter weekday abbreviation, such as Fri."
+description = "First three letters of the English weekday name (Mon ... Sun). Returns empty text for an invalid time. O(1)."
+keywords    = ["short day name", "abbreviated weekday", "mon tue wed"]
+example     = "weekday_short(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "Fri"
+see_also    = ["weekday_name"]
+
+[[fn]]
+name        = "month_name"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> text"
+cpp         = "scrub::math::month_name"
+header      = "math/datetime.hpp"
+summary     = "English month name, such as March."
+description = "Full English name of the UTC month (January ... December). Returns empty text for an invalid time. O(1)."
+keywords    = ["name of month", "month as text", "month text", "january february"]
+example     = "month_name(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "March"
+see_also    = ["month", "month_short"]
+
+[[fn]]
+name        = "month_short"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> text"
+cpp         = "scrub::math::month_short"
+header      = "math/datetime.hpp"
+summary     = "Three-letter month abbreviation, such as Mar."
+description = "First three letters of the English month name (Jan ... Dec). Returns empty text for an invalid time. O(1)."
+keywords    = ["short month name", "abbreviated month", "jan feb mar"]
+example     = "month_short(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "Mar"
+see_also    = ["month_name"]
+
+[[fn]]
+name        = "is_weekend"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::is_weekend"
+header      = "math/datetime.hpp"
+summary     = "True when the UTC date is a Saturday or Sunday."
+description = "Based on the UTC calendar date; convert with to_zone first for a local view. It does not know about holidays (see is_business_day and is_trading_day in the calendar category). False for an invalid time. O(1)."
+keywords    = ["saturday or sunday", "weekend test", "is it the weekend", "non working day", "weekend flag"]
+example     = "is_weekend(parse_iso(\"2024-03-16\"))"
+result      = "true"
+see_also    = ["is_weekday", "is_business_day"]
+
+[[fn]]
+name        = "is_weekday"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::is_weekday"
+header      = "math/datetime.hpp"
+summary     = "True when the UTC date is Monday to Friday."
+description = "Complement of is_weekend for valid times; False for an invalid time. Holidays are not considered. O(1)."
+keywords    = ["monday to friday", "working day", "weekday test", "business weekday"]
+example     = "is_weekday(parse_iso(\"2024-03-15\"))"
+result      = "true"
+see_also    = ["is_weekend", "is_business_day"]
+
+[[fn]]
+name        = "same_day"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> bool"
+cpp         = "scrub::math::same_day"
+header      = "math/datetime.hpp"
+summary     = "True when both times fall on the same UTC calendar date."
+description = "Compares UTC dates only: 23:59:59 and 00:00:01 on consecutive days are different days. False if either time is invalid. O(1)."
+keywords    = ["same date", "same calendar day", "same session day", "compare dates"]
+example     = "same_day(parse_iso(\"2024-03-15T00:00:01Z\"), parse_iso(\"2024-03-15T23:59:59Z\"))"
+result      = "true"
+see_also    = ["same_month", "same_year", "days_between"]
+
+[[fn]]
+name        = "same_month"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> bool"
+cpp         = "scrub::math::same_month"
+header      = "math/datetime.hpp"
+summary     = "True when both times are in the same month of the same year."
+description = "Compares year and month in UTC. False if either time is invalid. O(1)."
+keywords    = ["same month and year", "same calendar month", "monthly grouping test"]
+example     = "same_month(parse_iso(\"2024-03-01\"), parse_iso(\"2023-03-01\"))"
+result      = "false"
+see_also    = ["same_day", "same_year"]
+
+[[fn]]
+name        = "same_year"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> bool"
+cpp         = "scrub::math::same_year"
+header      = "math/datetime.hpp"
+summary     = "True when both times are in the same calendar year."
+description = "Compares the UTC calendar year. False if either time is invalid. O(1)."
+keywords    = ["same year", "same calendar year", "yearly grouping test"]
+example     = "same_year(parse_iso(\"2024-01-01\"), parse_iso(\"2024-12-31\"))"
+result      = "true"
+see_also    = ["same_day", "same_month"]
+
+[[fn]]
+name        = "days_between"
+category    = "datetime/components"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> int"
+cpp         = "scrub::math::days_between"
+header      = "math/datetime.hpp"
+summary     = "Whole calendar days from the date of t1 to the date of t2 (UTC dates)."
+description = "Counts differences of UTC dates, ignoring the time of day: 2024-03-15T23:59 to 2024-03-16T00:01 is 1 day. Negative when t2 is earlier. For the elapsed length in fractional days use time_diff(t1, t2, \"d\"). Returns INT64_MIN when either time is invalid. O(1)."
+keywords    = ["days difference", "number of days between dates", "date difference", "days elapsed", "how many days between"]
+example     = "days_between(parse_iso(\"2024-01-01\"), parse_iso(\"2024-03-15\"))"
+result      = "74"
+see_also    = ["time_diff", "business_days_between", "months_between"]
+
+[[fn]]
+name        = "start_of_day"
+aliases     = ["midnight", "date_of"]
+category    = "datetime/periods"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::start_of_day"
+header      = "math/datetime.hpp"
+summary     = "Midnight (00:00:00 UTC) at the start of the date."
+description = "Truncates the time of day. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["floor to day", "midnight", "truncate to date", "date part", "beginning of day"]
+example     = "format_iso(start_of_day(parse_iso(\"2024-03-15T09:30:45Z\")))"
+result      = "2024-03-15T00:00:00Z"
+see_also    = ["end_of_day", "floor_time"]
+
+[[fn]]
+name        = "end_of_day"
+category    = "datetime/periods"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::end_of_day"
+header      = "math/datetime.hpp"
+summary     = "Last nanosecond (23:59:59.999999999) of the date."
+description = "Useful as an inclusive upper bound for a day. Invalid at the very end of the int64 range where it would overflow. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["end of date", "last moment of day", "inclusive day end", "close of day"]
+example     = "format_iso(end_of_day(parse_iso(\"2024-03-15T09:30:45Z\")))"
+result      = "2024-03-15T23:59:59.999999999Z"
+see_also    = ["start_of_day"]
+
+[[fn]]
+name        = "start_of_week"
+category    = "datetime/periods"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::start_of_week"
+header      = "math/datetime.hpp"
+summary     = "Monday 00:00 UTC of the ISO week containing the time."
+description = "Weeks start on Monday (ISO 8601). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["floor to week", "monday of the week", "beginning of week", "week start"]
+example     = "format_iso(start_of_week(parse_iso(\"2024-03-15T09:30:45Z\")))"
+result      = "2024-03-11T00:00:00Z"
+see_also    = ["end_of_week", "next_weekday"]
+
+[[fn]]
+name        = "end_of_week"
+category    = "datetime/periods"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::end_of_week"
+header      = "math/datetime.hpp"
+summary     = "Last nanosecond of the Sunday ending the ISO week."
+description = "The inclusive end of the Monday-start week. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["sunday of the week", "end of week", "week end", "last moment of week"]
+example     = "format_iso(end_of_week(parse_iso(\"2024-03-15T09:30:45Z\")))"
+result      = "2024-03-17T23:59:59.999999999Z"
+see_also    = ["start_of_week"]
+
+[[fn]]
+name        = "start_of_month"
+category    = "datetime/periods"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::start_of_month"
+header      = "math/datetime.hpp"
+summary     = "First day of the month at 00:00 UTC."
+description = "Truncates to the first instant of the month. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["floor to month", "first of the month", "beginning of month", "month start"]
+example     = "format_iso(start_of_month(parse_iso(\"2024-03-15T09:30:45Z\")))"
+result      = "2024-03-01T00:00:00Z"
+see_also    = ["end_of_month", "floor_time"]
+
+[[fn]]
+name        = "end_of_month"
+category    = "datetime/periods"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::end_of_month"
+header      = "math/datetime.hpp"
+summary     = "Last nanosecond of the last day of the month."
+description = "Accounts for month lengths and leap years. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["last day of month", "month end", "end of month", "eom", "last moment of month"]
+example     = "format_iso(end_of_month(parse_iso(\"2024-03-15T09:30:45Z\")))"
+result      = "2024-03-31T23:59:59.999999999Z"
+see_also    = ["start_of_month", "month_end_day"]
+
+[[fn]]
+name        = "start_of_quarter"
+category    = "datetime/periods"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::start_of_quarter"
+header      = "math/datetime.hpp"
+summary     = "First day of the calendar quarter at 00:00 UTC."
+description = "Quarters begin on Jan 1, Apr 1, Jul 1 and Oct 1. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["floor to quarter", "quarter start", "beginning of quarter", "first day of quarter"]
+example     = "format_iso(start_of_quarter(parse_iso(\"2024-03-15T09:30:45Z\")))"
+result      = "2024-01-01T00:00:00Z"
+see_also    = ["end_of_quarter", "quarter_start"]
+
+[[fn]]
+name        = "end_of_quarter"
+category    = "datetime/periods"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::end_of_quarter"
+header      = "math/datetime.hpp"
+summary     = "Last nanosecond of the last day of the calendar quarter."
+description = "Quarters end on Mar 31, Jun 30, Sep 30 and Dec 31. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["quarter end", "last day of quarter", "end of quarter"]
+example     = "format_iso(end_of_quarter(parse_iso(\"2024-03-15T09:30:45Z\")))"
+result      = "2024-03-31T23:59:59.999999999Z"
+see_also    = ["start_of_quarter", "quarter_end"]
+
+[[fn]]
+name        = "start_of_year"
+category    = "datetime/periods"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::start_of_year"
+header      = "math/datetime.hpp"
+summary     = "January 1 at 00:00 UTC of the time's year."
+description = "Truncates to the start of the calendar year. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["floor to year", "first of the year", "beginning of year", "year start", "jan 1"]
+example     = "format_iso(start_of_year(parse_iso(\"2024-03-15T09:30:45Z\")))"
+result      = "2024-01-01T00:00:00Z"
+see_also    = ["end_of_year"]
+
+[[fn]]
+name        = "end_of_year"
+category    = "datetime/periods"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::end_of_year"
+header      = "math/datetime.hpp"
+summary     = "Last nanosecond of December 31 of the time's year."
+description = "The inclusive end of the calendar year. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["year end", "last day of year", "dec 31", "end of year"]
+example     = "format_iso(end_of_year(parse_iso(\"2024-03-15T09:30:45Z\")))"
+result      = "2024-12-31T23:59:59.999999999Z"
+see_also    = ["start_of_year"]
+
+[[fn]]
+name        = "start_of_hour"
+category    = "datetime/periods"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::start_of_hour"
+header      = "math/datetime.hpp"
+summary     = "The time truncated to the hour."
+description = "Drops minutes, seconds and fractions. Exact for any time zone offset that is a whole number of hours. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["floor to hour", "hour bar start", "truncate to hour", "top of the hour"]
+example     = "format_iso(start_of_hour(parse_iso(\"2024-03-15T09:30:45Z\")))"
+result      = "2024-03-15T09:00:00Z"
+see_also    = ["start_of_minute", "floor_time"]
+
+[[fn]]
+name        = "start_of_minute"
+category    = "datetime/periods"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::start_of_minute"
+header      = "math/datetime.hpp"
+summary     = "The time truncated to the minute."
+description = "Drops seconds and fractions. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["floor to minute", "minute bar start", "truncate to minute"]
+example     = "format_iso(start_of_minute(parse_iso(\"2024-03-15T09:30:45Z\")))"
+result      = "2024-03-15T09:30:00Z"
+see_also    = ["start_of_hour", "floor_time"]
+
+[[fn]]
+name        = "add_nanoseconds"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t: time, n: int) -> time"
+cpp         = "scrub::math::add_nanoseconds"
+header      = "math/datetime.hpp"
+summary     = "Add nanoseconds to a time (negative to subtract)."
+description = "Moves the time by an exact number of nanoseconds on the UTC timeline. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. Also invalid when the result leaves the int64 nanosecond range (about years 1677-2262). O(1)."
+keywords    = ["plus nanoseconds", "shift by nanoseconds", "nanoseconds later", "nanoseconds ago", "subtract nanoseconds", "offset time by nanoseconds"]
+example     = "format_iso(add_nanoseconds(parse_iso(\"2024-03-15T09:30:45Z\"), 5))"
+result      = "2024-03-15T09:30:45.000000005Z"
+see_also    = ["add_days", "add_months", "time_diff"]
+
+[[fn]]
+name        = "add_microseconds"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t: time, n: int) -> time"
+cpp         = "scrub::math::add_microseconds"
+header      = "math/datetime.hpp"
+summary     = "Add microseconds to a time (negative to subtract)."
+description = "Moves the time by an exact number of microseconds on the UTC timeline. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. Also invalid when the result leaves the int64 nanosecond range (about years 1677-2262). O(1)."
+keywords    = ["plus microseconds", "shift by microseconds", "microseconds later", "microseconds ago", "subtract microseconds", "offset time by microseconds"]
+example     = "format_iso(add_microseconds(parse_iso(\"2024-03-15T09:30:45Z\"), 250))"
+result      = "2024-03-15T09:30:45.000250Z"
+see_also    = ["add_days", "add_months", "time_diff"]
+
+[[fn]]
+name        = "add_milliseconds"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t: time, n: int) -> time"
+cpp         = "scrub::math::add_milliseconds"
+header      = "math/datetime.hpp"
+summary     = "Add milliseconds to a time (negative to subtract)."
+description = "Moves the time by an exact number of milliseconds on the UTC timeline. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. Also invalid when the result leaves the int64 nanosecond range (about years 1677-2262). O(1)."
+keywords    = ["plus milliseconds", "shift by milliseconds", "milliseconds later", "milliseconds ago", "subtract milliseconds", "offset time by milliseconds"]
+example     = "format_iso(add_milliseconds(parse_iso(\"2024-03-15T09:30:45Z\"), 1500))"
+result      = "2024-03-15T09:30:46.500Z"
+see_also    = ["add_days", "add_months", "time_diff"]
+
+[[fn]]
+name        = "add_seconds"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t: time, x: float) -> time"
+cpp         = "scrub::math::add_seconds"
+header      = "math/datetime.hpp"
+summary     = "Add seconds to a time (negative to subtract)."
+description = "Moves the time by an exact number of seconds on the UTC timeline. Fractional amounts are rounded to the nearest nanosecond; whole numbers are exact. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. Also invalid when the result leaves the int64 nanosecond range (about years 1677-2262). O(1)."
+keywords    = ["plus seconds", "shift by seconds", "seconds later", "seconds ago", "subtract seconds", "offset time by seconds"]
+example     = "format_iso(add_seconds(parse_iso(\"2024-03-15T09:30:45Z\"), 90))"
+result      = "2024-03-15T09:32:15Z"
+see_also    = ["add_days", "add_months", "time_diff"]
+
+[[fn]]
+name        = "add_minutes"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t: time, x: float) -> time"
+cpp         = "scrub::math::add_minutes"
+header      = "math/datetime.hpp"
+summary     = "Add minutes to a time (negative to subtract)."
+description = "Moves the time by an exact number of minutes on the UTC timeline. Fractional amounts are allowed (1.5 is 90 seconds). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. Also invalid when the result leaves the int64 nanosecond range (about years 1677-2262). O(1)."
+keywords    = ["plus minutes", "shift by minutes", "minutes later", "minutes ago", "subtract minutes", "offset time by minutes"]
+example     = "format_iso(add_minutes(parse_iso(\"2024-03-15T09:30:45Z\"), 45))"
+result      = "2024-03-15T10:15:45Z"
+see_also    = ["add_days", "add_months", "time_diff"]
+
+[[fn]]
+name        = "add_hours"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t: time, x: float) -> time"
+cpp         = "scrub::math::add_hours"
+header      = "math/datetime.hpp"
+summary     = "Add hours to a time (negative to subtract)."
+description = "Moves the time by an exact number of hours on the UTC timeline. Fractional amounts are allowed. Hours are absolute, so no daylight saving adjustment is made. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. Also invalid when the result leaves the int64 nanosecond range (about years 1677-2262). O(1)."
+keywords    = ["plus hours", "shift by hours", "hours later", "hours ago", "subtract hours", "offset time by hours"]
+example     = "format_iso(add_hours(parse_iso(\"2024-03-15T09:30:45Z\"), -9.5))"
+result      = "2024-03-15T00:00:45Z"
+see_also    = ["add_days", "add_months", "time_diff"]
+
+[[fn]]
+name        = "add_days"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t: time, x: float) -> time"
+cpp         = "scrub::math::add_days"
+header      = "math/datetime.hpp"
+summary     = "Add days to a time (negative to subtract)."
+description = "Moves the time by an exact number of days on the UTC timeline. A day is exactly 24 hours (UTC has no daylight saving); fractional days are allowed. Use add_months for calendar months. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. Also invalid when the result leaves the int64 nanosecond range (about years 1677-2262). O(1)."
+keywords    = ["plus days", "shift by days", "days later", "days ago", "subtract days", "offset time by days"]
+example     = "format_iso(add_days(parse_iso(\"2024-03-15T09:30:45Z\"), 30))"
+result      = "2024-04-14T09:30:45Z"
+see_also    = ["add_days", "add_months", "time_diff"]
+
+[[fn]]
+name        = "add_weeks"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t: time, x: float) -> time"
+cpp         = "scrub::math::add_weeks"
+header      = "math/datetime.hpp"
+summary     = "Add weeks to a time (negative to subtract)."
+description = "Moves the time by an exact number of weeks on the UTC timeline. A week is exactly 7 x 24 hours. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. Also invalid when the result leaves the int64 nanosecond range (about years 1677-2262). O(1)."
+keywords    = ["plus weeks", "shift by weeks", "weeks later", "weeks ago", "subtract weeks", "offset time by weeks"]
+example     = "format_iso(add_weeks(parse_iso(\"2024-03-15T09:30:45Z\"), 2))"
+result      = "2024-03-29T09:30:45Z"
+see_also    = ["add_days", "add_months", "time_diff"]
+
+[[fn]]
+name        = "add_months"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t: time, n: int) -> time"
+cpp         = "scrub::math::add_months"
+header      = "math/datetime.hpp"
+summary     = "Add calendar months, clipping the day to the end of shorter months."
+description = "Keeps the time of day and moves the month by n (negative allowed). When the target month is shorter the day is clipped to its last day: Jan 31 + 1 month is Feb 29 in a leap year and Feb 28 otherwise; Mar 31 - 1 month is Feb 29/28. Adding then subtracting is not always the identity because of clipping. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. Also invalid when the year leaves 1-9999 or the int64 nanosecond range. O(1)."
+keywords    = ["plus months", "next month same day", "month end aware", "eomonth style shift", "add a month", "relativedelta months"]
+example     = "format_date(add_months(parse_iso(\"2024-01-31\"), 1))"
+result      = "2024-02-29"
+see_also    = ["add_years", "add_quarters", "months_between"]
+
+[[fn]]
+name        = "add_quarters"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t: time, n: int) -> time"
+cpp         = "scrub::math::add_quarters"
+header      = "math/datetime.hpp"
+summary     = "Add calendar quarters (3 months each), clipping like add_months."
+description = "Equivalent to add_months(t, 3 * n), including end-of-month clipping. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["plus quarters", "next quarter", "quarters later", "quarterly shift"]
+example     = "format_date(add_quarters(parse_iso(\"2024-11-30\"), 1))"
+result      = "2025-02-28"
+see_also    = ["add_months", "add_years"]
+
+[[fn]]
+name        = "add_years"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t: time, n: int) -> time"
+cpp         = "scrub::math::add_years"
+header      = "math/datetime.hpp"
+summary     = "Add calendar years; Feb 29 clips to Feb 28 in non-leap years."
+description = "Keeps month, day and time of day. February 29 moves to February 28 when the target year is not a leap year. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. Also invalid beyond year 2262 (int64 nanosecond limit). O(1)."
+keywords    = ["plus years", "same date next year", "anniversary", "years later", "add a year"]
+example     = "format_date(add_years(parse_iso(\"2024-02-29\"), 1))"
+result      = "2025-02-28"
+see_also    = ["add_months", "years_between"]
+
+[[fn]]
+name        = "time_diff"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t1: time, t2: time, unit: text) -> float"
+cpp         = "scrub::math::time_diff"
+header      = "math/datetime.hpp"
+summary     = "Elapsed time t2 - t1 expressed in a unit (fractional)."
+description = "The exact elapsed time between two instants, positive when t2 is later. Units (case-insensitive): ns, us, ms, s/sec/second(s), min/minute(s), h/hr/hour(s), d/day(s), w/week(s). Months and years are not fixed lengths: use months_between and years_between. Returns NaN for an unknown unit or an invalid time. O(1)."
+keywords    = ["difference between times", "elapsed time", "duration in units", "subtract timestamps", "time delta", "hours between"]
+example     = "time_diff(parse_iso(\"2024-03-15T09:30:00Z\"), parse_iso(\"2024-03-15T16:00:00Z\"), \"min\")"
+result      = "390"
+see_also    = ["seconds_between", "days_between", "months_between"]
+
+[[fn]]
+name        = "seconds_between"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> float"
+cpp         = "scrub::math::seconds_between"
+header      = "math/datetime.hpp"
+summary     = "Seconds from t1 to t2 (fractional, signed)."
+description = "Same as time_diff(t1, t2, \"s\"). NaN when either time is invalid. O(1)."
+keywords    = ["elapsed seconds", "seconds difference", "time delta seconds"]
+example     = "seconds_between(parse_iso(\"2024-03-15T09:30:00Z\"), parse_iso(\"2024-03-15T09:30:01.5Z\"))"
+result      = "1.5"
+see_also    = ["time_diff", "minutes_between"]
+
+[[fn]]
+name        = "minutes_between"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> float"
+cpp         = "scrub::math::minutes_between"
+header      = "math/datetime.hpp"
+summary     = "Minutes from t1 to t2 (fractional, signed)."
+description = "Same as time_diff(t1, t2, \"min\"). NaN when either time is invalid. O(1)."
+keywords    = ["elapsed minutes", "minutes difference", "time delta minutes"]
+example     = "minutes_between(parse_iso(\"2024-03-15T09:30:00Z\"), parse_iso(\"2024-03-15T10:00:00Z\"))"
+result      = "30"
+see_also    = ["time_diff", "hours_between"]
+
+[[fn]]
+name        = "hours_between"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> float"
+cpp         = "scrub::math::hours_between"
+header      = "math/datetime.hpp"
+summary     = "Hours from t1 to t2 (fractional, signed)."
+description = "Same as time_diff(t1, t2, \"h\"). NaN when either time is invalid. O(1)."
+keywords    = ["elapsed hours", "hours difference", "time delta hours", "duration in hours"]
+example     = "hours_between(parse_iso(\"2024-03-15T09:30:00Z\"), parse_iso(\"2024-03-16T09:30:00Z\"))"
+result      = "24"
+see_also    = ["time_diff", "minutes_between"]
+
+[[fn]]
+name        = "weeks_between"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> float"
+cpp         = "scrub::math::weeks_between"
+header      = "math/datetime.hpp"
+summary     = "Weeks (7 x 24 h) from t1 to t2 (fractional, signed)."
+description = "Same as time_diff(t1, t2, \"w\"). NaN when either time is invalid. O(1)."
+keywords    = ["elapsed weeks", "weeks difference", "time delta weeks"]
+example     = "weeks_between(parse_iso(\"2024-03-01\"), parse_iso(\"2024-03-22\"))"
+result      = "3"
+see_also    = ["time_diff", "days_between"]
+
+[[fn]]
+name        = "months_between"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> int"
+cpp         = "scrub::math::months_between"
+header      = "math/datetime.hpp"
+summary     = "Whole calendar months from t1 to t2 (truncated toward zero)."
+description = "The largest n such that add_months(t1, n) <= t2 (for t2 >= t1); the result is negated when t2 < t1. Jan 31 to Feb 29 counts as 1 month because add_months clips Jan 31 + 1 month to Feb 29. Returns INT64_MIN when either time is invalid. O(1)."
+keywords    = ["number of months between dates", "month difference", "complete months", "datedif m", "age in months"]
+example     = "months_between(parse_iso(\"2024-01-31\"), parse_iso(\"2024-03-30\"))"
+result      = "1"
+see_also    = ["years_between", "add_months", "age_in_months"]
+
+[[fn]]
+name        = "years_between"
+category    = "datetime/arithmetic"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> int"
+cpp         = "scrub::math::years_between"
+header      = "math/datetime.hpp"
+summary     = "Whole calendar years from t1 to t2 (truncated toward zero)."
+description = "months_between(t1, t2) divided by 12 and truncated toward zero, so a birthday-style anniversary counts only once reached. Returns INT64_MIN when either time is invalid. O(1)."
+keywords    = ["number of years between dates", "year difference", "complete years", "datedif y", "age in years"]
+example     = "years_between(parse_iso(\"2000-02-29\"), parse_iso(\"2024-02-28\"))"
+result      = "23"
+see_also    = ["months_between", "age_in_years"]
+
+[[fn]]
+name        = "floor_time"
+category    = "datetime/rounding"
+kind        = "pure"
+sig         = "(t: time, n: int, unit: text) -> time"
+cpp         = "scrub::math::floor_time"
+header      = "math/datetime.hpp"
+summary     = "Round a time down to a multiple of n units (bar start)."
+description = "Returns the latest grid point at or before t. Units (case-insensitive): ns, us, ms, s, min, h, d, w (weeks start Monday), month, year, plus long names such as \"minutes\" or \"hours\". Sub-day and day grids are anchored at 1970-01-01T00:00:00Z, so n = 7 minutes counts multiples of 7 minutes since the epoch (not since midnight); month grids count months since year 0 (n = 3 gives calendar quarters, n = 12 gives years) and year grids count multiples of n years. Returns the invalid sentinel for n <= 0, an unknown unit or an invalid time. O(1)."
+keywords    = ["round down time", "bar start", "resample timestamp", "bucket time", "truncate to 15 minutes", "5 minute bar", "snap to grid"]
+example     = "format_iso(floor_time(parse_iso(\"2024-03-15T09:37:41Z\"), 15, \"min\"))"
+result      = "2024-03-15T09:30:00Z"
+see_also    = ["ceil_time", "round_time", "start_of_hour"]
+
+[[fn]]
+name        = "ceil_time"
+category    = "datetime/rounding"
+kind        = "pure"
+sig         = "(t: time, n: int, unit: text) -> time"
+cpp         = "scrub::math::ceil_time"
+header      = "math/datetime.hpp"
+summary     = "Round a time up to a multiple of n units (next bar boundary)."
+description = "Returns the earliest grid point at or after t; a time already on the grid is returned unchanged. Units (case-insensitive): ns, us, ms, s, min, h, d, w (weeks start Monday), month, year, plus long names such as \"minutes\" or \"hours\". Sub-day and day grids are anchored at 1970-01-01T00:00:00Z, so n = 7 minutes counts multiples of 7 minutes since the epoch (not since midnight); month grids count months since year 0 (n = 3 gives calendar quarters, n = 12 gives years) and year grids count multiples of n years. Invalid sentinel for n <= 0, an unknown unit, an invalid time or overflow. O(1)."
+keywords    = ["round up time", "next bar boundary", "bar end", "next 5 minute mark", "snap up to grid"]
+example     = "format_iso(ceil_time(parse_iso(\"2024-03-15T09:37:41Z\"), 15, \"min\"))"
+result      = "2024-03-15T09:45:00Z"
+see_also    = ["floor_time", "round_time"]
+
+[[fn]]
+name        = "round_time"
+category    = "datetime/rounding"
+kind        = "pure"
+sig         = "(t: time, n: int, unit: text) -> time"
+cpp         = "scrub::math::round_time"
+header      = "math/datetime.hpp"
+summary     = "Round a time to the nearest multiple of n units (ties round up)."
+description = "Chooses the nearer of floor_time and ceil_time; an exact tie goes to the later grid point. Units (case-insensitive): ns, us, ms, s, min, h, d, w (weeks start Monday), month, year, plus long names such as \"minutes\" or \"hours\". Sub-day and day grids are anchored at 1970-01-01T00:00:00Z, so n = 7 minutes counts multiples of 7 minutes since the epoch (not since midnight); month grids count months since year 0 (n = 3 gives calendar quarters, n = 12 gives years) and year grids count multiples of n years. Invalid sentinel for n <= 0, an unknown unit, an invalid time or overflow. O(1)."
+keywords    = ["nearest bar", "round timestamp", "snap to nearest", "round to nearest minute", "round to hour"]
+example     = "format_iso(round_time(parse_iso(\"2024-03-15T09:37:41Z\"), 1, \"h\"))"
+result      = "2024-03-15T10:00:00Z"
+see_also    = ["floor_time", "ceil_time"]
+
+[[fn]]
+name        = "to_unix_seconds"
+category    = "datetime/unix"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::to_unix_seconds"
+header      = "math/datetime.hpp"
+summary     = "Unix seconds since 1970-01-01T00:00:00Z (floored)."
+description = "Whole secondss since the Unix epoch; times before 1970 give negative values, floored toward minus infinity (-0.5 s is -1). Returns INT64_MIN for an invalid time. O(1)."
+keywords    = ["epoch seconds", "unix timestamp seconds", "posix time seconds", "time to epoch"]
+example     = "to_unix_seconds(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "1710495045"
+see_also    = ["from_unix_seconds", "unix_seconds_float"]
+
+[[fn]]
+name        = "to_unix_ms"
+category    = "datetime/unix"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::to_unix_ms"
+header      = "math/datetime.hpp"
+summary     = "Unix milliseconds since 1970-01-01T00:00:00Z (floored)."
+description = "Whole millisecondss since the Unix epoch; times before 1970 give negative values, floored toward minus infinity (-0.5 s is -1). This is the JavaScript Date.now() convention. Returns INT64_MIN for an invalid time. O(1)."
+keywords    = ["epoch milliseconds", "unix timestamp milliseconds", "posix time milliseconds", "time to epoch"]
+example     = "to_unix_ms(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "1710495045000"
+see_also    = ["from_unix_seconds", "unix_seconds_float"]
+
+[[fn]]
+name        = "to_unix_us"
+category    = "datetime/unix"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::to_unix_us"
+header      = "math/datetime.hpp"
+summary     = "Unix microseconds since 1970-01-01T00:00:00Z (floored)."
+description = "Whole microsecondss since the Unix epoch; times before 1970 give negative values, floored toward minus infinity (-0.5 s is -1). Returns INT64_MIN for an invalid time. O(1)."
+keywords    = ["epoch microseconds", "unix timestamp microseconds", "posix time microseconds", "time to epoch"]
+example     = "to_unix_us(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "1710495045000000"
+see_also    = ["from_unix_seconds", "unix_seconds_float"]
+
+[[fn]]
+name        = "to_unix_ns"
+category    = "datetime/unix"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::to_unix_ns"
+header      = "math/datetime.hpp"
+summary     = "Unix nanoseconds since 1970-01-01T00:00:00Z (floored)."
+description = "Whole nanosecondss since the Unix epoch; times before 1970 give negative values, floored toward minus infinity (-0.5 s is -1). Identity function: a time already is nanoseconds since the epoch. Returns INT64_MIN for an invalid time. O(1)."
+keywords    = ["epoch nanoseconds", "unix timestamp nanoseconds", "posix time nanoseconds", "time to epoch"]
+example     = "to_unix_ns(parse_iso(\"2024-03-15T09:30:45Z\"))"
+result      = "1710495045000000000"
+see_also    = ["from_unix_seconds", "unix_seconds_float"]
+
+[[fn]]
+name        = "unix_seconds_float"
+category    = "datetime/unix"
+kind        = "pure"
+sig         = "(t: time) -> float"
+cpp         = "scrub::math::unix_seconds_float"
+header      = "math/datetime.hpp"
+summary     = "Unix time in seconds as a float, with fractional part."
+description = "Nanoseconds divided by 1e9 in double precision. Doubles keep roughly 15-16 significant digits, so values around 1.7e9 resolve to about 0.2 microseconds; use the integer converters when exact nanoseconds matter. NaN for an invalid time. O(1)."
+keywords    = ["epoch seconds float", "posix timestamp float", "python time.time", "timestamp as float"]
+example     = "unix_seconds_float(parse_iso(\"2024-03-15T09:30:00.5Z\"))"
+result      = "1710495000.5"
+see_also    = ["to_unix_seconds", "from_unix_float"]
+
+[[fn]]
+name        = "from_unix_seconds"
+category    = "datetime/unix"
+kind        = "pure"
+sig         = "(x: int) -> time"
+cpp         = "scrub::math::from_unix_seconds"
+header      = "math/datetime.hpp"
+summary     = "Convert Unix seconds to a time."
+description = "Interprets the integer as seconds since 1970-01-01T00:00:00Z. Returns the invalid-time sentinel when the multiplication overflows int64 nanoseconds (outside about 1677-2262), which also catches values given in the wrong unit. O(1)."
+keywords    = ["from epoch seconds", "unix seconds to date", "timestamp to time", "epoch to datetime", "decode unix time"]
+example     = "format_iso(from_unix_seconds(1710495045))"
+result      = "2024-03-15T09:30:45Z"
+see_also    = ["to_unix_seconds", "parse_iso"]
+
+[[fn]]
+name        = "from_unix_ms"
+category    = "datetime/unix"
+kind        = "pure"
+sig         = "(x: int) -> time"
+cpp         = "scrub::math::from_unix_ms"
+header      = "math/datetime.hpp"
+summary     = "Convert Unix milliseconds to a time."
+description = "Interprets the integer as milliseconds since 1970-01-01T00:00:00Z. Returns the invalid-time sentinel when the multiplication overflows int64 nanoseconds (outside about 1677-2262), which also catches values given in the wrong unit. O(1)."
+keywords    = ["from epoch milliseconds", "unix milliseconds to date", "timestamp to time", "epoch to datetime", "decode unix time"]
+example     = "format_iso(from_unix_ms(1710495045123))"
+result      = "2024-03-15T09:30:45.123Z"
+see_also    = ["to_unix_seconds", "parse_iso"]
+
+[[fn]]
+name        = "from_unix_us"
+category    = "datetime/unix"
+kind        = "pure"
+sig         = "(x: int) -> time"
+cpp         = "scrub::math::from_unix_us"
+header      = "math/datetime.hpp"
+summary     = "Convert Unix microseconds to a time."
+description = "Interprets the integer as microseconds since 1970-01-01T00:00:00Z. Returns the invalid-time sentinel when the multiplication overflows int64 nanoseconds (outside about 1677-2262), which also catches values given in the wrong unit. O(1)."
+keywords    = ["from epoch microseconds", "unix microseconds to date", "timestamp to time", "epoch to datetime", "decode unix time"]
+example     = "format_iso(from_unix_us(1710495045123456))"
+result      = "2024-03-15T09:30:45.123456Z"
+see_also    = ["to_unix_seconds", "parse_iso"]
+
+[[fn]]
+name        = "from_unix_ns"
+category    = "datetime/unix"
+kind        = "pure"
+sig         = "(x: int) -> time"
+cpp         = "scrub::math::from_unix_ns"
+header      = "math/datetime.hpp"
+summary     = "Convert Unix nanoseconds to a time."
+description = "Interprets the integer as nanoseconds since 1970-01-01T00:00:00Z. Returns the invalid-time sentinel when the multiplication overflows int64 nanoseconds (outside about 1677-2262), which also catches values given in the wrong unit. O(1)."
+keywords    = ["from epoch nanoseconds", "unix nanoseconds to date", "timestamp to time", "epoch to datetime", "decode unix time"]
+example     = "format_iso(from_unix_ns(1710495045123456789))"
+result      = "2024-03-15T09:30:45.123456789Z"
+see_also    = ["to_unix_seconds", "parse_iso"]
+
+[[fn]]
+name        = "from_unix_float"
+category    = "datetime/unix"
+kind        = "pure"
+sig         = "(s: float) -> time"
+cpp         = "scrub::math::from_unix_float"
+header      = "math/datetime.hpp"
+summary     = "Convert fractional Unix seconds to a time (rounded to the nearest nanosecond)."
+description = "Multiplies by 1e9 and rounds. Invalid sentinel for NaN, infinity or magnitudes beyond about 9.2e9 seconds. O(1)."
+keywords    = ["float epoch to time", "python timestamp to datetime", "fractional unix seconds", "decode float timestamp"]
+example     = "format_iso(from_unix_float(1710495000.5))"
+result      = "2024-03-15T09:30:00.500Z"
+see_also    = ["unix_seconds_float", "from_unix_seconds"]
+
+[[fn]]
+name        = "is_valid_clock"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(c: clock) -> bool"
+cpp         = "scrub::math::is_valid_clock"
+header      = "math/datetime.hpp"
+summary     = "True when a clock value lies within one day (0 <= c < 24 h)."
+description = "A clock is nanoseconds since midnight, so valid values are 0 to 86399999999999. Clock functions return INT64_MIN when they cannot produce a value. O(1)."
+keywords    = ["valid time of day", "clock check", "time of day valid", "clock sentinel"]
+example     = "is_valid_clock(parse_clock(\"25:00\"))"
+result      = "false"
+see_also    = ["parse_clock", "clock_from_hms"]
+
+[[fn]]
+name        = "clock_of"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(t: time) -> clock"
+cpp         = "scrub::math::clock_of"
+header      = "math/datetime.hpp"
+summary     = "Time of day (nanoseconds since midnight UTC) of a time."
+description = "Drops the date. Convert with to_zone first for a local time of day. Invalid clocks (outside 00:00:00 to 23:59:59.999999999, or INT64_MIN) give the clock sentinel INT64_MIN, which is_valid_clock rejects. O(1)."
+keywords    = ["time of day", "time part", "strip date", "clock time", "intraday time"]
+example     = "format_clock(clock_of(parse_iso(\"2024-03-15T09:30:45Z\")))"
+result      = "09:30:45"
+see_also    = ["with_clock", "start_of_day"]
+
+[[fn]]
+name        = "clock_from_hms"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(h: int, m: int, s: float = 0) -> clock"
+cpp         = "scrub::math::clock_from_hms"
+header      = "math/datetime.hpp"
+summary     = "Build a clock (time of day) from hours, minutes and seconds."
+description = "Hour 0-23, minute 0-59, seconds 0 <= s < 60 (fractions allowed, rounded to the nearest nanosecond). Invalid clocks (outside 00:00:00 to 23:59:59.999999999, or INT64_MIN) give the clock sentinel INT64_MIN, which is_valid_clock rejects. O(1)."
+keywords    = ["time of day from parts", "make clock", "clock literal", "09:30 as clock", "session open time"]
+example     = "format_clock(clock_from_hms(9, 30, 15.5))"
+result      = "09:30:15.500"
+see_also    = ["parse_clock", "clock_from_hhmmss"]
+
+[[fn]]
+name        = "clock_from_hhmmss"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(n: int) -> clock"
+cpp         = "scrub::math::clock_from_hhmmss"
+header      = "math/datetime.hpp"
+summary     = "Convert an integer such as 93015 (09:30:15) to a clock."
+description = "Digits are hour, minute, second: 93015 is 09:30:15 and 235959 is 23:59:59. Minutes and seconds above 59 are invalid. Invalid clocks (outside 00:00:00 to 23:59:59.999999999, or INT64_MIN) give the clock sentinel INT64_MIN, which is_valid_clock rejects. O(1)."
+keywords    = ["integer time of day", "hhmmss to clock", "compact time", "930 as 0930"]
+example     = "format_clock(clock_from_hhmmss(93015))"
+result      = "09:30:15"
+see_also    = ["hhmmss", "clock_from_hms"]
+
+[[fn]]
+name        = "parse_clock"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(s: text) -> clock"
+cpp         = "scrub::math::parse_clock"
+header      = "math/datetime.hpp"
+summary     = "Parse a time of day such as 09:30, 16:00:15.5 or 9:30 PM."
+description = "Accepts H:MM or HH:MM, optional :SS and fractional seconds (. or , separator, up to 9 digits kept), and an optional AM/PM suffix (12 AM is midnight, 12 PM is noon). Hours must be 0-23 (1-12 with AM/PM), minutes and seconds 0-59. Surrounding spaces are ignored. Invalid clocks (outside 00:00:00 to 23:59:59.999999999, or INT64_MIN) give the clock sentinel INT64_MIN, which is_valid_clock rejects. O(n) in the text length."
+keywords    = ["parse time of day", "text to clock", "read hh:mm", "string to time of day", "parse 9:30 pm"]
+example     = "format_clock(parse_clock(\"9:30 PM\"))"
+result      = "21:30:00"
+see_also    = ["format_clock", "parse_iso"]
+
+[[fn]]
+name        = "format_clock"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(c: clock) -> text"
+cpp         = "scrub::math::format_clock"
+header      = "math/datetime.hpp"
+summary     = "Format a clock as HH:MM:SS, with fractional seconds only when non-zero."
+description = "Fractions are shown with 3, 6 or 9 digits as needed. Empty text for an invalid clock. O(1)."
+keywords    = ["clock to text", "time of day as string", "print clock", "hh:mm:ss"]
+example     = "format_clock(clock_from_hms(16, 0, 0))"
+result      = "16:00:00"
+see_also    = ["parse_clock", "format_time"]
+
+[[fn]]
+name        = "clock_hour"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(c: clock) -> int"
+cpp         = "scrub::math::clock_hour"
+header      = "math/datetime.hpp"
+summary     = "Hour 0-23 of a clock."
+description = "Returns -1 for an invalid clock. O(1)."
+keywords    = ["hour of clock", "time of day hour", "clock hours"]
+example     = "clock_hour(clock_from_hms(16, 45, 0))"
+result      = "16"
+see_also    = ["clock_minute", "clock_second"]
+
+[[fn]]
+name        = "clock_minute"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(c: clock) -> int"
+cpp         = "scrub::math::clock_minute"
+header      = "math/datetime.hpp"
+summary     = "Minute 0-59 of a clock."
+description = "Returns -1 for an invalid clock. O(1)."
+keywords    = ["minute of clock", "time of day minute", "clock minutes"]
+example     = "clock_minute(clock_from_hms(16, 45, 0))"
+result      = "45"
+see_also    = ["clock_hour", "clock_second"]
+
+[[fn]]
+name        = "clock_second"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(c: clock) -> int"
+cpp         = "scrub::math::clock_second"
+header      = "math/datetime.hpp"
+summary     = "Whole second 0-59 of a clock."
+description = "Returns -1 for an invalid clock. Fractions are dropped. O(1)."
+keywords    = ["second of clock", "time of day second", "clock seconds"]
+example     = "clock_second(clock_from_hms(16, 45, 30.9))"
+result      = "30"
+see_also    = ["clock_minute", "clock_to_seconds"]
+
+[[fn]]
+name        = "clock_to_seconds"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(c: clock) -> float"
+cpp         = "scrub::math::clock_to_seconds"
+header      = "math/datetime.hpp"
+summary     = "Seconds since midnight as a float."
+description = "09:30 is 34200. NaN for an invalid clock. O(1)."
+keywords    = ["seconds since midnight", "clock as seconds", "time of day in seconds", "intraday seconds"]
+example     = "clock_to_seconds(clock_from_hms(9, 30, 0))"
+result      = "34200"
+see_also    = ["clock_from_seconds", "day_fraction"]
+
+[[fn]]
+name        = "clock_from_seconds"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(s: float) -> clock"
+cpp         = "scrub::math::clock_from_seconds"
+header      = "math/datetime.hpp"
+summary     = "Clock from seconds since midnight (0 <= s < 86400)."
+description = "Rounded to the nearest nanosecond. Invalid clocks (outside 00:00:00 to 23:59:59.999999999, or INT64_MIN) give the clock sentinel INT64_MIN, which is_valid_clock rejects. O(1)."
+keywords    = ["seconds to time of day", "seconds since midnight to clock", "decode intraday seconds"]
+example     = "format_clock(clock_from_seconds(34215.5))"
+result      = "09:30:15.500"
+see_also    = ["clock_to_seconds"]
+
+[[fn]]
+name        = "clock_add_seconds"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(c: clock, s: float) -> clock"
+cpp         = "scrub::math::clock_add_seconds"
+header      = "math/datetime.hpp"
+summary     = "Add seconds to a clock, wrapping around midnight."
+description = "Negative amounts subtract; results wrap modulo 24 hours, so 23:59:00 + 120 s is 00:01:00. Amounts beyond about 285 years in seconds or NaN are invalid. Invalid clocks (outside 00:00:00 to 23:59:59.999999999, or INT64_MIN) give the clock sentinel INT64_MIN, which is_valid_clock rejects. O(1)."
+keywords    = ["clock arithmetic", "time of day plus seconds", "wrap past midnight", "shift clock"]
+example     = "format_clock(clock_add_seconds(clock_from_hms(23, 59, 0), 120))"
+result      = "00:01:00"
+see_also    = ["clock_add_minutes", "time_between_clocks"]
+
+[[fn]]
+name        = "clock_add_minutes"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(c: clock, m: float) -> clock"
+cpp         = "scrub::math::clock_add_minutes"
+header      = "math/datetime.hpp"
+summary     = "Add minutes to a clock, wrapping around midnight."
+description = "Same as clock_add_seconds(c, 60 * m). Invalid clocks (outside 00:00:00 to 23:59:59.999999999, or INT64_MIN) give the clock sentinel INT64_MIN, which is_valid_clock rejects. O(1)."
+keywords    = ["clock plus minutes", "time of day plus minutes", "wrap past midnight", "shift clock minutes"]
+example     = "format_clock(clock_add_minutes(clock_from_hms(23, 30, 0), 45))"
+result      = "00:15:00"
+see_also    = ["clock_add_seconds"]
+
+[[fn]]
+name        = "clock_diff_seconds"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(c1: clock, c2: clock) -> float"
+cpp         = "scrub::math::clock_diff_seconds"
+header      = "math/datetime.hpp"
+summary     = "Signed seconds from clock c1 to c2 within the same day."
+description = "No wrap-around: 16:00 minus 09:30 is 23400 and the reverse is -23400. See time_between_clocks for a forward duration that wraps midnight. NaN for an invalid clock. O(1)."
+keywords    = ["difference between clocks", "time of day difference", "seconds between times of day", "session length"]
+example     = "clock_diff_seconds(clock_from_hms(9, 30, 0), clock_from_hms(16, 0, 0))"
+result      = "23400"
+see_also    = ["time_between_clocks", "clock_to_seconds"]
+
+[[fn]]
+name        = "time_between_clocks"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(c1: clock, c2: clock) -> float"
+cpp         = "scrub::math::time_between_clocks"
+header      = "math/datetime.hpp"
+summary     = "Forward duration in seconds from clock c1 to the next occurrence of c2."
+description = "Wraps around midnight and is always in [0, 86400): 22:00 to 02:00 is 14400 seconds; equal clocks give 0. NaN for an invalid clock. O(1)."
+keywords    = ["duration between times of day", "overnight session length", "time until next occurrence", "wrap around midnight"]
+example     = "time_between_clocks(clock_from_hms(22, 0, 0), clock_from_hms(2, 0, 0))"
+result      = "14400"
+see_also    = ["clock_diff_seconds", "in_session"]
+
+[[fn]]
+name        = "with_clock"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(t: time, c: clock) -> time"
+cpp         = "scrub::math::with_clock"
+header      = "math/datetime.hpp"
+summary     = "Replace the time of day of a time with a clock value (same UTC date)."
+description = "Keeps the UTC date of t and sets the time of day to c. To combine a local date with a local time, apply to_zone/from_zone around it. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["set time of day", "combine date and clock", "replace time part", "date at 16:00", "date plus clock"]
+example     = "format_iso(with_clock(parse_iso(\"2024-03-15T01:02:03Z\"), clock_from_hms(16, 0, 0)))"
+result      = "2024-03-15T16:00:00Z"
+see_also    = ["clock_of", "start_of_day"]
+
+[[fn]]
+name        = "day_fraction"
+category    = "datetime/clock"
+kind        = "pure"
+sig         = "(t: time) -> float"
+cpp         = "scrub::math::day_fraction"
+header      = "math/datetime.hpp"
+summary     = "Fraction of the UTC day elapsed, in [0, 1)."
+description = "Noon is 0.5. Useful for spreadsheet-style serial times. NaN for an invalid time. O(1)."
+keywords    = ["fraction of day", "time of day as fraction", "excel time fraction", "elapsed fraction of day"]
+example     = "day_fraction(parse_iso(\"2024-03-15T18:00:00Z\"))"
+result      = "0.75"
+see_also    = ["clock_to_seconds", "to_excel_serial"]
+
+[[fn]]
+name        = "format_iso"
+category    = "datetime/format"
+kind        = "pure"
+sig         = "(t: time) -> text"
+cpp         = "scrub::math::format_iso"
+header      = "math/datetime.hpp"
+summary     = "ISO 8601 text such as 2024-03-15T09:30:00Z (UTC)."
+description = "Always UTC with a trailing Z. A fractional part is appended only when non-zero, with 3, 6 or 9 digits (the shortest of those that is exact). Empty text for an invalid time. parse_iso reads this format back. O(1)."
+keywords    = ["time to string", "iso 8601", "timestamp as text", "rfc 3339", "datetime to string", "stringify date"]
+example     = "format_iso(parse_iso(\"2024-03-15 09:30\"))"
+result      = "2024-03-15T09:30:00Z"
+see_also    = ["parse_iso", "format_time", "format_date"]
+
+[[fn]]
+name        = "format_date"
+category    = "datetime/format"
+kind        = "pure"
+sig         = "(t: time) -> text"
+cpp         = "scrub::math::format_date"
+header      = "math/datetime.hpp"
+summary     = "Date text such as 2024-03-15 (UTC)."
+description = "Shortcut for format_time(t, \"%Y-%m-%d\"). Empty text for an invalid time. O(1)."
+keywords    = ["date to string", "yyyy-mm-dd", "date only text", "print date"]
+example     = "format_date(parse_iso(\"2024-03-15T23:59:59Z\"))"
+result      = "2024-03-15"
+see_also    = ["format_iso", "format_time"]
+
+[[fn]]
+name        = "format_time"
+category    = "datetime/format"
+kind        = "pure"
+sig         = "(t: time, fmt: text) -> text"
+cpp         = "scrub::math::format_time"
+header      = "math/datetime.hpp"
+summary     = "Format a UTC time with a strftime-style pattern."
+description = "Supported conversions: %Y year, %y 2-digit year, %C century, %m month, %d day, %e day space-padded, %H hour, %I 12-hour, %M minute, %S second, %f microseconds (6 digits), %L milliseconds (3), %N nanoseconds (9), %p AM/PM, %A/%a weekday name/abbreviation, %B/%b/%h month name/abbreviation, %j day of year, %u ISO weekday 1-7, %w weekday with Sunday 0, %U/%W week of year (Sunday/Monday first), %V ISO week, %G/%g ISO year, %q quarter, %Z (always UTC), %z (always +0000), %F %Y-%m-%d, %T %H:%M:%S, %R %H:%M, %D %m/%d/%y, %s Unix seconds, %n newline, %t tab, %% percent. A '-' flag removes padding (%-d, %-m, %-H, %-I, %-j). Unknown conversions are copied through literally. Empty text for an invalid time. O(length of pattern)."
+keywords    = ["strftime", "custom date format", "date to text pattern", "format timestamp", "dd/mm/yyyy", "month name format", "pretty print date"]
+example     = "format_time(parse_iso(\"2024-03-05T14:07:09Z\"), \"%A, %B %-d, %Y at %I:%M %p\")"
+result      = "Tuesday, March 5, 2024 at 02:07 PM"
+see_also    = ["parse_time", "format_iso", "format_date"]
+
+[[fn]]
+name        = "parse_iso"
+category    = "datetime/parse"
+kind        = "pure"
+sig         = "(s: text) -> time"
+cpp         = "scrub::math::parse_iso"
+header      = "math/datetime.hpp"
+summary     = "Parse ISO 8601 text (date, date-time, optional fraction and zone) to a UTC time."
+description = "Accepted forms: YYYY-MM-DD, YYYYMMDD and YYYY/MM/DD dates; a time after 'T', 't' or a space as HH, HH:MM, HH:MM:SS or compact HHMM[SS]; a fraction (. or ,) of up to 9 digits (more are truncated); and an optional zone: Z, 'UTC'/'GMT' (with optional offset), or an offset +HH, +HHMM, +HH:MM which is subtracted so the result is UTC. Without a zone the text is taken as UTC. Surrounding spaces are ignored. Month, day, hour (0-23), minute and second (0-59) are validated; leap seconds and hour 24 are rejected. Dates outside about 1677-2262 are invalid. Anything else returns INT64_MIN (the invalid sentinel). O(n) in the text length."
+keywords    = ["string to time", "text to date", "parse timestamp", "iso 8601 parser", "convert text to datetime", "read date column", "cast string to datetime"]
+example     = "format_iso(parse_iso(\"2024-03-15T09:30:00+05:30\"))"
+result      = "2024-03-15T04:00:00Z"
+see_also    = ["parse_time", "format_iso", "is_valid_time"]
+
+[[fn]]
+name        = "parse_time"
+category    = "datetime/parse"
+kind        = "pure"
+sig         = "(s: text, fmt: text) -> time"
+cpp         = "scrub::math::parse_time"
+header      = "math/datetime.hpp"
+summary     = "Parse text with a strptime-style pattern into a UTC time."
+description = "Supported conversions: %Y (4 digits), %y (2 digits, 69-99 -> 1969-1999, 00-68 -> 2000-2068), %m, %d, %e, %H, %I (with %p), %M, %S, %f and %N (fractional seconds, 1-9 digits), %j (day of year, needs %Y), %b/%B/%h month names (full or 3 letters, case-insensitive), %a/%A weekday names (accepted and ignored), %p AM/PM, %z (Z, +HH, +HHMM, +HH:MM; converted to UTC), %Z (letters, ignored), %s Unix seconds, %F, %T, %R, %D and %%. A space in the pattern matches any run of spaces. Missing date fields default to 1970-01-01. The whole text must match; any mismatch, impossible date or out-of-range value returns INT64_MIN. O(n)."
+keywords    = ["strptime", "custom date parser", "parse dd/mm/yyyy", "text to datetime with format", "read us date format", "parse month name date"]
+example     = "format_iso(parse_time(\"15/03/2024 14:05\", \"%d/%m/%Y %H:%M\"))"
+result      = "2024-03-15T14:05:00Z"
+see_also    = ["parse_iso", "format_time"]
+
+[[fn]]
+name        = "in_session"
+category    = "datetime/session"
+kind        = "pure"
+sig         = "(t: time, start: clock, end: clock) -> bool"
+cpp         = "scrub::math::in_session"
+header      = "math/datetime.hpp"
+summary     = "True when the UTC time of day is in [start, end); handles overnight sessions."
+description = "If start < end the session is start <= clock < end. If start > end the session wraps midnight: clock >= start or clock < end. If start == end the session is the whole day. False for an invalid time or clock. For a session defined in local time use in_session_zone. O(1)."
+keywords    = ["is within trading hours", "session filter", "overnight session", "market hours test", "between two times of day", "time window"]
+example     = "in_session(parse_iso(\"2024-03-16T03:00:00Z\"), clock_from_hms(18, 0, 0), clock_from_hms(17, 0, 0))"
+result      = "true"
+see_also    = ["in_session_zone", "in_us_rth_hours", "is_between_clock"]
+
+[[fn]]
+name        = "in_session_zone"
+category    = "datetime/session"
+kind        = "pure"
+sig         = "(t: time, start: clock, end: clock, zone: text) -> bool"
+cpp         = "scrub::math::in_session_zone"
+header      = "math/datetime.hpp"
+summary     = "Like in_session, but start and end are wall-clock times in a time zone."
+description = "Converts t to the zone (daylight saving aware, see to_zone for zone names) and applies the in_session rule. False for an unknown zone, invalid time or invalid clock. O(1)."
+keywords    = ["local session hours", "trading hours in new york time", "session in time zone", "market hours local"]
+example     = "in_session_zone(parse_iso(\"2024-03-15T13:30:00Z\"), clock_from_hms(9, 30, 0), clock_from_hms(16, 0, 0), \"America/New_York\")"
+result      = "true"
+see_also    = ["in_session", "to_zone"]
+
+[[fn]]
+name        = "in_us_rth_hours"
+category    = "datetime/session"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::in_us_rth_hours"
+header      = "math/datetime.hpp"
+summary     = "True Monday-Friday 09:30-16:00 New York time (holidays ignored)."
+description = "Regular trading hours of US equities: 09:30 <= New York wall clock < 16:00 on a weekday, with automatic EST/EDT handling. It does not know about market holidays or 13:00 early closes; use is_us_rth from the calendar category for those. False for an invalid time. O(1)."
+keywords    = ["regular trading hours", "rth filter", "us market hours", "nyse open", "equity session"]
+example     = "in_us_rth_hours(parse_iso(\"2024-03-15T13:30:00Z\"))"
+result      = "true"
+see_also    = ["is_us_rth", "in_session_zone"]
+
+[[fn]]
+name        = "session_day"
+category    = "datetime/session"
+kind        = "pure"
+sig         = "(t: time, utc_offset_sec: int, rollover: clock) -> time"
+cpp         = "scrub::math::session_day"
+header      = "math/datetime.hpp"
+summary     = "Trading-day label: date whose session contains t, with a daily rollover at a local clock time."
+description = "Shifts t by a fixed UTC offset (seconds, within +-24 h), and when the local time of day is at or after the rollover clock the label is the next calendar date. Returns the label as midnight UTC of that date. No weekend or holiday handling; see globex_trading_day for CME. Invalid sentinel for invalid inputs. O(1)."
+keywords    = ["assign session date", "trading day assignment", "futures session day", "roll at 18:00", "business date cutoff"]
+example     = "format_date(session_day(parse_iso(\"2024-03-15T22:00:00Z\"), -14400, clock_from_hms(18, 0, 0)))"
+result      = "2024-03-16"
+see_also    = ["globex_trading_day"]
+
+[[fn]]
+name        = "globex_trading_day"
+category    = "datetime/session"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::globex_trading_day"
+header      = "math/datetime.hpp"
+summary     = "CME Globex trading date of a UTC time (session opens 18:00 New York the evening before)."
+description = "Converts to New York time (EST/EDT handled), moves to the next date when the local time is at or after 18:00, and rolls Saturday and Sunday labels forward to Monday (Friday evening and the weekend belong to Monday's session). Returns midnight UTC of the trading date. Exchange holidays are not considered. Invalid sentinel for an invalid time. O(1)."
+keywords    = ["cme session date", "futures trading day", "globex session", "es nq trading date", "18:00 et rollover", "trade date for futures"]
+example     = "format_date(globex_trading_day(parse_iso(\"2024-03-15T22:30:00Z\")))"
+result      = "2024-03-18"
+see_also    = ["session_day", "in_session_zone"]
+
+[[fn]]
+name        = "to_zone"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time, zone: text) -> time"
+cpp         = "scrub::math::to_zone"
+header      = "math/datetime.hpp"
+summary     = "Wall-clock time in a zone, as a naive time value (shift of the UTC instant by the zone offset)."
+description = "Returns t plus the UTC offset in force at that instant, so that year(), hour(), format_iso() and friends display the local wall clock. The result is a 'naive' time: it is not an instant any more; use from_zone to go back. Zone names (case-insensitive, surrounding spaces ignored): UTC, America/New_York, Chicago, Denver, Los_Angeles, Toronto, Anchorage, Phoenix, Pacific/Honolulu, Europe/London, Berlin, Paris, Madrid, Rome, Amsterdam, Zurich, Brussels, Vienna, Stockholm, Warsaw, Athens, Helsinki, Asia/Tokyo, Hong_Kong, Singapore, Shanghai, Seoul, Kolkata, Dubai, Australia/Sydney, Brisbane; short aliases such as NY, ET, CT, PT, London, Tokyo, Sydney; and fixed offsets such as +05:30, -0800 or UTC-3. Daylight saving rules are built in (no OS tz database): US since 1967 (2007 rules from 2007, 1987-2006 rules, 1967-1986 last-Sunday-April rules; Toronto from 1976), EU/UK from 1996, Sydney from 1987. Dates before a zone's supported range are treated as standard time. Unknown zone or invalid time gives the invalid sentinel. O(1)."
+keywords    = ["convert utc to local", "timezone conversion", "utc to eastern time", "local time", "shift timezone", "convert to new york time", "time zone offset"]
+example     = "format_iso(to_zone(parse_iso(\"2024-07-01T12:00:00Z\"), \"America/New_York\"))"
+result      = "2024-07-01T08:00:00Z"
+see_also    = ["from_zone", "convert_zone", "utc_offset_seconds"]
+
+[[fn]]
+name        = "from_zone"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(local: time, zone: text) -> time"
+cpp         = "scrub::math::from_zone"
+header      = "math/datetime.hpp"
+summary     = "Interpret a naive wall-clock time as local time in a zone and return the UTC instant."
+description = "Inverse of to_zone. During the fall-back overlap (a wall time that occurs twice) the first occurrence (daylight time) is chosen; in the spring-forward gap (a wall time that does not exist) the pre-transition offset is used, so 02:30 on the US spring-forward day maps to 03:30 daylight time. This matches Python zoneinfo with fold=0. Zone names (case-insensitive, surrounding spaces ignored): UTC, America/New_York, Chicago, Denver, Los_Angeles, Toronto, Anchorage, Phoenix, Pacific/Honolulu, Europe/London, Berlin, Paris, Madrid, Rome, Amsterdam, Zurich, Brussels, Vienna, Stockholm, Warsaw, Athens, Helsinki, Asia/Tokyo, Hong_Kong, Singapore, Shanghai, Seoul, Kolkata, Dubai, Australia/Sydney, Brisbane; short aliases such as NY, ET, CT, PT, London, Tokyo, Sydney; and fixed offsets such as +05:30, -0800 or UTC-3. Daylight saving rules are built in (no OS tz database): US since 1967 (2007 rules from 2007, 1987-2006 rules, 1967-1986 last-Sunday-April rules; Toronto from 1976), EU/UK from 1996, Sydney from 1987. Dates before a zone's supported range are treated as standard time. Unknown zone or invalid time gives the invalid sentinel. O(1)."
+keywords    = ["local to utc", "convert local time to utc", "wall clock to instant", "new york time to utc", "interpret as time zone", "localize timestamp"]
+example     = "format_iso(from_zone(parse_iso(\"2024-07-01T08:00:00\"), \"America/New_York\"))"
+result      = "2024-07-01T12:00:00Z"
+see_also    = ["to_zone", "convert_zone"]
+
+[[fn]]
+name        = "convert_zone"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(local: time, from_zone_name: text, to_zone_name: text) -> time"
+cpp         = "scrub::math::convert_zone"
+header      = "math/datetime.hpp"
+summary     = "Convert a wall-clock time from one zone to another (both as naive times)."
+description = "Equivalent to to_zone(from_zone(local, a), b). Daylight saving rules are built in (no OS tz database): US since 1967 (2007 rules from 2007, 1987-2006 rules, 1967-1986 last-Sunday-April rules; Toronto from 1976), EU/UK from 1996, Sydney from 1987. Dates before a zone's supported range are treated as standard time. Invalid sentinel if either zone is unknown or the time is invalid. O(1)."
+keywords    = ["new york to london time", "convert between time zones", "meeting time other zone", "timezone converter", "cross timezone"]
+example     = "format_iso(convert_zone(parse_iso(\"2024-03-15T09:30:00\"), \"America/New_York\", \"Europe/London\"))"
+result      = "2024-03-15T13:30:00Z"
+see_also    = ["to_zone", "from_zone"]
+
+[[fn]]
+name        = "utc_offset_seconds"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time, zone: text) -> int"
+cpp         = "scrub::math::utc_offset_seconds"
+header      = "math/datetime.hpp"
+summary     = "UTC offset in seconds in force in a zone at a UTC instant (east positive)."
+description = "New York is -18000 in winter and -14400 in summer. Zone names (case-insensitive, surrounding spaces ignored): UTC, America/New_York, Chicago, Denver, Los_Angeles, Toronto, Anchorage, Phoenix, Pacific/Honolulu, Europe/London, Berlin, Paris, Madrid, Rome, Amsterdam, Zurich, Brussels, Vienna, Stockholm, Warsaw, Athens, Helsinki, Asia/Tokyo, Hong_Kong, Singapore, Shanghai, Seoul, Kolkata, Dubai, Australia/Sydney, Brisbane; short aliases such as NY, ET, CT, PT, London, Tokyo, Sydney; and fixed offsets such as +05:30, -0800 or UTC-3. Daylight saving rules are built in (no OS tz database): US since 1967 (2007 rules from 2007, 1987-2006 rules, 1967-1986 last-Sunday-April rules; Toronto from 1976), EU/UK from 1996, Sydney from 1987. Dates before a zone's supported range are treated as standard time. Returns INT64_MIN (not -1, which is not a valid offset marker) for an unknown zone or invalid time. O(1)."
+keywords    = ["gmt offset", "timezone offset", "utc offset", "hours from utc", "dst offset at date"]
+example     = "utc_offset_seconds(parse_iso(\"2024-07-01T12:00:00Z\"), \"America/New_York\")"
+result      = "-14400"
+see_also    = ["to_zone", "is_dst"]
+
+[[fn]]
+name        = "is_dst"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time, zone: text) -> bool"
+cpp         = "scrub::math::is_dst"
+header      = "math/datetime.hpp"
+summary     = "True when daylight saving time is in effect in the zone at a UTC instant."
+description = "Daylight saving rules are built in (no OS tz database): US since 1967 (2007 rules from 2007, 1987-2006 rules, 1967-1986 last-Sunday-April rules; Toronto from 1976), EU/UK from 1996, Sydney from 1987. Dates before a zone's supported range are treated as standard time. False for zones without daylight saving, unknown zones and invalid times. O(1)."
+keywords    = ["daylight saving test", "summer time", "is it dst", "edt or est", "dst active"]
+example     = "is_dst(parse_iso(\"2024-07-01T12:00:00Z\"), \"Europe/London\")"
+result      = "true"
+see_also    = ["utc_offset_seconds", "dst_start", "dst_end"]
+
+[[fn]]
+name        = "zone_abbrev"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time, zone: text) -> text"
+cpp         = "scrub::math::zone_abbrev"
+header      = "math/datetime.hpp"
+summary     = "Zone abbreviation in force at the instant, such as EST, EDT, BST, CET, AEDT."
+description = "Conventional abbreviations (EST/EDT, CST/CDT, MST/MDT, PST/PDT, GMT/BST, CET/CEST, EET/EEST, JST, HKT, SGT, AEST/AEDT, IST, GST...). Fixed offsets return text like +05:30. Empty text for an unknown zone or invalid time. O(1)."
+keywords    = ["timezone name", "est edt label", "zone code", "timezone abbreviation"]
+example     = "zone_abbrev(parse_iso(\"2024-01-15T12:00:00Z\"), \"America/New_York\")"
+result      = "EST"
+see_also    = ["utc_offset_seconds", "is_dst"]
+
+[[fn]]
+name        = "is_valid_zone"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(zone: text) -> bool"
+cpp         = "scrub::math::is_valid_zone"
+header      = "math/datetime.hpp"
+summary     = "True when the zone name or fixed offset is recognised."
+description = "Zone names (case-insensitive, surrounding spaces ignored): UTC, America/New_York, Chicago, Denver, Los_Angeles, Toronto, Anchorage, Phoenix, Pacific/Honolulu, Europe/London, Berlin, Paris, Madrid, Rome, Amsterdam, Zurich, Brussels, Vienna, Stockholm, Warsaw, Athens, Helsinki, Asia/Tokyo, Hong_Kong, Singapore, Shanghai, Seoul, Kolkata, Dubai, Australia/Sydney, Brisbane; short aliases such as NY, ET, CT, PT, London, Tokyo, Sydney; and fixed offsets such as +05:30, -0800 or UTC-3. Use to validate a user-supplied zone before converting. O(number of zones)."
+keywords    = ["zone name check", "timezone valid", "known time zone", "supported zones"]
+example     = "is_valid_zone(\"Asia/Tokyo\")"
+result      = "true"
+see_also    = ["to_zone"]
+
+[[fn]]
+name        = "to_zone_offset"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time, offset_sec: int) -> time"
+cpp         = "scrub::math::to_zone_offset"
+header      = "math/datetime.hpp"
+summary     = "Shift a UTC time by a fixed offset in seconds (naive local wall clock)."
+description = "Offsets beyond +-24 h are invalid. Use to_zone for daylight-saving zones. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["fixed offset conversion", "add utc offset", "gmt plus 5", "shift by seconds"]
+example     = "format_iso(to_zone_offset(parse_iso(\"2024-03-15T09:30:00Z\"), 19800))"
+result      = "2024-03-15T15:00:00Z"
+see_also    = ["from_zone_offset", "to_zone"]
+
+[[fn]]
+name        = "from_zone_offset"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(local: time, offset_sec: int) -> time"
+cpp         = "scrub::math::from_zone_offset"
+header      = "math/datetime.hpp"
+summary     = "Convert a naive wall-clock time with a fixed UTC offset (seconds) back to UTC."
+description = "Subtracts the offset; offsets beyond +-24 h are invalid. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["fixed offset to utc", "subtract utc offset", "local fixed offset to utc"]
+example     = "format_iso(from_zone_offset(parse_iso(\"2024-03-15T15:00:00\"), 19800))"
+result      = "2024-03-15T09:30:00Z"
+see_also    = ["to_zone_offset", "from_zone"]
+
+[[fn]]
+name        = "to_new_york"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::to_new_york"
+header      = "math/datetime.hpp"
+summary     = "Wall-clock time in New York (US Eastern) for a UTC time."
+description = "Shortcut for to_zone(t, \"America/New_York\"), including daylight saving rules. Result is a naive time (see to_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["utc to new york", "new york time", "eastern time", "est edt", "nyse time", "us east", "et"]
+example     = "format_iso(to_new_york(parse_iso(\"2024-07-01T12:00:00Z\")))"
+result      = "2024-07-01T08:00:00Z"
+see_also    = ["to_zone", "from_new_york"]
+
+[[fn]]
+name        = "from_new_york"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(local: time) -> time"
+cpp         = "scrub::math::from_new_york"
+header      = "math/datetime.hpp"
+summary     = "UTC instant for a naive wall-clock time in New York (US Eastern)."
+description = "Shortcut for from_zone(local, \"America/New_York\"). Overlap picks the first occurrence and gaps use the pre-transition offset (see from_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["new york to utc", "localize new york", "eastern time", "est edt", "nyse time", "us east", "et"]
+example     = "format_iso(from_new_york(parse_iso(\"2024-07-01T08:00:00\")))"
+result      = "2024-07-01T12:00:00Z"
+see_also    = ["from_zone", "to_new_york"]
+
+[[fn]]
+name        = "to_chicago"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::to_chicago"
+header      = "math/datetime.hpp"
+summary     = "Wall-clock time in Chicago (US Central) for a UTC time."
+description = "Shortcut for to_zone(t, \"America/Chicago\"), including daylight saving rules. Result is a naive time (see to_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["utc to chicago", "chicago time", "central time", "cst cdt", "cme time", "us central", "ct"]
+example     = "format_iso(to_chicago(parse_iso(\"2024-07-01T12:00:00Z\")))"
+result      = "2024-07-01T07:00:00Z"
+see_also    = ["to_zone", "from_chicago"]
+
+[[fn]]
+name        = "from_chicago"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(local: time) -> time"
+cpp         = "scrub::math::from_chicago"
+header      = "math/datetime.hpp"
+summary     = "UTC instant for a naive wall-clock time in Chicago (US Central)."
+description = "Shortcut for from_zone(local, \"America/Chicago\"). Overlap picks the first occurrence and gaps use the pre-transition offset (see from_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["chicago to utc", "localize chicago", "central time", "cst cdt", "cme time", "us central", "ct"]
+example     = "format_iso(from_chicago(parse_iso(\"2024-07-01T07:00:00\")))"
+result      = "2024-07-01T12:00:00Z"
+see_also    = ["from_zone", "to_chicago"]
+
+[[fn]]
+name        = "to_los_angeles"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::to_los_angeles"
+header      = "math/datetime.hpp"
+summary     = "Wall-clock time in Los Angeles (US Pacific) for a UTC time."
+description = "Shortcut for to_zone(t, \"America/Los_Angeles\"), including daylight saving rules. Result is a naive time (see to_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["utc to los angeles", "los angeles time", "pacific time", "pst pdt", "us west coast", "pt"]
+example     = "format_iso(to_los_angeles(parse_iso(\"2024-07-01T12:00:00Z\")))"
+result      = "2024-07-01T05:00:00Z"
+see_also    = ["to_zone", "from_los_angeles"]
+
+[[fn]]
+name        = "from_los_angeles"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(local: time) -> time"
+cpp         = "scrub::math::from_los_angeles"
+header      = "math/datetime.hpp"
+summary     = "UTC instant for a naive wall-clock time in Los Angeles (US Pacific)."
+description = "Shortcut for from_zone(local, \"America/Los_Angeles\"). Overlap picks the first occurrence and gaps use the pre-transition offset (see from_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["los angeles to utc", "localize los angeles", "pacific time", "pst pdt", "us west coast", "pt"]
+example     = "format_iso(from_los_angeles(parse_iso(\"2024-07-01T05:00:00\")))"
+result      = "2024-07-01T12:00:00Z"
+see_also    = ["from_zone", "to_los_angeles"]
+
+[[fn]]
+name        = "to_london"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::to_london"
+header      = "math/datetime.hpp"
+summary     = "Wall-clock time in London (GMT/BST) for a UTC time."
+description = "Shortcut for to_zone(t, \"Europe/London\"), including daylight saving rules. Result is a naive time (see to_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["utc to london", "london time", "uk time", "gmt bst", "british time", "lse time"]
+example     = "format_iso(to_london(parse_iso(\"2024-07-01T12:00:00Z\")))"
+result      = "2024-07-01T13:00:00Z"
+see_also    = ["to_zone", "from_london"]
+
+[[fn]]
+name        = "from_london"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(local: time) -> time"
+cpp         = "scrub::math::from_london"
+header      = "math/datetime.hpp"
+summary     = "UTC instant for a naive wall-clock time in London (GMT/BST)."
+description = "Shortcut for from_zone(local, \"Europe/London\"). Overlap picks the first occurrence and gaps use the pre-transition offset (see from_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["london to utc", "localize london", "uk time", "gmt bst", "british time", "lse time"]
+example     = "format_iso(from_london(parse_iso(\"2024-07-01T13:00:00\")))"
+result      = "2024-07-01T12:00:00Z"
+see_also    = ["from_zone", "to_london"]
+
+[[fn]]
+name        = "to_berlin"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::to_berlin"
+header      = "math/datetime.hpp"
+summary     = "Wall-clock time in Berlin (CET/CEST) for a UTC time."
+description = "Shortcut for to_zone(t, \"Europe/Berlin\"), including daylight saving rules. Result is a naive time (see to_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["utc to berlin", "berlin time", "central european time", "cet cest", "frankfurt time", "eurex time"]
+example     = "format_iso(to_berlin(parse_iso(\"2024-07-01T12:00:00Z\")))"
+result      = "2024-07-01T14:00:00Z"
+see_also    = ["to_zone", "from_berlin"]
+
+[[fn]]
+name        = "from_berlin"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(local: time) -> time"
+cpp         = "scrub::math::from_berlin"
+header      = "math/datetime.hpp"
+summary     = "UTC instant for a naive wall-clock time in Berlin (CET/CEST)."
+description = "Shortcut for from_zone(local, \"Europe/Berlin\"). Overlap picks the first occurrence and gaps use the pre-transition offset (see from_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["berlin to utc", "localize berlin", "central european time", "cet cest", "frankfurt time", "eurex time"]
+example     = "format_iso(from_berlin(parse_iso(\"2024-07-01T14:00:00\")))"
+result      = "2024-07-01T12:00:00Z"
+see_also    = ["from_zone", "to_berlin"]
+
+[[fn]]
+name        = "to_tokyo"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::to_tokyo"
+header      = "math/datetime.hpp"
+summary     = "Wall-clock time in Tokyo (JST, no daylight saving) for a UTC time."
+description = "Shortcut for to_zone(t, \"Asia/Tokyo\"), including daylight saving rules. Result is a naive time (see to_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["utc to tokyo", "tokyo time", "japan time", "jst", "nikkei time", "tse time"]
+example     = "format_iso(to_tokyo(parse_iso(\"2024-07-01T12:00:00Z\")))"
+result      = "2024-07-01T21:00:00Z"
+see_also    = ["to_zone", "from_tokyo"]
+
+[[fn]]
+name        = "from_tokyo"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(local: time) -> time"
+cpp         = "scrub::math::from_tokyo"
+header      = "math/datetime.hpp"
+summary     = "UTC instant for a naive wall-clock time in Tokyo (JST, no daylight saving)."
+description = "Shortcut for from_zone(local, \"Asia/Tokyo\"). Overlap picks the first occurrence and gaps use the pre-transition offset (see from_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["tokyo to utc", "localize tokyo", "japan time", "jst", "nikkei time", "tse time"]
+example     = "format_iso(from_tokyo(parse_iso(\"2024-07-01T21:00:00\")))"
+result      = "2024-07-01T12:00:00Z"
+see_also    = ["from_zone", "to_tokyo"]
+
+[[fn]]
+name        = "to_hong_kong"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::to_hong_kong"
+header      = "math/datetime.hpp"
+summary     = "Wall-clock time in Hong Kong (HKT) for a UTC time."
+description = "Shortcut for to_zone(t, \"Asia/Hong_Kong\"), including daylight saving rules. Result is a naive time (see to_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["utc to hong kong", "hong kong time", "hkt", "hang seng time", "hkex time"]
+example     = "format_iso(to_hong_kong(parse_iso(\"2024-07-01T12:00:00Z\")))"
+result      = "2024-07-01T20:00:00Z"
+see_also    = ["to_zone", "from_hong_kong"]
+
+[[fn]]
+name        = "from_hong_kong"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(local: time) -> time"
+cpp         = "scrub::math::from_hong_kong"
+header      = "math/datetime.hpp"
+summary     = "UTC instant for a naive wall-clock time in Hong Kong (HKT)."
+description = "Shortcut for from_zone(local, \"Asia/Hong_Kong\"). Overlap picks the first occurrence and gaps use the pre-transition offset (see from_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["hong kong to utc", "localize hong kong", "hkt", "hang seng time", "hkex time"]
+example     = "format_iso(from_hong_kong(parse_iso(\"2024-07-01T20:00:00\")))"
+result      = "2024-07-01T12:00:00Z"
+see_also    = ["from_zone", "to_hong_kong"]
+
+[[fn]]
+name        = "to_singapore"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::to_singapore"
+header      = "math/datetime.hpp"
+summary     = "Wall-clock time in Singapore (SGT) for a UTC time."
+description = "Shortcut for to_zone(t, \"Asia/Singapore\"), including daylight saving rules. Result is a naive time (see to_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["utc to singapore", "singapore time", "sgt", "sgx time", "singapore standard time"]
+example     = "format_iso(to_singapore(parse_iso(\"2024-07-01T12:00:00Z\")))"
+result      = "2024-07-01T20:00:00Z"
+see_also    = ["to_zone", "from_singapore"]
+
+[[fn]]
+name        = "from_singapore"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(local: time) -> time"
+cpp         = "scrub::math::from_singapore"
+header      = "math/datetime.hpp"
+summary     = "UTC instant for a naive wall-clock time in Singapore (SGT)."
+description = "Shortcut for from_zone(local, \"Asia/Singapore\"). Overlap picks the first occurrence and gaps use the pre-transition offset (see from_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["singapore to utc", "localize singapore", "sgt", "sgx time", "singapore standard time"]
+example     = "format_iso(from_singapore(parse_iso(\"2024-07-01T20:00:00\")))"
+result      = "2024-07-01T12:00:00Z"
+see_also    = ["from_zone", "to_singapore"]
+
+[[fn]]
+name        = "to_sydney"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::to_sydney"
+header      = "math/datetime.hpp"
+summary     = "Wall-clock time in Sydney (AEST/AEDT) for a UTC time."
+description = "Shortcut for to_zone(t, \"Australia/Sydney\"), including daylight saving rules. Result is a naive time (see to_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["utc to sydney", "sydney time", "australian eastern time", "aest aedt", "asx time", "sydney time"]
+example     = "format_iso(to_sydney(parse_iso(\"2024-07-01T12:00:00Z\")))"
+result      = "2024-07-01T22:00:00Z"
+see_also    = ["to_zone", "from_sydney"]
+
+[[fn]]
+name        = "from_sydney"
+category    = "datetime/zones"
+kind        = "pure"
+sig         = "(local: time) -> time"
+cpp         = "scrub::math::from_sydney"
+header      = "math/datetime.hpp"
+summary     = "UTC instant for a naive wall-clock time in Sydney (AEST/AEDT)."
+description = "Shortcut for from_zone(local, \"Australia/Sydney\"). Overlap picks the first occurrence and gaps use the pre-transition offset (see from_zone). Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. O(1)."
+keywords    = ["sydney to utc", "localize sydney", "australian eastern time", "aest aedt", "asx time", "sydney time"]
+example     = "format_iso(from_sydney(parse_iso(\"2024-07-01T22:00:00\")))"
+result      = "2024-07-01T12:00:00Z"
+see_also    = ["from_zone", "to_sydney"]
+
+[[fn]]
+name        = "next_weekday"
+category    = "datetime/misc"
+kind        = "pure"
+sig         = "(t: time, wd: int) -> time"
+cpp         = "scrub::math::next_weekday"
+header      = "math/datetime.hpp"
+summary     = "The next date strictly after t that is weekday wd (0 = Monday), same time of day."
+description = "Moves forward 1-7 days, never 0, so asking for the weekday that t already is returns exactly one week later. The time of day is preserved. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. Invalid also for weekday outside 0-6. O(1)."
+keywords    = ["next monday", "following friday", "upcoming weekday", "next occurrence of day"]
+example     = "format_date(next_weekday(parse_iso(\"2024-03-15\"), 0))"
+result      = "2024-03-18"
+see_also    = ["prev_weekday", "nth_weekday_of_month"]
+
+[[fn]]
+name        = "prev_weekday"
+category    = "datetime/misc"
+kind        = "pure"
+sig         = "(t: time, wd: int) -> time"
+cpp         = "scrub::math::prev_weekday"
+header      = "math/datetime.hpp"
+summary     = "The previous date strictly before t that is weekday wd (0 = Monday), same time of day."
+description = "Moves back 1-7 days, never 0. The time of day is preserved. Returns the invalid-time sentinel (INT64_MIN, test with is_valid_time) for invalid input. Invalid also for weekday outside 0-6. O(1)."
+keywords    = ["last monday", "previous friday", "most recent weekday", "previous occurrence of day"]
+example     = "format_date(prev_weekday(parse_iso(\"2024-03-15\"), 4))"
+result      = "2024-03-08"
+see_also    = ["next_weekday"]
+
+[[fn]]
+name        = "weekday_from_name"
+category    = "datetime/misc"
+kind        = "pure"
+sig         = "(name: text) -> int"
+cpp         = "scrub::math::weekday_from_name"
+header      = "math/datetime.hpp"
+summary     = "Weekday number (0 = Monday) from an English name or abbreviation."
+description = "Accepts Monday/Mon, Tuesday/Tue/Tues, Wednesday/Wed, Thursday/Thu/Thur/Thurs, Friday/Fri, Saturday/Sat, Sunday/Sun, case-insensitive. Returns -1 when unrecognised. O(1)."
+keywords    = ["day name to number", "parse weekday", "monday to 0", "text to weekday"]
+example     = "weekday_from_name(\"Fri\")"
+result      = "4"
+see_also    = ["weekday", "month_from_name"]
+
+[[fn]]
+name        = "month_from_name"
+category    = "datetime/misc"
+kind        = "pure"
+sig         = "(name: text) -> int"
+cpp         = "scrub::math::month_from_name"
+header      = "math/datetime.hpp"
+summary     = "Month number 1-12 from an English month name or abbreviation."
+description = "Accepts January/Jan ... December/Dec and Sept, case-insensitive. Returns -1 when unrecognised. O(1)."
+keywords    = ["month name to number", "parse month", "march to 3", "text to month"]
+example     = "month_from_name(\"sept\")"
+result      = "9"
+see_also    = ["month", "weekday_from_name"]
+
+[[fn]]
+name        = "min_time"
+category    = "datetime/misc"
+kind        = "pure"
+sig         = "(a: time, b: time) -> time"
+cpp         = "scrub::math::min_time"
+header      = "math/datetime.hpp"
+summary     = "The earlier of two times (invalid if either is invalid)."
+description = "Unlike min on plain numbers it propagates the invalid sentinel instead of returning INT64_MIN as the smaller value. O(1)."
+keywords    = ["earliest of two dates", "smaller timestamp", "min date"]
+example     = "format_date(min_time(parse_iso(\"2024-03-15\"), parse_iso(\"2024-01-01\")))"
+result      = "2024-01-01"
+see_also    = ["max_time"]
+
+[[fn]]
+name        = "max_time"
+category    = "datetime/misc"
+kind        = "pure"
+sig         = "(a: time, b: time) -> time"
+cpp         = "scrub::math::max_time"
+header      = "math/datetime.hpp"
+summary     = "The later of two times (invalid if either is invalid)."
+description = "Propagates the invalid sentinel. O(1)."
+keywords    = ["latest of two dates", "larger timestamp", "max date"]
+example     = "format_date(max_time(parse_iso(\"2024-03-15\"), parse_iso(\"2024-01-01\")))"
+result      = "2024-03-15"
+see_also    = ["min_time"]
+
+[[fn]]
+name        = "fractional_year"
+category    = "datetime/misc"
+kind        = "pure"
+sig         = "(t: time) -> float"
+cpp         = "scrub::math::fractional_year"
+header      = "math/datetime.hpp"
+summary     = "Decimal year such as 2024.5 (year plus elapsed fraction of that year)."
+description = "year + (t - start of year) / (length of the year), so 2024-07-02T00:00 is 2024.5 exactly (2024 has 366 days). NaN for an invalid time. O(1)."
+keywords    = ["decimal year", "year as float", "time as year fraction", "epoch year"]
+example     = "fractional_year(parse_iso(\"2024-07-02\"))"
+result      = "2024.5"
+see_also    = ["year", "day_of_year"]
+
+[[fn]]
+name        = "format_duration"
+category    = "datetime/misc"
+kind        = "pure"
+sig         = "(seconds: float) -> text"
+cpp         = "scrub::math::format_duration"
+header      = "math/datetime.hpp"
+summary     = "Human-readable duration such as 1d 2h 3m 4.5s."
+description = "Rounds to milliseconds; zero units are omitted; zero prints 0s; negative durations get a leading minus sign. Empty text for NaN, infinity or magnitudes above 9e15 seconds. O(1)."
+keywords    = ["seconds to hours minutes", "pretty duration", "elapsed time text", "humanize seconds", "timedelta to string"]
+example     = "format_duration(93784.5)"
+result      = "1d 2h 3m 4.5s"
+see_also    = ["parse_duration", "time_diff"]
+
+[[fn]]
+name        = "parse_duration"
+category    = "datetime/misc"
+kind        = "pure"
+sig         = "(s: text) -> float"
+cpp         = "scrub::math::parse_duration"
+header      = "math/datetime.hpp"
+summary     = "Parse a duration such as 1h30m, 90 minutes or 01:30:00 into seconds."
+description = "Accepts number+unit terms (ns, us, ms, s, m/min, h, d, w and their long names; the letter m alone means minutes), separated by spaces or commas, with decimals (1.5h); or clock style MM:SS and HH:MM:SS(.fff); a bare number is seconds; a leading minus negates. Months and years are not fixed lengths and are rejected. NaN when invalid. O(n)."
+keywords    = ["text to seconds", "parse timedelta", "1h30m to seconds", "read elapsed time", "duration string"]
+example     = "parse_duration(\"1h30m\")"
+result      = "5400"
+see_also    = ["format_duration", "time_diff"]
+[[const]]
+name     = "invalid_time"
+aliases  = ["not_a_time"]
+category = "datetime/construct"
+type     = "int"
+value    = "-9223372036854775808"
+cpp      = "scrub::math::time_invalid"
+header   = "math/datetime.hpp"
+summary  = "Sentinel returned by time and clock functions when no valid result exists (INT64_MIN)."
+keywords = ["NaT", "missing time", "invalid timestamp", "null date", "parse failure value"]
+unit     = "ns"

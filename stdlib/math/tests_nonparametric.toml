@@ -1,0 +1,310 @@
+# tests_nonparametric. Generated from the authoring scripts; expected example results come from scipy. See docs/CATALOG.md.
+
+[[fn]]
+name        = "mannwhitney_u"
+aliases     = ['ranksum_test']
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(a: series, b: series, alternative: text = "two-sided", method: text = "auto", use_continuity: bool = true) -> (u: float, p: float)'
+cpp         = "scrub::math::tests::mannwhitney_u"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Mann-Whitney U (Wilcoxon rank-sum) test: do two independent samples differ in location?'
+formula     = 'U_1=R_1-\frac{n_1(n_1+1)}{2}'
+description = 'Rank test of whether values in a tend to be larger or smaller than values in b, with no normality assumption. Returns (U1, p) where U1 counts the pairs in which a exceeds b (ties count 1/2). method = "exact" uses the exact null distribution (no ties; sizes up to 1000 combined); "asymptotic" the tie-corrected normal approximation (with a continuity correction when use_continuity is true); "auto" (default, as scipy) is exact when a sample has at most 8 values and there are no ties, asymptotic otherwise. alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN. NaN observations are skipped.'
+keywords    = ['mann whitney', 'wilcoxon rank sum', 'nonparametric two sample test', 'rank sum test', 'u statistic', 'compare two groups without normality']
+example     = 'mannwhitney_u([1.1, 2.3, 3.2, 4.8, 5.5], [0.9, 2.1, 3.9, 6.2, 7.1, 8.0])'
+result      = '(11, 0.536796536796537)'
+see_also    = ['ttest_welch', 'kruskal_wallis', 'wilcoxon_signed_rank', 'ks_2samp_test']
+
+[[fn]]
+name        = "wilcoxon_signed_rank"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(a: series, b: series, alternative: text = "two-sided", method: text = "auto", correction: bool = false) -> (statistic: float, p: float)'
+cpp         = "scrub::math::tests::wilcoxon_signed_rank"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Wilcoxon signed-rank test on paired samples (nonparametric paired t test).'
+formula     = 'W^+=\sum_{d_i>0}\operatorname{rank}(|d_i|)'
+description = 'Ranks the absolute paired differences a - b (zero differences are dropped) and compares the sum of ranks of the positive ones with its null distribution. The statistic is min(W+, W-) two-sided and W+ for the one-sided alternatives. method = "exact" uses the exact distribution (no ties), "asymptotic" the tie-corrected normal approximation (continuity correction if correction = true); "auto" (default, as scipy) is exact up to 50 pairs without ties or zeros, uses the exact permutation distribution for up to 13 pairs with ties or zeros, and the normal approximation otherwise. Pairs with a NaN are dropped; unequal lengths give NaN. alternative is "two-sided" (default), "less" or "greater".'
+keywords    = ['wilcoxon signed rank', 'nonparametric paired test', 'paired differences ranks', 'before after without normality', 'w statistic']
+example     = 'wilcoxon_signed_rank([125.0, 115.0, 130.0, 140.0, 140.0, 115.0, 140.0, 125.0, 140.0, 135.0], [110.0, 122.0, 125.0, 120.0, 140.0, 124.0, 123.0, 137.0, 135.0, 145.0])'
+result      = '(18, 0.6328125)'
+see_also    = ['wilcoxon_1samp', 'ttest_paired', 'sign_test_paired', 'mannwhitney_u']
+
+[[fn]]
+name        = "wilcoxon_1samp"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series, mu: float = 0.0, alternative: text = "two-sided", method: text = "auto", correction: bool = false) -> (statistic: float, p: float)'
+cpp         = "scrub::math::tests::wilcoxon_1samp"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Wilcoxon signed-rank test of the median against mu (nonparametric one-sample t test).'
+description = 'Same as wilcoxon_signed_rank applied to xs - mu: tests whether the distribution of xs is symmetric about mu. Zero differences are dropped; method and correction behave as in wilcoxon_signed_rank. NaN values are skipped.'
+keywords    = ['one sample wilcoxon', 'nonparametric test median', 'signed rank test against value', 'symmetry about median test']
+example     = 'wilcoxon_1samp([3.704, 4.22, 5.09, 5.701, 5.913, 5.572, 5.63, 4.42, 4.184, 5.389, 3.014, 6.392, 5.92, 5.434], 5.0)'
+result      = '(48, 0.8077392578125)'
+see_also    = ['wilcoxon_signed_rank', 'ttest_1samp', 'sign_test']
+
+[[fn]]
+name        = "sign_test"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series, median: float = 0.0, alternative: text = "two-sided") -> (positives: float, p: float)'
+cpp         = "scrub::math::tests::sign_test"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Sign test: is the median of xs equal to the given value?'
+description = 'Counts the values above and below the median and tests the counts with the exact binomial distribution (p = 0.5); values equal to the median are dropped. Returns (number above, p). Very robust, but less powerful than wilcoxon_1samp. alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN. NaN observations are skipped.'
+keywords    = ['sign test', 'median test nonparametric', 'count above below', 'binomial test of median', 'positives negatives test']
+example     = 'sign_test([3.704, 4.22, 5.09, 5.701, 5.913, 5.572, 5.63, 4.42, 4.184, 5.389, 3.014, 6.392, 5.92, 5.434], 5.0)'
+result      = '(9, 0.4239501953125)'
+see_also    = ['sign_test_paired', 'wilcoxon_1samp', 'binom_test']
+
+[[fn]]
+name        = "sign_test_paired"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(a: series, b: series, alternative: text = "two-sided") -> (positives: float, p: float)'
+cpp         = "scrub::math::tests::sign_test_paired"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Sign test on paired data: do the differences a - b tend to be positive?'
+description = 'Counts the pairs with a > b and a < b (ties dropped) and tests them with the exact binomial distribution at p = 0.5. Returns (pairs with a > b, p). Pairs with a NaN are dropped; unequal lengths give NaN. alternative is "two-sided" (default), "less" or "greater".'
+keywords    = ['paired sign test', 'before after sign test', 'count of improvements test', 'matched pairs nonparametric']
+example     = 'sign_test_paired([3.704, 4.22, 5.09, 5.701, 5.913, 5.572, 5.63, 4.42, 4.184, 5.389, 3.014, 6.392, 5.92, 5.434], [5.633, 3.2, 4.731, 4.654, 4.5, 6.53, 6.718, 3.395, 3.968, 4.699, 2.17, 6.242, 6.712, 5.777])'
+result      = '(9, 0.4239501953125)'
+see_also    = ['sign_test', 'wilcoxon_signed_rank', 'mcnemar_test']
+
+[[fn]]
+name        = "kruskal_wallis"
+aliases     = ['kruskal']
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(values: series, groups: ints) -> (h: float, p: float, df: float)'
+cpp         = "scrub::math::tests::kruskal_wallis"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Kruskal-Wallis H test: do several groups come from the same distribution?'
+formula     = 'H=\frac{12}{N(N+1)}\sum_i\frac{R_i^2}{n_i}-3(N+1)'
+description = 'Nonparametric one-way ANOVA on ranks: H = 12 / (N (N + 1)) * sum R_i^2 / n_i - 3 (N + 1), tie-corrected, compared with chi-square on k - 1 degrees of freedom. `groups` holds one integer label per value. Returns (H, p, df). NaN when there are fewer than 2 groups or all values are identical.'
+keywords    = ['kruskal wallis', 'nonparametric anova', 'rank anova several groups', 'h test', 'compare groups medians without normality']
+example     = 'kruskal_wallis([4.1, 5.2, 4.8, 6.0, 5.5, 6.3, 6.8, 5.9, 7.2, 6.5, 7.9, 8.4], [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3])'
+result      = '(7.47692307692309, 0.0237906760311393, 2)'
+see_also    = ['kruskal_wallis_cols', 'anova_oneway', 'mannwhitney_u', 'friedman_test']
+
+[[fn]]
+name        = "kruskal_wallis_cols"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(data: matrix) -> (h: float, p: float, df: float)'
+cpp         = "scrub::math::tests::kruskal_wallis_cols"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Kruskal-Wallis test with every matrix column as one group.'
+description = 'Same as kruskal_wallis with the groups stored as columns (NaN cells are skipped, so groups may have different sizes). Returns (H, p, df).'
+keywords    = ['kruskal wallis columns', 'rank anova matrix columns', 'compare columns nonparametric']
+example     = 'kruskal_wallis_cols(mat_from_rows([4.1, 6.0, 5.9, 5.2, 5.5, 7.2, 4.8, 6.3, 6.5, 5.0, 6.8, 7.9], 3))'
+result      = '(8, 0.0183156388887342, 2)'
+see_also    = ['kruskal_wallis', 'anova_oneway_cols']
+
+[[fn]]
+name        = "friedman_test"
+aliases     = ['friedmanchisquare']
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(data: matrix) -> (chi2: float, p: float, df: float)'
+cpp         = "scrub::math::tests::friedman_test"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Friedman test: do several treatments differ when every subject is measured under all of them?'
+description = 'Nonparametric repeated-measures ANOVA. Rows are subjects (blocks), columns are treatments (at least 3, no NaN); values are ranked within each row and the column rank sums are compared (tie-corrected chi-square, k - 1 degrees of freedom). Returns (chi2, p, df).'
+keywords    = ['friedman test', 'nonparametric repeated measures', 'rank test blocked design', 'compare treatments same subjects']
+example     = 'friedman_test(mat_from_rows([7.0, 9.0, 8.0, 6.0, 5.0, 7.0, 9.0, 7.0, 6.0, 8.0, 5.0, 6.0, 6.5, 8.0, 9.5, 7.2, 6.1, 8.8], 3))'
+result      = '(1.33333333333333, 0.513417119032594, 2)'
+see_also    = ['kruskal_wallis', 'anova_oneway', 'wilcoxon_signed_rank']
+
+[[fn]]
+name        = "runs_test"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series) -> (z: float, p: float, runs: float)'
+cpp         = "scrub::math::tests::runs_test"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Wald-Wolfowitz runs test of randomness about the median.'
+description = 'Counts runs of consecutive values on the same side of the median (values >= median count as above). Too few runs mean trends or clustering, too many mean alternation. Returns (z, p, runs) with the normal approximation; below 50 observations the deviation from the expected run count is reduced by 0.5 (continuity correction, SAS convention). NaN when all values fall on one side.'
+keywords    = ['runs test', 'wald wolfowitz', 'randomness test', 'trend clustering test', 'serial independence test']
+example     = 'runs_test([0.185, -1.622, 0.403, -0.82, -0.715, 0.663, 0.291, -0.642, -0.584, -0.7, 1.276, 0.548, 0.093, -0.256, -0.858, 0.367, -1.359, -0.55, 1.49, 1.132, -0.645, 0.073, 0.894, -0.427, 0.22, -0.887, -0.785, 1.179, -0.234, -1.059, 0.529, 1.127, 1.686, 0.467, -1.1, -1.101, -0.689, -0.25, -0.298, 0.963])'
+result      = '(0, 1, 21)'
+see_also    = ['runs_test_cutoff', 'ljung_box', 'runs_test_pvalue', 'sign_test']
+
+[[fn]]
+name        = "runs_test_cutoff"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series, cutoff: float) -> (z: float, p: float, runs: float)'
+cpp         = "scrub::math::tests::runs_test_cutoff"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Wald-Wolfowitz runs test of randomness about a chosen cutoff.'
+description = 'Same as runs_test but splits the values at `cutoff` (for example 0 for returns, to test whether gains and losses come in streaks). Values >= cutoff count as above. Returns (z, p, runs). NaN when all values fall on one side or the cutoff is NaN.'
+keywords    = ['runs test cutoff', 'streaks of gains and losses', 'wald wolfowitz threshold', 'winning losing streak randomness']
+example     = 'runs_test_cutoff([0.185, -1.622, 0.403, -0.82, -0.715, 0.663, 0.291, -0.642, -0.584, -0.7, 1.276, 0.548, 0.093, -0.256, -0.858, 0.367, -1.359, -0.55, 1.49, 1.132, -0.645, 0.073, 0.894, -0.427, 0.22, -0.887, -0.785, 1.179, -0.234, -1.059, 0.529, 1.127, 1.686, 0.467, -1.1, -1.101, -0.689, -0.25, -0.298, 0.963], 0.3)'
+result      = '(-0.247075922800881, 0.804849466984424, 18)'
+see_also    = ['runs_test', 'sign_test']
+
+[[fn]]
+name        = "kstwo_sf"
+category    = "statistics/tests"
+kind        = "pure"
+sig         = '(d: float, n: int) -> float'
+cpp         = "scrub::math::tests::kstwo_sf"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Exact two-sided Kolmogorov-Smirnov survival function P(D_n >= d).'
+description = "Probability that the largest absolute gap between the empirical cdf of n draws and the true cdf is at least d: the p-value of a one-sample two-sided KS test. Uses Ruben-Gambino for tiny d, the Durbin matrix algorithm (Marsaglia-Tsang-Wang) for small n*d, Pelz-Good's series for large n and 2 x the one-sided value in the far tail (the Simard-L'Ecuyer scheme used by scipy). Relative error below about 1e-7 in every regime. NaN for n < 1."
+keywords    = ['kolmogorov smirnov distribution', 'ks p value', 'two sided ks survival', 'kstwo', 'empirical cdf maximum deviation distribution']
+example     = 'kstwo_sf(0.2, 50)'
+result      = '0.0314387777695324'
+see_also    = ['ksone_sf', 'kolmogorov_sf', 'ks_norm_test']
+
+[[fn]]
+name        = "ksone_sf"
+category    = "statistics/tests"
+kind        = "pure"
+sig         = '(d: float, n: int) -> float'
+cpp         = "scrub::math::tests::ksone_sf"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Exact one-sided Kolmogorov-Smirnov (Smirnov) survival function P(D+_n >= d).'
+formula     = 'd\sum_{j\le n(1-d)}\binom nj(d+\tfrac jn)^{j-1}(1-d-\tfrac jn)^{n-j}'
+description = 'Probability that the empirical cdf of n draws exceeds the true cdf by at least d anywhere (Birnbaum-Tingey sum of positive terms): the p-value of a one-sided KS test. NaN for n < 1.'
+keywords    = ['smirnov distribution', 'one sided ks p value', 'ksone', 'empirical cdf exceeds true cdf probability']
+example     = 'ksone_sf(0.2, 50)'
+result      = '0.0157194274494056'
+see_also    = ['kstwo_sf', 'kolmogorov_sf', 'ks_norm_test']
+
+[[fn]]
+name        = "kolmogorov_sf"
+category    = "statistics/tests"
+kind        = "pure"
+sig         = '(x: float) -> float'
+cpp         = "scrub::math::tests::kolmogorov_sf"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Survival function of the limiting Kolmogorov distribution.'
+description = 'P(K >= x) = 2 sum (-1)^(k-1) exp(-2 k^2 x^2) for K = sup |Brownian bridge|; the asymptotic p-value of a KS test is kolmogorov_sf(sqrt(n) * D). kolmogorov_sf(1.36) = 0.049 is the familiar 5 percent critical value.'
+keywords    = ['kolmogorov distribution', 'asymptotic ks p value', 'kstwobign', 'brownian bridge supremum']
+example     = 'kolmogorov_sf(1.36)'
+result      = '0.0494858767553779'
+see_also    = ['kstwo_sf', 'ksone_sf']
+
+[[fn]]
+name        = "ks_norm_test"
+aliases     = ['kstest_norm']
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series, mu: float = 0.0, sigma: float = 1.0, alternative: text = "two-sided", method: text = "auto") -> (d: float, p: float)'
+cpp         = "scrub::math::tests::ks_norm_test"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'One-sample Kolmogorov-Smirnov test against a fully specified normal distribution.'
+formula     = 'D=\sup_x|F_n(x)-F(x)|'
+description = 'D is the largest gap between the empirical cdf of xs and the normal cdf with the given mean and standard deviation; the exact p-value comes from kstwo_sf (two-sided, up to 10000 values with method "auto") or ksone_sf (one-sided); method = "asymptotic" uses the Kolmogorov limit. Parameters must be fixed in advance: estimating them from xs makes the p-value too large (use shapiro_wilk or anderson_darling_norm instead). Returns (D, p). alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN. NaN observations are skipped.'
+keywords    = ['kolmogorov smirnov test', 'ks test normal', 'goodness of fit normal', 'empirical cdf vs normal', 'ks statistic p value']
+example     = 'ks_norm_test([0.52, 0.501, 1.392, -0.889, 0.12, -0.209, 0.477, 0.004, 0.246, 0.906, -0.24, -3.195, 0.74, 0.644, 0.128, -0.429, -0.128, -0.743, -0.058, -1.295, -0.761, -2.399, -1.19, 0.465, 0.638, 0.672, -0.999, -0.826, -0.174, 1.451], 0.0, 1.0)'
+result      = '(0.129649997164791, 0.647256114760255)'
+see_also    = ['ks_uniform_test', 'ks_expon_test', 'ks_2samp_test', 'shapiro_wilk', 'kstwo_sf']
+
+[[fn]]
+name        = "ks_uniform_test"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series, lo: float = 0.0, hi: float = 1.0, alternative: text = "two-sided", method: text = "auto") -> (d: float, p: float)'
+cpp         = "scrub::math::tests::ks_uniform_test"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'One-sample Kolmogorov-Smirnov test against a uniform distribution on [lo, hi].'
+description = 'Same as ks_norm_test with the uniform cdf (default [0, 1]): tests whether xs looks like draws from a uniform distribution, e.g. probability-integral-transform values. Returns (D, p). hi <= lo gives NaN. alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN. NaN observations are skipped.'
+keywords    = ['ks test uniform', 'uniformity test', 'probability integral transform check', 'random number generator uniformity']
+example     = 'ks_uniform_test([0.502, 0.178, 0.247, 0.329, 0.701, 0.659, 0.291, 0.646, 0.84, 0.4, 0.541, 0.584, 0.296, 0.853, 0.065, 0.774, 0.123, 0.544, 0.438, 0.894, 0.329, 0.285, 0.044, 0.615, 0.237])'
+result      = '(0.141, 0.651830061196829)'
+see_also    = ['ks_norm_test', 'ks_expon_test']
+
+[[fn]]
+name        = "ks_expon_test"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series, scale: float = 1.0, alternative: text = "two-sided", method: text = "auto") -> (d: float, p: float)'
+cpp         = "scrub::math::tests::ks_expon_test"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'One-sample Kolmogorov-Smirnov test against an exponential distribution with the given mean.'
+description = 'Same as ks_norm_test with the exponential cdf 1 - exp(-x / scale) (scale = mean; default 1). Returns (D, p). scale <= 0 gives NaN. alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN. NaN observations are skipped.'
+keywords    = ['ks test exponential', 'waiting times exponential fit', 'interarrival times test', 'exponential goodness of fit']
+example     = 'ks_expon_test([8.237, 0.349, 0.619, 4.428, 1.443, 0.279, 0.456, 1.973, 4.812, 0.318, 0.947, 1.905, 2.017, 2.093, 0.755, 1.551, 1.043, 0.499, 2.834, 0.771, 3.145, 2.093, 1.671, 0.359, 3.674, 1.627, 1.768, 1.674, 0.035, 0.73, 2.154, 0.635, 2.558, 3.562, 0.744, 0.861, 0.271, 1.085, 1.847, 0.144], 2.0)'
+result      = '(0.140615841931066, 0.372704727033142)'
+see_also    = ['ks_norm_test', 'ks_uniform_test']
+
+[[fn]]
+name        = "ks_2samp_test"
+aliases     = ['ks_2samp']
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(a: series, b: series, alternative: text = "two-sided", method: text = "auto") -> (d: float, p: float)'
+cpp         = "scrub::math::tests::ks_2samp_test"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Two-sample Kolmogorov-Smirnov test: do two samples come from the same distribution?'
+formula     = 'D=\sup_x|F_{1}(x)-F_{2}(x)|'
+description = "D is the largest gap between the two empirical cdfs; the p-value is exact (lattice-path counting, as scipy) unless both samples exceed 10000 values or method = \"asymptotic\" (two-sided: the exact one-sample distribution at the effective size round(n m / (n + m)); one-sided: Hodges' approximation). Sensitive to any difference in location, spread or shape. Returns (D, p). alternative is \"two-sided\" (default), \"less\" or \"greater\"; an unknown value gives NaN. NaN observations are skipped."
+keywords    = ['two sample ks test', 'compare distributions', 'same distribution test', 'empirical cdf difference', 'distribution shift test']
+example     = 'ks_2samp_test([-0.149, -2.115, -0.607, -1.868, -0.387, 0.064, 0.423, -0.5, 0.473, 0.908, 0.134, -0.009, 0.839, 0.543, -0.164, 1.064, 1.043, -0.106, 0.46, -0.404, -0.338, 0.495, -0.32, 0.903, 0.41, 0.653, 0.427, 1.493, 0.548, 1.506], [-1.297, 0.747, 1.3, -0.253, -0.465, -0.039, 1.402, -1.924, -1.121, 0.876, 1.473, -1.422, 1.554, -0.155, -0.706, 2.912, 2.345, 0.419, -1.391, -1.133, -2.781, 0.035, 0.272, 0.793, -1.751, -2.475, -0.197, -1.614, 0.429, 1.144, -0.379, -1.299, 1.362, 2.315, 1.308, 0.609, 0.559, 1.146, 0.683, -0.887, -0.311, -0.584, -0.391, 0.371, 0.182])'
+result      = '(0.222222222222222, 0.306200396560441)'
+see_also    = ['ks_norm_test', 'mannwhitney_u', 'kstwo_sf']
+
+[[fn]]
+name        = "shapiro_wilk"
+aliases     = ['shapiro']
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series) -> (w: float, p: float)'
+cpp         = "scrub::math::tests::shapiro_wilk"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Shapiro-Wilk test of normality.'
+description = "W is the squared correlation between the ordered sample and the expected normal order statistics (Royston's 1995 algorithm AS R94, as in R and scipy); a small W and small p reject normality. The most powerful general-purpose normality test for n up to a few thousand. Returns (W, p). Needs at least 3 values and a non-constant sample; accurate for n <= 5000. W matches scipy to 1e-9 and p to about 1e-6 relative (largest difference seen 3e-7, in far-tail p-values)."
+keywords    = ['shapiro wilk', 'normality test', 'is the data normal', 'w statistic normality', 'test for gaussian distribution']
+example     = 'shapiro_wilk([2.1, 3.4, 3.9, 4.4, 5.0, 5.2, 9.5])'
+result      = '(0.867886648794876, 0.177871823781519)'
+see_also    = ['anderson_darling_norm', 'jarque_bera', 'dagostino_pearson', 'ks_norm_test']
+
+[[fn]]
+name        = "anderson_darling_norm"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series) -> (a2: float, a2_adjusted: float, p: float)'
+cpp         = "scrub::math::tests::anderson_darling_norm"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Anderson-Darling test of normality with estimated mean and variance.'
+formula     = 'A^2=-n-\frac1n\sum(2i-1)[\ln\Phi(z_i)+\ln(1-\Phi(z_{n+1-i}))]'
+description = "A^2 = -n - (1/n) sum (2i - 1)[ln Phi(z_i) + ln(1 - Phi(z_(n+1-i)))] on the standardised sorted sample, weighting the tails more than the Kolmogorov-Smirnov test. The small-sample adjusted statistic A^2 (1 + 0.75/n + 2.25/n^2) gets the D'Agostino-Stephens p-value (as statsmodels normal_ad). Returns (A^2, adjusted A^2, p); needs at least 8 values and a non-constant sample."
+keywords    = ['anderson darling', 'normality test tails', 'ad statistic', 'normal ad', 'goodness of fit normal tails']
+example     = 'anderson_darling_norm([2.244, 4.876, 5.596, 3.651, 6.622, 4.461, 3.135, 8.083, 2.95, 6.447, 3.673, 6.342])'
+result      = '(0.251147515216292, 0.270768414842565, 0.675211612414476)'
+see_also    = ['shapiro_wilk', 'jarque_bera', 'ks_norm_test']
+
+[[fn]]
+name        = "jarque_bera"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series) -> (jb: float, p: float)'
+cpp         = "scrub::math::tests::jarque_bera"
+header      = "math/tests_nonparametric.hpp"
+summary     = 'Jarque-Bera test of normality from skewness and kurtosis.'
+formula     = 'JB=\frac n6\left(S^2+\frac{(K-3)^2}{4}\right)'
+description = 'JB = n / 6 (S^2 + (K - 3)^2 / 4) with the biased sample skewness S and kurtosis K, compared with chi-square on 2 degrees of freedom. Popular for regression residuals and returns; needs a fairly large sample (hundreds) to be reliable. Returns (JB, p).'
+keywords    = ['jarque bera', 'normality test skewness kurtosis', 'residual normality', 'returns normality test', 'jb statistic']
+example     = 'jarque_bera([1.411, 0.473, 1.395, 0.635, 1.106, 0.525, -1.624, 0.347, 0.077, 0.45, 0.669, -2.254, 1.197, 1.96, 0.647, 0.167, 2.525, -1.048, -0.359, 1.962, 0.477, 0.587, 1.484, 1.834, -0.857, 0.207, 0.788, 1.954, -0.264, -0.103])'
+result      = '(1.55128703026094, 0.460407406516187)'
+see_also    = ['dagostino_pearson', 'shapiro_wilk', 'skew', 'kurtosis']
+
+[[fn]]
+name        = "dagostino_pearson"
+aliases     = ['normaltest']
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series) -> (k2: float, p: float)'
+cpp         = "scrub::math::tests::dagostino_pearson"
+header      = "math/tests_nonparametric.hpp"
+summary     = "D'Agostino-Pearson omnibus test of normality (skewness and kurtosis combined)."
+description = "K^2 = Z1^2 + Z2^2 where Z1 and Z2 are the D'Agostino skewness and Anscombe-Glynn kurtosis statistics (normalising transformations accurate for small n), compared with chi-square on 2 degrees of freedom. More reliable than jarque_bera in small samples. Returns (K^2, p); needs at least 8 values."
+keywords    = ['dagostino pearson', 'omnibus normality test', 'normaltest', 'skewness kurtosis test']
+example     = 'dagostino_pearson([1.411, 0.473, 1.395, 0.635, 1.106, 0.525, -1.624, 0.347, 0.077, 0.45, 0.669, -2.254, 1.197, 1.96, 0.647, 0.167, 2.525, -1.048, -0.359, 1.962, 0.477, 0.587, 1.484, 1.834, -0.857, 0.207, 0.788, 1.954, -0.264, -0.103])'
+result      = '(2.58272068015565, 0.274896575793559)'
+see_also    = ['jarque_bera', 'shapiro_wilk']

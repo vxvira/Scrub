@@ -1,0 +1,15 @@
+# Equity curve: the equity line, its running peak (dotted) and the drawdown shaded between the two.
+#   plot equity curve using time_, equity
+title "Equity curve"
+takes time, equity
+option width = 1.8
+option shade = theme.down          # color of the drawdown band
+derive peak = runmax(equity)
+
+axis y is equity
+
+draw all
+    band at time from equity to peak color shade opacity 0.3
+    line at time to peak dash "dotted" width 1 opacity 0.6
+    line at time to equity width width
+end

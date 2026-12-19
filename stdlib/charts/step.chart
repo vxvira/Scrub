@@ -1,0 +1,8 @@
+# Step: holds each value until the next row (position size, signals, rates).
+title "Step"
+takes x, y
+option width = 1.5
+
+draw all
+    step at x to y width width
+end

@@ -1,4 +1,4 @@
-# Scrub — plan v0.1 (awaiting approval)
+# Scrub: plan v0.2
 
 Working name: **Scrub**, after scrubbing a cursor along a timeline. Renaming now is cheap and later is
 painful, so say so if you dislike it.
@@ -393,17 +393,19 @@ Scrub/
 
 ## 9. Milestones and commits
 
-Commits are big and sparse (see `CLAUDE.md`): one commit per milestone, committed only when it works.
+Commits are big and sparse: one commit per milestone, committed only when it works.
 
-| # | Milestone | Contents |
-|---|---|---|
-| M1 | Language core v0.1 | parser, types, codegen, runtime, ingestion, `over`/`jmp`/`branch`, output, CLI `scrub run`, golden tests, **spike results** (compile latency, zig PCH, DLL-per-cell) and benchmarks |
-| M2 | Kernel and caching v0.2 | persistent kernel, cell libraries, three caches, `scrub.toml` loader |
-| M3 | Workbench v0.3 | Electron shell, Monaco, explorer, tabs, palette, themes and picker, terminals |
-| M4 | Notebooks and charts v0.4 | notebook editor, outputs, plot panel, `.chart` engine, built-in charts |
-| M5 | Docs and Windows release v1.0-rc | user docs (in-app and `docs/`), installer, full Windows test pass |
-| **Gate** | **You approve** | Nothing goes to macOS CI before this |
-| M6 | macOS build | one `workflow_dispatch` run, arm64 `.dmg` |
+| # | Milestone | Contents | Status |
+|---|---|---|---|
+| M1 | Language core v0.1 | parser, types, codegen, runtime, ingestion, `over`/`jmp`/`branch`, output, CLI `scrub run`, golden tests, **spike results** (compile latency, zig PCH, DLL-per-cell) and benchmarks | done; first benchmarks in [BENCHMARKS.md](BENCHMARKS.md) (Parquet and `branch`-heavy runs not measured yet) |
+| M2 | Kernel and caching v0.2 | persistent kernel, cell libraries, three caches, `scrub.toml` loader | done |
+| M3 | Workbench v0.3 | Electron shell, Monaco, explorer, tabs, palette, themes and picker, terminals | done |
+| M4 | Notebooks and charts v0.4 | notebook editor, outputs, plot panel, `.chart` engine, built-in charts | done |
+| M5 | Docs and Windows release v1.0-rc | user docs (in-app and `docs/`), installer, full Windows test pass | in progress: docs, math library (3100+ functions) and tests done; installer packaging check and final test pass left |
+| **Gate** | **You approve** | Nothing goes to macOS CI before this | waiting |
+| M6 | macOS build | one `workflow_dispatch` run, arm64 `.dmg` (`.github/workflows/macos.yml`, written, never run) | not started |
+
+As built, M1 to M4 landed together as one working version, so they share one commit rather than four.
 
 **Test plan (all local, Windows):** parser fuzzing, golden tests (source to C++ to stdout), runtime
 unit tests, end-to-end CLI tests on generated CSV and Parquet fixtures, UI end-to-end tests with

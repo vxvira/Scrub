@@ -1,0 +1,15 @@
+# Waterfall: each step adds `change` to the running total (pnl by month, attribution, bridges).
+#   plot waterfall bridge using step, change
+title "Waterfall"
+takes step, change
+option up = theme.up
+option down = theme.down
+option width = 0.7
+derive finish = cum(change)
+derive start = finish - change
+
+axis y is total
+
+draw each row
+    bar at step from start to finish width width color (change >= 0 then up otherwise down)
+end

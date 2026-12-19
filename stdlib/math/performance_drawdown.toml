@@ -1,0 +1,507 @@
+[[fn]]
+name        = "drawdown_series"
+aliases     = ["underwater_curve"]
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> series'
+cpp         = "scrub::math::drawdown_series"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Underwater curve: fractional distance of equity below its running peak.'
+formula     = 'd_t = \frac{E_t}{\max_{i \le t} E_i} - 1'
+description = 'dd_t = equity_t / max(equity_0..t) - 1, always <= 0 (0 at a new high). Same length as the input; NaN where the equity is NaN or the peak is not positive. Drawdown is measured against the running peak (high-water mark); the first valid value is the initial peak. NaN entries are skipped.'
+keywords    = ["underwater curve", "drawdown curve", "drawdown over time", "distance from high water mark", "percent below peak"]
+example     = 'drawdown_series([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '[0, 0, -0.1, -0.0545454545454546, 0, -0.181818181818182, -0.136363636363636, 0]'
+see_also    = ["max_drawdown", "drawdown_absolute", "drawdown_from_returns"]
+
+[[fn]]
+name        = "drawdown_from_returns"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(returns: series) -> series'
+cpp         = "scrub::math::drawdown_from_returns"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Underwater curve computed directly from a return series (equity starts at 1).'
+formula     = 'd_t = \frac{E_t}{\max(1, \max_{i \le t} E_i)} - 1'
+description = 'Compounds the returns from an equity of 1, which is also the initial peak, and returns equity / peak - 1 at each position.'
+keywords    = ["drawdown of returns", "underwater from returns", "returns drawdown curve"]
+example     = 'drawdown_from_returns([0.02, -0.03, 0.01, 0.015, -0.02, 0.03, -0.01, 0.02])'
+result      = '[0, -0.03, -0.0203000000000001, -0.00560450000000023, -0.0254924100000002, 0, -0.01, 0]'
+see_also    = ["drawdown_series", "max_drawdown_returns"]
+
+[[fn]]
+name        = "drawdown_absolute"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> series'
+cpp         = "scrub::math::drawdown_absolute"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Drawdown in currency units: equity minus running peak.'
+formula     = 'd_t = E_t - \max_{i \le t} E_i'
+description = 'dd_t = equity_t - max(equity_0..t), <= 0. Works for dollar equity curves and for cumulative P&L curves that start at or cross zero, where a percentage drawdown is undefined.'
+keywords    = ["dollar drawdown", "drawdown in currency", "pnl drawdown", "points drawdown", "absolute underwater"]
+example     = 'drawdown_absolute([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '[0, 0, -11, -6, 0, -20, -15, 0]'
+see_also    = ["max_drawdown_value", "max_drawdown_pnl"]
+
+[[fn]]
+name        = "high_water_mark"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> series'
+cpp         = "scrub::math::high_water_mark"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Running maximum of an equity curve.'
+formula     = 'H_t = \max_{i \le t} E_i'
+description = 'Peak equity seen so far at each position; NaN positions stay NaN.'
+keywords    = ["running peak", "cumulative maximum", "equity peak", "all time high of equity", "HWM"]
+example     = 'high_water_mark([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '[100, 110, 110, 110, 110, 110, 110, 120]'
+see_also    = ["drawdown_series"]
+
+[[fn]]
+name        = "drawdown_duration_series"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> series'
+cpp         = "scrub::math::drawdown_duration_series"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Bars since the last equity high at each position.'
+description = '0 at a new (or equalled) high, then +1 per bar while under the peak. The maximum is the longest time under water. Counts bars, not calendar time.'
+keywords    = ["bars since peak", "time under water series", "days since high", "recovery time counter", "underwater duration"]
+example     = 'drawdown_duration_series([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '[0, 0, 1, 2, 0, 1, 2, 0]'
+see_also    = ["max_drawdown_duration", "time_under_water"]
+
+[[fn]]
+name        = "max_drawdown"
+aliases     = ["mdd"]
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> float'
+cpp         = "scrub::math::max_drawdown"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Maximum drawdown of an equity curve as a fraction (negative number).'
+formula     = '\mathrm{MDD} = \min_t \Big(\frac{E_t}{\max_{i \le t} E_i} - 1\Big)'
+description = 'Minimum of the underwater curve, e.g. -0.18 for a worst peak-to-trough loss of 18%. Needs strictly positive equity; use max_drawdown_value or max_drawdown_pnl for curves that start at zero. Drawdown is measured against the running peak (high-water mark); the first valid value is the initial peak. NaN entries are skipped.'
+keywords    = ["MDD", "worst peak to trough", "biggest drawdown", "max dd percent", "maximum drawdown percentage"]
+example     = 'max_drawdown([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '-0.181818181818182'
+see_also    = ["max_drawdown_returns", "max_drawdown_value", "calmar_ratio"]
+
+[[fn]]
+name        = "max_drawdown_returns"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(returns: series) -> float'
+cpp         = "scrub::math::max_drawdown_returns"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Maximum drawdown computed from a return series (negative fraction).'
+description = 'Builds the compounded equity from 1 and applies max_drawdown logic; the initial equity of 1 counts as the first peak so an opening loss is a drawdown.'
+keywords    = ["max drawdown from returns", "worst drawdown of returns", "returns mdd"]
+example     = 'max_drawdown_returns([0.02, -0.03, 0.01, 0.015, -0.02, 0.03, -0.01, 0.02])'
+result      = '-0.03'
+see_also    = ["max_drawdown", "calmar_ratio"]
+
+[[fn]]
+name        = "max_drawdown_value"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> float'
+cpp         = "scrub::math::max_drawdown_value"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Maximum drawdown in currency units (negative number).'
+description = 'min(equity - running peak). Use for dollar equity curves or cumulative P&L; the peak starts at the first valid value.'
+keywords    = ["max drawdown dollars", "worst loss from peak currency", "mdd in dollars", "max drawdown points"]
+example     = 'max_drawdown_value([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '-20'
+see_also    = ["max_drawdown_pnl", "drawdown_absolute"]
+
+[[fn]]
+name        = "max_drawdown_pnl"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(pnl: series, start_equity: float = 0.0) -> float'
+cpp         = "scrub::math::max_drawdown_pnl"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Maximum drawdown in currency of a P&L stream (negative number).'
+description = 'Cumulates the pnl on top of start_equity and measures the deepest fall from the running peak; the starting equity itself counts as the first peak, so a losing first trade is a drawdown. Typical for per-trade or per-bar P&L of futures strategies.'
+keywords    = ["max drawdown from trades", "worst equity dip pnl", "peak to trough pnl", "mdd of pnl stream"]
+example     = 'max_drawdown_pnl([100, -50, -80, 200, -30], 0)'
+result      = '-130'
+see_also    = ["max_drawdown_value", "recovery_factor"]
+
+[[fn]]
+name        = "max_drawdown_duration"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> int'
+cpp         = "scrub::math::max_drawdown_duration"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Longest stretch (in bars) between an equity high and the next equal-or-higher value.'
+description = 'Includes an unrecovered final drawdown, measured up to the last bar. Multiply by the bar length to get time.'
+keywords    = ["longest drawdown", "max time under water", "longest recovery", "stagnation period", "drawdown length bars"]
+example     = 'max_drawdown_duration([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '2'
+see_also    = ["drawdown_duration_series", "time_under_water"]
+
+[[fn]]
+name        = "time_under_water"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> float'
+cpp         = "scrub::math::time_under_water"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Fraction of bars spent below the previous equity peak.'
+description = 'Counts positions with drawdown < 0 over all valid positions; range 0..1.'
+keywords    = ["percent time in drawdown", "underwater fraction", "share of time below high water mark"]
+example     = 'time_under_water([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '0.5'
+see_also    = ["max_drawdown_duration"]
+
+[[fn]]
+name        = "drawdown_count"
+aliases     = ["number_of_drawdowns"]
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> int'
+cpp         = "scrub::math::drawdown_count"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Number of distinct drawdown episodes.'
+description = 'An episode starts at the first bar under a peak and ends when equity regains that peak; an open final episode counts.'
+keywords    = ["number of drawdowns", "how many drawdowns", "drawdown episodes count"]
+example     = 'drawdown_count([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '2'
+see_also    = ["top_drawdowns"]
+
+[[fn]]
+name        = "average_drawdown"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> float'
+cpp         = "scrub::math::average_drawdown"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Mean depth of the drawdown episodes (negative fraction).'
+description = "Average of each episode's worst point, not of every underwater bar (see average_underwater_depth). 0 if there was no drawdown."
+keywords    = ["mean drawdown", "typical drawdown depth", "average episode depth"]
+example     = 'average_drawdown([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '-0.140909090909091'
+see_also    = ["average_underwater_depth", "top_drawdowns"]
+
+[[fn]]
+name        = "average_underwater_depth"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> float'
+cpp         = "scrub::math::average_underwater_depth"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Mean drawdown over all bars that are below the peak (negative fraction).'
+description = 'Averages the underwater curve over bars with drawdown < 0; 0 if never under water.'
+keywords    = ["mean underwater level", "average depth while in drawdown", "avg dd per bar under water"]
+example     = 'average_underwater_depth([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '-0.118181818181818'
+see_also    = ["average_drawdown", "pain_index"]
+
+[[fn]]
+name        = "ulcer_index"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> float'
+cpp         = "scrub::math::ulcer_index"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Ulcer Index: root-mean-square drawdown (Martin, 1987).'
+formula     = '\mathrm{UI} = \sqrt{\frac{1}{n}\sum_t d_t^2}'
+description = 'sqrt(mean(d_t^2)) over all bars with d_t the fractional drawdown, so deep and long drawdowns are punished and upside volatility is ignored. Returned as a fraction (multiply by 100 for the percent-point convention).'
+keywords    = ["UI", "Martin ulcer index", "root mean square drawdown", "downside risk drawdown based", "ulcer"]
+example     = 'ulcer_index([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '0.0898805451512963'
+see_also    = ["ulcer_index_returns", "martin_ratio", "pain_index"]
+
+[[fn]]
+name        = "ulcer_index_returns"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(returns: series) -> float'
+cpp         = "scrub::math::ulcer_index_returns"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Ulcer Index computed from a return series.'
+description = 'Same as ulcer_index on the compounded equity curve starting at 1 (initial value is not counted as an observation).'
+keywords    = ["ulcer index of returns", "rms drawdown returns", "ulcer from returns"]
+example     = 'ulcer_index_returns([0.02, -0.03, 0.01, 0.015, -0.02, 0.03, -0.01, 0.02])'
+result      = '0.0161762301999652'
+see_also    = ["ulcer_index", "martin_ratio"]
+
+[[fn]]
+name        = "pain_index"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> float'
+cpp         = "scrub::math::pain_index"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Pain Index: mean absolute drawdown over all bars (positive fraction).'
+formula     = '\mathrm{PI} = \frac{1}{n}\sum_t |d_t|'
+description = 'mean(-d_t); a time-weighted average depth of drawdown, gentler than the Ulcer Index because it does not square.'
+keywords    = ["average drawdown over time", "mean underwater", "zephyr pain index", "pain"]
+example     = 'pain_index([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '0.0590909090909091'
+see_also    = ["pain_ratio", "ulcer_index"]
+
+[[fn]]
+name        = "pain_index_returns"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(returns: series) -> float'
+cpp         = "scrub::math::pain_index_returns"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Pain Index computed from a return series.'
+description = 'mean absolute drawdown of the compounded equity starting at 1.'
+keywords    = ["pain index from returns", "mean drawdown returns", "pain from returns"]
+example     = 'pain_index_returns([0.02, -0.03, 0.01, 0.015, -0.02, 0.03, -0.01, 0.02])'
+result      = '0.0114246137500001'
+see_also    = ["pain_index", "pain_ratio"]
+
+[[fn]]
+name        = "recovery_gain_required"
+category    = "performance/drawdown"
+kind        = "pure"
+sig         = '(drawdown: float) -> float'
+cpp         = "scrub::math::recovery_gain_required"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Gain needed to get back to the peak after a given drawdown.'
+formula     = 'g = \frac{1}{1 - |d|} - 1'
+description = '1 / (1 - |d|) - 1: a 50% drawdown needs a 100% gain. The sign of the input is ignored; |d| = 1 gives Inf, |d| > 1 gives NaN.'
+keywords    = ["gain to recover", "recovery return needed", "breakeven after loss", "loss recovery math", "how much to make back"]
+example     = 'recovery_gain_required(-0.5)'
+result      = '1'
+see_also    = ["max_drawdown"]
+
+[[fn]]
+name        = "expected_max_drawdown_zero_drift"
+category    = "performance/drawdown"
+kind        = "pure"
+sig         = '(sigma: float, t: float) -> float'
+cpp         = "scrub::math::expected_max_drawdown_zero_drift"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Expected maximum drawdown of a driftless Brownian equity curve.'
+formula     = 'E[\mathrm{MDD}] = \sigma\sqrt{\pi t / 2}'
+description = 'E[MDD] = sigma * sqrt(pi * t / 2) in the same units as sigma (per sqrt-time unit) and time t. A baseline for how deep drawdowns get from pure noise: compare it to the realised drawdown of a strategy with no edge.'
+keywords    = ["random walk drawdown", "expected drawdown noise", "brownian motion drawdown", "luck drawdown benchmark"]
+example     = 'expected_max_drawdown_zero_drift(0.16, 1)'
+result      = '0.20053026197048'
+see_also    = ["max_drawdown"]
+
+[[fn]]
+name        = "drawdown_summary"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> (max_dd: float, avg_dd: float, ulcer: float, under_water: float, longest: int)'
+cpp         = "scrub::math::drawdown_summary"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Five headline drawdown statistics in one call.'
+description = 'Returns (max drawdown, average drawdown, ulcer index, time under water fraction, longest drawdown in bars) of an equity curve.'
+keywords    = ["drawdown report", "drawdown stats", "drawdown overview", "underwater summary"]
+example     = 'drawdown_summary([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '(-0.181818181818182, -0.140909090909091, 0.0898805451512963, 0.5, 2)'
+see_also    = ["max_drawdown", "average_drawdown", "ulcer_index", "time_under_water", "max_drawdown_duration"]
+
+[[fn]]
+name        = "top_drawdowns"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series, n: int = 5) -> matrix'
+cpp         = "scrub::math::top_drawdowns"
+header      = "math/perf_drawdown.hpp"
+summary     = 'The n deepest drawdown episodes with their peak, trough and recovery positions.'
+description = 'Matrix with one row per episode, deepest first. Columns: depth (negative fraction), peak_idx (0-based position of the high before the drop), trough_idx, recovery_idx (first position back at the peak, NaN if never recovered), length_bars (peak to recovery, or to the last bar if unrecovered). Empty matrix when there is no drawdown.'
+keywords    = ["worst drawdowns table", "drawdown episodes", "peak trough recovery dates", "largest drawdowns list", "drawdown periods"]
+see_also    = ["max_drawdown_peak_index", "drawdown_count"]
+
+[[fn]]
+name        = "max_drawdown_peak_index"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> int'
+cpp         = "scrub::math::max_drawdown_peak_index"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Position of the equity peak preceding the maximum drawdown (-1 if none).'
+description = "0-based index into the series; map it to a timestamp with the data's time column."
+keywords    = ["max drawdown start", "peak before worst drawdown", "drawdown start index"]
+example     = 'max_drawdown_peak_index([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '4'
+see_also    = ["max_drawdown_trough_index", "max_drawdown_recovery_index"]
+
+[[fn]]
+name        = "max_drawdown_trough_index"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> int'
+cpp         = "scrub::math::max_drawdown_trough_index"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Position of the lowest point of the maximum drawdown (-1 if none).'
+description = '0-based index; first occurrence of the deepest point within the episode.'
+keywords    = ["max drawdown bottom", "worst equity low index", "trough position"]
+example     = 'max_drawdown_trough_index([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '5'
+see_also    = ["max_drawdown_peak_index"]
+
+[[fn]]
+name        = "max_drawdown_recovery_index"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series) -> int'
+cpp         = "scrub::math::max_drawdown_recovery_index"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Position where equity regained the peak after the maximum drawdown (-1 if it never did).'
+description = '0-based index of the first bar at or above the previous peak.'
+keywords    = ["max drawdown recovery bar", "when did drawdown recover", "recovery position"]
+example     = 'max_drawdown_recovery_index([100, 110, 99, 104, 110, 90, 95, 120])'
+result      = '7'
+see_also    = ["max_drawdown_peak_index"]
+
+[[fn]]
+name        = "drawdown_at_risk"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series, confidence: float = 0.95) -> float'
+cpp         = "scrub::math::drawdown_at_risk"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Drawdown at Risk: the drawdown level exceeded only (1 - confidence) of the time.'
+description = 'Empirical (1 - confidence) quantile of the underwater curve (linear interpolation), a negative fraction. Unlike the maximum, it is robust to a single bad episode.'
+keywords    = ["DaR", "drawdown quantile", "drawdown value at risk", "95 percent drawdown"]
+example     = 'drawdown_at_risk([100, 110, 99, 104, 110, 90, 95, 120], 0.9)'
+result      = '-0.15'
+see_also    = ["conditional_drawdown_at_risk", "max_drawdown"]
+
+[[fn]]
+name        = "conditional_drawdown_at_risk"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(equity: series, confidence: float = 0.95) -> float'
+cpp         = "scrub::math::conditional_drawdown_at_risk"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Conditional Drawdown at Risk (CDaR): mean of the worst (1 - confidence) share of drawdowns.'
+description = 'Average of the underwater observations at or below the Drawdown-at-Risk quantile (Chekhlov, Uryasev, Zabarankin). A coherent drawdown-based tail measure; a negative fraction.'
+keywords    = ["CDaR", "expected drawdown shortfall", "tail drawdown average", "drawdown expected shortfall"]
+example     = 'conditional_drawdown_at_risk([100, 110, 99, 104, 110, 90, 95, 120], 0.9)'
+result      = '-0.181818181818182'
+see_also    = ["drawdown_at_risk"]
+
+[[fn]]
+name        = "calmar_ratio"
+aliases     = ["return_over_max_drawdown", "mar_ratio"]
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(returns: series, periods: float = 252.0) -> float'
+cpp         = "scrub::math::calmar_ratio"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Calmar ratio: annualized return divided by the absolute maximum drawdown.'
+formula     = '\mathrm{Calmar} = \frac{R_{ann}}{|\mathrm{MDD}|}'
+description = 'Computed on the whole series (apply it to a trailing window of 36 months to match the classic definition, see calmar_ratio_last). Inf when there was no drawdown and the return is positive.'
+keywords    = ["return over max drawdown", "RoMaD", "calmar", "mar ratio", "cagr to mdd"]
+example     = 'calmar_ratio([0.02, -0.03, 0.01, 0.015, -0.02, 0.03, -0.01, 0.02], 252)'
+result      = '61.7940154440242'
+see_also    = ["calmar_ratio_last", "sterling_ratio", "max_drawdown_returns"]
+
+[[fn]]
+name        = "calmar_ratio_last"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(returns: series, window: int, periods: float = 252.0) -> float'
+cpp         = "scrub::math::calmar_ratio_last"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Calmar ratio over only the last `window` valid returns.'
+description = 'Use window = 756 daily bars (3 years) for the classic 36-month Calmar.'
+keywords    = ["trailing calmar", "36 month calmar", "recent calmar ratio"]
+example     = 'calmar_ratio_last([0.02, -0.03, 0.01, 0.015, -0.02, 0.03, -0.01, 0.02], 5, 252)'
+result      = '227.403118025227'
+see_also    = ["calmar_ratio"]
+
+[[fn]]
+name        = "pain_ratio"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(returns: series, rf: float = 0.0, periods: float = 252.0) -> float'
+cpp         = "scrub::math::pain_ratio"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Pain ratio: excess annualized return divided by the Pain Index.'
+formula     = '\frac{R_{ann} - r_f}{\mathrm{PI}}'
+description = '(annualized return - rf) / pain_index_returns; rf is annual.'
+keywords    = ["return over pain index", "zephyr pain ratio", "return per unit of average drawdown"]
+example     = 'pain_ratio([0.02, -0.03, 0.01, 0.015, -0.02, 0.03, -0.01, 0.02], 0, 252)'
+result      = '162.265482570097'
+see_also    = ["pain_index_returns", "martin_ratio"]
+
+[[fn]]
+name        = "martin_ratio"
+aliases     = ["ulcer_performance_index"]
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(returns: series, rf: float = 0.0, periods: float = 252.0) -> float'
+cpp         = "scrub::math::martin_ratio"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Martin ratio (Ulcer Performance Index): excess annualized return divided by the Ulcer Index.'
+formula     = '\frac{R_{ann} - r_f}{\mathrm{UI}}'
+description = '(annualized return - rf) / ulcer_index_returns; rf is annual. Higher is better; penalises long deep drawdowns.'
+keywords    = ["ulcer performance index", "UPI", "return over ulcer index", "martin"]
+example     = 'martin_ratio([0.02, -0.03, 0.01, 0.015, -0.02, 0.03, -0.01, 0.02], 0, 252)'
+result      = '114.601513480237'
+see_also    = ["ulcer_index_returns", "pain_ratio"]
+
+[[fn]]
+name        = "sterling_ratio"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(returns: series, rf: float = 0.0, periods: float = 252.0, n: int = 3, add_on: float = 0.1) -> float'
+cpp         = "scrub::math::sterling_ratio"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Sterling ratio: excess return over the mean of the n worst drawdowns plus an add-on.'
+formula     = '\frac{R_{ann} - r_f}{\left|\overline{D_{(1..n)}}\right| + 0.10}'
+description = '(annualized return - rf) / (|mean of the n deepest drawdown episodes| + add_on); fewer episodes are averaged if fewer exist (none gives only the add-on). The add-on (default 0.10) keeps the ratio finite when drawdowns are tiny.'
+keywords    = ["sterling", "return over average worst drawdowns", "drawdown adjusted return"]
+example     = 'sterling_ratio([0.02, -0.03, 0.01, 0.015, -0.02, 0.03, -0.01, 0.02], 0, 252, 3, 0.1)'
+result      = '15.4485038610061'
+see_also    = ["calmar_ratio", "burke_ratio"]
+
+[[fn]]
+name        = "burke_ratio"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(returns: series, rf: float = 0.0, periods: float = 252.0) -> float'
+cpp         = "scrub::math::burke_ratio"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Burke ratio: excess annualized return over the root-sum-square of drawdown episode depths.'
+formula     = '\frac{R_{ann} - r_f}{\sqrt{\frac{1}{n}\sum_i D_i^2}}'
+description = '(annualized return - rf) / sqrt(sum(d_i^2) / n), d_i the depth of each drawdown episode, n the number of return observations (the PerformanceAnalytics convention).'
+keywords    = ["burke", "drawdown squared ratio", "root sum of squared drawdowns"]
+example     = 'burke_ratio([0.02, -0.03, 0.01, 0.015, -0.02, 0.03, -0.01, 0.02], 0, 252)'
+result      = '165.810742962612'
+see_also    = ["sterling_ratio", "martin_ratio"]
+
+[[fn]]
+name        = "recovery_factor"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::recovery_factor"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Recovery factor: net profit divided by the maximum drawdown (both in currency).'
+formula     = '\frac{\sum \mathrm{pnl}}{|\mathrm{MDD}_{\$}|}'
+description = 'sum(pnl) / |max_drawdown_pnl(pnl, 0)|; how many times the worst drawdown has been earned back. Inf when there was no drawdown.'
+keywords    = ["net profit over max drawdown", "profit to drawdown", "recovery ratio", "net profit max drawdown ratio"]
+example     = 'recovery_factor([100, -50, -80, 200, -30])'
+result      = '1.07692307692308'
+see_also    = ["recovery_factor_returns", "max_drawdown_pnl"]
+
+[[fn]]
+name        = "recovery_factor_returns"
+category    = "performance/drawdown"
+kind        = "series"
+sig         = '(returns: series) -> float'
+cpp         = "scrub::math::recovery_factor_returns"
+header      = "math/perf_drawdown.hpp"
+summary     = 'Recovery factor from returns: total return over absolute maximum drawdown.'
+description = 'total_return / |max_drawdown_returns|.'
+keywords    = ["return over drawdown total", "total return to mdd", "return recovery ratio"]
+example     = 'recovery_factor_returns([0.02, -0.03, 0.01, 0.015, -0.02, 0.03, -0.01, 0.02])'
+result      = '1.1283695753243'
+see_also    = ["recovery_factor", "calmar_ratio"]

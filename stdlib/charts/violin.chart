@@ -1,0 +1,14 @@
+# Violin: a mirrored density per group, so distributions can be compared side by side.
+#   plot violin trades using pnl, side
+title "Violin"
+takes values
+optional group
+option spread = 0.42               # half-width of the widest violin, in group spacings
+option fade = 0.45
+stat d = kde(values, 96, (given(group) then group otherwise ""))
+
+axis x is "" ticks d.pos labels d.label
+
+draw each d
+    band at y from pos - spread * density to pos + spread * density opacity fade sideways by label
+end

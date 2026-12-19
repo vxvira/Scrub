@@ -1,0 +1,37 @@
+[package]
+name = "scrub-data"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CSV/Parquet ingestion into a memory-mappable columnar cache (.scol), .scrubmap column mappings, data excerpts"
+
+[lib]
+name = "scrub_data"
+path = "src/lib.rs"
+
+[[bin]]
+name = "scrub-data"
+path = "src/main.rs"
+
+[dependencies]
+# Parquet with the arrow reader/writer. The arrow-* crates below are the same release train the parquet
+# crate already depends on; they are named directly so the converters can downcast arrays.
+parquet = { version = "60", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "flate2-zlib-rs", "brotli", "simdutf8"] }
+arrow-array = "60"
+arrow-schema = "60"
+arrow-cast = "60"
+memchr = "2"
+memmap2 = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = { version = "1", features = ["preserve_order"] }
+blake3 = "1"
+rayon = "1"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+chrono-tz = "0.10"
+anyhow = "1"
+thiserror = "2"
+clap = { version = "4", features = ["derive"] }
+
+[dev-dependencies]
+tempfile = "3"

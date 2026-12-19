@@ -1,0 +1,580 @@
+# Special functions catalog: gamma/beta families, error functions, incomplete gamma/beta, Lambert W, Owen's T, log-sum-exp. See docs/CATALOG.md.
+
+[[fn]]
+name        = "gamma"
+category    = "special/gamma"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::gamma"
+header      = "math/special.hpp"
+summary     = "Gamma function, the continuous factorial: gamma(n) = (n-1)!."
+formula     = "\\Gamma(x)=\\int_0^\\infty t^{x-1}e^{-t}\\,dt"
+description = "Euler gamma function for real x. gamma(5) is 24 and gamma(0.5) is the square root of pi. Poles at 0, -1, -2, ... return NaN; values above about 171.62 overflow to inf. Negative non-integers use the reflection formula. Relative error about 1e-14."
+keywords    = ["factorial of non integer", "continuous factorial", "euler gamma function", "generalized factorial", "gamma of x", "factorial of 4.5"]
+example     = "gamma(5.5)"
+result      = "52.3427777845535"
+see_also    = ["log_gamma", "rgamma", "beta_function", "log_factorial"]
+
+[[fn]]
+name        = "log_gamma"
+aliases     = ["lgamma", "gammaln", "ln_gamma"]
+category    = "special/gamma"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::log_gamma"
+header      = "math/special.hpp"
+summary     = "Natural log of the absolute value of the gamma function."
+formula     = "\\ln|\\Gamma(x)|"
+description = "ln|Gamma(x)| without overflow, so it works for arguments far above 171 where gamma itself is inf. Returns inf at the poles 0, -1, -2, .... Use gamma_sign to recover the sign of Gamma(x) for negative x."
+keywords    = ["lgamma", "log of factorial", "ln gamma", "avoid overflow factorial", "log factorial big numbers", "gammaln"]
+example     = "log_gamma(100.5)"
+result      = "361.435540467778"
+see_also    = ["gamma", "log_factorial", "gamma_sign"]
+
+[[fn]]
+name        = "gamma_sign"
+aliases     = ["gammasgn"]
+category    = "special/gamma"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::gamma_sign"
+header      = "math/special.hpp"
+summary     = "Sign (+1 or -1) of the gamma function at x."
+description = "Gamma(x) is positive for x > 0 and alternates sign between consecutive negative integers. Returns NaN at the poles 0, -1, -2, .... Pair it with log_gamma to rebuild Gamma(x) = sign * exp(log_gamma(x))."
+keywords    = ["sign of gamma", "gamma positive or negative", "gammasgn", "reflection sign"]
+example     = "gamma_sign(-2.5)"
+result      = "-1"
+see_also    = ["gamma", "log_gamma"]
+
+[[fn]]
+name        = "rgamma"
+aliases     = ["reciprocal_gamma"]
+category    = "special/gamma"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::rgamma"
+header      = "math/special.hpp"
+summary     = "Reciprocal gamma function 1/Gamma(x)."
+formula     = "1/\\Gamma(x)"
+description = "An entire function: it is exactly 0 at the poles of Gamma (0, -1, -2, ...) instead of NaN, and underflows to 0 for very large x. Handy in series where Gamma appears in a denominator."
+keywords    = ["one over gamma", "inverse gamma function", "reciprocal gamma", "1/gamma"]
+example     = "rgamma(4.5)"
+result      = "0.08597174606442"
+see_also    = ["gamma", "log_gamma"]
+
+[[fn]]
+name        = "digamma"
+aliases     = ["psi"]
+category    = "special/gamma"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::digamma"
+header      = "math/special.hpp"
+summary     = "Digamma function, the derivative of ln Gamma."
+formula     = "\\psi(x)=\\frac{d}{dx}\\ln\\Gamma(x)"
+description = "psi(x) = Gamma'(x)/Gamma(x). psi(1) is minus the Euler-Mascheroni constant. NaN at the poles 0, -1, -2, ...; negative non-integers use the reflection formula. Absolute error about 1e-15."
+keywords    = ["psi function", "log derivative of gamma", "harmonic number continuation", "digamma psi", "derivative of log gamma"]
+example     = "digamma(2.5)"
+result      = "0.703156640645243"
+see_also    = ["trigamma", "log_gamma", "gamma"]
+
+[[fn]]
+name        = "trigamma"
+aliases     = ["psi1"]
+category    = "special/gamma"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::trigamma"
+header      = "math/special.hpp"
+summary     = "Trigamma function, the second derivative of ln Gamma."
+formula     = "\\psi'(x)=\\frac{d^2}{dx^2}\\ln\\Gamma(x)=\\sum_{k\\ge0}\\frac{1}{(x+k)^2}"
+description = "psi'(x), the derivative of digamma. trigamma(1) is pi^2/6. NaN at the poles 0, -1, -2, ...; tends to 0 as x grows."
+keywords    = ["polygamma order 1", "derivative of digamma", "second derivative log gamma", "psi prime", "trigamma function"]
+example     = "trigamma(2.5)"
+result      = "0.490357756100235"
+see_also    = ["digamma", "log_gamma"]
+
+[[fn]]
+name        = "log_beta"
+aliases     = ["betaln", "ln_beta"]
+category    = "special/gamma"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::log_beta"
+header      = "math/special.hpp"
+summary     = "Natural log of the beta function ln B(a, b)."
+formula     = "\\ln B(a,b)=\\ln\\Gamma(a)+\\ln\\Gamma(b)-\\ln\\Gamma(a+b)"
+description = "Accurate for large arguments where adding three log-gammas would cancel badly. Valid for a, b > 0; for other arguments it falls back to the log-gamma identity."
+keywords    = ["log beta function", "ln beta", "betaln", "log of beta", "dirichlet normalizer log"]
+example     = "log_beta(2.5, 3.5)"
+result      = "-3.30183526996205"
+see_also    = ["beta_function", "log_gamma"]
+
+[[fn]]
+name        = "beta_function"
+aliases     = ["euler_beta"]
+category    = "special/gamma"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::beta_function"
+header      = "math/special.hpp"
+summary     = "Euler beta function B(a, b) = Gamma(a) Gamma(b) / Gamma(a + b)."
+formula     = "B(a,b)=\\int_0^1 t^{a-1}(1-t)^{b-1}\\,dt=\\frac{\\Gamma(a)\\Gamma(b)}{\\Gamma(a+b)}"
+description = "Symmetric in a and b. For a + b above 170 it is evaluated through log_beta to avoid overflow. NaN when a or b is a non-positive integer. Not the stock-market beta: see the regression functions for that."
+keywords    = ["euler integral first kind", "beta special function", "gamma ratio", "integral of t^(a-1)(1-t)^(b-1)", "beta function B(a,b)"]
+example     = "beta_function(2.5, 3.5)"
+result      = "0.0368155389092554"
+see_also    = ["log_beta", "beta_inc", "gamma"]
+
+[[fn]]
+name        = "log_factorial"
+category    = "special/gamma"
+kind        = "pure"
+sig         = "(n: float) -> float"
+cpp         = "scrub::math::log_factorial"
+header      = "math/special.hpp"
+summary     = "Natural log of n! for real n > -1."
+formula     = "\\ln n! = \\ln\\Gamma(n+1)"
+description = "ln(n!) = ln Gamma(n + 1). Works for huge n (log_factorial(1000000)) where n! overflows. NaN for n <= -1."
+keywords    = ["log of factorial", "ln n factorial", "factorial overflow", "stirling log factorial", "big factorial log"]
+example     = "log_factorial(50)"
+result      = "148.477766951773"
+see_also    = ["log_gamma", "stirling_approx", "gamma"]
+
+[[fn]]
+name        = "pochhammer"
+aliases     = ["rising_factorial", "poch"]
+category    = "special/gamma"
+kind        = "pure"
+sig         = "(x: float, n: float) -> float"
+cpp         = "scrub::math::pochhammer"
+header      = "math/special.hpp"
+summary     = "Pochhammer rising factorial (x)_n = Gamma(x + n) / Gamma(x)."
+formula     = "(x)_n=\\frac{\\Gamma(x+n)}{\\Gamma(x)}"
+description = "pochhammer(x, 3) = x (x+1) (x+2). Real n is allowed through the gamma ratio. pochhammer(x, 0) is 1. Used in hypergeometric series and combinatorics."
+keywords    = ["rising factorial", "rising power", "ascending factorial", "poch", "x to the n rising"]
+example     = "pochhammer(3.5, 4)"
+result      = "563.0625"
+see_also    = ["gamma", "binomial_coefficient"]
+
+[[fn]]
+name        = "log_multivariate_gamma"
+aliases     = ["multigammaln"]
+category    = "special/gamma"
+kind        = "pure"
+sig         = "(a: float, d: int) -> float"
+cpp         = "scrub::math::log_multivariate_gamma"
+header      = "math/special.hpp"
+summary     = "Log of the multivariate gamma function of dimension d."
+formula     = "\\ln\\Gamma_d(a)=\\tfrac{d(d-1)}{4}\\ln\\pi+\\sum_{j=1}^{d}\\ln\\Gamma\\!\\left(a+\\tfrac{1-j}{2}\\right)"
+description = "ln Gamma_d(a) = d(d-1)/4 ln(pi) + sum_{j=1..d} ln Gamma(a + (1-j)/2). Needed for Wishart and inverse-Wishart densities. Requires a > (d-1)/2 and d >= 1, otherwise NaN."
+keywords    = ["multigammaln", "wishart normalizer", "multivariate gamma", "matrix variate gamma", "inverse wishart constant"]
+example     = "log_multivariate_gamma(3.5, 3)"
+result      = "3.89589848215404"
+see_also    = ["log_gamma"]
+
+[[fn]]
+name        = "binomial_coefficient"
+aliases     = ["n_choose_k", "choose", "ncr", "binom"]
+category    = "special/combinatorics"
+kind        = "pure"
+sig         = "(n: float, k: float) -> float"
+cpp         = "scrub::math::binomial_coefficient"
+header      = "math/special.hpp"
+summary     = "Binomial coefficient C(n, k) for real n and k."
+formula     = "\\binom{n}{k}=\\frac{n!}{k!\\,(n-k)!}"
+description = "Number of ways to choose k items from n. Exact products are used for small integer cases; real arguments go through gamma functions, and negative integer n follows the (-1)^k C(k-n-1, k) rule. Returns 0 for k < 0 or integer k > n >= 0."
+keywords    = ["n choose k", "combinations", "ncr", "choose", "how many ways to pick k from n", "pascal triangle entry"]
+example     = "binomial_coefficient(10, 3)"
+result      = "120"
+see_also    = ["log_binomial_coefficient", "pochhammer", "gamma"]
+
+[[fn]]
+name        = "log_binomial_coefficient"
+aliases     = ["log_choose"]
+category    = "special/combinatorics"
+kind        = "pure"
+sig         = "(n: float, k: float) -> float"
+cpp         = "scrub::math::log_binomial_coefficient"
+header      = "math/special.hpp"
+summary     = "Natural log of C(n, k) without overflow."
+formula     = "\\ln\\binom{n}{k}"
+description = "ln C(n, k) via log-gamma; -inf where C(n, k) would be 0 (k < 0, k > n or n < 0). Use it for huge n such as probabilities of coin-flip counts."
+keywords    = ["log n choose k", "log combinations", "big binomial coefficient", "ln ncr", "log of choose"]
+example     = "log_binomial_coefficient(1000, 400)"
+result      = "669.352145125546"
+see_also    = ["binomial_coefficient", "log_gamma"]
+
+[[fn]]
+name        = "stirling_approx"
+aliases     = ["stirling_factorial"]
+category    = "special/combinatorics"
+kind        = "pure"
+sig         = "(n: float) -> float"
+cpp         = "scrub::math::stirling_approx"
+header      = "math/special.hpp"
+summary     = "Stirling approximation of n! with the 1/(12n) correction."
+formula     = "n!\\approx\\sqrt{2\\pi n}\\left(\\tfrac{n}{e}\\right)^n\\left(1+\\tfrac{1}{12n}\\right)"
+description = "sqrt(2 pi n) (n/e)^n (1 + 1/(12 n)). Relative error is about 1/(288 n^2): good already for n = 10. NaN for n <= 0."
+keywords    = ["approximate factorial", "stirling formula", "factorial approximation", "n factorial estimate"]
+example     = "stirling_approx(10)"
+result      = "3628684.74889721"
+see_also    = ["log_factorial", "gamma"]
+
+[[fn]]
+name        = "erf"
+category    = "special/error"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::erf"
+header      = "math/special.hpp"
+summary     = "Error function erf(x)."
+formula     = "\\mathrm{erf}(x)=\\frac{2}{\\sqrt\\pi}\\int_0^x e^{-t^2}\\,dt"
+description = "2/sqrt(pi) times the integral of exp(-t^2) from 0 to x. Odd, tends to +-1, and erf(x/sqrt(2)) is the probability that a standard normal lies within +-x. Relative error below 1e-15."
+keywords    = ["gauss error function", "normal probability within", "probability integral", "integral of gaussian", "erf of x"]
+example     = "erf(0.5)"
+result      = "0.520499877813047"
+see_also    = ["erfc", "erfinv", "erfcx"]
+
+[[fn]]
+name        = "erfc"
+category    = "special/error"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::erfc"
+header      = "math/special.hpp"
+summary     = "Complementary error function 1 - erf(x), accurate in the tail."
+formula     = "\\mathrm{erfc}(x)=1-\\mathrm{erf}(x)"
+description = "Computed directly, not as 1 - erf, so erfc(10) = 2.09e-45 keeps full relative accuracy. erfc(x/sqrt(2))/2 is the standard normal upper-tail probability."
+keywords    = ["1 minus erf", "normal tail probability", "gaussian tail", "complementary error function", "survival of normal"]
+example     = "erfc(2.5)"
+result      = "0.000406952017444959"
+see_also    = ["erf", "erfcinv", "erfcx"]
+
+[[fn]]
+name        = "erfcx"
+category    = "special/error"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::erfcx"
+header      = "math/special.hpp"
+summary     = "Scaled complementary error function exp(x^2) erfc(x)."
+formula     = "\\mathrm{erfcx}(x)=e^{x^2}\\,\\mathrm{erfc}(x)"
+description = "Stays finite and smooth for large positive x where erfc underflows (about 1/(x sqrt(pi)) for large x). Overflows to inf for x below about -26.7."
+keywords    = ["scaled erfc", "exp(x^2) erfc(x)", "mills ratio helper", "large argument erfc", "normalized complementary error"]
+example     = "erfcx(3.5)"
+result      = "0.155293655608894"
+see_also    = ["erfc", "erf"]
+
+[[fn]]
+name        = "erfi"
+category    = "special/error"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::erfi"
+header      = "math/special.hpp"
+summary     = "Imaginary error function erfi(x) = -i erf(i x)."
+formula     = "\\mathrm{erfi}(x)=\\frac{2}{\\sqrt\\pi}\\int_0^x e^{t^2}\\,dt"
+description = "Real for real x, odd, and grows like exp(x^2) / (x sqrt(pi)); overflows to +-inf beyond |x| about 26.7."
+keywords    = ["imaginary error function", "erf of ix", "erfi function", "exp(x^2) integral"]
+example     = "erfi(1.2)"
+result      = "2.41591297089912"
+see_also    = ["erf", "dawson"]
+
+[[fn]]
+name        = "dawson"
+aliases     = ["dawsn"]
+category    = "special/error"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::dawson"
+header      = "math/special.hpp"
+summary     = "Dawson integral F(x) = exp(-x^2) * integral of exp(t^2) from 0 to x."
+formula     = "F(x)=e^{-x^2}\\int_0^x e^{t^2}\\,dt"
+description = "Odd function with a single maximum 0.5410 near x = 0.924. Related to erfi by F(x) = sqrt(pi)/2 exp(-x^2) erfi(x)."
+keywords    = ["dawson function", "dawson integral", "dawson f", "voigt related function"]
+example     = "dawson(1.5)"
+result      = "0.428249071085399"
+see_also    = ["erfi", "erf"]
+
+[[fn]]
+name        = "erfinv"
+aliases     = ["inverse_erf"]
+category    = "special/error"
+kind        = "pure"
+sig         = "(y: float) -> float"
+cpp         = "scrub::math::erfinv"
+header      = "math/special.hpp"
+summary     = "Inverse error function: the x with erf(x) = y."
+formula     = "\\mathrm{erf}^{-1}(y)"
+description = "Defined for y in [-1, 1]; erfinv(+-1) is +-inf and anything outside gives NaN. erfinv(y) sqrt(2) is the standard normal quantile of (y+1)/2."
+keywords    = ["inverse erf", "erf inverse", "inverse gauss error function", "normal quantile helper", "solve erf(x)=y"]
+example     = "erfinv(0.5)"
+result      = "0.47693627620447"
+see_also    = ["erf", "erfcinv"]
+
+[[fn]]
+name        = "erfcinv"
+aliases     = ["inverse_erfc"]
+category    = "special/error"
+kind        = "pure"
+sig         = "(q: float) -> float"
+cpp         = "scrub::math::erfcinv"
+header      = "math/special.hpp"
+summary     = "Inverse complementary error function: the x with erfc(x) = q."
+formula     = "\\mathrm{erfc}^{-1}(q)"
+description = "Defined for q in [0, 2]; erfcinv(0) = inf, erfcinv(2) = -inf, anything outside gives NaN. Accurate in the far tail where erfinv(1 - q) would lose all digits."
+keywords    = ["inverse erfc", "erfc inverse", "inverse complementary error", "tail quantile", "solve erfc(x)=q"]
+example     = "erfcinv(0.01)"
+result      = "1.82138636771845"
+see_also    = ["erfc", "erfinv"]
+
+[[fn]]
+name        = "gamma_p"
+aliases     = ["gammainc", "regularized_gamma_p"]
+category    = "special/incomplete"
+kind        = "pure"
+sig         = "(a: float, x: float) -> float"
+cpp         = "scrub::math::gamma_p"
+header      = "math/special.hpp"
+summary     = "Regularised lower incomplete gamma function P(a, x)."
+formula     = "P(a,x)=\\frac{1}{\\Gamma(a)}\\int_0^x t^{a-1}e^{-t}\\,dt"
+description = "P(a, x) = gamma(a, x) / Gamma(a), the chi-square / gamma distribution CDF: chi-square CDF with k degrees of freedom is gamma_p(k/2, x/2). Needs a > 0 and x >= 0, otherwise NaN. Monotone from 0 to 1."
+keywords    = ["gammainc", "lower incomplete gamma regularized", "chi square cdf", "gamma distribution cdf", "poisson cumulative", "igamma"]
+example     = "gamma_p(2.5, 3)"
+result      = "0.693781081586721"
+see_also    = ["gamma_q", "gamma_p_inv", "gamma_lower"]
+
+[[fn]]
+name        = "gamma_q"
+aliases     = ["gammaincc", "regularized_gamma_q"]
+category    = "special/incomplete"
+kind        = "pure"
+sig         = "(a: float, x: float) -> float"
+cpp         = "scrub::math::gamma_q"
+header      = "math/special.hpp"
+summary     = "Regularised upper incomplete gamma function Q(a, x) = 1 - P(a, x)."
+formula     = "Q(a,x)=\\frac{1}{\\Gamma(a)}\\int_x^\\infty t^{a-1}e^{-t}\\,dt"
+description = "Computed on the accurate side, so tiny upper tails (chi-square p-values) keep full relative accuracy. Needs a > 0 and x >= 0."
+keywords    = ["gammaincc", "upper incomplete gamma regularized", "chi square p value", "gamma survival function", "poisson tail", "igammac"]
+example     = "gamma_q(2.5, 3)"
+result      = "0.306218918413279"
+see_also    = ["gamma_p", "gamma_q_inv", "gamma_upper"]
+
+[[fn]]
+name        = "gamma_lower"
+category    = "special/incomplete"
+kind        = "pure"
+sig         = "(a: float, x: float) -> float"
+cpp         = "scrub::math::gamma_lower"
+header      = "math/special.hpp"
+summary     = "Non-regularised lower incomplete gamma function gamma(a, x)."
+formula     = "\\gamma(a,x)=\\int_0^x t^{a-1}e^{-t}\\,dt"
+description = "Integral of t^(a-1) e^(-t) from 0 to x, equal to gamma_p(a, x) * gamma(a). Needs a > 0 and x >= 0."
+keywords    = ["lower incomplete gamma", "incomplete gamma function lower", "unnormalized incomplete gamma", "gamma(a,x)"]
+example     = "gamma_lower(2.5, 3)"
+result      = "0.922271212307834"
+see_also    = ["gamma_p", "gamma_upper"]
+
+[[fn]]
+name        = "gamma_upper"
+category    = "special/incomplete"
+kind        = "pure"
+sig         = "(a: float, x: float) -> float"
+cpp         = "scrub::math::gamma_upper"
+header      = "math/special.hpp"
+summary     = "Non-regularised upper incomplete gamma function Gamma(a, x)."
+formula     = "\\Gamma(a,x)=\\int_x^\\infty t^{a-1}e^{-t}\\,dt"
+description = "Integral of t^(a-1) e^(-t) from x to infinity, equal to gamma_q(a, x) * gamma(a). Needs a > 0 and x >= 0."
+keywords    = ["upper incomplete gamma", "incomplete gamma function upper", "unnormalized upper gamma", "Gamma(a,x)"]
+example     = "gamma_upper(2.5, 3)"
+result      = "0.407069175871303"
+see_also    = ["gamma_q", "gamma_lower"]
+
+[[fn]]
+name        = "gamma_p_inv"
+aliases     = ["gammaincinv"]
+category    = "special/incomplete"
+kind        = "pure"
+sig         = "(a: float, p: float) -> float"
+cpp         = "scrub::math::gamma_p_inv"
+header      = "math/special.hpp"
+summary     = "Inverse of P(a, x) in x: the x with P(a, x) = p."
+formula     = "x=P^{-1}(a,p)"
+description = "Quantile function of the gamma distribution with scale 1 (and, doubled, of the chi-square distribution). p in [0, 1]; p = 0 gives 0 and p = 1 gives inf. Safeguarded Halley iteration, relative error about 1e-14."
+keywords    = ["gammaincinv", "inverse incomplete gamma", "gamma quantile", "chi square quantile", "inverse regularized gamma"]
+example     = "gamma_p_inv(2.5, 0.3)"
+result      = "1.49995406637995"
+see_also    = ["gamma_p", "gamma_q_inv"]
+
+[[fn]]
+name        = "gamma_q_inv"
+aliases     = ["gammainccinv"]
+category    = "special/incomplete"
+kind        = "pure"
+sig         = "(a: float, q: float) -> float"
+cpp         = "scrub::math::gamma_q_inv"
+header      = "math/special.hpp"
+summary     = "Inverse of Q(a, x) in x: the x with Q(a, x) = q."
+formula     = "x=Q^{-1}(a,q)"
+description = "Upper-tail version of gamma_p_inv, accurate for tiny q such as p-values of 1e-12. q in [0, 1]; q = 0 gives inf and q = 1 gives 0."
+keywords    = ["gammainccinv", "inverse upper incomplete gamma", "chi square critical value", "inverse survival gamma"]
+example     = "gamma_q_inv(2.5, 0.3)"
+result      = "3.03221499207745"
+see_also    = ["gamma_q", "gamma_p_inv"]
+
+[[fn]]
+name        = "beta_inc"
+aliases     = ["betainc", "regularized_beta"]
+category    = "special/incomplete"
+kind        = "pure"
+sig         = "(a: float, b: float, x: float) -> float"
+cpp         = "scrub::math::beta_inc"
+header      = "math/special.hpp"
+summary     = "Regularised incomplete beta function I_x(a, b)."
+formula     = "I_x(a,b)=\\frac{1}{B(a,b)}\\int_0^x t^{a-1}(1-t)^{b-1}\\,dt"
+description = "The CDF of the beta distribution and the building block of the Student t, F and binomial CDFs. Needs a, b > 0 and x in [0, 1], otherwise NaN. Continued-fraction evaluation, relative error about 1e-14."
+keywords    = ["betainc", "regularized incomplete beta", "beta distribution cdf", "binomial cdf", "student t cdf helper", "ibeta"]
+example     = "beta_inc(2.5, 3.5, 0.4)"
+result      = "0.486904191526118"
+see_also    = ["beta_inc_c", "beta_inc_inv", "beta_incomplete"]
+
+[[fn]]
+name        = "beta_inc_c"
+aliases     = ["betaincc"]
+category    = "special/incomplete"
+kind        = "pure"
+sig         = "(a: float, b: float, x: float) -> float"
+cpp         = "scrub::math::beta_inc_c"
+header      = "math/special.hpp"
+summary     = "Complement 1 - I_x(a, b), accurate in the upper tail."
+formula     = "1-I_x(a,b)"
+description = "Evaluated on the accurate side so that tiny upper-tail probabilities (F-test or t-test p-values) lose no digits. Same domain as beta_inc."
+keywords    = ["betaincc", "complementary incomplete beta", "beta survival function", "upper tail beta", "upper incomplete beta regularized"]
+example     = "beta_inc_c(2.5, 3.5, 0.9)"
+result      = "0.00217377284272708"
+see_also    = ["beta_inc", "beta_inc_inv"]
+
+[[fn]]
+name        = "beta_incomplete"
+category    = "special/incomplete"
+kind        = "pure"
+sig         = "(a: float, b: float, x: float) -> float"
+cpp         = "scrub::math::beta_incomplete"
+header      = "math/special.hpp"
+summary     = "Non-regularised incomplete beta function B(x; a, b)."
+formula     = "B(x;a,b)=\\int_0^x t^{a-1}(1-t)^{b-1}\\,dt"
+description = "Integral of t^(a-1) (1-t)^(b-1) from 0 to x, equal to beta_inc(a, b, x) * beta_function(a, b)."
+keywords    = ["incomplete beta", "unnormalized incomplete beta", "B(x;a,b)", "partial beta integral"]
+example     = "beta_incomplete(2.5, 3.5, 0.4)"
+result      = "0.0179256402082093"
+see_also    = ["beta_inc", "beta_function"]
+
+[[fn]]
+name        = "beta_inc_inv"
+aliases     = ["betaincinv"]
+category    = "special/incomplete"
+kind        = "pure"
+sig         = "(a: float, b: float, p: float) -> float"
+cpp         = "scrub::math::beta_inc_inv"
+header      = "math/special.hpp"
+summary     = "Inverse of I_x(a, b) in x: the x with I_x(a, b) = p."
+formula     = "x=I^{-1}_p(a,b)"
+description = "Quantile function of the beta distribution. p in [0, 1]; p = 0 gives 0 and p = 1 gives 1. Safeguarded Halley iteration, relative error about 1e-14."
+keywords    = ["betaincinv", "beta quantile", "inverse incomplete beta", "beta distribution percentile", "ppf of beta"]
+example     = "beta_inc_inv(2.5, 3.5, 0.3)"
+result      = "0.301772323247505"
+see_also    = ["beta_inc", "beta_inc_c"]
+
+[[fn]]
+name        = "lambert_w"
+aliases     = ["productlog", "lambert_w0"]
+category    = "special/lambert"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::lambert_w"
+header      = "math/special.hpp"
+summary     = "Lambert W function, principal branch W0: the w with w e^w = x."
+formula     = "W(x)\\,e^{W(x)}=x"
+description = "Defined for x >= -1/e (about -0.3679); NaN below. W0(0) = 0, W0(e) = 1. Solves equations like x e^x = c, delay-differential equations and inverse growth problems. Halley iteration, relative error about 1e-15."
+keywords    = ["product log", "omega function", "solve w*exp(w)=x", "inverse of x e^x", "lambertw", "principal branch"]
+example     = "lambert_w(1)"
+result      = "0.567143290409784"
+see_also    = ["lambert_w_m1"]
+
+[[fn]]
+name        = "lambert_w_m1"
+aliases     = ["lambert_wm1"]
+category    = "special/lambert"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::lambert_w_m1"
+header      = "math/special.hpp"
+summary     = "Lambert W function, lower branch W-1 on [-1/e, 0)."
+formula     = "W_{-1}(x)\\,e^{W_{-1}(x)}=x"
+description = "The other real solution of w e^w = x, with w <= -1. Only defined for x in [-1/e, 0); W-1(0) is -inf and outside that range NaN."
+keywords    = ["lambert w minus one", "lower branch lambert", "second real branch", "product log branch -1", "lambertw -1"]
+example     = "lambert_w_m1(-0.1)"
+result      = "-3.5771520639573"
+see_also    = ["lambert_w"]
+
+[[fn]]
+name        = "owens_t"
+category    = "special/misc"
+kind        = "pure"
+sig         = "(h: float, a: float) -> float"
+cpp         = "scrub::math::owens_t"
+header      = "math/special.hpp"
+summary     = "Owen's T function T(h, a), a bivariate normal probability helper."
+formula     = "T(h,a)=\\frac{1}{2\\pi}\\int_0^a\\frac{e^{-\\frac12 h^2(1+x^2)}}{1+x^2}\\,dx"
+description = "T(h, a) is the integral of exp(-h^2 (1+x^2)/2) / (1+x^2) from 0 to a, divided by 2 pi. Used for skew-normal CDFs and bivariate normal orthant probabilities. Odd in a, even in h. 18-point Gauss-Legendre quadrature, accuracy about 1e-14."
+keywords    = ["owen t function", "skew normal cdf helper", "bivariate normal orthant", "owens t", "normal integral over wedge"]
+example     = "owens_t(0.5, 2)"
+result      = "0.141580603653978"
+see_also    = ["erf", "erfc"]
+
+[[fn]]
+name        = "logsumexp"
+aliases     = ["log_sum_exp", "lse"]
+category    = "special/softmax"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::logsumexp"
+header      = "math/special.hpp"
+summary     = "Numerically stable log(sum(exp(x)))."
+formula     = "\\ln\\sum_i e^{x_i}"
+description = "Subtracts the maximum before exponentiating, so it neither overflows nor underflows: logsumexp([1000, 1000]) = 1000 + ln 2. NaN values are skipped; an empty (or all-NaN) list gives -inf; any +inf gives +inf."
+keywords    = ["log sum exp", "stable log of sum of exponentials", "log add exp over list", "softmax normalizer", "soft maximum"]
+example     = "logsumexp([1, 2, 3])"
+result      = "3.40760596444438"
+see_also    = ["softmax", "log_softmax", "logaddexp"]
+
+[[fn]]
+name        = "softmax"
+category    = "special/softmax"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::softmax"
+header      = "math/special.hpp"
+summary     = "Softmax: exp(x_i) / sum(exp(x)) for every element."
+formula     = "\\mathrm{softmax}(x)_i=\\frac{e^{x_i}}{\\sum_j e^{x_j}}"
+description = "Turns scores into probabilities that sum to 1. Uses the max-shift trick, so large inputs are safe. NaN inputs stay NaN in the output and are left out of the sum. Used for attention weights and multinomial logit."
+keywords    = ["softmax probabilities", "normalized exponentials", "scores to probabilities", "logit to probability", "multinomial logistic"]
+example     = "softmax([1, 2, 3])"
+result      = "[0.0900305731703805, 0.244728471054798, 0.665240955774822]"
+see_also    = ["log_softmax", "logsumexp"]
+
+[[fn]]
+name        = "log_softmax"
+category    = "special/softmax"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::log_softmax"
+header      = "math/special.hpp"
+summary     = "Log of the softmax: x_i - logsumexp(x)."
+formula     = "x_i-\\ln\\sum_j e^{x_j}"
+description = "More accurate than log(softmax(x)) when probabilities are tiny. NaN inputs stay NaN."
+keywords    = ["log of softmax", "log probabilities from scores", "stable log softmax", "log likelihood of multinomial"]
+example     = "log_softmax([1, 2, 3])"
+result      = "[-2.40760596444438, -1.40760596444438, -0.40760596444438]"
+see_also    = ["softmax", "logsumexp"]

@@ -1,0 +1,2795 @@
+[[fn]]
+name        = "abs"
+aliases     = ["absolute"]
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::abs"
+header      = "math/elementary.hpp"
+summary     = "Absolute value (distance from zero)."
+formula     = '|x|'
+description = "Returns x without its sign. abs(-0.0) is 0. Infinity maps to infinity. NaN in gives NaN."
+keywords    = ["absolute value", "magnitude", "modulus", "remove sign", "distance from zero"]
+example     = "abs(-3.5)"
+result      = "3.5"
+see_also    = ["sign", "abs_diff"]
+
+[[fn]]
+name        = "abs"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::abs"
+header      = "math/elementary.hpp"
+summary     = "Absolute value of a whole number."
+formula     = '|n|'
+description = "Integer version of abs. abs of the smallest int (-9223372036854775808) does not fit and returns the invalid-int marker."
+keywords    = ["absolute value", "magnitude", "integer absolute"]
+example     = "abs(-7)"
+result      = "7"
+
+[[fn]]
+name        = "sign"
+aliases     = ["signum"]
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::sign"
+header      = "math/elementary.hpp"
+summary     = "Sign of a number: -1, 0 or 1."
+description = "Returns 1 for positive, -1 for negative and 0 for zero (either zero). NaN stays NaN."
+keywords    = ["signum", "sgn", "positive or negative", "sign function"]
+example     = "sign(-4.2)"
+result      = "-1"
+see_also    = ["abs", "copysign"]
+
+[[fn]]
+name        = "sign"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::sign"
+header      = "math/elementary.hpp"
+summary     = "Sign of a whole number: -1, 0 or 1."
+description = "Integer version of sign."
+keywords    = ["signum", "sgn", "positive or negative"]
+example     = "sign(-9)"
+result      = "-1"
+
+[[fn]]
+name        = "sqrt"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::sqrt"
+header      = "math/elementary.hpp"
+summary     = "Square root."
+formula     = '\sqrt{x}'
+description = "Principal square root. Negative input gives NaN (there is no real root). Correctly rounded."
+keywords    = ["square root", "root", "radical", "sqrt"]
+example     = "sqrt(2)"
+result      = "1.4142135623731"
+see_also    = ["cbrt", "nth_root", "square"]
+
+[[fn]]
+name        = "cbrt"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::cbrt"
+header      = "math/elementary.hpp"
+summary     = "Cube root, real-valued for negative numbers."
+formula     = '\sqrt[3]{x}'
+description = "Real cube root. Unlike pow(x, 1/3) this works for negative x: cbrt(-8) is -2."
+keywords    = ["cube root", "third root", "real cube root", "cubic root"]
+example     = "cbrt(27)"
+result      = "3"
+see_also    = ["sqrt", "nth_root", "cube"]
+
+[[fn]]
+name        = "nth_root"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float, n: int) -> float"
+cpp         = "scrub::math::nth_root"
+header      = "math/elementary.hpp"
+summary     = "The n-th root of x."
+formula     = '\sqrt[n]{x} = x^{1/n}'
+description = "Real n-th root. Odd n accepts negative x; even n with negative x gives NaN. n = 0 gives NaN and negative n gives the reciprocal root. Exact roots of perfect powers come out exact (nth_root(64, 6) is 2)."
+keywords    = ["nth root", "kth root", "radical", "fourth root", "fifth root", "root of degree n"]
+example     = "nth_root(64, 6)"
+result      = "2"
+see_also    = ["sqrt", "cbrt", "pow"]
+
+[[fn]]
+name        = "hypot"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float, y: float) -> float"
+cpp         = "scrub::math::hypot"
+header      = "math/elementary.hpp"
+summary     = "Length of the hypotenuse, sqrt(x^2 + y^2), without overflow."
+formula     = '\sqrt{x^2 + y^2}'
+description = "Euclidean norm of two values computed so that huge or tiny inputs do not overflow or underflow. Returns infinity if either input is infinite, even if the other is NaN."
+keywords    = ["hypotenuse", "pythagorean", "euclidean distance", "vector length", "norm of two"]
+example     = "hypot(3, 4)"
+result      = "5"
+see_also    = ["hypot3", "pow"]
+
+[[fn]]
+name        = "hypot3"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float, y: float, z: float) -> float"
+cpp         = "scrub::math::hypot3"
+header      = "math/elementary.hpp"
+summary     = "Length of a 3D vector, sqrt(x^2 + y^2 + z^2), without overflow."
+formula     = '\sqrt{x^2 + y^2 + z^2}'
+description = "Euclidean norm of three components, safe against overflow."
+keywords    = ["3d length", "vector magnitude", "euclidean norm three values", "hypotenuse 3d"]
+example     = "hypot3(1, 2, 2)"
+result      = "3"
+see_also    = ["hypot"]
+
+[[fn]]
+name        = "pow"
+aliases     = ["power"]
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float, y: float) -> float"
+cpp         = "scrub::math::pow"
+header      = "math/elementary.hpp"
+summary     = "x raised to the power y."
+formula     = 'x^{y}'
+description = "Same as the ^ operator. pow(0, 0) is 1. A negative base with a non-integer exponent gives NaN. Overflow gives infinity."
+keywords    = ["power", "exponent", "raise to power", "exponentiation", "x to the y"]
+example     = "pow(2, 10)"
+result      = "1024"
+see_also    = ["exp", "square", "int_pow", "nth_root"]
+
+[[fn]]
+name        = "int_pow"
+aliases     = ["ipow"]
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(base: int, exp: int) -> int"
+cpp         = "scrub::math::int_pow"
+header      = "math/elementary.hpp"
+summary     = "Exact whole-number power."
+formula     = 'b^{e}'
+description = "base to the power exp computed in integers by repeated squaring. Returns the invalid-int marker when the result does not fit in 64 bits or when exp is negative (except for base 1 and -1)."
+keywords    = ["integer power", "exact power", "whole number exponent", "ipow", "power of integers"]
+example     = "int_pow(2, 10)"
+result      = "1024"
+see_also    = ["pow", "mod_pow"]
+
+[[fn]]
+name        = "square"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::square"
+header      = "math/elementary.hpp"
+summary     = "x squared."
+formula     = 'x^2'
+description = "x * x. Faster and clearer than pow(x, 2)."
+keywords    = ["square", "squared", "x^2", "power of two", "quadratic"]
+example     = "square(1.5)"
+result      = "2.25"
+see_also    = ["cube", "sqrt"]
+
+[[fn]]
+name        = "square"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::square"
+header      = "math/elementary.hpp"
+summary     = "A whole number squared."
+formula     = 'n^2'
+description = "n * n; returns the invalid-int marker if the square does not fit in 64 bits."
+keywords    = ["square", "squared", "n^2"]
+example     = "square(12)"
+result      = "144"
+
+[[fn]]
+name        = "cube"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::cube"
+header      = "math/elementary.hpp"
+summary     = "x cubed."
+formula     = 'x^3'
+description = "x * x * x."
+keywords    = ["cube", "cubed", "x^3", "third power"]
+example     = "cube(3.0)"
+result      = "27"
+see_also    = ["square", "cbrt"]
+
+[[fn]]
+name        = "cube"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: int) -> int"
+cpp         = "scrub::math::cube"
+header      = "math/elementary.hpp"
+summary     = "A whole number cubed."
+formula     = 'n^3'
+description = "n * n * n; returns the invalid-int marker if the cube does not fit in 64 bits."
+keywords    = ["cube", "cubed", "n^3"]
+example     = "cube(5)"
+result      = "125"
+
+[[fn]]
+name        = "reciprocal"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::reciprocal"
+header      = "math/elementary.hpp"
+summary     = "One divided by x."
+formula     = '\frac{1}{x}'
+description = "1/x. The reciprocal of zero is infinity (sign of the zero)."
+keywords    = ["inverse", "multiplicative inverse", "one over x", "1/x"]
+example     = "reciprocal(4)"
+result      = "0.25"
+see_also    = ["safe_div"]
+
+[[fn]]
+name        = "exp"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::exp"
+header      = "math/elementary.hpp"
+summary     = "e raised to x."
+formula     = 'e^{x}'
+description = "Natural exponential function. exp(710) overflows to infinity."
+keywords    = ["exponential", "e to the x", "natural exponential", "antilog", "euler number power"]
+example     = "exp(1)"
+result      = "2.71828182845905"
+see_also    = ["log", "expm1", "exp2"]
+
+[[fn]]
+name        = "exp2"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::exp2"
+header      = "math/elementary.hpp"
+summary     = "2 raised to x."
+formula     = '2^{x}'
+description = "Base-2 exponential. Exact for integer arguments."
+keywords    = ["two to the power", "base 2 exponential", "power of two", "2^x"]
+example     = "exp2(10)"
+result      = "1024"
+see_also    = ["exp", "log2", "exp10"]
+
+[[fn]]
+name        = "exp10"
+aliases     = ["pow10"]
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::exp10"
+header      = "math/elementary.hpp"
+summary     = "10 raised to x."
+formula     = '10^{x}'
+description = "Base-10 exponential, the inverse of log10."
+keywords    = ["ten to the power", "base 10 exponential", "10^x", "decade", "antilog10", "pow10"]
+example     = "exp10(3)"
+result      = "1000"
+see_also    = ["log10", "exp"]
+
+[[fn]]
+name        = "expm1"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::expm1"
+header      = "math/elementary.hpp"
+summary     = "exp(x) - 1, accurate for tiny x."
+formula     = 'e^{x} - 1'
+description = "Avoids the cancellation of exp(x) - 1 when x is near zero. Use with log1p for rates and small returns."
+keywords    = ["exp minus one", "precise exponential minus one", "small x exponential", "expm1"]
+example     = "expm1(1.0e-10)"
+result      = "1.00000000005e-10"
+see_also    = ["exp", "log1p"]
+
+[[fn]]
+name        = "log"
+aliases     = ["ln"]
+category    = "elementary/logs"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::log"
+header      = "math/elementary.hpp"
+summary     = "Natural logarithm (base e)."
+formula     = '\ln x'
+description = "ln(x). log(0) is -infinity, log of a negative number is NaN."
+keywords    = ["natural log", "ln", "logarithm", "base e", "inverse exponential"]
+example     = "log(2.718281828459045)"
+result      = "1"
+see_also    = ["log10", "log2", "log_base", "exp"]
+
+[[fn]]
+name        = "log2"
+category    = "elementary/logs"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::log2"
+header      = "math/elementary.hpp"
+summary     = "Base-2 logarithm."
+formula     = '\log_2 x'
+description = "log2(x). Exact for powers of two (log2(1024) is 10). Number of bits needed, information in bits."
+keywords    = ["binary logarithm", "log base 2", "bits", "information", "octaves"]
+example     = "log2(1024)"
+result      = "10"
+see_also    = ["log", "log10", "bit_length"]
+
+[[fn]]
+name        = "log10"
+category    = "elementary/logs"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::log10"
+header      = "math/elementary.hpp"
+summary     = "Base-10 logarithm."
+formula     = '\log_{10} x'
+description = "log10(x). Exact for powers of ten. Order of magnitude, decibels, pH."
+keywords    = ["common logarithm", "log base 10", "decade", "order of magnitude", "decibel"]
+example     = "log10(1000)"
+result      = "3"
+see_also    = ["log", "log2", "exp10"]
+
+[[fn]]
+name        = "log1p"
+category    = "elementary/logs"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::log1p"
+header      = "math/elementary.hpp"
+summary     = "log(1 + x), accurate for tiny x."
+formula     = '\ln(1 + x)'
+description = "Natural log of 1 + x without losing precision for small x. Returns -infinity at x = -1 and NaN below."
+keywords    = ["log one plus", "ln(1+x)", "small return log", "precise logarithm"]
+example     = "log1p(1.0e-10)"
+result      = "9.9999999995e-11"
+see_also    = ["expm1", "log"]
+
+[[fn]]
+name        = "log_base"
+category    = "elementary/logs"
+kind        = "pure"
+sig         = "(x: float, base: float) -> float"
+cpp         = "scrub::math::log_base"
+header      = "math/elementary.hpp"
+summary     = "Logarithm of x to an arbitrary base."
+formula     = '\log_b x = \frac{\ln x}{\ln b}'
+description = "log(x) / log(base). base must be positive and not 1, otherwise NaN."
+keywords    = ["logarithm any base", "log base b", "change of base", "logb"]
+example     = "log_base(8, 2)"
+result      = "3"
+see_also    = ["log", "log2", "log10"]
+
+[[fn]]
+name        = "logaddexp"
+category    = "elementary/logs"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::logaddexp"
+header      = "math/elementary.hpp"
+summary     = "log(exp(a) + exp(b)) without overflow."
+formula     = '\ln(e^{a} + e^{b})'
+description = "Adds two quantities stored as logarithms. Stable for large positive or negative inputs."
+keywords    = ["log sum exp", "add in log space", "log add", "soft maximum", "logsumexp of two"]
+example     = "logaddexp(1, 2)"
+result      = "2.31326168751822"
+see_also    = ["softplus", "log"]
+
+[[fn]]
+name        = "xlogy"
+category    = "elementary/logs"
+kind        = "pure"
+sig         = "(x: float, y: float) -> float"
+cpp         = "scrub::math::xlogy"
+header      = "math/elementary.hpp"
+summary     = "x * log(y), defined as 0 when x is 0."
+formula     = 'x \ln y'
+description = "Convenience for entropy and KL-divergence terms where 0 * log(0) must be 0."
+keywords    = ["x log y", "entropy term", "zero times log zero", "kullback leibler term"]
+example     = "xlogy(2, 5)"
+result      = "3.2188758248682"
+see_also    = ["log", "logit"]
+
+[[fn]]
+name        = "floor"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::floor"
+header      = "math/elementary.hpp"
+summary     = "Largest whole number not above x (as a float)."
+formula     = '\lfloor x \rfloor'
+description = "Rounds toward negative infinity. floor(-2.5) is -3. Returns a float; use round for an int."
+keywords    = ["round down", "floor", "greatest integer", "integer part toward minus infinity"]
+example     = "floor(2.7)"
+result      = "2"
+see_also    = ["ceil", "trunc", "round"]
+
+[[fn]]
+name        = "ceil"
+aliases     = ["ceiling"]
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::ceil"
+header      = "math/elementary.hpp"
+summary     = "Smallest whole number not below x (as a float)."
+formula     = '\lceil x \rceil'
+description = "Rounds toward positive infinity. ceil(2.1) is 3, ceil(-2.9) is -2."
+keywords    = ["round up", "ceiling", "least integer", "next whole number"]
+example     = "ceil(2.1)"
+result      = "3"
+see_also    = ["floor", "trunc", "round"]
+
+[[fn]]
+name        = "trunc"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::trunc"
+header      = "math/elementary.hpp"
+summary     = "Drops the fractional part (rounds toward zero)."
+formula     = '\operatorname{trunc}(x)'
+description = "trunc(2.9) is 2 and trunc(-2.9) is -2. Equal to floor for positive and ceil for negative numbers."
+keywords    = ["truncate", "integer part", "drop decimals", "round toward zero", "chop"]
+example     = "trunc(2.9)"
+result      = "2"
+see_also    = ["floor", "frac"]
+
+[[fn]]
+name        = "frac"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::frac"
+header      = "math/elementary.hpp"
+summary     = "Fractional part of x, with the sign of x."
+formula     = 'x - \operatorname{trunc}(x)'
+description = "x - trunc(x). frac(-2.75) is -0.75. Use floor_mod(x, 1) for a non-negative fractional part."
+keywords    = ["fractional part", "decimal part", "remainder after integer part", "mantissa digits"]
+example     = "frac(2.75)"
+result      = "0.75"
+see_also    = ["trunc", "floor_mod"]
+
+[[fn]]
+name        = "round"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(x: float) -> int"
+cpp         = "scrub::math::round_half_away"
+header      = "math/elementary.hpp"
+summary     = "Rounds to the nearest whole number; halves go away from zero."
+description = "Returns an int. 2.5 becomes 3 and -2.5 becomes -3. NaN, infinity or values beyond the int range return the invalid-int marker. For other rounding rules see round_half_even."
+keywords    = ["round", "nearest integer", "round half up", "round to whole number", "to int"]
+example     = "round(2.5)"
+result      = "3"
+see_also    = ["round_places", "round_half_even", "floor", "ceil"]
+
+[[fn]]
+name        = "round"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(x: float, places: int) -> float"
+cpp         = "scrub::math::round_places"
+header      = "math/elementary.hpp"
+summary     = "Rounds to a number of decimal places; halves go away from zero."
+description = "round(2.675, 2) is 2.68: values within a few ulps of exactly half count as halves, so decimal literals round the way people write them. Negative places round to tens, hundreds, and so on (round(1234, -2) is 1200). Returns a float. Infinity and NaN pass through unchanged."
+keywords    = ["round to decimals", "decimal places", "round to 2 places", "round to nearest hundred", "precision", "currency rounding"]
+example     = "round(3.14159, 2)"
+result      = "3.14"
+see_also    = ["round", "round_half_even", "round_sig", "round_to_multiple"]
+
+[[fn]]
+name        = "round_half_even"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(x: float, places: int = 0) -> float"
+cpp         = "scrub::math::round_half_even"
+header      = "math/elementary.hpp"
+summary     = "Banker's rounding: halves go to the nearest even digit."
+description = "Round half to even removes the upward bias of round-half-up when many values are summed. round_half_even(2.5) is 2, round_half_even(3.5) is 4, round_half_even(0.125, 2) is 0.12. Same near-half tolerance as round."
+keywords    = ["bankers rounding", "round half to even", "convergent rounding", "statistician rounding", "IEEE rounding"]
+example     = "round_half_even(2.5, 0)"
+result      = "2"
+see_also    = ["round", "round_places"]
+
+[[fn]]
+name        = "round_sig"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(x: float, digits: int) -> float"
+cpp         = "scrub::math::round_sig"
+header      = "math/elementary.hpp"
+summary     = "Rounds to a number of significant digits."
+description = "round_sig(123456, 2) is 120000 and round_sig(0.0012345, 3) is 0.00123. digits must be at least 1."
+keywords    = ["significant figures", "significant digits", "sig figs", "round to n digits"]
+example     = "round_sig(123456, 2)"
+result      = "120000"
+see_also    = ["round_places"]
+
+[[fn]]
+name        = "round_to_multiple"
+aliases     = ["round_to_tick"]
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(x: float, m: float) -> float"
+cpp         = "scrub::math::round_to_multiple"
+header      = "math/elementary.hpp"
+summary     = "Rounds x to the nearest multiple of m."
+description = "Useful for price ticks, lot sizes and time buckets. round_to_multiple(17, 5) is 15, round_to_multiple(4253.13, 0.25) is 4253.25. Halves go up in magnitude. m = 0 gives NaN."
+keywords    = ["round to nearest multiple", "tick size", "snap to grid", "lot size", "round to 0.25", "nearest increment"]
+example     = "round_to_multiple(17, 5)"
+result      = "15"
+see_also    = ["floor_to_multiple", "ceil_to_multiple", "round_places"]
+
+[[fn]]
+name        = "floor_to_multiple"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(x: float, m: float) -> float"
+cpp         = "scrub::math::floor_to_multiple"
+header      = "math/elementary.hpp"
+summary     = "Largest multiple of m not above x."
+description = "floor_to_multiple(17, 5) is 15. Values within rounding noise of a multiple stay put (0.3 with m = 0.1 gives 0.3)."
+keywords    = ["round down to multiple", "tick floor", "snap down", "bucket start", "align down"]
+example     = "floor_to_multiple(17, 5)"
+result      = "15"
+see_also    = ["ceil_to_multiple", "round_to_multiple"]
+
+[[fn]]
+name        = "ceil_to_multiple"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(x: float, m: float) -> float"
+cpp         = "scrub::math::ceil_to_multiple"
+header      = "math/elementary.hpp"
+summary     = "Smallest multiple of m not below x."
+description = "ceil_to_multiple(17, 5) is 20. Values within rounding noise of a multiple stay put."
+keywords    = ["round up to multiple", "tick ceiling", "snap up", "bucket end", "align up"]
+example     = "ceil_to_multiple(17, 5)"
+result      = "20"
+see_also    = ["floor_to_multiple", "round_to_multiple"]
+
+[[fn]]
+name        = "floor_mod"
+aliases     = ["modulo"]
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::floor_mod"
+header      = "math/elementary.hpp"
+summary     = "Remainder with the sign of the divisor (Python's %)."
+formula     = 'a - b \lfloor a / b \rfloor'
+description = "a - b * floor(a / b). The result lies in [0, b) for positive b, so floor_mod(-1, 5) is 4. b = 0 gives NaN."
+keywords    = ["modulo", "modulus", "mod", "remainder", "wraparound", "positive remainder", "python percent"]
+example     = "floor_mod(7.5, 2.0)"
+result      = "1.5"
+see_also    = ["fmod", "remainder", "wrap"]
+
+[[fn]]
+name        = "floor_mod"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(a: int, b: int) -> int"
+cpp         = "scrub::math::floor_mod"
+header      = "math/elementary.hpp"
+summary     = "Whole-number remainder with the sign of the divisor."
+formula     = 'a - b \lfloor a / b \rfloor'
+description = "Integer version: floor_mod(-7, 3) is 2. Division by zero returns the invalid-int marker. Same as the mod operator."
+keywords    = ["modulo", "modulus", "mod", "remainder of integers"]
+example     = "floor_mod(7, 3)"
+result      = "1"
+
+[[fn]]
+name        = "fmod"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::fmod"
+header      = "math/elementary.hpp"
+summary     = "C-style remainder: sign follows the dividend a."
+formula     = 'a - b\,\operatorname{trunc}(a/b)'
+description = "a - b * trunc(a / b), computed exactly. fmod(-7, 3) is -1. b = 0 gives NaN."
+keywords    = ["c fmod", "truncated remainder", "remainder keep sign", "modulo truncation"]
+example     = "fmod(7.5, 2)"
+result      = "1.5"
+see_also    = ["floor_mod", "remainder"]
+
+[[fn]]
+name        = "remainder"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::remainder"
+header      = "math/elementary.hpp"
+summary     = "IEEE remainder: a minus b times the nearest whole quotient."
+formula     = 'a - b\,\operatorname{round}(a/b)'
+description = "The result lies in [-|b|/2, |b|/2]. remainder(7, 3) is 1, remainder(8, 3) is -1."
+keywords    = ["ieee remainder", "round to nearest remainder", "signed minimal remainder", "centered modulo"]
+example     = "remainder(7, 3)"
+result      = "1"
+see_also    = ["fmod", "floor_mod"]
+
+[[fn]]
+name        = "floor_div"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::floor_div"
+header      = "math/elementary.hpp"
+summary     = "Division rounded down: floor(a / b)."
+formula     = '\lfloor a / b \rfloor'
+description = "floor_div(7.5, 2) is 3. b = 0 gives NaN."
+keywords    = ["floored division", "integer division float", "quotient", "divide and floor"]
+example     = "floor_div(7.5, 2.0)"
+result      = "3"
+see_also    = ["floor_mod", "ceil_div"]
+
+[[fn]]
+name        = "floor_div"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(a: int, b: int) -> int"
+cpp         = "scrub::math::floor_div"
+header      = "math/elementary.hpp"
+summary     = "Whole-number division rounded down."
+formula     = '\lfloor a / b \rfloor'
+description = "Integer version: floor_div(-7, 2) is -4. Division by zero returns the invalid-int marker. Same as the div operator."
+keywords    = ["integer division", "floored quotient", "div", "whole division"]
+example     = "floor_div(7, 2)"
+result      = "3"
+
+[[fn]]
+name        = "ceil_div"
+category    = "elementary/rounding"
+kind        = "pure"
+sig         = "(a: int, b: int) -> int"
+cpp         = "scrub::math::ceil_div"
+header      = "math/elementary.hpp"
+summary     = "Whole-number division rounded up."
+formula     = '\lceil a / b \rceil'
+description = "ceil_div(7, 2) is 4. Handy for page counts and batch sizes. Division by zero returns the invalid-int marker."
+keywords    = ["ceiling division", "round up division", "pages needed", "batches", "divide and round up"]
+example     = "ceil_div(7, 2)"
+result      = "4"
+see_also    = ["floor_div"]
+
+[[fn]]
+name        = "min"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::min2"
+header      = "math/elementary.hpp"
+summary     = "Smaller of two numbers."
+description = "NaN in either argument gives NaN (unlike C fmin). For lists use the series function min."
+keywords    = ["minimum", "smaller", "lesser of two", "least"]
+example     = "min(3.0, 5.0)"
+result      = "3"
+see_also    = ["max", "min3", "clamp"]
+
+[[fn]]
+name        = "max"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::max2"
+header      = "math/elementary.hpp"
+summary     = "Larger of two numbers."
+description = "NaN in either argument gives NaN. For lists use the series function max."
+keywords    = ["maximum", "larger", "greater of two", "biggest"]
+example     = "max(3.0, 5.0)"
+result      = "5"
+see_also    = ["min", "max3", "clamp"]
+
+[[fn]]
+name        = "min"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(a: int, b: int) -> int"
+cpp         = "scrub::math::min2"
+header      = "math/elementary.hpp"
+summary     = "Smaller of two whole numbers."
+description = "Integer version of min."
+keywords    = ["minimum", "smaller", "lesser of two"]
+example     = "min(3, 5)"
+result      = "3"
+
+[[fn]]
+name        = "max"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(a: int, b: int) -> int"
+cpp         = "scrub::math::max2"
+header      = "math/elementary.hpp"
+summary     = "Larger of two whole numbers."
+description = "Integer version of max."
+keywords    = ["maximum", "larger", "greater of two"]
+example     = "max(3, 5)"
+result      = "5"
+
+[[fn]]
+name        = "min3"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(a: float, b: float, c: float) -> float"
+cpp         = "scrub::math::min3"
+header      = "math/elementary.hpp"
+summary     = "Smallest of three numbers."
+description = "NaN in any argument gives NaN."
+keywords    = ["minimum of three", "least of three", "smallest", "minimum of several", "lowest"]
+example     = "min3(3.0, 1.0, 2.0)"
+result      = "1"
+see_also    = ["max3", "min", "median3"]
+
+[[fn]]
+name        = "max3"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(a: float, b: float, c: float) -> float"
+cpp         = "scrub::math::max3"
+header      = "math/elementary.hpp"
+summary     = "Largest of three numbers."
+description = "NaN in any argument gives NaN."
+keywords    = ["maximum of three", "greatest of three", "biggest", "maximum of several", "highest"]
+example     = "max3(3.0, 1.0, 2.0)"
+result      = "3"
+see_also    = ["min3", "max", "median3"]
+
+[[fn]]
+name        = "min3"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(a: int, b: int, c: int) -> int"
+cpp         = "scrub::math::min3"
+header      = "math/elementary.hpp"
+summary     = "Smallest of three whole numbers."
+description = "Integer version of min3."
+keywords    = ["minimum of three", "least of three", "minimum of several", "lowest"]
+example     = "min3(3, 1, 2)"
+result      = "1"
+
+[[fn]]
+name        = "max3"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(a: int, b: int, c: int) -> int"
+cpp         = "scrub::math::max3"
+header      = "math/elementary.hpp"
+summary     = "Largest of three whole numbers."
+description = "Integer version of max3."
+keywords    = ["maximum of three", "greatest of three", "maximum of several", "highest"]
+example     = "max3(3, 1, 2)"
+result      = "3"
+
+[[fn]]
+name        = "median3"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(a: float, b: float, c: float) -> float"
+cpp         = "scrub::math::median3"
+header      = "math/elementary.hpp"
+summary     = "Middle value of three numbers."
+description = "The value that is neither the smallest nor the largest. Robust to one outlier."
+keywords    = ["median of three", "middle value", "mid of three", "second largest"]
+example     = "median3(3, 1, 2)"
+result      = "2"
+see_also    = ["min3", "max3"]
+
+[[fn]]
+name        = "clamp"
+aliases     = ["clip"]
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float, lo: float, hi: float) -> float"
+cpp         = "scrub::math::clamp"
+header      = "math/elementary.hpp"
+summary     = "Limits x to the range [lo, hi]."
+description = "Returns lo if x < lo, hi if x > hi, else x. lo greater than hi gives NaN."
+keywords    = ["limit", "constrain", "bound", "saturate", "cap and floor", "clip", "restrict range"]
+example     = "clamp(5.0, 0.0, 3.0)"
+result      = "3"
+see_also    = ["clamp01", "min", "max", "wrap"]
+
+[[fn]]
+name        = "clamp"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: int, lo: int, hi: int) -> int"
+cpp         = "scrub::math::clamp"
+header      = "math/elementary.hpp"
+summary     = "Limits a whole number to the range [lo, hi]."
+description = "Integer version of clamp. lo greater than hi returns the invalid-int marker."
+keywords    = ["limit", "constrain", "bound", "clip integer"]
+example     = "clamp(15, 0, 10)"
+result      = "10"
+
+[[fn]]
+name        = "clamp01"
+aliases     = ["saturate"]
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::clamp01"
+header      = "math/elementary.hpp"
+summary     = "Limits x to the range [0, 1]."
+description = "Shorthand for clamp(x, 0, 1)."
+keywords    = ["saturate", "clip to unit interval", "normalize bound", "zero to one"]
+example     = "clamp01(1.7)"
+result      = "1"
+see_also    = ["clamp"]
+
+[[fn]]
+name        = "abs_diff"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::abs_diff"
+header      = "math/elementary.hpp"
+summary     = "Distance between two numbers, |a - b|."
+formula     = '|a - b|'
+description = "Always non-negative and symmetric."
+keywords    = ["absolute difference", "gap", "distance between", "how far apart"]
+example     = "abs_diff(3, 10)"
+result      = "7"
+see_also    = ["abs", "percent_diff"]
+
+[[fn]]
+name        = "copysign"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float, s: float) -> float"
+cpp         = "scrub::math::copysign"
+header      = "math/elementary.hpp"
+summary     = "Magnitude of x with the sign of s."
+description = "copysign(3, -0.0) is -3. Uses the sign bit, so negative zero counts as negative."
+keywords    = ["copy sign", "transfer sign", "apply sign of", "set sign"]
+example     = "copysign(3, -1)"
+result      = "-3"
+see_also    = ["sign", "abs"]
+
+[[fn]]
+name        = "approx_equal"
+aliases     = ["is_close"]
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(a: float, b: float, rel_tol: float = 1e-9, abs_tol: float = 0.0) -> bool"
+cpp         = "scrub::math::approx_equal"
+header      = "math/elementary.hpp"
+summary     = "True if a and b agree within a relative or absolute tolerance."
+description = "True when |a - b| <= max(rel_tol * max(|a|, |b|), abs_tol). Use abs_tol when comparing against zero. Equal infinities are close; NaN is never close to anything."
+keywords    = ["is close", "nearly equal", "floating point comparison", "tolerance", "epsilon compare", "almost equal"]
+example     = "approx_equal(0.30000000000000004, 0.3, 1.0e-09, 0)"
+result      = "true"
+see_also    = ["abs_diff"]
+
+[[fn]]
+name        = "fma"
+category    = "elementary/basic"
+kind        = "pure"
+sig         = "(x: float, y: float, z: float) -> float"
+cpp         = "scrub::math::fma"
+header      = "math/elementary.hpp"
+summary     = "x * y + z with a single rounding."
+formula     = 'xy + z'
+description = "Fused multiply-add. More accurate than x * y + z when the product and z nearly cancel."
+keywords    = ["fused multiply add", "multiply accumulate", "mac", "precise x*y+z"]
+example     = "fma(2, 3, 4)"
+result      = "10"
+
+[[fn]]
+name        = "lerp"
+category    = "elementary/interpolation"
+kind        = "pure"
+sig         = "(a: float, b: float, t: float) -> float"
+cpp         = "scrub::math::lerp"
+header      = "math/elementary.hpp"
+summary     = "Linear interpolation between a and b."
+formula     = 'a + t\,(b - a)'
+description = "a + t * (b - a). t = 0 gives a and t = 1 gives b exactly; t outside [0, 1] extrapolates."
+keywords    = ["linear interpolation", "blend", "mix", "interpolate", "weighted between"]
+example     = "lerp(10, 20, 0.25)"
+result      = "12.5"
+see_also    = ["inverse_lerp", "remap", "smoothstep"]
+
+[[fn]]
+name        = "inverse_lerp"
+category    = "elementary/interpolation"
+kind        = "pure"
+sig         = "(a: float, b: float, v: float) -> float"
+cpp         = "scrub::math::inverse_lerp"
+header      = "math/elementary.hpp"
+summary     = "Position of v between a and b as a fraction."
+formula     = '\frac{v - a}{b - a}'
+description = "(v - a) / (b - a): 0 at a, 1 at b. a = b gives NaN."
+keywords    = ["unlerp", "normalize into range", "fraction between", "progress", "min max scale"]
+example     = "inverse_lerp(10, 20, 12.5)"
+result      = "0.25"
+see_also    = ["lerp", "remap"]
+
+[[fn]]
+name        = "remap"
+category    = "elementary/interpolation"
+kind        = "pure"
+sig         = "(x: float, in_lo: float, in_hi: float, out_lo: float, out_hi: float) -> float"
+cpp         = "scrub::math::remap"
+header      = "math/elementary.hpp"
+summary     = "Maps x from one range onto another."
+description = "Linear rescale: remap(5, 0, 10, 0, 100) is 50. Does not clamp. in_lo = in_hi gives NaN."
+keywords    = ["rescale", "map range", "scale between ranges", "convert range", "normalize to range", "linear map"]
+example     = "remap(5, 0, 10, 0, 100)"
+result      = "50"
+see_also    = ["lerp", "inverse_lerp", "clamp"]
+
+[[fn]]
+name        = "wrap"
+category    = "elementary/interpolation"
+kind        = "pure"
+sig         = "(x: float, lo: float, hi: float) -> float"
+cpp         = "scrub::math::wrap"
+header      = "math/elementary.hpp"
+summary     = "Wraps x into the half-open range [lo, hi)."
+description = "Like a clock: wrap(370, 0, 360) is 10 and wrap(-10, 0, 360) is 350. hi must exceed lo."
+keywords    = ["wrap around", "cyclic", "periodic range", "modulo into range", "circular"]
+example     = "wrap(370, 0, 360)"
+result      = "10"
+see_also    = ["floor_mod", "wrap_degrees"]
+
+[[fn]]
+name        = "heaviside"
+category    = "elementary/interpolation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::heaviside"
+header      = "math/elementary.hpp"
+summary     = "Step function: 0 below zero, 1 above, 0.5 at zero."
+description = "The unit step used in signal processing; heaviside(0) is 0.5."
+keywords    = ["unit step", "step function", "threshold", "is positive indicator"]
+example     = "heaviside(2)"
+result      = "1"
+see_also    = ["sign", "smoothstep"]
+
+[[fn]]
+name        = "smoothstep"
+category    = "elementary/interpolation"
+kind        = "pure"
+sig         = "(edge0: float, edge1: float, x: float) -> float"
+cpp         = "scrub::math::smoothstep"
+header      = "math/elementary.hpp"
+summary     = "Smooth 0-to-1 ramp between two edges (cubic)."
+formula     = '3t^2 - 2t^3,\ t = \operatorname{clamp}\!\left(\tfrac{x - e_0}{e_1 - e_0}, 0, 1\right)'
+description = "0 below edge0, 1 above edge1, 3t^2 - 2t^3 in between with zero slope at both ends. edge0 = edge1 gives NaN."
+keywords    = ["smooth step", "ease in out", "hermite interpolation", "soft threshold", "s curve"]
+example     = "smoothstep(0, 10, 5)"
+result      = "0.5"
+see_also    = ["smootherstep", "lerp", "sigmoid"]
+
+[[fn]]
+name        = "smootherstep"
+category    = "elementary/interpolation"
+kind        = "pure"
+sig         = "(edge0: float, edge1: float, x: float) -> float"
+cpp         = "scrub::math::smootherstep"
+header      = "math/elementary.hpp"
+summary     = "Smoother 0-to-1 ramp (quintic, zero first and second slope at the ends)."
+formula     = '6t^5 - 15t^4 + 10t^3'
+description = "6t^5 - 15t^4 + 10t^3 on t in [0, 1] (Perlin's improved step). edge0 = edge1 gives NaN."
+keywords    = ["smoother step", "perlin fade", "ease curve", "quintic interpolation"]
+example     = "smootherstep(0, 1, 0.5)"
+result      = "0.5"
+see_also    = ["smoothstep"]
+
+[[fn]]
+name        = "is_nan"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(x: float) -> bool"
+cpp         = "scrub::math::is_nan_value"
+header      = "math/elementary.hpp"
+summary     = "True if x is not a number."
+description = "NaN marks missing or undefined values. The language also offers x is nan."
+keywords    = ["isnan", "missing value", "not a number", "check nan", "null check"]
+example     = "is_nan(nan)"
+result      = "true"
+see_also    = ["is_finite", "if_nan", "nan_to_num"]
+
+[[fn]]
+name        = "is_finite"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(x: float) -> bool"
+cpp         = "scrub::math::is_finite_value"
+header      = "math/elementary.hpp"
+summary     = "True if x is a normal number (not NaN and not infinite)."
+description = "False for NaN, +infinity and -infinity."
+keywords    = ["isfinite", "valid number", "not infinite", "check finite"]
+example     = "is_finite(1.5)"
+result      = "true"
+see_also    = ["is_nan", "is_inf"]
+
+[[fn]]
+name        = "is_inf"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(x: float) -> bool"
+cpp         = "scrub::math::is_inf_value"
+header      = "math/elementary.hpp"
+summary     = "True if x is positive or negative infinity."
+description = "Division by zero and overflow produce infinity."
+keywords    = ["isinf", "infinite", "overflow check", "unbounded"]
+example     = "is_inf(inf)"
+result      = "true"
+see_also    = ["is_finite", "is_nan"]
+
+[[fn]]
+name        = "is_whole"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(x: float) -> bool"
+cpp         = "scrub::math::is_whole"
+header      = "math/elementary.hpp"
+summary     = "True if x has no fractional part."
+description = "is_whole(3.0) is true, is_whole(3.5) false; NaN and infinity are false."
+keywords    = ["is integer", "whole number check", "no decimals", "integral value"]
+example     = "is_whole(3)"
+result      = "true"
+see_also    = ["frac", "is_nan"]
+
+[[fn]]
+name        = "nan_to_num"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(x: float, fill: float = 0.0) -> float"
+cpp         = "scrub::math::nan_to_num"
+header      = "math/elementary.hpp"
+summary     = "Replaces NaN with fill and infinities with the largest finite numbers."
+description = "NaN becomes fill, +infinity becomes 1.797e308 and -infinity becomes -1.797e308, like numpy.nan_to_num."
+keywords    = ["replace nan", "clean missing", "fill missing", "remove infinity", "sanitize"]
+example     = "nan_to_num(nan, 0)"
+result      = "0"
+see_also    = ["if_nan", "is_nan"]
+
+[[fn]]
+name        = "if_nan"
+aliases     = ["coalesce", "fill_nan"]
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(x: float, fallback: float) -> float"
+cpp         = "scrub::math::if_nan"
+header      = "math/elementary.hpp"
+summary     = "x, or fallback when x is NaN."
+description = "Quick default for missing values: if_nan(price, 0). Infinities are kept."
+keywords    = ["coalesce", "default value", "fill nan", "replace missing", "ifnull", "na fill"]
+example     = "if_nan(nan, 7)"
+result      = "7"
+see_also    = ["nan_to_num", "is_nan"]
+
+[[fn]]
+name        = "safe_div"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(a: float, b: float, fallback: float = 0.0) -> float"
+cpp         = "scrub::math::safe_div"
+header      = "math/elementary.hpp"
+summary     = "a / b, or fallback when b is zero."
+description = "Avoids infinities and NaN from dividing by zero. NaN inputs still give NaN."
+keywords    = ["divide safely", "division by zero", "avoid divide by zero", "default on zero denominator"]
+example     = "safe_div(10, 4, 0)"
+result      = "2.5"
+see_also    = ["reciprocal", "percentage_of"]
+
+[[fn]]
+name        = "mantissa"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::mantissa"
+header      = "math/elementary.hpp"
+summary     = "Fraction part of x written as mantissa * 2^exponent (mantissa in [0.5, 1))."
+description = "Pairs with exponent: x = mantissa(x) * 2^exponent(x). mantissa(0) is 0."
+keywords    = ["frexp", "significand", "binary fraction", "float decomposition"]
+example     = "mantissa(8)"
+result      = "0.5"
+see_also    = ["exponent", "ldexp"]
+
+[[fn]]
+name        = "exponent"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(x: float) -> int"
+cpp         = "scrub::math::exponent"
+header      = "math/elementary.hpp"
+summary     = "Binary exponent of x such that x = mantissa * 2^exponent."
+description = "exponent(8) is 4 because 8 = 0.5 * 2^4. NaN and infinity return the invalid-int marker; exponent(0) is 0."
+keywords    = ["frexp", "binary exponent", "power of two scale", "float exponent", "order of magnitude binary"]
+example     = "exponent(8)"
+result      = "4"
+see_also    = ["mantissa", "log2"]
+
+[[fn]]
+name        = "ldexp"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(m: float, e: int) -> float"
+cpp         = "scrub::math::ldexp"
+header      = "math/elementary.hpp"
+summary     = "m * 2^e, computed exactly."
+description = "Scales by a power of two with no rounding (barring overflow). Inverse of mantissa/exponent."
+keywords    = ["scale by power of two", "load exponent", "shift exponent", "multiply by 2^e"]
+example     = "ldexp(0.5, 4)"
+result      = "8"
+see_also    = ["mantissa", "exponent", "exp2"]
+
+[[fn]]
+name        = "ulp"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::ulp"
+header      = "math/elementary.hpp"
+summary     = "Gap between x and the next larger representable float."
+description = "The spacing of doubles near x: ulp(1) is 2.22e-16. Useful to judge rounding error. NaN and infinity give NaN."
+keywords    = ["unit in last place", "machine epsilon at x", "float spacing", "precision of number"]
+example     = "ulp(1)"
+result      = "2.22044604925031e-16"
+see_also    = ["next_float", "prev_float", "approx_equal"]
+
+[[fn]]
+name        = "next_float"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::next_float"
+header      = "math/elementary.hpp"
+summary     = "The next representable float above x."
+description = "next_float(1) is 1.0000000000000002."
+keywords    = ["nextafter up", "next representable", "successor float", "nudge up"]
+example     = "next_float(1)"
+result      = "1"
+see_also    = ["prev_float", "ulp", "next_after"]
+
+[[fn]]
+name        = "prev_float"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::prev_float"
+header      = "math/elementary.hpp"
+summary     = "The next representable float below x."
+description = "prev_float(1) is 0.9999999999999999."
+keywords    = ["nextafter down", "previous representable", "predecessor float", "nudge down"]
+example     = "prev_float(1)"
+result      = "1"
+see_also    = ["next_float", "ulp"]
+
+[[fn]]
+name        = "next_after"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(x: float, toward: float) -> float"
+cpp         = "scrub::math::next_after"
+header      = "math/elementary.hpp"
+summary     = "The next representable float from x in the direction of toward."
+description = "Returns toward itself when x equals toward."
+keywords    = ["nextafter", "step float toward", "adjacent float"]
+example     = "next_after(1, 2)"
+result      = "1"
+see_also    = ["next_float", "prev_float"]
+
+[[fn]]
+name        = "float_to_bits"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(x: float) -> int"
+cpp         = "scrub::math::float_to_bits"
+header      = "math/elementary.hpp"
+summary     = "The raw 64-bit IEEE 754 pattern of x as an int."
+description = "Reinterprets the bits without conversion. float_to_bits(1.0) is 4607182418800017408."
+keywords    = ["ieee 754 bits", "reinterpret cast", "raw bytes of double", "bit pattern", "binary representation of float"]
+example     = "float_to_bits(1)"
+result      = "4607182418800017408"
+see_also    = ["bits_to_float"]
+
+[[fn]]
+name        = "bits_to_float"
+category    = "elementary/inspection"
+kind        = "pure"
+sig         = "(bits: int) -> float"
+cpp         = "scrub::math::bits_to_float"
+header      = "math/elementary.hpp"
+summary     = "The float whose raw IEEE 754 bit pattern is the given int."
+description = "Inverse of float_to_bits."
+keywords    = ["reinterpret bits as double", "from raw bits", "ieee 754 decode"]
+example     = "bits_to_float(4607182418800017408)"
+result      = "1"
+see_also    = ["float_to_bits"]
+
+[[fn]]
+name        = "sin"
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::sin"
+header      = "math/elementary.hpp"
+summary     = "Sine of an angle in radians."
+formula     = '\sin x'
+description = "Opposite over hypotenuse. Period 2*pi, range [-1, 1]. Infinity gives NaN. For degrees use sin_deg."
+keywords    = ["sine", "trigonometry", "opposite over hypotenuse", "wave", "oscillation"]
+example     = "sin(0.5235987755982988)"
+result      = "0.5"
+see_also    = ["cos", "tan", "sin_deg", "asin"]
+
+[[fn]]
+name        = "cos"
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::cos"
+header      = "math/elementary.hpp"
+summary     = "Cosine of an angle in radians."
+formula     = '\cos x'
+description = "Adjacent over hypotenuse. Period 2*pi, range [-1, 1]. For degrees use cos_deg."
+keywords    = ["cosine", "trigonometry", "adjacent over hypotenuse", "wave", "phase"]
+example     = "cos(1.0471975511965976)"
+result      = "0.5"
+see_also    = ["sin", "tan", "cos_deg", "acos"]
+
+[[fn]]
+name        = "tan"
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::tan"
+header      = "math/elementary.hpp"
+summary     = "Tangent of an angle in radians."
+formula     = '\tan x'
+description = "sin/cos. Grows without bound near odd multiples of pi/2 (the result is huge but finite in floating point)."
+keywords    = ["tangent", "slope of angle", "trigonometry", "rise over run"]
+example     = "tan(0.7853981633974483)"
+result      = "1"
+see_also    = ["sin", "cos", "atan", "tan_deg"]
+
+[[fn]]
+name        = "asin"
+aliases     = ["arcsin"]
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::asin"
+header      = "math/elementary.hpp"
+summary     = "Inverse sine (arcsine), result in radians."
+formula     = '\arcsin x'
+description = "Returns an angle in [-pi/2, pi/2]. Input outside [-1, 1] gives NaN."
+keywords    = ["arcsine", "inverse sine", "arc sin", "angle from sine"]
+example     = "asin(0.5)"
+result      = "0.523598775598299"
+see_also    = ["acos", "atan", "sin", "asin_deg"]
+
+[[fn]]
+name        = "acos"
+aliases     = ["arccos"]
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::acos"
+header      = "math/elementary.hpp"
+summary     = "Inverse cosine (arccosine), result in radians."
+formula     = '\arccos x'
+description = "Returns an angle in [0, pi]. Input outside [-1, 1] gives NaN."
+keywords    = ["arccosine", "inverse cosine", "arc cos", "angle from cosine"]
+example     = "acos(0.5)"
+result      = "1.0471975511966"
+see_also    = ["asin", "atan", "cos", "acos_deg"]
+
+[[fn]]
+name        = "atan"
+aliases     = ["arctan"]
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::atan"
+header      = "math/elementary.hpp"
+summary     = "Inverse tangent (arctangent), result in radians."
+formula     = '\arctan x'
+description = "Returns an angle in (-pi/2, pi/2). atan(inf) is pi/2. Use atan2 when the quadrant matters."
+keywords    = ["arctangent", "inverse tangent", "arc tan", "angle from slope"]
+example     = "atan(1)"
+result      = "0.785398163397448"
+see_also    = ["atan2", "tan", "atan_deg"]
+
+[[fn]]
+name        = "atan2"
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(y: float, x: float) -> float"
+cpp         = "scrub::math::atan2"
+header      = "math/elementary.hpp"
+summary     = "Angle of the point (x, y) in radians, in (-pi, pi], using both signs."
+formula     = '\operatorname{atan2}(y, x)'
+description = "Counter-clockwise angle from the positive x axis. Note the argument order: y first. atan2(0, 0) is 0."
+keywords    = ["arctangent two arguments", "angle of vector", "polar angle", "direction", "bearing math", "heading"]
+example     = "atan2(1, 1)"
+result      = "0.785398163397448"
+see_also    = ["atan", "atan2_deg", "cartesian_to_polar"]
+
+[[fn]]
+name        = "sec"
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::sec"
+header      = "math/elementary.hpp"
+summary     = "Secant, 1 / cos(x)."
+formula     = '\sec x = \frac{1}{\cos x}'
+description = "Reciprocal of cosine. Very large near odd multiples of pi/2."
+keywords    = ["secant", "reciprocal cosine", "trig reciprocal"]
+example     = "sec(0)"
+result      = "1"
+see_also    = ["cos", "asec", "csc", "cot"]
+
+[[fn]]
+name        = "csc"
+aliases     = ["cosec"]
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::csc"
+header      = "math/elementary.hpp"
+summary     = "Cosecant, 1 / sin(x)."
+formula     = '\csc x = \frac{1}{\sin x}'
+description = "Reciprocal of sine. csc(0) is infinity."
+keywords    = ["cosecant", "reciprocal sine", "trig reciprocal"]
+example     = "csc(1.5707963267948966)"
+result      = "1"
+see_also    = ["sin", "acsc", "sec", "cot"]
+
+[[fn]]
+name        = "cot"
+aliases     = ["cotan"]
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::cot"
+header      = "math/elementary.hpp"
+summary     = "Cotangent, 1 / tan(x)."
+formula     = '\cot x = \frac{1}{\tan x}'
+description = "Reciprocal of tangent, cos/sin. cot(0) is infinity."
+keywords    = ["cotangent", "reciprocal tangent", "trig reciprocal"]
+example     = "cot(0.7853981633974483)"
+result      = "1"
+see_also    = ["tan", "acot", "sec", "csc"]
+
+[[fn]]
+name        = "asec"
+aliases     = ["arcsec"]
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::asec"
+header      = "math/elementary.hpp"
+summary     = "Inverse secant in radians."
+formula     = '\operatorname{arcsec} x = \arccos\frac{1}{x}'
+description = "acos(1/x), defined for |x| >= 1 with range [0, pi] except pi/2. |x| < 1 gives NaN."
+keywords    = ["arcsecant", "inverse secant", "arc sec"]
+example     = "asec(2)"
+result      = "1.0471975511966"
+see_also    = ["sec", "acos"]
+
+[[fn]]
+name        = "acsc"
+aliases     = ["arccsc"]
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::acsc"
+header      = "math/elementary.hpp"
+summary     = "Inverse cosecant in radians."
+formula     = '\operatorname{arccsc} x = \arcsin\frac{1}{x}'
+description = "asin(1/x), defined for |x| >= 1 with range [-pi/2, pi/2] except 0. |x| < 1 gives NaN."
+keywords    = ["arccosecant", "inverse cosecant", "arc csc"]
+example     = "acsc(2)"
+result      = "0.523598775598299"
+see_also    = ["csc", "asin"]
+
+[[fn]]
+name        = "acot"
+aliases     = ["arccot"]
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::acot"
+header      = "math/elementary.hpp"
+summary     = "Inverse cotangent in radians."
+formula     = '\operatorname{arccot} x = \arctan\frac{1}{x}'
+description = "atan(1/x) with range (-pi/2, pi/2] (the Mathematica / mpmath convention); acot(0) is pi/2."
+keywords    = ["arccotangent", "inverse cotangent", "arc cot"]
+example     = "acot(1)"
+result      = "0.785398163397448"
+see_also    = ["cot", "atan"]
+
+[[fn]]
+name        = "sincos"
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> (sin: float, cos: float)"
+cpp         = "scrub::math::sincos"
+header      = "math/elementary.hpp"
+summary     = "Sine and cosine of x in one call."
+description = "Returns the pair (sin x, cos x), handy for rotations."
+keywords    = ["sine and cosine together", "rotation components", "unit vector from angle", "cis"]
+example     = "sincos(1)"
+result      = "(0.841470984807897, 0.54030230586814)"
+see_also    = ["sin", "cos", "rotate_2d"]
+
+[[fn]]
+name        = "versine"
+aliases     = ["versin"]
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::versine"
+header      = "math/elementary.hpp"
+summary     = "Versine, 1 - cos(x)."
+formula     = '\operatorname{versin} x = 1 - \cos x'
+description = "Equals 2 sin^2(x/2). Computed without cancellation for small x."
+keywords    = ["versin", "versed sine", "one minus cosine", "sagitta angle"]
+example     = "versine(1.0471975511965976)"
+result      = "0.5"
+see_also    = ["hav", "cos"]
+
+[[fn]]
+name        = "hav"
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::hav"
+header      = "math/elementary.hpp"
+summary     = "Haversine of an angle, sin^2(x/2)."
+formula     = '\operatorname{hav} x = \sin^2\frac{x}{2}'
+description = "The haversine function used in great-circle distance. Not the same as the distance function haversine."
+keywords    = ["haversine function", "half versine", "sin squared half angle", "hav"]
+example     = "hav(1.0471975511965976)"
+result      = "0.25"
+see_also    = ["versine", "haversine"]
+
+[[fn]]
+name        = "sinc"
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::sinc"
+header      = "math/elementary.hpp"
+summary     = "Sinc function sin(x) / x, with sinc(0) = 1."
+formula     = '\operatorname{sinc}(x) = \frac{\sin x}{x}'
+description = "Unnormalised sinc used in analysis. For the signal-processing form sin(pi x)/(pi x) use sinc_norm."
+keywords    = ["sinc", "sine cardinal", "unnormalized sinc", "sampling function", "sin x over x"]
+example     = "sinc(0)"
+result      = "1"
+see_also    = ["sinc_norm", "sin"]
+
+[[fn]]
+name        = "sinc_norm"
+aliases     = ["normalized_sinc"]
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::sinc_norm"
+header      = "math/elementary.hpp"
+summary     = "Normalised sinc sin(pi x) / (pi x); exactly zero at non-zero integers."
+formula     = '\frac{\sin(\pi x)}{\pi x}'
+description = "The form used in DSP and numpy.sinc; zero at every non-zero integer, one at zero."
+keywords    = ["normalized sinc", "numpy sinc", "dsp sinc", "sampling theorem", "interpolation kernel"]
+example     = "sinc_norm(0)"
+result      = "1"
+see_also    = ["sinc"]
+
+[[fn]]
+name        = "sinpi"
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::sinpi"
+header      = "math/elementary.hpp"
+summary     = "sin(pi * x), exact at multiples of one half."
+formula     = '\sin(\pi x)'
+description = "sinpi(1) is exactly 0 and sinpi(0.5) exactly 1, where sin(pi) is only approximately 0. x is in half-turns."
+keywords    = ["sine of pi times x", "exact sine", "sin pi x"]
+example     = "sinpi(0.5)"
+result      = "1"
+see_also    = ["cospi", "tanpi", "sin"]
+
+[[fn]]
+name        = "cospi"
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::cospi"
+header      = "math/elementary.hpp"
+summary     = "cos(pi * x), exact at multiples of one half."
+formula     = '\cos(\pi x)'
+description = "cospi(0.5) is exactly 0 and cospi(1) exactly -1."
+keywords    = ["cosine of pi times x", "exact cosine", "cos pi x"]
+example     = "cospi(0.5)"
+result      = "0"
+see_also    = ["sinpi", "tanpi", "cos"]
+
+[[fn]]
+name        = "tanpi"
+category    = "elementary/trig"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::tanpi"
+header      = "math/elementary.hpp"
+summary     = "tan(pi * x); NaN at odd multiples of one half, exactly 0 at integers."
+formula     = '\tan(\pi x)'
+description = "Avoids the huge garbage value tan(pi/2) gives."
+keywords    = ["tangent of pi times x", "exact tangent", "tan pi x"]
+example     = "tanpi(0.25)"
+result      = "1"
+see_also    = ["sinpi", "cospi", "tan"]
+
+[[fn]]
+name        = "sin_deg"
+category    = "elementary/trig_degrees"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::sin_deg"
+header      = "math/elementary.hpp"
+summary     = "Sine of an angle in degrees."
+formula     = '\sin(x^\circ)'
+description = "Exact at multiples of 90 degrees: sin_deg(180) is 0, not 1.2e-16."
+keywords    = ["sine degrees", "sin of degrees", "trigonometry degrees"]
+example     = "sin_deg(30)"
+result      = "0.5"
+see_also    = ["cos_deg", "tan_deg", "sin", "deg2rad"]
+
+[[fn]]
+name        = "cos_deg"
+category    = "elementary/trig_degrees"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::cos_deg"
+header      = "math/elementary.hpp"
+summary     = "Cosine of an angle in degrees."
+formula     = '\cos(x^\circ)'
+description = "Exact at multiples of 90 degrees: cos_deg(90) is 0."
+keywords    = ["cosine degrees", "cos of degrees", "trigonometry degrees"]
+example     = "cos_deg(60)"
+result      = "0.5"
+see_also    = ["sin_deg", "tan_deg", "cos"]
+
+[[fn]]
+name        = "tan_deg"
+category    = "elementary/trig_degrees"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::tan_deg"
+header      = "math/elementary.hpp"
+summary     = "Tangent of an angle in degrees; NaN at 90 + 180k."
+formula     = '\tan(x^\circ)'
+description = "tan_deg(45) is 1 and tan_deg(90) is NaN (undefined) instead of 1.6e16."
+keywords    = ["tangent degrees", "tan of degrees", "slope of angle degrees"]
+example     = "tan_deg(45)"
+result      = "1"
+see_also    = ["sin_deg", "cos_deg", "tan"]
+
+[[fn]]
+name        = "sec_deg"
+category    = "elementary/trig_degrees"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::sec_deg"
+header      = "math/elementary.hpp"
+summary     = "Secant of an angle in degrees."
+formula     = '\sec(x^\circ)'
+description = "1 / cos_deg(x); infinity at 90 degrees."
+keywords    = ["secant degrees", "reciprocal cosine degrees", "secant in degrees"]
+example     = "sec_deg(60)"
+result      = "2"
+see_also    = ["cos_deg", "sec"]
+
+[[fn]]
+name        = "csc_deg"
+category    = "elementary/trig_degrees"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::csc_deg"
+header      = "math/elementary.hpp"
+summary     = "Cosecant of an angle in degrees."
+formula     = '\csc(x^\circ)'
+description = "1 / sin_deg(x); infinity at 0 and 180 degrees."
+keywords    = ["cosecant degrees", "reciprocal sine degrees", "cosecant in degrees"]
+example     = "csc_deg(30)"
+result      = "2"
+see_also    = ["sin_deg", "csc"]
+
+[[fn]]
+name        = "cot_deg"
+category    = "elementary/trig_degrees"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::cot_deg"
+header      = "math/elementary.hpp"
+summary     = "Cotangent of an angle in degrees."
+formula     = '\cot(x^\circ)'
+description = "cot_deg(45) is 1, cot_deg(90) is 0 and cot_deg(0) is infinity."
+keywords    = ["cotangent degrees", "reciprocal tangent degrees", "cotangent in degrees"]
+example     = "cot_deg(45)"
+result      = "1"
+see_also    = ["tan_deg", "cot"]
+
+[[fn]]
+name        = "asin_deg"
+category    = "elementary/trig_degrees"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::asin_deg"
+header      = "math/elementary.hpp"
+summary     = "Inverse sine, result in degrees."
+formula     = '\arcsin x \cdot \frac{180}{\pi}'
+description = "Range [-90, 90]. Input outside [-1, 1] gives NaN."
+keywords    = ["arcsine degrees", "inverse sine degrees", "asin degrees", "angle from sine in degrees"]
+example     = "asin_deg(0.5)"
+result      = "30"
+see_also    = ["asin", "sin_deg"]
+
+[[fn]]
+name        = "acos_deg"
+category    = "elementary/trig_degrees"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::acos_deg"
+header      = "math/elementary.hpp"
+summary     = "Inverse cosine, result in degrees."
+formula     = '\arccos x \cdot \frac{180}{\pi}'
+description = "Range [0, 180]. Input outside [-1, 1] gives NaN."
+keywords    = ["arccosine degrees", "inverse cosine degrees", "acos degrees", "angle from cosine in degrees"]
+example     = "acos_deg(0.5)"
+result      = "60"
+see_also    = ["acos", "cos_deg"]
+
+[[fn]]
+name        = "atan_deg"
+category    = "elementary/trig_degrees"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::atan_deg"
+header      = "math/elementary.hpp"
+summary     = "Inverse tangent, result in degrees."
+formula     = '\arctan x \cdot \frac{180}{\pi}'
+description = "Range (-90, 90). atan_deg(1) is 45."
+keywords    = ["arctangent degrees", "inverse tangent degrees", "slope to angle", "grade to degrees"]
+example     = "atan_deg(1)"
+result      = "45"
+see_also    = ["atan", "tan_deg"]
+
+[[fn]]
+name        = "atan2_deg"
+category    = "elementary/trig_degrees"
+kind        = "pure"
+sig         = "(y: float, x: float) -> float"
+cpp         = "scrub::math::atan2_deg"
+header      = "math/elementary.hpp"
+summary     = "Angle of the point (x, y) in degrees, in (-180, 180]."
+description = "Counter-clockwise from the positive x axis; y first. atan2_deg(1, 1) is 45."
+keywords    = ["arctangent two arguments degrees", "direction degrees", "polar angle degrees", "heading"]
+example     = "atan2_deg(1, 1)"
+result      = "45"
+see_also    = ["atan2", "bearing"]
+
+[[fn]]
+name        = "sinh"
+category    = "elementary/hyperbolic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::sinh"
+header      = "math/elementary.hpp"
+summary     = "Hyperbolic sine."
+formula     = '\sinh x = \frac{e^x - e^{-x}}{2}'
+description = "(e^x - e^-x) / 2. Odd function; overflows to infinity above about 710."
+keywords    = ["hyperbolic sine", "catenary", "sinh"]
+example     = "sinh(1)"
+result      = "1.1752011936438"
+see_also    = ["cosh", "tanh", "asinh"]
+
+[[fn]]
+name        = "cosh"
+category    = "elementary/hyperbolic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::cosh"
+header      = "math/elementary.hpp"
+summary     = "Hyperbolic cosine."
+formula     = '\cosh x = \frac{e^x + e^{-x}}{2}'
+description = "(e^x + e^-x) / 2, the shape of a hanging chain. Always at least 1."
+keywords    = ["hyperbolic cosine", "catenary curve", "cosh"]
+example     = "cosh(1)"
+result      = "1.54308063481524"
+see_also    = ["sinh", "tanh", "acosh"]
+
+[[fn]]
+name        = "tanh"
+category    = "elementary/hyperbolic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::tanh"
+header      = "math/elementary.hpp"
+summary     = "Hyperbolic tangent."
+formula     = '\tanh x = \frac{e^x - e^{-x}}{e^x + e^{-x}}'
+description = "sinh/cosh, an S-shaped curve from -1 to 1; a common neural-network squashing function."
+keywords    = ["hyperbolic tangent", "squashing function", "tanh", "s curve"]
+example     = "tanh(0.5)"
+result      = "0.46211715726001"
+see_also    = ["sigmoid", "sinh", "atanh"]
+
+[[fn]]
+name        = "asinh"
+aliases     = ["arcsinh"]
+category    = "elementary/hyperbolic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::asinh"
+header      = "math/elementary.hpp"
+summary     = "Inverse hyperbolic sine."
+formula     = '\operatorname{asinh} x = \ln\left(x + \sqrt{x^2 + 1}\right)'
+description = "ln(x + sqrt(x^2 + 1)). Defined for all x; asinh(x) is a variance-stabilising transform for values with a wide range."
+keywords    = ["arcsinh", "inverse hyperbolic sine", "area sinh"]
+example     = "asinh(1)"
+result      = "0.881373587019543"
+see_also    = ["sinh", "signed_log1p"]
+
+[[fn]]
+name        = "acosh"
+aliases     = ["arccosh"]
+category    = "elementary/hyperbolic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::acosh"
+header      = "math/elementary.hpp"
+summary     = "Inverse hyperbolic cosine."
+formula     = '\operatorname{acosh} x = \ln\left(x + \sqrt{x^2 - 1}\right)'
+description = "ln(x + sqrt(x^2 - 1)) for x >= 1; x < 1 gives NaN."
+keywords    = ["arccosh", "inverse hyperbolic cosine", "area cosh"]
+example     = "acosh(2)"
+result      = "1.31695789692482"
+see_also    = ["cosh"]
+
+[[fn]]
+name        = "atanh"
+aliases     = ["arctanh"]
+category    = "elementary/hyperbolic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::atanh"
+header      = "math/elementary.hpp"
+summary     = "Inverse hyperbolic tangent."
+formula     = '\operatorname{atanh} x = \tfrac12 \ln\frac{1 + x}{1 - x}'
+description = "0.5 * ln((1+x)/(1-x)) for |x| < 1; +-1 give +-infinity, beyond gives NaN. This is the Fisher z-transform of a correlation."
+keywords    = ["arctanh", "inverse hyperbolic tangent", "fisher transform", "area tanh"]
+example     = "atanh(0.5)"
+result      = "0.549306144334055"
+see_also    = ["tanh", "logit"]
+
+[[fn]]
+name        = "sech"
+category    = "elementary/hyperbolic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::sech"
+header      = "math/elementary.hpp"
+summary     = "Hyperbolic secant, 1 / cosh(x)."
+formula     = '\operatorname{sech} x = \frac{1}{\cosh x}'
+description = "A bell-shaped curve with peak 1 at 0."
+keywords    = ["hyperbolic secant", "sech", "soliton"]
+example     = "sech(0)"
+result      = "1"
+see_also    = ["cosh", "asech"]
+
+[[fn]]
+name        = "csch"
+category    = "elementary/hyperbolic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::csch"
+header      = "math/elementary.hpp"
+summary     = "Hyperbolic cosecant, 1 / sinh(x)."
+formula     = '\operatorname{csch} x = \frac{1}{\sinh x}'
+description = "Infinity at 0."
+keywords    = ["hyperbolic cosecant", "csch", "hyperbolic cosecant function"]
+example     = "csch(1)"
+result      = "0.850918128239322"
+see_also    = ["sinh", "acsch"]
+
+[[fn]]
+name        = "coth"
+category    = "elementary/hyperbolic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::coth"
+header      = "math/elementary.hpp"
+summary     = "Hyperbolic cotangent, 1 / tanh(x)."
+formula     = '\coth x = \frac{1}{\tanh x}'
+description = "Infinity at 0; the Langevin function is coth(x) - 1/x."
+keywords    = ["hyperbolic cotangent", "coth", "hyperbolic cotangent function"]
+example     = "coth(1)"
+result      = "1.31303528549933"
+see_also    = ["tanh", "acoth"]
+
+[[fn]]
+name        = "asech"
+aliases     = ["arcsech"]
+category    = "elementary/hyperbolic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::asech"
+header      = "math/elementary.hpp"
+summary     = "Inverse hyperbolic secant."
+formula     = '\operatorname{asech} x = \operatorname{acosh}\frac{1}{x}'
+description = "acosh(1/x), defined for 0 < x <= 1; elsewhere NaN."
+keywords    = ["arcsech", "inverse hyperbolic secant", "area sech"]
+example     = "asech(0.5)"
+result      = "1.31695789692482"
+see_also    = ["sech", "acosh"]
+
+[[fn]]
+name        = "acsch"
+aliases     = ["arccsch"]
+category    = "elementary/hyperbolic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::acsch"
+header      = "math/elementary.hpp"
+summary     = "Inverse hyperbolic cosecant."
+formula     = '\operatorname{acsch} x = \operatorname{asinh}\frac{1}{x}'
+description = "asinh(1/x), defined for x != 0."
+keywords    = ["arccsch", "inverse hyperbolic cosecant", "area csch"]
+example     = "acsch(1)"
+result      = "0.881373587019543"
+see_also    = ["csch", "asinh"]
+
+[[fn]]
+name        = "acoth"
+aliases     = ["arccoth"]
+category    = "elementary/hyperbolic"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::acoth"
+header      = "math/elementary.hpp"
+summary     = "Inverse hyperbolic cotangent."
+formula     = '\operatorname{acoth} x = \operatorname{atanh}\frac{1}{x}'
+description = "atanh(1/x) for |x| > 1; otherwise NaN."
+keywords    = ["arccoth", "inverse hyperbolic cotangent", "area coth"]
+example     = "acoth(2)"
+result      = "0.549306144334055"
+see_also    = ["coth", "atanh"]
+
+[[fn]]
+name        = "deg2rad"
+aliases     = ["to_radians", "radians"]
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::deg2rad"
+header      = "math/elementary.hpp"
+summary     = "Degrees to radians."
+formula     = 'x \cdot \frac{\pi}{180}'
+description = "Multiplies by pi/180. deg2rad(180) is pi."
+keywords    = ["degrees to radians", "convert angle", "radians from degrees", "to radians"]
+example     = "deg2rad(180)"
+result      = "3.14159265358979"
+see_also    = ["rad2deg", "deg2grad"]
+
+[[fn]]
+name        = "rad2deg"
+aliases     = ["to_degrees", "degrees"]
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::rad2deg"
+header      = "math/elementary.hpp"
+summary     = "Radians to degrees."
+formula     = 'x \cdot \frac{180}{\pi}'
+description = "Multiplies by 180/pi. rad2deg(pi) is 180."
+keywords    = ["radians to degrees", "convert angle", "degrees from radians", "to degrees"]
+example     = "rad2deg(3.141592653589793)"
+result      = "180"
+see_also    = ["deg2rad", "rad2grad"]
+
+[[fn]]
+name        = "deg2grad"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::deg2grad"
+header      = "math/elementary.hpp"
+summary     = "Degrees to gradians (gon)."
+formula     = 'x \cdot \frac{10}{9}'
+description = "A right angle is 100 gradians."
+keywords    = ["degrees to gon", "degrees to grads", "grad conversion"]
+example     = "deg2grad(90)"
+result      = "100"
+see_also    = ["grad2deg", "deg2rad"]
+
+[[fn]]
+name        = "grad2deg"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::grad2deg"
+header      = "math/elementary.hpp"
+summary     = "Gradians (gon) to degrees."
+formula     = 'x \cdot \frac{9}{10}'
+description = "100 gradians is 90 degrees."
+keywords    = ["gon to degrees", "grads to degrees", "gradians", "gon", "grade conversion"]
+example     = "grad2deg(100)"
+result      = "90"
+see_also    = ["deg2grad"]
+
+[[fn]]
+name        = "rad2grad"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::rad2grad"
+header      = "math/elementary.hpp"
+summary     = "Radians to gradians (gon)."
+formula     = 'x \cdot \frac{200}{\pi}'
+description = "pi radians is 200 gradians."
+keywords    = ["radians to gon", "radians to grads", "gradians", "gon"]
+example     = "rad2grad(3.141592653589793)"
+result      = "200"
+see_also    = ["grad2rad", "rad2deg"]
+
+[[fn]]
+name        = "grad2rad"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::grad2rad"
+header      = "math/elementary.hpp"
+summary     = "Gradians (gon) to radians."
+formula     = 'x \cdot \frac{\pi}{200}'
+description = "200 gradians is pi radians."
+keywords    = ["gon to radians", "grads to radians", "gradians", "gon"]
+example     = "grad2rad(200)"
+result      = "3.14159265358979"
+see_also    = ["rad2grad", "grad2deg"]
+
+[[fn]]
+name        = "deg2turns"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::deg2turns"
+header      = "math/elementary.hpp"
+summary     = "Degrees to full turns."
+formula     = '\frac{x}{360}'
+description = "360 degrees is one turn (revolution)."
+keywords    = ["degrees to revolutions", "degrees to rotations", "to turns", "cycles"]
+example     = "deg2turns(90)"
+result      = "0.25"
+see_also    = ["turns2deg", "rad2turns"]
+
+[[fn]]
+name        = "turns2deg"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::turns2deg"
+header      = "math/elementary.hpp"
+summary     = "Full turns to degrees."
+formula     = '360\,x'
+description = "One turn (revolution) is 360 degrees."
+keywords    = ["revolutions to degrees", "rotations to degrees", "cycles to degrees"]
+example     = "turns2deg(0.25)"
+result      = "90"
+see_also    = ["deg2turns"]
+
+[[fn]]
+name        = "rad2turns"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::rad2turns"
+header      = "math/elementary.hpp"
+summary     = "Radians to full turns."
+formula     = '\frac{x}{2\pi}'
+description = "2*pi radians is one turn."
+keywords    = ["radians to revolutions", "radians to cycles", "to turns"]
+example     = "rad2turns(3.141592653589793)"
+result      = "0.5"
+see_also    = ["turns2rad", "rad2deg"]
+
+[[fn]]
+name        = "turns2rad"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::turns2rad"
+header      = "math/elementary.hpp"
+summary     = "Full turns to radians."
+formula     = '2\pi\,x'
+description = "One turn (revolution) is 2*pi radians."
+keywords    = ["revolutions to radians", "cycles to radians", "turns", "tau multiples"]
+example     = "turns2rad(0.5)"
+result      = "3.14159265358979"
+see_also    = ["rad2turns"]
+
+[[fn]]
+name        = "wrap_degrees"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::wrap_degrees"
+header      = "math/elementary.hpp"
+summary     = "Wraps an angle in degrees into [0, 360)."
+formula     = 'x \bmod 360'
+description = "wrap_degrees(-90) is 270 and wrap_degrees(725) is 5."
+keywords    = ["normalize angle", "compass heading", "angle modulo 360", "wrap angle"]
+example     = "wrap_degrees(725)"
+result      = "5"
+see_also    = ["wrap_degrees_signed", "wrap_radians", "wrap"]
+
+[[fn]]
+name        = "wrap_degrees_signed"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::wrap_degrees_signed"
+header      = "math/elementary.hpp"
+summary     = "Wraps an angle in degrees into [-180, 180)."
+formula     = '((x + 180) \bmod 360) - 180'
+description = "wrap_degrees_signed(190) is -170."
+keywords    = ["normalize angle signed", "signed heading", "angle -180 to 180"]
+example     = "wrap_degrees_signed(190)"
+result      = "-170"
+see_also    = ["wrap_degrees", "angle_diff_deg"]
+
+[[fn]]
+name        = "wrap_radians"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::wrap_radians"
+header      = "math/elementary.hpp"
+summary     = "Wraps an angle in radians into [0, 2*pi)."
+formula     = 'x \bmod 2\pi'
+description = "Use to keep phases bounded."
+keywords    = ["normalize angle radians", "phase wrap", "modulo tau"]
+example     = "wrap_radians(7)"
+result      = "0.716814692820414"
+see_also    = ["wrap_radians_signed", "wrap_degrees"]
+
+[[fn]]
+name        = "wrap_radians_signed"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::wrap_radians_signed"
+header      = "math/elementary.hpp"
+summary     = "Wraps an angle in radians into [-pi, pi)."
+formula     = '((x + \pi) \bmod 2\pi) - \pi'
+description = "wrap_radians_signed(4) is 4 - 2*pi."
+keywords    = ["normalize angle signed radians", "phase wrap signed", "normalize angle", "phase wrap"]
+example     = "wrap_radians_signed(4)"
+result      = "-2.28318530717959"
+see_also    = ["wrap_radians", "angle_diff_rad"]
+
+[[fn]]
+name        = "angle_diff_deg"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(from: float, to: float) -> float"
+cpp         = "scrub::math::angle_diff_deg"
+header      = "math/elementary.hpp"
+summary     = "Shortest signed turn from one heading to another, in degrees (-180, 180]."
+description = "angle_diff_deg(350, 10) is 20: turning clockwise 20 degrees crosses north. Positive means counter-clockwise (increasing angle)."
+keywords    = ["angle difference", "heading difference", "shortest rotation", "turn needed", "bearing delta"]
+example     = "angle_diff_deg(350, 10)"
+result      = "20"
+see_also    = ["angle_diff_rad", "wrap_degrees_signed", "bearing"]
+
+[[fn]]
+name        = "angle_diff_rad"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(from: float, to: float) -> float"
+cpp         = "scrub::math::angle_diff_rad"
+header      = "math/elementary.hpp"
+summary     = "Shortest signed turn from one angle to another, in radians (-pi, pi]."
+description = "Radian version of angle_diff_deg."
+keywords    = ["angle difference radians", "phase difference", "shortest rotation radians"]
+example     = "angle_diff_rad(6, 0.5)"
+result      = "0.783185307179586"
+see_also    = ["angle_diff_deg", "wrap_radians_signed"]
+
+[[fn]]
+name        = "dms_to_deg"
+category    = "elementary/angles"
+kind        = "pure"
+sig         = "(d: float, m: float, s: float) -> float"
+cpp         = "scrub::math::dms_to_deg"
+header      = "math/elementary.hpp"
+summary     = "Degrees, arc-minutes and arc-seconds to decimal degrees."
+description = "dms_to_deg(40, 26, 46) is 40.4461. A negative d makes the whole angle negative (southern or western hemisphere): dms_to_deg(-33, 51, 36) is -33.86."
+keywords    = ["degrees minutes seconds", "dms to decimal", "latitude longitude conversion", "sexagesimal angle", "arcminute arcsecond"]
+example     = "dms_to_deg(40, 26, 46)"
+result      = "40.4461111111111"
+see_also    = ["deg2rad"]
+
+[[fn]]
+name        = "sigmoid"
+aliases     = ["logistic", "expit"]
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::sigmoid"
+header      = "math/elementary.hpp"
+summary     = "Logistic sigmoid, 1 / (1 + e^-x), squashing any number into (0, 1)."
+formula     = '\sigma(x) = \frac{1}{1 + e^{-x}}'
+description = "Stable for large positive and negative inputs. The inverse of logit. Used for probabilities and neural networks."
+keywords    = ["logistic function", "sigmoid", "expit", "squashing", "s curve", "probability from log odds"]
+example     = "sigmoid(0)"
+result      = "0.5"
+see_also    = ["logit", "tanh", "softplus"]
+
+[[fn]]
+name        = "logit"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(p: float) -> float"
+cpp         = "scrub::math::logit"
+header      = "math/elementary.hpp"
+summary     = "Log-odds of a probability, ln(p / (1 - p))."
+formula     = '\ln\frac{p}{1 - p}'
+description = "The inverse of sigmoid. logit(0) is -infinity, logit(1) is +infinity and p outside [0, 1] gives NaN."
+keywords    = ["log odds", "inverse logistic", "inverse sigmoid", "probability to odds log"]
+example     = "logit(0.5)"
+result      = "0"
+see_also    = ["sigmoid", "atanh"]
+
+[[fn]]
+name        = "softplus"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::softplus"
+header      = "math/elementary.hpp"
+summary     = "Smooth ramp ln(1 + e^x), a smooth version of relu."
+formula     = '\ln(1 + e^{x})'
+description = "Always positive, near 0 for very negative x and near x for large x. Stable at both extremes."
+keywords    = ["smooth relu", "soft rectifier", "log1p exp", "softplus"]
+example     = "softplus(0)"
+result      = "0.693147180559945"
+see_also    = ["relu", "sigmoid", "logaddexp"]
+
+[[fn]]
+name        = "relu"
+aliases     = ["positive_part"]
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::relu"
+header      = "math/elementary.hpp"
+summary     = "Rectified linear unit: max(0, x)."
+formula     = '\max(0, x)'
+description = "Zero for negative inputs, identity for positive."
+keywords    = ["rectifier", "rectified linear", "max zero", "positive part", "hinge"]
+example     = "relu(2.5)"
+result      = "2.5"
+see_also    = ["leaky_relu", "relu6", "softplus"]
+
+[[fn]]
+name        = "relu6"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::relu6"
+header      = "math/elementary.hpp"
+summary     = "relu capped at 6: min(max(0, x), 6)."
+formula     = '\min(\max(0, x), 6)'
+description = "Used in mobile neural networks for bounded activations."
+keywords    = ["capped relu", "relu 6", "clipped rectifier"]
+example     = "relu6(3)"
+result      = "3"
+see_also    = ["relu", "clamp"]
+
+[[fn]]
+name        = "leaky_relu"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float, alpha: float = 0.01) -> float"
+cpp         = "scrub::math::leaky_relu"
+header      = "math/elementary.hpp"
+summary     = "relu with a small slope alpha for negative inputs."
+formula     = '\begin{cases} x & x > 0 \\ \alpha x & x \le 0 \end{cases}'
+description = "x for x > 0, otherwise alpha * x. Avoids dead units."
+keywords    = ["leaky rectifier", "leaky relu", "parametric relu", "prelu"]
+example     = "leaky_relu(2, 0.01)"
+result      = "2"
+see_also    = ["relu", "elu"]
+
+[[fn]]
+name        = "elu"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float, alpha: float = 1.0) -> float"
+cpp         = "scrub::math::elu"
+header      = "math/elementary.hpp"
+summary     = "Exponential linear unit."
+formula     = '\begin{cases} x & x > 0 \\ \alpha (e^x - 1) & x \le 0 \end{cases}'
+description = "x for x > 0, otherwise alpha * (e^x - 1). Smooth at zero and saturates at -alpha."
+keywords    = ["exponential linear unit", "elu activation", "activation function", "neural network"]
+example     = "elu(1.5, 1)"
+result      = "1.5"
+see_also    = ["selu", "leaky_relu"]
+
+[[fn]]
+name        = "selu"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::selu"
+header      = "math/elementary.hpp"
+summary     = "Scaled exponential linear unit (self-normalising)."
+formula     = '\lambda \cdot \operatorname{elu}(x, \alpha)'
+description = "lambda * elu(x, alpha) with lambda = 1.0507 and alpha = 1.6733."
+keywords    = ["scaled elu", "self normalizing activation", "selu"]
+example     = "selu(1)"
+result      = "1.05070098735548"
+see_also    = ["elu"]
+
+[[fn]]
+name        = "gelu"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::gelu"
+header      = "math/elementary.hpp"
+summary     = "Gaussian error linear unit, x * Phi(x)."
+formula     = 'x\,\Phi(x) = \tfrac{x}{2}\left(1 + \operatorname{erf}\frac{x}{\sqrt 2}\right)'
+description = "Smooth activation used in transformers: x times the standard normal CDF of x."
+keywords    = ["gelu activation", "gaussian error linear unit", "transformer activation", "x times normal cdf"]
+example     = "gelu(1)"
+result      = "0.841344746068543"
+see_also    = ["gelu_tanh", "swish"]
+
+[[fn]]
+name        = "gelu_tanh"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::gelu_tanh"
+header      = "math/elementary.hpp"
+summary     = "Fast tanh approximation of gelu."
+formula     = '\tfrac{x}{2}\left(1 + \tanh\left(\sqrt{\tfrac{2}{\pi}}(x + 0.044715 x^3)\right)\right)'
+description = "The approximation used by GPT-2 and BERT."
+keywords    = ["gelu approximation", "tanh gelu", "fast gelu"]
+example     = "gelu_tanh(1)"
+result      = "0.841191990608277"
+see_also    = ["gelu"]
+
+[[fn]]
+name        = "swish"
+aliases     = ["silu"]
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float, beta: float = 1.0) -> float"
+cpp         = "scrub::math::swish"
+header      = "math/elementary.hpp"
+summary     = "x * sigmoid(beta * x), a smooth self-gated activation."
+formula     = 'x\,\sigma(\beta x)'
+description = "With beta = 1 this is also called silu."
+keywords    = ["silu", "swish activation", "self gated", "sigmoid linear unit"]
+example     = "swish(1, 1)"
+result      = "0.731058578630005"
+see_also    = ["sigmoid", "mish", "gelu"]
+
+[[fn]]
+name        = "mish"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::mish"
+header      = "math/elementary.hpp"
+summary     = "Mish activation, x * tanh(softplus(x))."
+formula     = 'x \tanh(\ln(1 + e^{x}))'
+description = "A smooth non-monotonic activation."
+keywords    = ["mish activation", "smooth activation", "activation function", "neural network"]
+example     = "mish(1)"
+result      = "0.86509838826731"
+see_also    = ["swish", "softplus"]
+
+[[fn]]
+name        = "hard_sigmoid"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::hard_sigmoid"
+header      = "math/elementary.hpp"
+summary     = "Piecewise-linear sigmoid: clamp(x / 6 + 0.5, 0, 1)."
+formula     = '\operatorname{clamp}(x/6 + 0.5, 0, 1)'
+description = "Cheap replacement for sigmoid."
+keywords    = ["hard sigmoid", "piecewise sigmoid", "fast sigmoid"]
+example     = "hard_sigmoid(0)"
+result      = "0.5"
+see_also    = ["sigmoid", "hard_tanh"]
+
+[[fn]]
+name        = "hard_swish"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::hard_swish"
+header      = "math/elementary.hpp"
+summary     = "x * hard_sigmoid(x), cheap swish."
+formula     = 'x \cdot \operatorname{hard\_sigmoid}(x)'
+description = "Used in MobileNetV3."
+keywords    = ["hard swish", "hswish", "cheap swish"]
+example     = "hard_swish(1)"
+result      = "0.666666666666667"
+see_also    = ["swish", "hard_sigmoid"]
+
+[[fn]]
+name        = "hard_tanh"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::hard_tanh"
+header      = "math/elementary.hpp"
+summary     = "x limited to [-1, 1]."
+formula     = '\operatorname{clamp}(x, -1, 1)'
+description = "Piecewise-linear tanh."
+keywords    = ["hard tanh", "clipped tanh", "piecewise tanh"]
+example     = "hard_tanh(0.3)"
+result      = "0.3"
+see_also    = ["tanh", "clamp"]
+
+[[fn]]
+name        = "softsign"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::softsign"
+header      = "math/elementary.hpp"
+summary     = "x / (1 + |x|), a polynomially saturating tanh-like curve."
+formula     = '\frac{x}{1 + |x|}'
+description = "Approaches +-1 more slowly than tanh."
+keywords    = ["softsign", "rational sigmoid", "smooth saturation"]
+example     = "softsign(1)"
+result      = "0.5"
+see_also    = ["tanh", "sigmoid"]
+
+[[fn]]
+name        = "lecun_tanh"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::lecun_tanh"
+header      = "math/elementary.hpp"
+summary     = "LeCun's scaled tanh, 1.7159 * tanh(2x/3)."
+formula     = '1.7159 \tanh\left(\tfrac{2}{3}x\right)'
+description = "Scaled so that f(+-1) = +-1."
+keywords    = ["scaled tanh", "lecun tanh", "efficient backprop tanh"]
+example     = "lecun_tanh(1)"
+result      = "0.999997255922479"
+see_also    = ["tanh"]
+
+[[fn]]
+name        = "signed_log1p"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::signed_log1p"
+header      = "math/elementary.hpp"
+summary     = "Sign-preserving log: sign(x) * ln(1 + |x|)."
+formula     = '\operatorname{sign}(x)\ln(1 + |x|)'
+description = "Compresses heavy tails of data that can be negative, passes through 0 and is smooth. Inverse of signed_expm1."
+keywords    = ["symmetric log", "signed log", "log transform with negatives", "pseudo log", "heavy tail compression"]
+example     = "signed_log1p(9)"
+result      = "2.30258509299405"
+see_also    = ["signed_expm1", "asinh", "log1p"]
+
+[[fn]]
+name        = "signed_expm1"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::signed_expm1"
+header      = "math/elementary.hpp"
+summary     = "Inverse of signed_log1p: sign(x) * (e^|x| - 1)."
+formula     = '\operatorname{sign}(x)(e^{|x|} - 1)'
+description = "Undoes the signed log transform."
+keywords    = ["inverse symmetric log", "inverse signed log", "signed exponential", "undo log transform"]
+example     = "signed_expm1(2)"
+result      = "6.38905609893065"
+see_also    = ["signed_log1p"]
+
+[[fn]]
+name        = "signed_sqrt"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::signed_sqrt"
+header      = "math/elementary.hpp"
+summary     = "Sign-preserving square root: sign(x) * sqrt(|x|)."
+formula     = '\operatorname{sign}(x)\sqrt{|x|}'
+description = "A gentle compression that keeps negative values negative."
+keywords    = ["signed root", "symmetric square root", "square root with negatives"]
+example     = "signed_sqrt(9)"
+result      = "3"
+see_also    = ["sqrt", "signed_pow"]
+
+[[fn]]
+name        = "signed_pow"
+category    = "elementary/activation"
+kind        = "pure"
+sig         = "(x: float, p: float) -> float"
+cpp         = "scrub::math::signed_pow"
+header      = "math/elementary.hpp"
+summary     = "Sign-preserving power: sign(x) * |x|^p."
+formula     = '\operatorname{sign}(x)\,|x|^{p}'
+description = "Raises the magnitude to p and keeps the sign, so fractional powers work on negatives: signed_pow(-8, 1/3) is -2."
+keywords    = ["symmetric power", "power keep sign", "odd power transform", "fractional power of negative"]
+example     = "signed_pow(-8, 0.3333333333333333)"
+result      = "-2"
+see_also    = ["pow", "signed_sqrt"]
+
+[[fn]]
+name        = "percent_change"
+category    = "elementary/percent"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::percent_change"
+header      = "math/elementary.hpp"
+summary     = "Change from a to b as a percentage of |a|."
+formula     = '100\cdot\frac{b - a}{|a|}'
+description = "100 * (b - a) / |a|, in percent units: percent_change(80, 100) is 25. a = 0 gives NaN. For a fraction (0.25) use fractional_change."
+keywords    = ["percentage change", "percent increase", "percent decrease", "growth rate", "return in percent", "pct change"]
+example     = "percent_change(80, 100)"
+result      = "25"
+see_also    = ["fractional_change", "log_return", "percent_diff"]
+
+[[fn]]
+name        = "fractional_change"
+category    = "elementary/percent"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::fractional_change"
+header      = "math/elementary.hpp"
+summary     = "Change from a to b as a fraction of |a| (0.25 means +25%)."
+formula     = '\frac{b - a}{|a|}'
+description = "(b - a) / |a|, the simple return. a = 0 gives NaN."
+keywords    = ["simple return", "relative change", "fractional return", "ratio change", "growth fraction"]
+example     = "fractional_change(80, 100)"
+result      = "0.25"
+see_also    = ["percent_change", "log_return"]
+
+[[fn]]
+name        = "log_return"
+category    = "elementary/percent"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::log_return"
+header      = "math/elementary.hpp"
+summary     = "Logarithmic return ln(b / a)."
+formula     = '\ln\frac{b}{a}'
+description = "Additive over time: the log returns of consecutive periods sum to the total. Needs a > 0 and b > 0, else NaN."
+keywords    = ["continuously compounded return", "log change", "ln ratio", "log difference"]
+example     = "log_return(100, 110)"
+result      = "0.0953101798043249"
+see_also    = ["fractional_change", "percent_change"]
+
+[[fn]]
+name        = "percent_of"
+category    = "elementary/percent"
+kind        = "pure"
+sig         = "(pct: float, whole: float) -> float"
+cpp         = "scrub::math::percent_of"
+header      = "math/elementary.hpp"
+summary     = "pct percent of a number: percent_of(15, 80) is 12."
+formula     = '\frac{pct}{100}\cdot whole'
+description = "whole * pct / 100."
+keywords    = ["what is x percent of y", "percentage of amount", "take percent", "portion"]
+example     = "percent_of(15, 80)"
+result      = "12"
+see_also    = ["percentage_of", "add_percent"]
+
+[[fn]]
+name        = "percentage_of"
+category    = "elementary/percent"
+kind        = "pure"
+sig         = "(part: float, whole: float) -> float"
+cpp         = "scrub::math::percentage_of"
+header      = "math/elementary.hpp"
+summary     = "What percentage part is of whole."
+formula     = '100\cdot\frac{part}{whole}'
+description = "100 * part / whole: percentage_of(12, 80) is 15. whole = 0 gives NaN."
+keywords    = ["what percent is x of y", "share in percent", "proportion as percentage", "fraction to percent"]
+example     = "percentage_of(12, 80)"
+result      = "15"
+see_also    = ["percent_of", "percent_diff"]
+
+[[fn]]
+name        = "percent_diff"
+category    = "elementary/percent"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::percent_diff"
+header      = "math/elementary.hpp"
+summary     = "Symmetric percent difference between two values."
+formula     = '100\cdot\frac{|a - b|}{(|a| + |b|)/2}'
+description = "100 * |a - b| / ((|a| + |b|) / 2). Unlike percent_change it does not depend on which value is the baseline. Both zero gives 0."
+keywords    = ["percentage difference", "relative difference", "symmetric percent change", "how different in percent"]
+example     = "percent_diff(80, 100)"
+result      = "22.2222222222222"
+see_also    = ["percent_change", "abs_diff"]
+
+[[fn]]
+name        = "add_percent"
+category    = "elementary/percent"
+kind        = "pure"
+sig         = "(x: float, pct: float) -> float"
+cpp         = "scrub::math::add_percent"
+header      = "math/elementary.hpp"
+summary     = "x increased by pct percent."
+formula     = 'x\left(1 + \frac{pct}{100}\right)'
+description = "x * (1 + pct / 100): add_percent(200, 15) is 230. Negative pct decreases."
+keywords    = ["increase by percent", "markup", "add tax", "add vat", "price with percent"]
+example     = "add_percent(200, 15)"
+result      = "230"
+see_also    = ["sub_percent", "percent_of"]
+
+[[fn]]
+name        = "sub_percent"
+category    = "elementary/percent"
+kind        = "pure"
+sig         = "(x: float, pct: float) -> float"
+cpp         = "scrub::math::sub_percent"
+header      = "math/elementary.hpp"
+summary     = "x decreased by pct percent."
+formula     = 'x\left(1 - \frac{pct}{100}\right)'
+description = "x * (1 - pct / 100): sub_percent(200, 15) is 170. Use for discounts."
+keywords    = ["decrease by percent", "discount", "markdown", "take off percent", "sale price"]
+example     = "sub_percent(200, 15)"
+result      = "170"
+see_also    = ["add_percent", "percent_of"]
+
+[[fn]]
+name        = "compound_growth"
+category    = "elementary/growth"
+kind        = "pure"
+sig         = "(principal: float, rate: float, periods: float) -> float"
+cpp         = "scrub::math::compound_growth"
+header      = "math/elementary.hpp"
+summary     = "Value after compounding a rate for a number of periods."
+formula     = 'P(1 + r)^{n}'
+description = "principal * (1 + rate)^periods with rate as a fraction (0.05 is 5%). periods may be fractional."
+keywords    = ["compound interest", "future value", "growth over time", "interest on interest", "exponential growth"]
+example     = "compound_growth(1000, 0.05, 10)"
+result      = "1628.89462677744"
+see_also    = ["compound_rate", "compound_periods", "continuous_growth"]
+
+[[fn]]
+name        = "compound_rate"
+category    = "elementary/growth"
+kind        = "pure"
+sig         = "(start: float, end: float, periods: float) -> float"
+cpp         = "scrub::math::compound_rate"
+header      = "math/elementary.hpp"
+summary     = "Constant rate per period that grows start into end (CAGR)."
+formula     = '\left(\frac{end}{start}\right)^{1/n} - 1'
+description = "(end / start)^(1/periods) - 1 as a fraction. Needs start > 0, end > 0 and periods != 0."
+keywords    = ["cagr", "compound annual growth rate", "annualized return", "average growth per period", "geometric growth rate"]
+example     = "compound_rate(100, 200, 5)"
+result      = "0.148698354997035"
+see_also    = ["compound_growth", "compound_periods", "percent_change"]
+
+[[fn]]
+name        = "compound_periods"
+category    = "elementary/growth"
+kind        = "pure"
+sig         = "(start: float, end: float, rate: float) -> float"
+cpp         = "scrub::math::compound_periods"
+header      = "math/elementary.hpp"
+summary     = "How many periods growing at rate takes start to end."
+formula     = '\frac{\ln(end / start)}{\ln(1 + r)}'
+description = "ln(end / start) / ln(1 + rate). rate = 0 or rate <= -1 gives NaN."
+keywords    = ["time to reach target", "periods to grow", "years to double or triple", "how long to grow"]
+example     = "compound_periods(100, 200, 0.07)"
+result      = "10.2447683510587"
+see_also    = ["compound_growth", "rule_of_72"]
+
+[[fn]]
+name        = "rule_of_72"
+category    = "elementary/growth"
+kind        = "pure"
+sig         = "(rate_percent: float) -> float"
+cpp         = "scrub::math::rule_of_72"
+header      = "math/elementary.hpp"
+summary     = "Quick estimate of doubling time: 72 / rate in percent."
+formula     = '\frac{72}{r\%}'
+description = "rule_of_72(8) is 9 periods. Accurate to a few percent for rates of 6-10%."
+keywords    = ["rule of 72", "doubling estimate", "mental math growth", "double your money"]
+example     = "rule_of_72(8)"
+result      = "9"
+see_also    = ["compound_periods"]
+
+[[fn]]
+name        = "continuous_growth"
+category    = "elementary/growth"
+kind        = "pure"
+sig         = "(principal: float, rate: float, t: float) -> float"
+cpp         = "scrub::math::continuous_growth"
+header      = "math/elementary.hpp"
+summary     = "Value under continuous compounding: principal * e^(rate * t)."
+formula     = 'P e^{rt}'
+description = "rate is the continuously compounded rate as a fraction."
+keywords    = ["continuous compounding", "exponential growth", "pert", "e to the rt"]
+example     = "continuous_growth(1000, 0.05, 10)"
+result      = "1648.72127070013"
+see_also    = ["compound_growth", "continuous_rate"]
+
+[[fn]]
+name        = "effective_rate"
+category    = "elementary/growth"
+kind        = "pure"
+sig         = "(nominal: float, periods_per_year: float) -> float"
+cpp         = "scrub::math::effective_rate"
+header      = "math/elementary.hpp"
+summary     = "Effective annual rate from a nominal rate compounded several times a year."
+formula     = '\left(1 + \frac{r}{m}\right)^{m} - 1'
+description = "(1 + nominal / m)^m - 1: effective_rate(0.12, 12) is about 0.1268. m = 0 gives NaN."
+keywords    = ["apy", "annual percentage yield", "effective annual rate", "ear", "nominal to effective"]
+example     = "effective_rate(0.12, 12)"
+result      = "0.12682503013197"
+see_also    = ["continuous_rate", "compound_growth"]
+
+[[fn]]
+name        = "continuous_rate"
+category    = "elementary/growth"
+kind        = "pure"
+sig         = "(effective: float) -> float"
+cpp         = "scrub::math::continuous_rate"
+header      = "math/elementary.hpp"
+summary     = "Continuously compounded rate equivalent to an effective rate: ln(1 + effective)."
+formula     = '\ln(1 + r_{eff})'
+description = "Inverse of e^r - 1. effective must exceed -1."
+keywords    = ["continuously compounded equivalent", "force of interest", "effective to continuous"]
+example     = "continuous_rate(0.05)"
+result      = "0.048790164169432"
+see_also    = ["effective_rate", "continuous_growth"]
+
+[[fn]]
+name        = "mean2"
+aliases     = ["midpoint"]
+category    = "elementary/means"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::mean2"
+header      = "math/elementary.hpp"
+summary     = "Midpoint (arithmetic mean) of two numbers."
+formula     = '\frac{a + b}{2}'
+description = "(a + b) / 2, computed without overflow for huge inputs."
+keywords    = ["average of two", "midpoint", "arithmetic mean two values", "halfway"]
+example     = "mean2(3, 8)"
+result      = "5.5"
+see_also    = ["geometric_mean2", "harmonic_mean2", "lerp"]
+
+[[fn]]
+name        = "geometric_mean2"
+category    = "elementary/means"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::geometric_mean2"
+header      = "math/elementary.hpp"
+summary     = "Geometric mean of two numbers, sqrt(a * b)."
+formula     = '\sqrt{ab}'
+description = "Needs a, b >= 0, otherwise NaN. The natural average for growth factors and ratios."
+keywords    = ["geometric mean", "sqrt of product", "average of ratios", "multiplicative mean"]
+example     = "geometric_mean2(4, 9)"
+result      = "6"
+see_also    = ["mean2", "harmonic_mean2"]
+
+[[fn]]
+name        = "harmonic_mean2"
+category    = "elementary/means"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::harmonic_mean2"
+header      = "math/elementary.hpp"
+summary     = "Harmonic mean of two numbers, 2ab / (a + b)."
+formula     = '\frac{2ab}{a + b}'
+description = "The right average for rates over equal distances: 60 and 40 km/h average 48 km/h."
+keywords    = ["harmonic mean", "average of rates", "average speed", "reciprocal mean"]
+example     = "harmonic_mean2(60, 40)"
+result      = "48"
+see_also    = ["mean2", "geometric_mean2"]
+
+[[fn]]
+name        = "rms2"
+category    = "elementary/means"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::rms2"
+header      = "math/elementary.hpp"
+summary     = "Root mean square of two numbers."
+formula     = '\sqrt{\frac{a^2 + b^2}{2}}'
+description = "sqrt((a^2 + b^2) / 2), the quadratic mean."
+keywords    = ["root mean square", "quadratic mean", "rms", "power mean"]
+example     = "rms2(3, 4)"
+result      = "3.53553390593274"
+see_also    = ["mean2", "hypot"]
+
+[[fn]]
+name        = "weighted_mean2"
+category    = "elementary/means"
+kind        = "pure"
+sig         = "(a: float, b: float, weight_a: float, weight_b: float) -> float"
+cpp         = "scrub::math::weighted_mean2"
+header      = "math/elementary.hpp"
+summary     = "Weighted average of two values."
+formula     = '\frac{w_a a + w_b b}{w_a + w_b}'
+description = "(a * wa + b * wb) / (wa + wb). Total weight zero gives NaN."
+keywords    = ["weighted average", "weighted mean", "blend with weights", "grade average"]
+example     = "weighted_mean2(80, 90, 1, 3)"
+result      = "87.5"
+see_also    = ["mean2", "lerp"]
+
+[[fn]]
+name        = "quadratic_discriminant"
+category    = "elementary/algebra"
+kind        = "pure"
+sig         = "(a: float, b: float, c: float) -> float"
+cpp         = "scrub::math::quadratic_discriminant"
+header      = "math/elementary.hpp"
+summary     = "Discriminant b^2 - 4ac of a quadratic."
+formula     = 'b^2 - 4ac'
+description = "Positive: two real roots, zero: one double root, negative: no real roots."
+keywords    = ["discriminant", "delta", "quadratic roots count", "b squared minus 4ac"]
+example     = "quadratic_discriminant(1, -3, 2)"
+result      = "1"
+see_also    = ["quadratic_roots"]
+
+[[fn]]
+name        = "quadratic_roots"
+category    = "elementary/algebra"
+kind        = "pure"
+sig         = "(a: float, b: float, c: float) -> (low: float, high: float)"
+cpp         = "scrub::math::quadratic_roots"
+header      = "math/elementary.hpp"
+summary     = "Real roots of a x^2 + b x + c = 0, smaller first."
+formula     = 'x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}'
+description = "Uses the numerically stable form. No real root gives (NaN, NaN). If a is 0 it solves the linear equation and returns the root twice."
+keywords    = ["solve quadratic", "quadratic formula", "roots of polynomial", "parabola zeros", "solve ax2+bx+c", "x intercepts"]
+example     = "quadratic_roots(1, -3, 2)"
+result      = "(1, 2)"
+see_also    = ["quadratic_discriminant", "quadratic_vertex"]
+
+[[fn]]
+name        = "quadratic_vertex"
+category    = "elementary/algebra"
+kind        = "pure"
+sig         = "(a: float, b: float, c: float) -> (x: float, y: float)"
+cpp         = "scrub::math::quadratic_vertex"
+header      = "math/elementary.hpp"
+summary     = "Vertex (turning point) of the parabola y = a x^2 + b x + c."
+formula     = '\left(-\frac{b}{2a},\ c - \frac{b^2}{4a}\right)'
+description = "x = -b / (2a). a = 0 gives (NaN, NaN). The vertex is the minimum for a > 0 and the maximum for a < 0."
+keywords    = ["parabola vertex", "turning point", "maximum of quadratic", "minimum of quadratic", "complete the square"]
+example     = "quadratic_vertex(1, -4, 3)"
+result      = "(2, -1)"
+see_also    = ["quadratic_roots"]

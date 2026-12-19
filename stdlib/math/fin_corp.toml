@@ -1,0 +1,1231 @@
+# fin_corp. Valuation (DCF, dividend models), cost of capital, financial-statement ratios, Altman / Piotroski / DuPont, Merton and Basel credit risk, break-even and inventory helpers; example results come from the independent Python reference. See docs/CATALOG.md.
+
+[[fn]]
+name        = "gordon_growth_value"
+aliases     = ["gordon_growth_model"]
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(next_cash_flow: float, discount_rate: float, growth_rate: float) -> float"
+cpp         = "scrub::math::fin::gordon_growth_value"
+header      = "math/fin_corp.hpp"
+summary     = "Gordon growth value of a perpetually growing cash flow: CF1 / (r - g)."
+formula     = 'V=\frac{CF_1}{r-g}'
+description = "Rates and tax rates are fractions (0.08 = 8 %). next_cash_flow is the cash flow one period ahead (for a dividend, D1 = D0 (1 + g)). The formula needs discount_rate > growth_rate, NaN otherwise."
+keywords    = ["gordon growth", "dividend discount model", "perpetuity with growth", "terminal value", "constant growth"]
+example     = "gordon_growth_value(2, 0.09, 0.04)"
+result      = "40"
+see_also    = ["terminal_value_gordon", "growing_perpetuity_pv", "ddm_two_stage"]
+
+[[fn]]
+name        = "terminal_value_gordon"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(last_cash_flow: float, discount_rate: float, growth_rate: float) -> float"
+cpp         = "scrub::math::fin::terminal_value_gordon"
+header      = "math/fin_corp.hpp"
+summary     = "Terminal value at the end of the forecast: CF_n (1 + g) / (r - g)."
+formula     = 'TV_n=\frac{CF_n(1+g)}{r-g}'
+description = "Rates and tax rates are fractions (0.08 = 8 %). last_cash_flow is the final explicit-period cash flow; the result is the value AT that date (discount it with the final year's factor). NaN unless discount_rate > growth_rate."
+keywords    = ["terminal value", "perpetuity growth method", "dcf terminal", "gordon growth"]
+example     = "terminal_value_gordon(100, 0.1, 0.03)"
+result      = "1471.42857142857"
+see_also    = ["gordon_growth_value", "terminal_value_exit_multiple", "dcf_enterprise_value"]
+
+[[fn]]
+name        = "terminal_value_exit_multiple"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(metric: float, multiple: float) -> float"
+cpp         = "scrub::math::fin::terminal_value_exit_multiple"
+header      = "math/fin_corp.hpp"
+summary     = "Terminal value from an exit multiple: final-year metric (for example EBITDA) times the multiple."
+description = "metric * multiple; the result is the value at the end of the forecast. NaN for non-finite input."
+keywords    = ["exit multiple", "terminal value", "ebitda multiple", "dcf terminal"]
+example     = "terminal_value_exit_multiple(120, 8.5)"
+result      = "1020"
+see_also    = ["terminal_value_gordon", "dcf_value_with_terminal"]
+
+[[fn]]
+name        = "ddm_two_stage"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(dividend0: float, high_growth: float, high_growth_years: int, stable_growth: float, discount_rate: float) -> float"
+cpp         = "scrub::math::fin::ddm_two_stage"
+header      = "math/fin_corp.hpp"
+summary     = "Two-stage dividend discount model: high growth for N years, then constant growth."
+formula     = 'P_0=\sum_{t=1}^N\frac{D_0(1+g_h)^t}{(1+r)^t}+\frac{D_N(1+g_s)}{(r-g_s)(1+r)^N}'
+description = "Rates and tax rates are fractions (0.08 = 8 %). Dividends D0 (1 + g_high)^t for t = 1..N are discounted at the end of each year, followed by the Gordon terminal value D_N (1 + g_stable)/(r - g_stable). Needs discount_rate > stable_growth and 0 <= N <= 100000. NaN otherwise."
+keywords    = ["two stage ddm", "dividend discount model", "high growth period", "stock valuation"]
+example     = "ddm_two_stage(2, 0.15, 5, 0.04, 0.1)"
+result      = "54.7441616579013"
+see_also    = ["gordon_growth_value", "ddm_h_model", "ddm_multi_stage"]
+
+[[fn]]
+name        = "ddm_h_model"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(dividend0: float, discount_rate: float, long_term_growth: float, short_term_growth: float, half_life_years: float) -> float"
+cpp         = "scrub::math::fin::ddm_h_model"
+header      = "math/fin_corp.hpp"
+summary     = "H-model dividend valuation with growth declining linearly from a high to a stable rate."
+formula     = 'P_0=\frac{D_0[(1+g_L)+H(g_S-g_L)]}{r-g_L}'
+description = "Rates and tax rates are fractions (0.08 = 8 %). P0 = D0 [(1 + g_L) + H (g_S - g_L)] / (r - g_L), where H is half the length in years of the linear decline of the growth rate from g_S to g_L (a 10-year decline gives H = 5). An approximation to the exact declining-growth value. Needs r > g_L and H >= 0."
+keywords    = ["h model", "declining growth", "fuller hsia", "dividend discount model"]
+example     = "ddm_h_model(2, 0.12, 0.06, 0.2, 5)"
+result      = "58.6666666666667"
+see_also    = ["ddm_two_stage", "gordon_growth_value"]
+
+[[fn]]
+name        = "ddm_multi_stage"
+category    = "finance/corporate"
+kind        = "series"
+sig         = "(dividend0: float, growth_rates: series, discount_rate: float, terminal_growth: float) -> float"
+cpp         = "scrub::math::fin::ddm_multi_stage"
+header      = "math/fin_corp.hpp"
+summary     = "Multi-stage dividend discount model with a growth rate for each forecast year."
+description = "Rates and tax rates are fractions (0.08 = 8 %). growth_rates[t] is the dividend growth in year t + 1 (dividend_t = dividend_{t-1} (1 + growth_t)); dividends are discounted at year ends, then the Gordon terminal value with terminal_growth. Needs discount_rate > terminal_growth; an empty growth list values D0 as the first terminal dividend."
+keywords    = ["multi stage ddm", "dividend discount model", "growth fade", "stock valuation", "varying growth"]
+example     = "ddm_multi_stage(2, [0.2, 0.15, 0.1, 0.06], 0.1, 0.04)"
+result      = "47.0413223140496"
+see_also    = ["ddm_two_stage", "ddm_h_model"]
+
+[[fn]]
+name        = "growing_annuity_pv"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(payment: float, rate: float, growth: float, periods: float) -> float"
+cpp         = "scrub::math::fin::growing_annuity_pv"
+header      = "math/fin_corp.hpp"
+summary     = "Present value of a growing annuity: C/(r - g) [1 - ((1 + g)/(1 + r))^n]."
+formula     = 'PV=\frac{C}{r-g}\Big[1-\Big(\frac{1+g}{1+r}\Big)^n\Big]'
+description = "Rates and tax rates are fractions (0.08 = 8 %). First payment C at the end of period 1, each later payment growing by g; any rate/growth with 1 + r > 0 and 1 + g > 0 (including rate = growth, where the value is C n/(1 + r)). Periods may be fractional but not negative."
+keywords    = ["growing annuity", "present value growing payments", "annuity with growth", "pension valuation"]
+example     = "growing_annuity_pv(100, 0.08, 0.03, 10)"
+result      = "755.013369114912"
+see_also    = ["growing_perpetuity_pv", "growing_annuity_fv", "annuity_pv"]
+
+[[fn]]
+name        = "growing_annuity_fv"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(payment: float, rate: float, growth: float, periods: float) -> float"
+cpp         = "scrub::math::fin::growing_annuity_fv"
+header      = "math/fin_corp.hpp"
+summary     = "Future value at the end of period n of a growing annuity: C [(1 + r)^n - (1 + g)^n] / (r - g)."
+formula     = 'FV=C\,\frac{(1+r)^n-(1+g)^n}{r-g}'
+description = "Rates and tax rates are fractions (0.08 = 8 %). First payment C at the end of period 1 growing at g; value at time n. For rate = growth the value is C n (1 + r)^(n - 1)."
+keywords    = ["growing annuity future value", "savings with growing contributions", "retirement accumulation"]
+example     = "growing_annuity_fv(100, 0.08, 0.03, 10)"
+result      = "1630.01723585733"
+see_also    = ["growing_annuity_pv", "annuity_fv"]
+
+[[fn]]
+name        = "growing_perpetuity_pv"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(payment: float, rate: float, growth: float) -> float"
+cpp         = "scrub::math::fin::growing_perpetuity_pv"
+header      = "math/fin_corp.hpp"
+summary     = "Present value of a growing perpetuity: C / (r - g), first payment after one period."
+formula     = 'PV=\frac{C}{r-g}'
+description = "Rates and tax rates are fractions (0.08 = 8 %). Identical to gordon_growth_value. NaN unless rate > growth."
+keywords    = ["growing perpetuity", "perpetuity", "present value", "endowment valuation"]
+example     = "growing_perpetuity_pv(100, 0.08, 0.03)"
+result      = "2000"
+see_also    = ["gordon_growth_value", "growing_annuity_pv"]
+
+[[fn]]
+name        = "dcf_enterprise_value"
+category    = "finance/corporate"
+kind        = "series"
+sig         = "(cash_flows: series, discount_rate: float, terminal_growth: float) -> float"
+cpp         = "scrub::math::fin::dcf_enterprise_value"
+header      = "math/fin_corp.hpp"
+summary     = "Discounted cash flow value: PV of year-end cash flows plus a Gordon terminal value."
+description = "Rates and tax rates are fractions (0.08 = 8 %). cash_flows[t] arrives at the end of year t + 1; the terminal value is CF_n (1 + g)/(r - g) discounted with the last year's factor (end-year convention, no mid-year adjustment). Needs discount_rate > terminal_growth. Use the free cash flows to the firm and the WACC for enterprise value, free cash flow to equity and the cost of equity for equity value."
+keywords    = ["dcf", "discounted cash flow", "enterprise value dcf", "terminal value", "free cash flow valuation"]
+example     = "dcf_enterprise_value([100, 110, 121, 130, 138], 0.09, 0.025)"
+result      = "1873.89861438966"
+see_also    = ["dcf_value_with_terminal", "terminal_value_gordon", "wacc"]
+
+[[fn]]
+name        = "dcf_value_with_terminal"
+category    = "finance/corporate"
+kind        = "series"
+sig         = "(cash_flows: series, discount_rate: float, terminal_value: float) -> float"
+cpp         = "scrub::math::fin::dcf_value_with_terminal"
+header      = "math/fin_corp.hpp"
+summary     = "DCF value with an explicit terminal value: PV of year-end cash flows + TV / (1 + r)^n."
+description = "Rates and tax rates are fractions (0.08 = 8 %). terminal_value is the value at the end of the last forecast year (for example from terminal_value_exit_multiple). NaN for an empty or non-finite cash flow list."
+keywords    = ["dcf exit multiple", "enterprise value", "terminal value discounting", "valuation"]
+example     = "dcf_value_with_terminal([100, 110, 121], 0.09, 1500)"
+result      = "1436.03733970436"
+see_also    = ["dcf_enterprise_value", "terminal_value_exit_multiple"]
+
+[[fn]]
+name        = "residual_income_value"
+category    = "finance/corporate"
+kind        = "series"
+sig         = "(book_value: float, residual_incomes: series, cost_of_equity: float, terminal_growth: float) -> float"
+cpp         = "scrub::math::fin::residual_income_value"
+header      = "math/fin_corp.hpp"
+summary     = "Residual income (abnormal earnings) equity value: book value + PV of residual incomes."
+description = "Rates and tax rates are fractions (0.08 = 8 %). RI_t = net income_t - cost_of_equity * book value_{t-1}; value = B0 + sum RI_t/(1 + r)^t + RI_n (1 + g)/(r - g)/(1 + r)^n with terminal growth g of the residual income (use 0 for a no-growth continuation, a negative number for fading). Needs cost_of_equity > terminal_growth."
+keywords    = ["residual income model", "abnormal earnings", "equity valuation", "economic profit", "edwards bell ohlson"]
+example     = "residual_income_value(50, [5, 6, 6.5, 7], 0.1, 0.02)"
+result      = "130.127723516153"
+see_also    = ["dcf_enterprise_value", "return_on_equity"]
+
+[[fn]]
+name        = "implied_growth_rate"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(price: float, dividend0: float, cost_of_equity: float) -> float"
+cpp         = "scrub::math::fin::implied_growth_rate"
+header      = "math/fin_corp.hpp"
+summary     = "Growth rate implied by a price in the Gordon model: g = (P r - D0)/(P + D0)."
+formula     = 'g=\frac{Pr-D_0}{P+D_0}'
+description = "Rates and tax rates are fractions (0.08 = 8 %). Solves P = D0 (1 + g)/(r - g) for g given the last dividend D0, the price and the required return. NaN for a non-positive price."
+keywords    = ["implied growth rate", "required growth", "reverse dcf", "gordon model", "market expectations"]
+example     = "implied_growth_rate(40, 1.923076923, 0.09)"
+result      = "0.0400000000019083"
+see_also    = ["gordon_growth_value", "cost_of_equity_ddm"]
+
+[[fn]]
+name        = "wacc"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(equity_value: float, debt_value: float, cost_of_equity: float, cost_of_debt: float, tax_rate: float = 0.0) -> float"
+cpp         = "scrub::math::fin::wacc"
+header      = "math/fin_corp.hpp"
+summary     = "Weighted average cost of capital: E/V re + D/V rd (1 - tax)."
+formula     = 'WACC=\frac{E}{V}r_E+\frac{D}{V}r_D(1-t)'
+description = "Rates and tax rates are fractions (0.08 = 8 %). equity_value and debt_value are market values (non-negative, not both zero); cost_of_debt is the PRE-tax rate and is multiplied by (1 - tax_rate). NaN for invalid input."
+keywords    = ["wacc", "weighted average cost of capital", "discount rate", "capital structure", "cost of capital"]
+example     = "wacc(600, 400, 0.12, 0.06, 0.3)"
+result      = "0.0888"
+see_also    = ["cost_of_equity_capm", "after_tax_cost_of_debt", "levered_beta"]
+
+[[fn]]
+name        = "cost_of_equity_capm"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(rf: float, beta: float, equity_risk_premium: float) -> float"
+cpp         = "scrub::math::fin::cost_of_equity_capm"
+header      = "math/fin_corp.hpp"
+summary     = "CAPM cost of equity: rf + beta times the equity risk premium."
+formula     = 'r_E=r_f+\beta\,ERP'
+description = "Rates and tax rates are fractions (0.08 = 8 %). equity_risk_premium is the market return minus rf (not the market return itself; use capm_expected_return for that)."
+keywords    = ["cost of equity", "capm", "required return", "equity risk premium"]
+example     = "cost_of_equity_capm(0.03, 1.2, 0.05)"
+result      = "0.09"
+see_also    = ["capm_expected_return", "wacc", "cost_of_equity_ddm"]
+
+[[fn]]
+name        = "cost_of_equity_ddm"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(next_dividend: float, price: float, growth_rate: float) -> float"
+cpp         = "scrub::math::fin::cost_of_equity_ddm"
+header      = "math/fin_corp.hpp"
+summary     = "Dividend-growth cost of equity: D1 / P + g."
+formula     = 'r_E=\frac{D_1}{P}+g'
+description = "Rates and tax rates are fractions (0.08 = 8 %). next_dividend is the expected dividend one year ahead. NaN for a non-positive price."
+keywords    = ["cost of equity", "dividend growth model", "gordon", "required return"]
+example     = "cost_of_equity_ddm(2.1, 40, 0.04)"
+result      = "0.0925"
+see_also    = ["cost_of_equity_capm", "implied_growth_rate"]
+
+[[fn]]
+name        = "cost_of_equity_mm"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(unlevered_cost: float, cost_of_debt: float, debt_to_equity: float, tax_rate: float = 0.0) -> float"
+cpp         = "scrub::math::fin::cost_of_equity_mm"
+header      = "math/fin_corp.hpp"
+summary     = "Modigliani-Miller levered cost of equity: r0 + (r0 - rd)(D/E)(1 - tax)."
+formula     = 'r_E=r_0+(r_0-r_D)\frac DE(1-t)'
+description = "Rates and tax rates are fractions (0.08 = 8 %). unlevered_cost is the cost of capital of the all-equity firm, cost_of_debt the borrowing rate (assumed risk-free-like and constant). Proposition II with taxes; debt_to_equity must be non-negative."
+keywords    = ["modigliani miller", "levered cost of equity", "capital structure", "proposition ii"]
+example     = "cost_of_equity_mm(0.1, 0.05, 0.5)"
+result      = "0.125"
+see_also    = ["levered_beta", "wacc"]
+
+[[fn]]
+name        = "after_tax_cost_of_debt"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(pre_tax_cost: float, tax_rate: float) -> float"
+cpp         = "scrub::math::fin::after_tax_cost_of_debt"
+header      = "math/fin_corp.hpp"
+summary     = "After-tax cost of debt: rd (1 - tax rate)."
+formula     = 'r_D^{\,after}=r_D(1-t)'
+description = "Rates and tax rates are fractions (0.08 = 8 %). NaN for a tax rate outside [0, 1]."
+keywords    = ["after tax cost of debt", "interest tax shield", "cost of debt"]
+example     = "after_tax_cost_of_debt(0.06, 0.3)"
+result      = "0.042"
+see_also    = ["wacc"]
+
+[[fn]]
+name        = "levered_beta"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(unlevered_beta: float, debt_to_equity: float, tax_rate: float = 0.0) -> float"
+cpp         = "scrub::math::fin::levered_beta"
+header      = "math/fin_corp.hpp"
+summary     = "Hamada relevered equity beta: beta_u (1 + (1 - tax) D/E)."
+formula     = '\beta_L=\beta_U\big(1+(1-t)\tfrac DE\big)'
+description = "Assumes debt beta of zero; debt_to_equity is market debt over market equity (non-negative). NaN for invalid input."
+keywords    = ["levered beta", "hamada", "relever beta", "capital structure beta"]
+example     = "levered_beta(1, 0.5, 0.4)"
+result      = "1.3"
+see_also    = ["unlevered_beta", "cost_of_equity_capm"]
+
+[[fn]]
+name        = "unlevered_beta"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(levered_beta: float, debt_to_equity: float, tax_rate: float = 0.0) -> float"
+cpp         = "scrub::math::fin::unlevered_beta"
+header      = "math/fin_corp.hpp"
+summary     = "Asset (unlevered) beta from an equity beta: beta_L / (1 + (1 - tax) D/E)."
+formula     = '\beta_U=\frac{\beta_L}{1+(1-t)D/E}'
+description = "Hamada with zero debt beta; use it to compare companies with different leverage, then relever with levered_beta. NaN for a negative debt_to_equity."
+keywords    = ["unlevered beta", "asset beta", "hamada", "delever beta"]
+example     = "unlevered_beta(1.3, 0.5, 0.4)"
+result      = "1"
+see_also    = ["levered_beta"]
+
+[[fn]]
+name        = "cost_of_preferred"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(dividend: float, price: float) -> float"
+cpp         = "scrub::math::fin::cost_of_preferred"
+header      = "math/fin_corp.hpp"
+summary     = "Cost of preferred stock: dividend / price."
+description = "Annual preferred dividend over the market price (perpetuity). NaN for a non-positive price."
+keywords    = ["cost of preferred stock", "preferred dividend yield", "capital cost"]
+example     = "cost_of_preferred(5, 50)"
+result      = "0.1"
+see_also    = ["wacc"]
+
+[[fn]]
+name        = "enterprise_value"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(market_cap: float, total_debt: float, cash: float, minority_interest: float = 0.0, preferred_equity: float = 0.0) -> float"
+cpp         = "scrub::math::fin::enterprise_value"
+header      = "math/fin_corp.hpp"
+summary     = "Enterprise value: market cap + debt + minority interest + preferred - cash."
+formula     = 'EV=E+D+MI+P-C'
+description = "Standard EV bridge; cash means cash and equivalents (sometimes net of operating needs). Result in the currency of the inputs."
+keywords    = ["enterprise value", "ev bridge", "market cap plus debt minus cash", "takeover value"]
+example     = "enterprise_value(1000, 300, 100, 20)"
+result      = "1220"
+see_also    = ["equity_value_from_ev", "ev_to_ebitda"]
+
+[[fn]]
+name        = "equity_value_from_ev"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(ev: float, total_debt: float, cash: float, minority_interest: float = 0.0, preferred_equity: float = 0.0) -> float"
+cpp         = "scrub::math::fin::equity_value_from_ev"
+header      = "math/fin_corp.hpp"
+summary     = "Equity value from enterprise value: EV - debt - minority - preferred + cash."
+description = "Inverse of enterprise_value. Divide by shares with equity_value_per_share for a value per share."
+keywords    = ["equity value", "ev to equity bridge", "dcf equity value", "net debt adjustment"]
+example     = "equity_value_from_ev(1220, 300, 100, 20)"
+result      = "1000"
+see_also    = ["enterprise_value", "equity_value_per_share"]
+
+[[fn]]
+name        = "equity_value_per_share"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(equity_value: float, shares: float) -> float"
+cpp         = "scrub::math::fin::equity_value_per_share"
+header      = "math/fin_corp.hpp"
+summary     = "Equity value per share: equity value / shares outstanding."
+description = "Use diluted shares for an intrinsic value per share (see diluted_eps_treasury_stock). NaN for non-positive shares."
+keywords    = ["value per share", "intrinsic value", "dcf per share", "equity per share"]
+example     = "equity_value_per_share(1000, 50)"
+result      = "20"
+see_also    = ["equity_value_from_ev"]
+
+[[fn]]
+name        = "free_cash_flow_to_firm"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(ebit: float, tax_rate: float, depreciation: float, capex: float, change_in_nwc: float) -> float"
+cpp         = "scrub::math::fin::free_cash_flow_to_firm"
+header      = "math/fin_corp.hpp"
+summary     = "Free cash flow to the firm: EBIT (1 - t) + depreciation - capex - increase in net working capital."
+formula     = 'FCFF=EBIT(1-t)+D\&A-CapEx-\Delta NWC'
+description = "Rates and tax rates are fractions (0.08 = 8 %). change_in_nwc is the INCREASE in net working capital (positive uses cash). Discount at the WACC to get enterprise value."
+keywords    = ["free cash flow to firm", "fcff", "unlevered free cash flow", "dcf input"]
+example     = "free_cash_flow_to_firm(200, 0.25, 40, 60, 10)"
+result      = "120"
+see_also    = ["free_cash_flow_to_equity", "dcf_enterprise_value"]
+
+[[fn]]
+name        = "free_cash_flow_to_equity"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(net_income: float, depreciation: float, capex: float, change_in_nwc: float, net_borrowing: float) -> float"
+cpp         = "scrub::math::fin::free_cash_flow_to_equity"
+header      = "math/fin_corp.hpp"
+summary     = "Free cash flow to equity: net income + depreciation - capex - increase in NWC + net borrowing."
+formula     = 'FCFE=NI+D\&A-CapEx-\Delta NWC+\text{net borrowing}'
+description = "change_in_nwc is the INCREASE in net working capital; net_borrowing is new debt minus repayments. Discount at the cost of equity."
+keywords    = ["free cash flow to equity", "fcfe", "levered free cash flow", "equity dcf"]
+example     = "free_cash_flow_to_equity(120, 40, 60, 10, 25)"
+result      = "115"
+see_also    = ["free_cash_flow_to_firm"]
+
+[[fn]]
+name        = "ev_to_ebitda"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(ev: float, ebitda: float) -> float"
+cpp         = "scrub::math::fin::ev_to_ebitda"
+header      = "math/fin_corp.hpp"
+summary     = "EV / EBITDA multiple."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. "
+keywords    = ["ev to ebitda", "valuation multiple", "enterprise multiple"]
+example     = "ev_to_ebitda(1220, 150)"
+result      = "8.13333333333333"
+see_also    = ["enterprise_value", "terminal_value_exit_multiple"]
+
+[[fn]]
+name        = "peg_ratio"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(price_to_earnings: float, growth_percent: float) -> float"
+cpp         = "scrub::math::fin::peg_ratio"
+header      = "math/fin_corp.hpp"
+summary     = "PEG ratio: P/E divided by the earnings growth rate in percent."
+description = "growth_percent is the expected annual EPS growth in percent (15 for 15 %); NaN for growth <= 0 where the ratio has no meaning."
+keywords    = ["peg ratio", "price earnings to growth", "growth adjusted pe", "lynch"]
+example     = "peg_ratio(24, 15)"
+result      = "1.6"
+see_also    = ["graham_number"]
+
+[[fn]]
+name        = "graham_number"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(eps: float, book_value_per_share: float) -> float"
+cpp         = "scrub::math::fin::graham_number"
+header      = "math/fin_corp.hpp"
+summary     = "Graham number: sqrt(22.5 x EPS x book value per share)."
+formula     = 'G=\sqrt{22.5\cdot EPS\cdot BVPS}'
+description = "Benjamin Graham's ceiling price for a defensive investor (P/E <= 15 and P/B <= 1.5); needs positive EPS and book value, NaN otherwise."
+keywords    = ["graham number", "intrinsic value", "value investing", "defensive investor"]
+example     = "graham_number(4, 25)"
+result      = "47.4341649025257"
+see_also    = ["peg_ratio"]
+
+[[fn]]
+name        = "earnings_per_share"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(net_income: float, preferred_dividends: float, weighted_shares: float) -> float"
+cpp         = "scrub::math::fin::earnings_per_share"
+header      = "math/fin_corp.hpp"
+summary     = "Basic EPS: (net income - preferred dividends) / weighted average shares."
+description = "NaN for non-positive shares."
+keywords    = ["earnings per share", "eps", "basic eps", "per share earnings"]
+example     = "earnings_per_share(500, 50, 100)"
+result      = "4.5"
+see_also    = ["diluted_eps_treasury_stock"]
+
+[[fn]]
+name        = "diluted_eps_treasury_stock"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(net_income: float, shares: float, options: float, strike: float, average_price: float) -> float"
+cpp         = "scrub::math::fin::diluted_eps_treasury_stock"
+header      = "math/fin_corp.hpp"
+summary     = "Diluted EPS with options under the treasury stock method."
+description = "Extra shares = options (1 - strike / average_price) when the options are in the money (average_price > strike), else 0; EPS = net_income / (shares + extra). Convertibles are not included. NaN for non-positive shares or price."
+keywords    = ["diluted eps", "treasury stock method", "stock options dilution", "share count"]
+example     = "diluted_eps_treasury_stock(500, 100, 20, 30, 50)"
+result      = "4.62962962962963"
+see_also    = ["earnings_per_share"]
+
+[[fn]]
+name        = "current_ratio"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(current_assets: float, current_liabilities: float) -> float"
+cpp         = "scrub::math::fin::current_ratio"
+header      = "math/fin_corp.hpp"
+summary     = "Current ratio: current assets / current liabilities."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. A liquidity measure; above 1 means short-term assets cover short-term obligations."
+keywords    = ["current ratio", "liquidity ratio", "working capital", "short term solvency"]
+example     = "current_ratio(300, 150)"
+result      = "2"
+see_also    = ["quick_ratio", "cash_ratio"]
+
+[[fn]]
+name        = "quick_ratio"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(current_assets: float, inventory: float, current_liabilities: float) -> float"
+cpp         = "scrub::math::fin::quick_ratio"
+header      = "math/fin_corp.hpp"
+summary     = "Quick (acid-test) ratio: (current assets - inventory) / current liabilities."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Strict liquidity measure excluding inventory."
+keywords    = ["quick ratio", "acid test", "liquidity", "short term solvency"]
+example     = "quick_ratio(300, 100, 150)"
+result      = "1.33333333333333"
+see_also    = ["current_ratio", "cash_ratio"]
+
+[[fn]]
+name        = "cash_ratio"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(cash: float, current_liabilities: float) -> float"
+cpp         = "scrub::math::fin::cash_ratio"
+header      = "math/fin_corp.hpp"
+summary     = "Cash ratio: cash and equivalents / current liabilities."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. The most conservative liquidity measure."
+keywords    = ["cash ratio", "liquidity", "cash coverage"]
+example     = "cash_ratio(50, 150)"
+result      = "0.333333333333333"
+see_also    = ["current_ratio", "quick_ratio"]
+
+[[fn]]
+name        = "interest_coverage"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(ebit: float, interest_expense: float) -> float"
+cpp         = "scrub::math::fin::interest_coverage"
+header      = "math/fin_corp.hpp"
+summary     = "Interest coverage (times interest earned): EBIT / interest expense."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Values below about 1.5 signal difficulty servicing debt from operating income."
+keywords    = ["interest coverage", "times interest earned", "debt servicing", "credit ratio"]
+example     = "interest_coverage(500, 100)"
+result      = "5"
+see_also    = ["debt_service_coverage", "degree_of_financial_leverage"]
+
+[[fn]]
+name        = "debt_service_coverage"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(net_operating_income: float, debt_service: float) -> float"
+cpp         = "scrub::math::fin::debt_service_coverage"
+header      = "math/fin_corp.hpp"
+summary     = "Debt service coverage ratio: net operating income / total debt service (interest + principal)."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Lenders typically require 1.2 or more."
+keywords    = ["debt service coverage", "dscr", "loan covenant", "credit ratio"]
+example     = "debt_service_coverage(240, 200)"
+result      = "1.2"
+see_also    = ["interest_coverage"]
+
+[[fn]]
+name        = "debt_to_equity"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(total_debt: float, equity: float) -> float"
+cpp         = "scrub::math::fin::debt_to_equity"
+header      = "math/fin_corp.hpp"
+summary     = "Debt-to-equity ratio: total debt / shareholders' equity."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Use book or market equity consistently; negative equity gives a negative ratio."
+keywords    = ["debt to equity", "leverage ratio", "capital structure", "gearing"]
+example     = "debt_to_equity(400, 600)"
+result      = "0.666666666666667"
+see_also    = ["debt_ratio", "equity_multiplier"]
+
+[[fn]]
+name        = "debt_ratio"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(total_liabilities: float, total_assets: float) -> float"
+cpp         = "scrub::math::fin::debt_ratio"
+header      = "math/fin_corp.hpp"
+summary     = "Debt ratio: total liabilities / total assets."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Share of assets financed by creditors."
+keywords    = ["debt ratio", "leverage", "liabilities to assets", "solvency"]
+example     = "debt_ratio(400, 1000)"
+result      = "0.4"
+see_also    = ["debt_to_equity"]
+
+[[fn]]
+name        = "equity_multiplier"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(total_assets: float, equity: float) -> float"
+cpp         = "scrub::math::fin::equity_multiplier"
+header      = "math/fin_corp.hpp"
+summary     = "Equity multiplier: total assets / equity (financial leverage)."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. The leverage factor of the DuPont decomposition."
+keywords    = ["equity multiplier", "financial leverage", "dupont", "assets to equity"]
+example     = "equity_multiplier(1000, 400)"
+result      = "2.5"
+see_also    = ["dupont_3", "debt_to_equity"]
+
+[[fn]]
+name        = "net_debt_to_ebitda"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(total_debt: float, cash: float, ebitda: float) -> float"
+cpp         = "scrub::math::fin::net_debt_to_ebitda"
+header      = "math/fin_corp.hpp"
+summary     = "Net debt / EBITDA: (total debt - cash) / EBITDA."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. A common leverage covenant measure, expressed in years of EBITDA."
+keywords    = ["net debt to ebitda", "leverage multiple", "credit covenant", "debt capacity"]
+example     = "net_debt_to_ebitda(900, 200, 350)"
+result      = "2"
+see_also    = ["debt_to_equity", "ev_to_ebitda"]
+
+[[fn]]
+name        = "degree_of_financial_leverage"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(ebit: float, interest_expense: float) -> float"
+cpp         = "scrub::math::fin::degree_of_financial_leverage"
+header      = "math/fin_corp.hpp"
+summary     = "Degree of financial leverage: EBIT / (EBIT - interest)."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. The percent change in EPS per 1 % change in EBIT (before taxes and preferred dividends)."
+keywords    = ["degree of financial leverage", "dfl", "earnings sensitivity", "interest leverage"]
+example     = "degree_of_financial_leverage(500, 100)"
+result      = "1.25"
+see_also    = ["degree_of_operating_leverage", "interest_coverage"]
+
+[[fn]]
+name        = "degree_of_operating_leverage"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(contribution_margin: float, operating_income: float) -> float"
+cpp         = "scrub::math::fin::degree_of_operating_leverage"
+header      = "math/fin_corp.hpp"
+summary     = "Degree of operating leverage: contribution margin / operating income (EBIT)."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. contribution_margin = revenue - variable costs; the percent change in EBIT per 1 % change in sales."
+keywords    = ["degree of operating leverage", "dol", "fixed costs", "operating risk"]
+example     = "degree_of_operating_leverage(600, 200)"
+result      = "3"
+see_also    = ["degree_of_financial_leverage", "break_even_units"]
+
+[[fn]]
+name        = "return_on_equity"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(net_income: float, equity: float) -> float"
+cpp         = "scrub::math::fin::return_on_equity"
+header      = "math/fin_corp.hpp"
+summary     = "Return on equity: net income / equity."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Use average equity for a period measure; negative equity gives a negative value."
+keywords    = ["return on equity", "roe", "profitability", "shareholder return"]
+example     = "return_on_equity(120, 800)"
+result      = "0.15"
+see_also    = ["return_on_assets", "dupont_3", "sustainable_growth_rate"]
+
+[[fn]]
+name        = "return_on_assets"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(net_income: float, total_assets: float) -> float"
+cpp         = "scrub::math::fin::return_on_assets"
+header      = "math/fin_corp.hpp"
+summary     = "Return on assets: net income / total assets."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Use average assets for a period measure."
+keywords    = ["return on assets", "roa", "profitability", "asset efficiency"]
+example     = "return_on_assets(120, 1500)"
+result      = "0.08"
+see_also    = ["return_on_equity", "return_on_invested_capital"]
+
+[[fn]]
+name        = "return_on_invested_capital"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(ebit: float, tax_rate: float, invested_capital: float) -> float"
+cpp         = "scrub::math::fin::return_on_invested_capital"
+header      = "math/fin_corp.hpp"
+summary     = "Return on invested capital: EBIT (1 - tax) / invested capital."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. NOPAT over invested capital (debt + equity - excess cash); compare with the WACC."
+keywords    = ["return on invested capital", "roic", "nopat", "capital efficiency"]
+example     = "return_on_invested_capital(300, 0.25, 1500)"
+result      = "0.15"
+see_also    = ["wacc", "return_on_assets"]
+
+[[fn]]
+name        = "gross_margin"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(revenue: float, cost_of_goods_sold: float) -> float"
+cpp         = "scrub::math::fin::gross_margin"
+header      = "math/fin_corp.hpp"
+summary     = "Gross margin: (revenue - cost of goods sold) / revenue."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. A fraction (0.4 = 40 %)."
+keywords    = ["gross margin", "gross profit margin", "profitability", "cost of goods sold"]
+example     = "gross_margin(1000, 600)"
+result      = "0.4"
+see_also    = ["operating_margin", "net_margin"]
+
+[[fn]]
+name        = "operating_margin"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(ebit: float, revenue: float) -> float"
+cpp         = "scrub::math::fin::operating_margin"
+header      = "math/fin_corp.hpp"
+summary     = "Operating margin: EBIT / revenue."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. A fraction."
+keywords    = ["operating margin", "ebit margin", "profitability"]
+example     = "operating_margin(150, 1000)"
+result      = "0.15"
+see_also    = ["gross_margin", "net_margin"]
+
+[[fn]]
+name        = "net_margin"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(net_income: float, revenue: float) -> float"
+cpp         = "scrub::math::fin::net_margin"
+header      = "math/fin_corp.hpp"
+summary     = "Net profit margin: net income / revenue."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. A fraction."
+keywords    = ["net margin", "profit margin", "net profit", "profitability"]
+example     = "net_margin(100, 1000)"
+result      = "0.1"
+see_also    = ["operating_margin", "dupont_3"]
+
+[[fn]]
+name        = "asset_turnover"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(revenue: float, total_assets: float) -> float"
+cpp         = "scrub::math::fin::asset_turnover"
+header      = "math/fin_corp.hpp"
+summary     = "Asset turnover: revenue / total assets."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Use average assets for a period measure."
+keywords    = ["asset turnover", "efficiency ratio", "sales to assets", "dupont"]
+example     = "asset_turnover(1000, 800)"
+result      = "1.25"
+see_also    = ["dupont_3", "inventory_turnover"]
+
+[[fn]]
+name        = "inventory_turnover"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(cost_of_goods_sold: float, inventory: float) -> float"
+cpp         = "scrub::math::fin::inventory_turnover"
+header      = "math/fin_corp.hpp"
+summary     = "Inventory turnover: cost of goods sold / inventory."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Times per year the inventory is sold; use average inventory for a period measure."
+keywords    = ["inventory turnover", "stock turnover", "efficiency ratio", "working capital"]
+example     = "inventory_turnover(600, 100)"
+result      = "6"
+see_also    = ["days_inventory_outstanding", "receivables_turnover"]
+
+[[fn]]
+name        = "receivables_turnover"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(revenue: float, receivables: float) -> float"
+cpp         = "scrub::math::fin::receivables_turnover"
+header      = "math/fin_corp.hpp"
+summary     = "Receivables turnover: revenue / accounts receivable."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Credit sales over receivables; use average receivables for a period measure."
+keywords    = ["receivables turnover", "collection efficiency", "accounts receivable", "working capital"]
+example     = "receivables_turnover(1000, 125)"
+result      = "8"
+see_also    = ["days_sales_outstanding", "inventory_turnover"]
+
+[[fn]]
+name        = "days_sales_outstanding"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(receivables: float, revenue: float, days: float = 365.0) -> float"
+cpp         = "scrub::math::fin::days_sales_outstanding"
+header      = "math/fin_corp.hpp"
+summary     = "Days sales outstanding: receivables / revenue times the days in the period."
+formula     = 'DSO=\frac{AR}{Rev}\times days'
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. days is the length of the revenue period (365 for a year, 90 for a quarter)."
+keywords    = ["days sales outstanding", "dso", "collection period", "receivables days"]
+example     = "days_sales_outstanding(125, 1000)"
+result      = "45.625"
+see_also    = ["receivables_turnover", "cash_conversion_cycle"]
+
+[[fn]]
+name        = "days_inventory_outstanding"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(inventory: float, cost_of_goods_sold: float, days: float = 365.0) -> float"
+cpp         = "scrub::math::fin::days_inventory_outstanding"
+header      = "math/fin_corp.hpp"
+summary     = "Days inventory outstanding: inventory / COGS times the days in the period."
+formula     = 'DIO=\frac{Inv}{COGS}\times days'
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. days is the length of the COGS period."
+keywords    = ["days inventory outstanding", "dio", "inventory days", "days in inventory"]
+example     = "days_inventory_outstanding(100, 600)"
+result      = "60.8333333333333"
+see_also    = ["inventory_turnover", "cash_conversion_cycle"]
+
+[[fn]]
+name        = "days_payables_outstanding"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(payables: float, cost_of_goods_sold: float, days: float = 365.0) -> float"
+cpp         = "scrub::math::fin::days_payables_outstanding"
+header      = "math/fin_corp.hpp"
+summary     = "Days payables outstanding: accounts payable / COGS times the days in the period."
+formula     = 'DPO=\frac{AP}{COGS}\times days'
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. days is the length of the COGS period."
+keywords    = ["days payables outstanding", "dpo", "payment period", "supplier credit"]
+example     = "days_payables_outstanding(75, 600)"
+result      = "45.625"
+see_also    = ["cash_conversion_cycle", "days_sales_outstanding"]
+
+[[fn]]
+name        = "cash_conversion_cycle"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(days_sales: float, days_inventory: float, days_payables: float) -> float"
+cpp         = "scrub::math::fin::cash_conversion_cycle"
+header      = "math/fin_corp.hpp"
+summary     = "Cash conversion cycle: DSO + DIO - DPO (days)."
+formula     = 'CCC=DSO+DIO-DPO'
+description = "Days between paying suppliers and collecting from customers; may be negative."
+keywords    = ["cash conversion cycle", "ccc", "working capital cycle", "operating cycle"]
+example     = "cash_conversion_cycle(45.6, 60.8, 45.6)"
+result      = "60.8"
+see_also    = ["days_sales_outstanding", "days_inventory_outstanding", "days_payables_outstanding"]
+
+[[fn]]
+name        = "dividend_payout_ratio"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(dividends: float, net_income: float) -> float"
+cpp         = "scrub::math::fin::dividend_payout_ratio"
+header      = "math/fin_corp.hpp"
+summary     = "Dividend payout ratio: dividends / net income."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. One minus this is the retention ratio."
+keywords    = ["dividend payout ratio", "payout", "retention ratio", "dividend policy"]
+example     = "dividend_payout_ratio(40, 100)"
+result      = "0.4"
+see_also    = ["sustainable_growth_rate"]
+
+[[fn]]
+name        = "free_cash_flow_yield"
+aliases     = ["fcf_yield"]
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(free_cash_flow: float, market_cap: float) -> float"
+cpp         = "scrub::math::fin::free_cash_flow_yield"
+header      = "math/fin_corp.hpp"
+summary     = "Free cash flow yield: free cash flow / market capitalisation."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Use FCF to equity with market cap (or FCF to the firm with enterprise value)."
+keywords    = ["free cash flow yield", "fcf yield", "valuation", "cash return"]
+example     = "free_cash_flow_yield(80, 1600)"
+result      = "0.05"
+see_also    = ["free_cash_flow_to_equity", "enterprise_value"]
+
+[[fn]]
+name        = "altman_z_score"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(working_capital: float, retained_earnings: float, ebit: float, market_value_equity: float, sales: float, total_assets: float, total_liabilities: float) -> float"
+cpp         = "scrub::math::fin::altman_z_score"
+header      = "math/fin_corp.hpp"
+summary     = "Altman (1968) Z-score for public manufacturers."
+formula     = 'Z=1.2X_1+1.4X_2+3.3X_3+0.6X_4+1.0X_5'
+description = "Z = 1.2 WC/TA + 1.4 RE/TA + 3.3 EBIT/TA + 0.6 MVE/TL + 1.0 Sales/TA. Zones: below 1.81 distress, above 2.99 safe (see altman_z_zone). NaN for non-positive total assets or liabilities."
+keywords    = ["altman z score", "bankruptcy prediction", "credit scoring", "financial distress", "z score"]
+example     = "altman_z_score(50, 120, 40, 300, 500, 400, 200)"
+result      = "3.05"
+see_also    = ["altman_z_prime", "altman_z_double_prime", "altman_z_zone"]
+
+[[fn]]
+name        = "altman_z_prime"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(working_capital: float, retained_earnings: float, ebit: float, book_value_equity: float, sales: float, total_assets: float, total_liabilities: float) -> float"
+cpp         = "scrub::math::fin::altman_z_prime"
+header      = "math/fin_corp.hpp"
+summary     = "Altman Z'-score for private manufacturers (book equity)."
+formula     = "Z'=0.717X_1+0.847X_2+3.107X_3+0.420X_4+0.998X_5"
+description = "Z' = 0.717 WC/TA + 0.847 RE/TA + 3.107 EBIT/TA + 0.420 BVE/TL + 0.998 Sales/TA. Zones: below 1.23 distress, above 2.90 safe. NaN for non-positive total assets or liabilities."
+keywords    = ["altman z prime", "private company bankruptcy", "credit scoring", "financial distress"]
+example     = "altman_z_prime(50, 120, 40, 200, 500, 400, 200)"
+result      = "2.321925"
+see_also    = ["altman_z_score", "altman_z_double_prime", "altman_z_zone"]
+
+[[fn]]
+name        = "altman_z_double_prime"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(working_capital: float, retained_earnings: float, ebit: float, book_value_equity: float, total_assets: float, total_liabilities: float, constant: float = 0.0) -> float"
+cpp         = "scrub::math::fin::altman_z_double_prime"
+header      = "math/fin_corp.hpp"
+summary     = "Altman Z''-score for non-manufacturers and emerging markets (no sales term)."
+formula     = "Z''=6.56X_1+3.26X_2+6.72X_3+1.05X_4"
+description = "Z'' = 6.56 WC/TA + 3.26 RE/TA + 6.72 EBIT/TA + 1.05 BVE/TL + constant (use constant = 3.25 for the emerging-market version). Zones for the version without constant: below 1.10 distress, above 2.60 safe. NaN for non-positive total assets or liabilities."
+keywords    = ["altman z double prime", "non manufacturer z score", "emerging market z score", "credit scoring"]
+example     = "altman_z_double_prime(50, 120, 40, 200, 400, 200)"
+result      = "3.52"
+see_also    = ["altman_z_score", "altman_z_prime", "altman_z_zone"]
+
+[[fn]]
+name        = "altman_z_zone"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(z: float, model: int = 0) -> int"
+cpp         = "scrub::math::fin::altman_z_zone"
+header      = "math/fin_corp.hpp"
+summary     = "Altman zone for a score: 0 distress, 1 grey, 2 safe."
+description = "model 0 = original Z (cut-offs 1.81 / 2.99), 1 = Z' (1.23 / 2.90), 2 = Z'' without the emerging-market constant (1.10 / 2.60). -1 for NaN scores or an unknown model."
+keywords    = ["altman zone", "distress zone", "safe grey zone", "z score cutoff"]
+example     = "altman_z_zone(1.5)"
+result      = "0"
+see_also    = ["altman_z_score", "altman_z_prime", "altman_z_double_prime"]
+
+[[fn]]
+name        = "piotroski_f_score"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(net_income: float, operating_cash_flow: float, roa: float, roa_prior: float, leverage: float, leverage_prior: float, current_ratio_now: float, current_ratio_prior: float, shares: float, shares_prior: float, gross_margin_now: float, gross_margin_prior: float, asset_turnover_now: float, asset_turnover_prior: float) -> int"
+cpp         = "scrub::math::fin::piotroski_f_score"
+header      = "math/fin_corp.hpp"
+summary     = "Piotroski F-score (0-9): nine binary fundamental-strength signals."
+description = "One point each for: net income > 0; operating cash flow > 0; ROA higher than prior year; operating cash flow > net income; leverage (long-term debt / assets) lower than prior year; current ratio higher; no more shares than prior year; gross margin higher; asset turnover higher. Scores of 8-9 are strong, 0-2 weak. -1 for non-finite input."
+keywords    = ["piotroski", "f score", "fundamental strength", "value stock screening", "financial health"]
+example     = "piotroski_f_score(100, 150, 0.08, 0.06, 0.2, 0.25, 1.5, 1.3, 100, 100, 0.4, 0.38, 0.9, 0.85)"
+result      = "9"
+see_also    = ["altman_z_score"]
+
+[[fn]]
+name        = "dupont_3"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(net_income: float, revenue: float, total_assets: float, equity: float) -> (net_margin: float, asset_turnover: float, equity_multiplier: float, roe: float)"
+cpp         = "scrub::math::fin::dupont_3"
+header      = "math/fin_corp.hpp"
+summary     = "Three-step DuPont decomposition of ROE: margin x turnover x leverage."
+formula     = 'ROE=\frac{NI}{Rev}\cdot\frac{Rev}{TA}\cdot\frac{TA}{E}'
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Returns (net income / revenue, revenue / assets, assets / equity, and their product = ROE)."
+keywords    = ["dupont", "roe decomposition", "return on equity drivers", "profit margin asset turnover leverage"]
+example     = "dupont_3(100, 1000, 800, 400)"
+result      = "(0.1, 1.25, 2, 0.25)"
+see_also    = ["dupont_5", "return_on_equity"]
+
+[[fn]]
+name        = "dupont_5"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(net_income: float, pretax_income: float, ebit: float, revenue: float, total_assets: float, equity: float) -> (tax_burden: float, interest_burden: float, ebit_margin: float, asset_turnover: float, equity_multiplier: float, roe: float)"
+cpp         = "scrub::math::fin::dupont_5"
+header      = "math/fin_corp.hpp"
+summary     = "Five-step DuPont decomposition of ROE."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Returns tax burden NI/EBT, interest burden EBT/EBIT, EBIT margin EBIT/revenue, asset turnover, equity multiplier, and their product = ROE."
+keywords    = ["dupont five step", "roe decomposition", "tax burden interest burden", "return on equity drivers"]
+example     = "dupont_5(70, 100, 120, 1000, 800, 400)"
+result      = "(0.7, 0.833333333333333, 0.12, 1.25, 2, 0.175)"
+see_also    = ["dupont_3", "return_on_equity"]
+
+[[fn]]
+name        = "merton_distance_to_default"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(asset_value: float, debt: float, drift: float, asset_volatility: float, t: float = 1.0) -> float"
+cpp         = "scrub::math::fin::merton_distance_to_default"
+header      = "math/fin_corp.hpp"
+summary     = "Merton distance to default: [ln(V/D) + (mu - sigma^2/2) t] / (sigma sqrt t)."
+formula     = 'DD=\frac{\ln(V/D)+(\mu-\sigma^2/2)t}{\sigma\sqrt t}'
+description = "V is the asset value, D the face value of zero-coupon debt due at t (years), mu the expected asset return (use the risk-free rate for the risk-neutral version), sigma the asset volatility. Number of standard deviations the assets are above the default point. NaN for non-positive V, D, sigma or t."
+keywords    = ["distance to default", "merton model", "structural credit", "default risk", "kmv"]
+example     = "merton_distance_to_default(100, 80, 0.05, 0.2)"
+result      = "1.26571775657105"
+see_also    = ["merton_default_probability", "merton_asset_value_and_vol"]
+
+[[fn]]
+name        = "merton_default_probability"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(asset_value: float, debt: float, drift: float, asset_volatility: float, t: float = 1.0) -> float"
+cpp         = "scrub::math::fin::merton_default_probability"
+header      = "math/fin_corp.hpp"
+summary     = "Merton probability of default: N(-distance to default)."
+formula     = 'PD=N(-DD)'
+description = "Probability that assets end below the debt face value at t (real-world with mu the asset drift, risk-neutral with mu = r). NaN for invalid input."
+keywords    = ["merton default probability", "structural model pd", "probability of default", "credit risk"]
+example     = "merton_default_probability(100, 80, 0.05, 0.2)"
+result      = "0.102807074402667"
+see_also    = ["merton_distance_to_default", "merton_credit_spread"]
+
+[[fn]]
+name        = "merton_equity_value"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(asset_value: float, debt: float, r: float, asset_volatility: float, t: float = 1.0) -> float"
+cpp         = "scrub::math::fin::merton_equity_value"
+header      = "math/fin_corp.hpp"
+summary     = "Merton equity value: a European call on the firm's assets struck at the debt face value."
+description = "Black-Scholes call on V with strike D, risk-free rate r (continuous), asset volatility and maturity t (years). NaN for non-positive V, D, volatility or t."
+keywords    = ["merton equity value", "equity as call option", "structural credit model", "firm value option"]
+example     = "merton_equity_value(100, 80, 0.03, 0.25)"
+result      = "24.1471896422974"
+see_also    = ["merton_credit_spread", "bs_call"]
+
+[[fn]]
+name        = "merton_credit_spread"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(asset_value: float, debt: float, r: float, asset_volatility: float, t: float = 1.0) -> float"
+cpp         = "scrub::math::fin::merton_credit_spread"
+header      = "math/fin_corp.hpp"
+summary     = "Credit spread of Merton risky zero-coupon debt over the risk-free rate (continuous compounding)."
+description = "Debt value = V - equity value; yield y = -ln(debt value / D)/t; spread = y - r. NaN for invalid input or a debt value that is not positive."
+keywords    = ["merton credit spread", "risky debt yield", "structural credit model", "default spread"]
+example     = "merton_credit_spread(100, 80, 0.03, 0.25, 2)"
+result      = "0.0248269786963234"
+see_also    = ["merton_equity_value", "merton_default_probability"]
+
+[[fn]]
+name        = "merton_asset_value_and_vol"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(equity_value: float, equity_volatility: float, debt: float, r: float, t: float = 1.0) -> (asset_value: float, asset_volatility: float)"
+cpp         = "scrub::math::fin::merton_asset_value_and_vol"
+header      = "math/fin_corp.hpp"
+summary     = "Implied asset value and volatility from equity value and volatility (Merton / KMV calibration)."
+description = "Solves E = V N(d1) - D e^(-rt) N(d2) and sigma_E E = N(d1) sigma_V V for (V, sigma_V) given the observed equity value E, equity volatility sigma_E, debt face value D due in t years and risk-free rate r (nested Brent solver). NaN pair for invalid input or if no solution exists."
+keywords    = ["asset value from equity", "kmv calibration", "merton calibration", "implied asset volatility", "distance to default input"]
+example     = "merton_asset_value_and_vol(30, 0.5, 70, 0.03)"
+result      = "(97.8935086855766, 0.15434726362175)"
+see_also    = ["merton_distance_to_default", "merton_equity_value"]
+
+[[fn]]
+name        = "expected_loss"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(pd: float, lgd: float, ead: float) -> float"
+cpp         = "scrub::math::fin::expected_loss"
+header      = "math/fin_corp.hpp"
+summary     = "Expected credit loss: PD x LGD x EAD."
+formula     = 'EL=PD\cdot LGD\cdot EAD'
+description = "pd and lgd are fractions in [0, 1]; ead is the exposure at default in currency units. NaN otherwise."
+keywords    = ["expected loss", "credit loss", "pd lgd ead", "credit risk", "provisioning"]
+example     = "expected_loss(0.02, 0.45, 1000000)"
+result      = "9000"
+see_also    = ["vasicek_default_rate_quantile", "irb_capital_requirement_corporate"]
+
+[[fn]]
+name        = "vasicek_default_rate_quantile"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(pd: float, asset_correlation: float, confidence: float = 0.999) -> float"
+cpp         = "scrub::math::fin::vasicek_default_rate_quantile"
+header      = "math/fin_corp.hpp"
+summary     = "Vasicek one-factor worst-case default rate: N[(N^-1(PD) + sqrt(rho) N^-1(conf)) / sqrt(1 - rho)]."
+formula     = 'WCDR=N\Big(\frac{N^{-1}(PD)+\sqrt\rho\,N^{-1}(c)}{\sqrt{1-\rho}}\Big)'
+description = "The default rate that is exceeded with probability 1 - confidence in an infinitely granular portfolio with asset correlation rho (the Basel IRB building block). pd in (0, 1), rho in [0, 1), confidence in (0, 1). NaN otherwise."
+keywords    = ["vasicek", "worst case default rate", "asset correlation", "basel irb", "credit portfolio loss"]
+example     = "vasicek_default_rate_quantile(0.01, 0.12)"
+result      = "0.0903258313260653"
+see_also    = ["irb_capital_requirement_corporate", "irb_asset_correlation_corporate"]
+
+[[fn]]
+name        = "irb_asset_correlation_corporate"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(pd: float) -> float"
+cpp         = "scrub::math::fin::irb_asset_correlation_corporate"
+header      = "math/fin_corp.hpp"
+summary     = "Basel IRB asset correlation for corporate exposures, between 0.12 (high PD) and 0.24 (low PD)."
+description = "R = 0.12 w + 0.24 (1 - w) with w = (1 - e^(-50 PD)) / (1 - e^-50). Falls from 0.24 (very low PD) to 0.12 (high PD). pd in (0, 1), NaN otherwise."
+keywords    = ["basel asset correlation", "irb correlation", "corporate exposures", "regulatory capital"]
+example     = "irb_asset_correlation_corporate(0.0003)"
+result      = "0.238213432752368"
+see_also    = ["irb_capital_requirement_corporate", "vasicek_default_rate_quantile"]
+
+[[fn]]
+name        = "irb_capital_requirement_corporate"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(pd: float, lgd: float, maturity: float = 2.5) -> float"
+cpp         = "scrub::math::fin::irb_capital_requirement_corporate"
+header      = "math/fin_corp.hpp"
+summary     = "Basel II IRB capital requirement K for corporate exposures, as a fraction of exposure."
+description = "K = [LGD N((N^-1(PD) + sqrt(R) N^-1(0.999)) / sqrt(1 - R)) - PD LGD] (1 + (M - 2.5) b) / (1 - 1.5 b) with R from irb_asset_correlation_corporate and b = (0.11852 - 0.05478 ln PD)^2. Risk-weighted assets = 12.5 K x exposure (the Basel II scaling factor of 1.06, the PD floor of 0.03 % and maturity caps are NOT applied). Matches the published BCBS table: PD 1 %, LGD 45 %, M 2.5 gives a 92.32 % risk weight."
+keywords    = ["basel irb", "capital requirement", "risk weighted assets", "credit risk regulatory capital", "corporate exposure"]
+example     = "irb_capital_requirement_corporate(0.01, 0.45)"
+result      = "0.0738534411136411"
+see_also    = ["vasicek_default_rate_quantile", "expected_loss"]
+
+[[fn]]
+name        = "sustainable_growth_rate"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(roe: float, payout_ratio: float) -> float"
+cpp         = "scrub::math::fin::sustainable_growth_rate"
+header      = "math/fin_corp.hpp"
+summary     = "Sustainable growth rate: ROE b / (1 - ROE b) with retention b = 1 - payout."
+formula     = 'g=\frac{ROE\cdot b}{1-ROE\cdot b}'
+description = "Maximum growth without new equity or a change in leverage and margins, with ROE measured on END-of-period equity (for beginning equity use ROE b directly). NaN if ROE b >= 1."
+keywords    = ["sustainable growth rate", "retention ratio", "roe growth", "higgins"]
+example     = "sustainable_growth_rate(0.15, 0.4)"
+result      = "0.0989010989010989"
+see_also    = ["internal_growth_rate", "dividend_payout_ratio"]
+
+[[fn]]
+name        = "internal_growth_rate"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(roa: float, payout_ratio: float) -> float"
+cpp         = "scrub::math::fin::internal_growth_rate"
+header      = "math/fin_corp.hpp"
+summary     = "Internal growth rate: ROA b / (1 - ROA b), growth financed by retained earnings only."
+formula     = 'g=\frac{ROA\cdot b}{1-ROA\cdot b}'
+description = "Same formula as sustainable_growth_rate with ROA in place of ROE (no external financing at all). NaN if ROA b >= 1."
+keywords    = ["internal growth rate", "retained earnings growth", "self financed growth"]
+example     = "internal_growth_rate(0.08, 0.4)"
+result      = "0.0504201680672269"
+see_also    = ["sustainable_growth_rate"]
+
+[[fn]]
+name        = "break_even_units"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(fixed_costs: float, price: float, variable_cost: float) -> float"
+cpp         = "scrub::math::fin::break_even_units"
+header      = "math/fin_corp.hpp"
+summary     = "Break-even quantity: fixed costs / (price - variable cost per unit)."
+description = "NaN unless price > variable_cost."
+keywords    = ["break even", "break even units", "contribution margin", "cost volume profit"]
+example     = "break_even_units(10000, 25, 15)"
+result      = "1000"
+see_also    = ["break_even_revenue", "margin_of_safety"]
+
+[[fn]]
+name        = "break_even_revenue"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(fixed_costs: float, contribution_margin_ratio: float) -> float"
+cpp         = "scrub::math::fin::break_even_revenue"
+header      = "math/fin_corp.hpp"
+summary     = "Break-even sales: fixed costs / contribution margin ratio."
+description = "The ratio is (price - variable cost) / price, in (0, 1]. NaN otherwise."
+keywords    = ["break even sales", "contribution margin ratio", "cost volume profit"]
+example     = "break_even_revenue(10000, 0.4)"
+result      = "25000"
+see_also    = ["break_even_units", "margin_of_safety"]
+
+[[fn]]
+name        = "margin_of_safety"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(actual_sales: float, break_even_sales: float) -> float"
+cpp         = "scrub::math::fin::margin_of_safety"
+header      = "math/fin_corp.hpp"
+summary     = "Margin of safety: (actual sales - break-even sales) / actual sales."
+description = "Returns NaN for a zero denominator or non-finite input; a negative denominator is allowed and gives a negative ratio. Fraction by which sales can fall before the break-even point is reached; negative if below break-even."
+keywords    = ["margin of safety", "break even buffer", "cost volume profit"]
+example     = "margin_of_safety(40000, 25000)"
+result      = "0.375"
+see_also    = ["break_even_revenue"]
+
+[[fn]]
+name        = "economic_order_quantity"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(annual_demand: float, order_cost: float, holding_cost: float) -> float"
+cpp         = "scrub::math::fin::economic_order_quantity"
+header      = "math/fin_corp.hpp"
+summary     = "Economic order quantity (Wilson): sqrt(2 D S / H)."
+formula     = 'Q^*=\sqrt{\frac{2DS}{H}}'
+description = "D annual demand in units, S fixed cost per order, H holding cost per unit per year (positive)."
+keywords    = ["eoq", "economic order quantity", "inventory management", "wilson formula"]
+example     = "economic_order_quantity(1000, 10, 2)"
+result      = "100"
+see_also    = ["reorder_point", "safety_stock"]
+
+[[fn]]
+name        = "reorder_point"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(daily_demand: float, lead_time_days: float, safety_stock: float = 0.0) -> float"
+cpp         = "scrub::math::fin::reorder_point"
+header      = "math/fin_corp.hpp"
+summary     = "Reorder point: demand during the lead time plus safety stock."
+description = "daily_demand * lead_time_days + safety_stock, all non-negative."
+keywords    = ["reorder point", "inventory", "lead time demand", "safety stock"]
+example     = "reorder_point(20, 7)"
+result      = "140"
+see_also    = ["economic_order_quantity", "safety_stock"]
+
+[[fn]]
+name        = "safety_stock"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(service_level: float, demand_sd: float, lead_time: float) -> float"
+cpp         = "scrub::math::fin::safety_stock"
+header      = "math/fin_corp.hpp"
+summary     = "Safety stock for a cycle service level: z sigma sqrt(L)."
+formula     = 'SS=z_{SL}\,\sigma_d\sqrt{L}'
+description = "service_level in (0, 1) (0.95 = 95 % of cycles without stock-out); demand_sd per period and lead_time in the same periods; demand independent over time."
+keywords    = ["safety stock", "service level", "stockout", "inventory buffer"]
+example     = "safety_stock(0.95, 10, 4)"
+result      = "32.8970725390294"
+see_also    = ["reorder_point", "economic_order_quantity"]
+
+[[fn]]
+name        = "newsvendor_critical_ratio"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(price: float, cost: float, salvage: float = 0.0) -> float"
+cpp         = "scrub::math::fin::newsvendor_critical_ratio"
+header      = "math/fin_corp.hpp"
+summary     = "Newsvendor critical ratio: (price - cost) / (price - salvage)."
+formula     = 'CR=\frac{p-c}{p-s}'
+description = "Probability of not stocking out that maximises expected profit; needs price > cost > salvage, NaN otherwise."
+keywords    = ["newsvendor", "critical ratio", "single period inventory", "overage underage"]
+example     = "newsvendor_critical_ratio(10, 6, 2)"
+result      = "0.5"
+see_also    = ["newsvendor_quantity_normal"]
+
+[[fn]]
+name        = "newsvendor_quantity_normal"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(price: float, cost: float, salvage: float, demand_mean: float, demand_sd: float) -> float"
+cpp         = "scrub::math::fin::newsvendor_quantity_normal"
+header      = "math/fin_corp.hpp"
+summary     = "Optimal newsvendor order quantity for normal demand: mean + sd N^-1(critical ratio)."
+description = "Order quantity before any rounding or non-negativity clipping; NaN if price > cost > salvage fails or demand_sd < 0."
+keywords    = ["newsvendor", "optimal order quantity", "normal demand", "single period inventory"]
+example     = "newsvendor_quantity_normal(10, 6, 2, 100, 20)"
+result      = "100"
+see_also    = ["newsvendor_critical_ratio", "safety_stock"]
+
+[[fn]]
+name        = "profitability_index"
+category    = "finance/corporate"
+kind        = "series"
+sig         = "(initial_investment: float, cash_flows: series, discount_rate: float) -> float"
+cpp         = "scrub::math::fin::profitability_index"
+header      = "math/fin_corp.hpp"
+summary     = "Profitability index: PV of future cash flows / initial investment."
+formula     = 'PI=\frac{\sum_t CF_t/(1+r)^t}{I_0}'
+description = "Rates and tax rates are fractions (0.08 = 8 %). cash_flows[t] arrives at the end of period t + 1; the investment (positive) is at time 0. A value above 1 means a positive NPV. NaN for a non-positive investment or empty cash flows."
+keywords    = ["profitability index", "capital budgeting", "benefit cost ratio", "project ranking"]
+example     = "profitability_index(100, [40, 50, 60], 0.1)"
+result      = "1.22764838467318"
+see_also    = ["npv", "irr", "equivalent_annual_annuity"]
+
+[[fn]]
+name        = "equivalent_annual_annuity"
+category    = "finance/corporate"
+kind        = "pure"
+sig         = "(npv_value: float, rate: float, periods: float) -> float"
+cpp         = "scrub::math::fin::equivalent_annual_annuity"
+header      = "math/fin_corp.hpp"
+summary     = "Equivalent annual annuity of a project NPV: NPV r / (1 - (1 + r)^-n)."
+formula     = 'EAA=\frac{NPV\cdot r}{1-(1+r)^{-n}}'
+description = "Rates and tax rates are fractions (0.08 = 8 %). The level yearly payment with the same present value; use it to compare projects of unequal lives. periods must be positive (0 rate gives NPV / n)."
+keywords    = ["equivalent annual annuity", "eaa", "unequal project lives", "capital budgeting"]
+example     = "equivalent_annual_annuity(500, 0.08, 5)"
+result      = "125.228227283418"
+see_also    = ["npv", "profitability_index", "annuity_pmt"]

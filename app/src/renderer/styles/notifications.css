@@ -1,0 +1,30 @@
+/* Toasts (bottom right) and the notification center opened from the status bar bell. */
+
+.toast-host { position: absolute; right: 12px; bottom: 30px; display: flex; flex-direction: column; gap: 8px; width: min(420px, calc(100vw - 24px)); }
+.toast { display: flex; gap: 8px; align-items: flex-start; padding: 10px 8px 10px 12px; background: var(--widget); color: var(--foreground); border: 1px solid var(--border); border-left: 3px solid var(--info); border-radius: 4px; box-shadow: 0 4px 16px rgba(0, 0, 0, .4); user-select: text; }
+.toast.error { border-left-color: var(--error); }
+.toast.warning { border-left-color: var(--warning); }
+.toast-icon { padding-top: 1px; }
+.toast.error .toast-icon { color: var(--error); }
+.toast.warning .toast-icon { color: var(--warning); }
+.toast.info .toast-icon { color: var(--info); }
+.toast-body { flex: 1; min-width: 0; }
+.toast-message { white-space: pre-wrap; word-break: break-word; max-height: 160px; overflow: auto; }
+.toast-hint { margin-top: 4px; color: var(--muted); font-size: 12px; white-space: pre-wrap; }
+.toast-actions { display: flex; gap: 6px; margin-top: 8px; }
+.toast-close { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 4px; color: var(--muted); flex: none; }
+.toast-close:hover { background: var(--hover); color: var(--foreground); }
+
+.notification-center { position: fixed; bottom: 26px; right: 8px; width: min(420px, calc(100vw - 16px)); max-height: 60vh; display: flex; flex-direction: column; background: var(--widget); color: var(--foreground); border: 1px solid var(--border); border-radius: 5px; box-shadow: 0 4px 20px rgba(0, 0, 0, .45); z-index: 110; }
+.nc-header { display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 12px; border-bottom: 1px solid var(--border); }
+.nc-header span { flex: 1; font-weight: 600; }
+.nc-clear { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 4px; }
+.nc-clear:hover { background: var(--hover); }
+.nc-list { overflow-y: auto; padding: 4px 0; }
+.nc-empty { padding: 16px; text-align: center; color: var(--muted); }
+.nc-item { display: flex; gap: 8px; padding: 8px 12px; user-select: text; }
+.nc-item.error .codicon-error { color: var(--error); }
+.nc-item.warning .codicon-warning { color: var(--warning); }
+.nc-item.info .codicon-info { color: var(--info); }
+.nc-text { min-width: 0; white-space: pre-wrap; word-break: break-word; }
+.nc-time { margin-top: 2px; font-size: 11px; color: var(--muted); }

@@ -1,0 +1,64 @@
+/* Editor area: split grid, groups, tab strip, breadcrumbs, empty state, page editors, drop zones. */
+
+.editor-grid { flex: 1; min-width: 0; min-height: 0; display: flex; }
+.grid-split { flex: 1; min-width: 0; min-height: 0; display: flex; }
+.grid-split.row { flex-direction: row; }
+.grid-split.column { flex-direction: column; }
+
+.editor-group { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--background); outline: none; }
+
+/* Tabs */
+.tabs-bar { height: 35px; flex: none; display: flex; background: var(--tab-inactive); }
+.tabs-scroll { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tabs-scroll::-webkit-scrollbar { display: none; }
+.tabs { display: flex; height: 100%; min-width: min-content; }
+.tab { position: relative; display: flex; align-items: center; gap: 6px; height: 35px; padding: 0 6px 0 12px; flex: none; max-width: 220px; background: var(--tab-inactive); color: var(--muted); border-right: 1px solid var(--border); cursor: pointer; white-space: nowrap; }
+.tab:hover { color: var(--foreground); }
+.tab.active { background: var(--tab-active); color: var(--foreground); }
+.tab.active::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--border); }
+.active-group .tab.active::before { background: var(--accent); }
+.tab.preview .tab-label { font-style: italic; }
+.tab.dragging { opacity: .5; }
+.tab.drop-before { box-shadow: inset 2px 0 0 var(--accent); }
+.tab.drop-after { box-shadow: inset -2px 0 0 var(--accent); }
+.tab-label { overflow: hidden; text-overflow: ellipsis; }
+.tab-desc { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+.tab-desc:empty { display: none; }
+.tab-close { width: 20px; height: 20px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 4px; color: inherit; opacity: 0; }
+.tab.active .tab-close, .tab:hover .tab-close, .tab.dirty .tab-close { opacity: 1; }
+.tab.dirty .tab-close .codicon { font-size: 10px; }
+.tab-close:hover { background: var(--hover); }
+.tabs-actions { flex: none; display: flex; align-items: center; gap: 2px; padding: 0 6px; background: var(--tab-inactive); }
+.editor-group.empty .tabs-actions { display: none; }
+
+/* Breadcrumbs */
+.breadcrumbs { flex: none; height: 22px; display: flex; align-items: center; padding: 0 12px; overflow: hidden; white-space: nowrap; font-size: 12px; color: var(--muted); background: var(--tab-active); }
+.bc-item { display: flex; align-items: center; height: 20px; padding: 0 3px; border-radius: 3px; color: inherit; }
+.bc-item:hover { color: var(--foreground); background: var(--hover); }
+.bc-item:not(:last-child)::after { content: "\203A"; margin-left: 6px; opacity: .6; }
+.bc-item.bc-file { color: var(--foreground); }
+
+/* Content */
+.editor-content { position: relative; flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+.text-editor-host { position: absolute; inset: 0; }
+.page-editor { position: absolute; inset: 0; overflow: auto; user-select: text; }
+.page-body { min-height: 100%; }
+
+/* Empty group */
+.editor-empty { position: absolute; inset: 35px 0 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; }
+.editor-group.empty .editor-content { display: none; }
+.watermark { color: var(--foreground); opacity: .12; }
+.watermark .codicon { font-size: 120px; }
+.hints { display: grid; grid-template-columns: auto auto; gap: 8px 24px; }
+.hint-row { display: contents; color: var(--muted); text-align: left; }
+.hint-row:hover .hint-label { color: var(--foreground); }
+.hint-label { text-align: right; }
+.hint-key { padding: 0 6px; border: 1px solid var(--border); border-radius: 3px; font-size: 11px; color: var(--foreground); background: var(--widget); }
+
+/* Tab drop zones */
+.drop-overlay { position: absolute; left: 0; right: 0; bottom: 0; top: 35px; pointer-events: none; z-index: 20; display: none; }
+.drop-overlay.show { display: block; background: color-mix(in srgb, var(--accent) 22%, transparent); border: 1px solid var(--accent); }
+.drop-overlay.show.left { right: 50%; }
+.drop-overlay.show.right { left: 50%; }
+.drop-overlay.show.top { bottom: 50%; }
+.drop-overlay.show.bottom { top: calc(35px + (100% - 35px) / 2); }

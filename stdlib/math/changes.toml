@@ -1,0 +1,573 @@
+# Change, return, rebasing and crossing stream functions catalog. Verified in whole-column mode against pandas. See docs/CATALOG.md.
+
+[[fn]]
+name        = "diff"
+aliases     = ["change", "delta"]
+category    = "changes/lag"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, n: int = 1) -> float"
+cpp         = "scrub::math::Diff"
+header      = "math/changes.hpp"
+summary     = "Change over n rows: x - x[n rows ago]."
+formula     = "\\Delta_n x_t=x_t-x_{t-n}"
+description = "The first difference at lag n (pandas diff(n)). Looks back n rows; a NaN in the current row or in the row n back gives NaN, other NaNs do not matter. Warm-up: the first n rows are NaN. n < 1 gives NaN."
+keywords    = ["difference", "change from previous row", "price change", "delta", "x minus previous x", "first difference"]
+example_text = """
+over nq
+  value = diff(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["pct_change", "log_change", "diff2"]
+
+[[fn]]
+name        = "pct_change"
+aliases     = ["pct_chg", "fractional_change_n"]
+category    = "changes/lag"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, n: int = 1) -> float"
+cpp         = "scrub::math::PctChange"
+header      = "math/changes.hpp"
+summary     = "Fractional change over n rows: x / x[n rows ago] - 1."
+formula     = "\\frac{x_t}{x_{t-n}}-1"
+description = "0.05 means up 5 percent. NaN when the earlier value is 0 (pandas would give inf). Looks back n rows; a NaN in the current row or in the row n back gives NaN, other NaNs do not matter. Warm-up: the first n rows are NaN. n < 1 gives NaN."
+keywords    = ["percent change", "return", "simple return", "growth rate", "percentage change over n bars", "pct chg"]
+example_text = """
+over nq
+  value = pct_change(close, 5)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["log_change", "roc", "diff", "percent_change"]
+
+[[fn]]
+name        = "log_change"
+aliases     = ["log_diff", "log_roc"]
+category    = "changes/lag"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, n: int = 1) -> float"
+cpp         = "scrub::math::LogReturn"
+header      = "math/changes.hpp"
+summary     = "Log return over n rows: ln(x / x[n rows ago])."
+formula     = "\\ln\\frac{x_t}{x_{t-n}}"
+description = "Continuously compounded return; additive over time. NaN unless both values are positive. Looks back n rows; a NaN in the current row or in the row n back gives NaN, other NaNs do not matter. Warm-up: the first n rows are NaN. n < 1 gives NaN."
+keywords    = ["log return", "continuously compounded return", "logarithmic change", "log difference", "ln ratio"]
+example_text = """
+over nq
+  value = log_change(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["pct_change", "log_return", "roc"]
+
+[[fn]]
+name        = "roc"
+aliases     = ["rate_of_change"]
+category    = "changes/lag"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, n: int = 1) -> float"
+cpp         = "scrub::math::Roc"
+header      = "math/changes.hpp"
+summary     = "Rate of change in percent: 100 * (x / x[n rows ago] - 1)."
+formula     = "100\\left(\\frac{x_t}{x_{t-n}}-1\\right)"
+description = "The classic ROC momentum indicator, in percent. Looks back n rows; a NaN in the current row or in the row n back gives NaN, other NaNs do not matter. Warm-up: the first n rows are NaN. n < 1 gives NaN."
+keywords    = ["rate of change", "momentum percent", "roc indicator", "percent change times 100", "price momentum"]
+example_text = """
+over nq
+  value = roc(close, 12)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["rocr", "rocr100", "pct_change"]
+
+[[fn]]
+name        = "rocr"
+aliases     = ["rate_of_change_ratio"]
+category    = "changes/lag"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, n: int = 1) -> float"
+cpp         = "scrub::math::Rocr"
+header      = "math/changes.hpp"
+summary     = "Ratio of x to its value n rows ago: x / x[n rows ago]."
+formula     = "x_t/x_{t-n}"
+description = "Rate-of-change ratio (1.05 = up 5 percent). Looks back n rows; a NaN in the current row or in the row n back gives NaN, other NaNs do not matter. Warm-up: the first n rows are NaN. n < 1 gives NaN."
+keywords    = ["rate of change ratio", "price ratio", "relative price", "growth factor over n bars", "ratio to n bars ago"]
+example_text = """
+over nq
+  value = rocr(close, 12)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["roc", "rocr100"]
+
+[[fn]]
+name        = "rocr100"
+category    = "changes/lag"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, n: int = 1) -> float"
+cpp         = "scrub::math::Rocr100"
+header      = "math/changes.hpp"
+summary     = "100 * x / x[n rows ago]: price as a percentage of its value n rows ago."
+description = "ROCR100: 100 means unchanged, 105 up 5 percent. Looks back n rows; a NaN in the current row or in the row n back gives NaN, other NaNs do not matter. Warm-up: the first n rows are NaN. n < 1 gives NaN."
+keywords    = ["rocr 100", "percent of previous", "index relative to n bars ago", "ratio times 100"]
+example_text = """
+over nq
+  value = rocr100(close, 12)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["rocr", "roc"]
+
+[[fn]]
+name        = "avg_change"
+aliases     = ["change_per_row", "mean_change"]
+category    = "changes/lag"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, n: int = 1) -> float"
+cpp         = "scrub::math::Slope"
+header      = "math/changes.hpp"
+summary     = "Average change per row over the last n rows: (x - x[n rows ago]) / n."
+formula     = "\\frac{x_t-x_{t-n}}{n}"
+description = "A simple momentum slope in the units of x per row (not a regression slope: see rolling_slope). Looks back n rows; a NaN in the current row or in the row n back gives NaN, other NaNs do not matter. Warm-up: the first n rows are NaN. n < 1 gives NaN."
+keywords    = ["average change per bar", "change per row", "momentum slope", "rise over run", "trend per bar"]
+example_text = """
+over nq
+  value = avg_change(close, 10)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["diff", "rolling_slope"]
+
+[[fn]]
+name        = "abs_change"
+aliases     = ["absolute_change"]
+category    = "changes/lag"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, n: int = 1) -> float"
+cpp         = "scrub::math::AbsChange"
+header      = "math/changes.hpp"
+summary     = "Absolute change over n rows: |x - x[n rows ago]|."
+formula     = "|x_t-x_{t-n}|"
+description = "Size of the move regardless of direction. Looks back n rows; a NaN in the current row or in the row n back gives NaN, other NaNs do not matter. Warm-up: the first n rows are NaN. n < 1 gives NaN."
+keywords    = ["absolute difference", "size of the move", "magnitude of change", "absolute price change", "abs diff over n"]
+example_text = """
+over nq
+  value = abs_change(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["diff", "abs_diff"]
+
+[[fn]]
+name        = "change_sign"
+aliases     = ["direction", "sign_of_change"]
+category    = "changes/lag"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, n: int = 1) -> float"
+cpp         = "scrub::math::Direction"
+header      = "math/changes.hpp"
+summary     = "Direction of the change over n rows: +1 up, 0 unchanged, -1 down."
+description = "The sign of x - x[n rows ago]. Looks back n rows; a NaN in the current row or in the row n back gives NaN, other NaNs do not matter. Warm-up: the first n rows are NaN. n < 1 gives NaN."
+keywords    = ["direction", "up or down", "sign of change", "trend direction", "up down indicator"]
+example_text = """
+over nq
+  value = change_sign(close, 5)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["diff", "streak"]
+
+[[fn]]
+name        = "diff2"
+aliases     = ["second_difference"]
+category    = "changes/lag"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, n: int = 1) -> float"
+cpp         = "scrub::math::Diff2"
+header      = "math/changes.hpp"
+summary     = "Second difference at lag n: x - 2 x[n ago] + x[2n ago]."
+formula     = "x_t-2x_{t-n}+x_{t-2n}"
+description = "Discrete second derivative: positive when the series bends upward. Needs 2n + 1 rows, so the first 2n rows are NaN. A NaN in any of the three rows used gives NaN."
+keywords    = ["second difference", "curvature", "second derivative", "change of change", "convexity of series"]
+example_text = """
+over nq
+  value = diff2(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["acceleration", "diff"]
+
+[[fn]]
+name        = "acceleration"
+category    = "changes/lag"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, n: int = 1) -> float"
+cpp         = "scrub::math::Acceleration"
+header      = "math/changes.hpp"
+summary     = "Second difference per squared lag: (x - 2 x[n ago] + x[2n ago]) / n^2."
+description = "Discrete acceleration: how fast the per-row change is itself changing. First 2n rows are NaN."
+keywords    = ["second derivative per row", "curvature per bar", "momentum of momentum", "acceleration of price"]
+example_text = """
+over nq
+  value = acceleration(close, 5)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["diff2", "avg_change"]
+
+[[fn]]
+name        = "up_move"
+aliases     = ["gain"]
+category    = "changes/lag"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::UpMove"
+header      = "math/changes.hpp"
+summary     = "Upward move since the previous row: max(x - previous x, 0)."
+formula     = "\\max(x_t-x_{t-1},0)"
+description = "The directional-movement building block of Wilder indicators (RSI, ADX). NaN on the first row; NaN rows are skipped."
+keywords    = ["positive change only", "gain", "up move", "upward move", "rsi gain input"]
+example_text = """
+over nq
+  value = up_move(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["down_move", "diff"]
+
+[[fn]]
+name        = "down_move"
+aliases     = ["loss"]
+category    = "changes/lag"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::DownMove"
+header      = "math/changes.hpp"
+summary     = "Downward move since the previous row: max(previous x - x, 0)."
+formula     = "\\max(x_{t-1}-x_t,0)"
+description = "The loss counterpart of up_move (a positive number). NaN on the first row; NaN rows are skipped."
+keywords    = ["negative change only", "loss", "down move", "downward move", "rsi loss input"]
+example_text = """
+over nq
+  value = down_move(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["up_move", "diff"]
+
+[[fn]]
+name        = "changed"
+aliases     = ["value_changed"]
+category    = "changes/events"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::Changed"
+header      = "math/changes.hpp"
+summary     = "1 when x differs from the previous row, else 0."
+description = "Flags every change of value (a new quote, a new level, a regime switch). NaN on the first row; NaN rows are skipped."
+keywords    = ["value changed", "change flag", "different from previous row", "new value indicator", "step detector"]
+example_text = """
+over nq
+  value = changed(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["bars_since_change", "diff"]
+
+[[fn]]
+name        = "bars_since_change"
+aliases     = ["age_of_value"]
+category    = "changes/events"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::BarsSinceChange"
+header      = "math/changes.hpp"
+summary     = "Rows since x last changed value (0 on a row where it changed)."
+description = "Measures how stale a value is, for example how long the last price has not moved. NaN on the first row; NaN rows are skipped."
+keywords    = ["rows since change", "stale value age", "how long unchanged", "bars since last change", "time since price moved"]
+example_text = """
+over nq
+  value = bars_since_change(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["changed", "bars_since"]
+
+[[fn]]
+name        = "opening_gap"
+aliases     = ["gap"]
+category    = "changes/gaps"
+kind        = "stream"
+inputs      = 2
+sig         = "(open: float, close: float) -> float"
+cpp         = "scrub::math::Gap"
+header      = "math/changes.hpp"
+summary     = "Opening gap: today's open minus the previous close."
+formula     = "g_t=O_t-C_{t-1}"
+description = "Positive for a gap up, negative for a gap down, in price units. NaN on the first row; a row with NaN in either input is skipped."
+keywords    = ["gap up gap down", "overnight gap", "open minus previous close", "price gap", "session gap"]
+example_text = """
+over nq
+  value = opening_gap(open, close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["gap_pct", "true_return"]
+
+[[fn]]
+name        = "gap_pct"
+aliases     = ["opening_gap_pct"]
+category    = "changes/gaps"
+kind        = "stream"
+inputs      = 2
+sig         = "(open: float, close: float) -> float"
+cpp         = "scrub::math::GapPct"
+header      = "math/changes.hpp"
+summary     = "Opening gap as a fraction of the previous close."
+formula     = "\\frac{O_t}{C_{t-1}}-1"
+description = "open / previous close - 1: 0.01 is a 1 percent gap up. NaN on the first row and when the previous close is 0."
+keywords    = ["percent gap", "gap size percent", "overnight gap percent", "gap up percentage"]
+example_text = """
+over nq
+  value = gap_pct(open, close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["opening_gap"]
+
+[[fn]]
+name        = "true_return"
+category    = "changes/gaps"
+kind        = "stream"
+inputs      = 3
+sig         = "(high: float, low: float, close: float) -> float"
+cpp         = "scrub::math::TrueReturn"
+header      = "math/changes.hpp"
+summary     = "True range as a fraction of the previous close."
+formula     = "\\frac{\\max(H_t,C_{t-1})-\\min(L_t,C_{t-1})}{C_{t-1}}"
+description = "(max(high, previous close) - min(low, previous close)) / previous close: a unit-free volatility measure that includes gaps. NaN on the first row and when the previous close is 0."
+keywords    = ["true range percent", "normalized true range", "range including gaps as percent", "volatility per bar percent", "natr input"]
+example_text = """
+over nq
+  value = true_return(high, low, close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["opening_gap", "gap_pct"]
+
+[[fn]]
+name        = "normalize_first"
+aliases     = ["rebase_first", "index_to_base"]
+category    = "changes/rebase"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, base: float = 100.0) -> float"
+cpp         = "scrub::math::NormalizeFirst"
+header      = "math/changes.hpp"
+summary     = "Rebase a series so that its first valid value equals base (default 100)."
+formula     = "100\\,x_t/x_0"
+description = "x / first valid x * base. Lets you compare several prices on one scale (all start at 100). NaN if the first value is 0; NaN rows are skipped."
+keywords    = ["rebase to 100", "index to 100", "normalize series start", "relative performance chart", "compare price series from same start"]
+example_text = """
+over nq
+  value = normalize_first(close)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["rebase_series", "cum_first", "pct_since_open"]
+
+[[fn]]
+name        = "change_since_open"
+aliases     = ["since_open"]
+category    = "changes/rebase"
+kind        = "stream"
+inputs      = 2
+sig         = "(x: float, reset: bool) -> float"
+cpp         = "scrub::math::ChangeSinceOpen"
+header      = "math/changes.hpp"
+summary     = "Change in x since the last reset row (for example since the session open)."
+description = "The first row counts as a reset. On every row where `reset` is true the anchor becomes that row's x, so a daily reset gives the change since the open. NaN x rows are skipped."
+keywords    = ["change since session open", "intraday change", "points since open", "change from anchor", "change since reset"]
+example_text = """
+over nq
+  new_day = idx mod 60 == 0
+  value = change_since_open(close, new_day)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["pct_since_open", "diff"]
+
+[[fn]]
+name        = "pct_since_open"
+category    = "changes/rebase"
+kind        = "stream"
+inputs      = 2
+sig         = "(x: float, reset: bool) -> float"
+cpp         = "scrub::math::PctSinceOpen"
+header      = "math/changes.hpp"
+summary     = "Fractional change in x since the last reset row (for example since the session open)."
+description = "x / anchor - 1 where the anchor is the value on the most recent reset row (the first row counts as a reset). NaN if the anchor is 0."
+keywords    = ["percent change since open", "intraday return", "return since session open", "percent from anchor", "gain since reset"]
+example_text = """
+over nq
+  new_day = idx mod 60 == 0
+  value = pct_since_open(close, new_day)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["change_since_open", "pct_change"]
+
+[[fn]]
+name        = "sign_changes"
+aliases     = ["rolling_sign_changes"]
+category    = "changes/crossing"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, n: int) -> float"
+cpp         = "scrub::math::SignChanges"
+header      = "math/changes.hpp"
+summary     = "Number of sign flips (positive <-> negative) among the last n rows."
+description = "Counts adjacent pairs of rows where x switches between strictly positive and strictly negative (zeros never count). Window of n rows means n - 1 pairs. Warm-up: first n - 1 rows are NaN; a NaN inside the window gives NaN; n < 2 gives NaN. A choppiness / zero-crossing measure."
+keywords    = ["zero crossings count", "sign flips in window", "choppiness", "how often does it cross zero", "whipsaw count"]
+example_text = """
+over nq
+  value = sign_changes(close - open, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cum_sign_changes", "cross_signal"]
+
+[[fn]]
+name        = "cum_sign_changes"
+aliases     = ["cum_zero_crossings"]
+category    = "changes/crossing"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::CumSignChanges"
+header      = "math/changes.hpp"
+summary     = "Total number of sign flips since the first row."
+description = "Cumulative count of switches between strictly positive and strictly negative values of consecutive valid rows; starts at 0. NaN rows are skipped."
+keywords    = ["cumulative zero crossings", "total sign flips", "number of regime flips", "crossings so far"]
+example_text = """
+over nq
+  value = cum_sign_changes(close - open)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["sign_changes"]
+
+[[fn]]
+name        = "cross_above"
+aliases     = ["crossover", "crosses_up"]
+category    = "changes/crossing"
+kind        = "stream"
+inputs      = 2
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::CrossesAbove"
+header      = "math/changes.hpp"
+summary     = "1 on the row where a rises above b, otherwise 0."
+description = "True crossing detection: a was at or below b on the previous valid row and is above b now. Typical use is a fast average crossing a slow one. NaN on the first row; rows with NaN are skipped. (The language also has a `crosses above` operator.)"
+keywords    = ["crossover", "golden cross", "moving average crossover", "a crosses above b", "cross up signal", "bullish cross"]
+example_text = """
+over nq
+  value = cross_above(close, sma(close, 20))
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cross_below", "cross_signal", "cross_above_level"]
+
+[[fn]]
+name        = "cross_below"
+aliases     = ["crossunder", "crosses_down"]
+category    = "changes/crossing"
+kind        = "stream"
+inputs      = 2
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::CrossesBelow"
+header      = "math/changes.hpp"
+summary     = "1 on the row where a falls below b, otherwise 0."
+description = "a was at or above b on the previous valid row and is below b now (death cross, stop line break). NaN on the first row; rows with NaN are skipped."
+keywords    = ["crossunder", "death cross", "a crosses below b", "cross down signal", "bearish cross"]
+example_text = """
+over nq
+  value = cross_below(close, sma(close, 20))
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cross_above", "cross_signal", "cross_below_level"]
+
+[[fn]]
+name        = "cross_signal"
+aliases     = ["cross_direction"]
+category    = "changes/crossing"
+kind        = "stream"
+inputs      = 2
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::Crosses"
+header      = "math/changes.hpp"
+summary     = "+1 when a crosses above b, -1 when it crosses below, 0 otherwise."
+description = "Both crossing directions in one series, convenient as a trading signal column. NaN on the first row; rows with NaN are skipped."
+keywords    = ["crossover signal", "cross direction", "buy sell cross signal", "ma cross signal", "signed crossing"]
+example_text = """
+over nq
+  value = cross_signal(sma(close, 5), sma(close, 20))
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cross_above", "cross_below"]
+
+[[fn]]
+name        = "cross_above_level"
+aliases     = ["crosses_up_level"]
+category    = "changes/crossing"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, level: float) -> float"
+cpp         = "scrub::math::CrossesAboveLevel"
+header      = "math/changes.hpp"
+summary     = "1 on the row where x rises through a fixed level, otherwise 0."
+description = "Same as cross_above with a constant second series: for example RSI crossing 30 from below. NaN on the first row; NaN rows are skipped; a NaN level gives NaN."
+keywords    = ["cross above threshold", "rsi crosses 30", "breaks above level", "crosses a constant", "rises through value"]
+example_text = """
+over nq
+  value = cross_above_level(close, 100)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cross_below_level", "cross_above"]
+
+[[fn]]
+name        = "cross_below_level"
+aliases     = ["crosses_down_level"]
+category    = "changes/crossing"
+kind        = "stream"
+inputs      = 1
+sig         = "(x: float, level: float) -> float"
+cpp         = "scrub::math::CrossesBelowLevel"
+header      = "math/changes.hpp"
+summary     = "1 on the row where x falls through a fixed level, otherwise 0."
+description = "Same as cross_below with a constant second series: for example RSI crossing 70 from above. NaN on the first row; NaN rows are skipped; a NaN level gives NaN."
+keywords    = ["cross below threshold", "rsi crosses 70", "breaks below level", "falls through value", "drops under constant"]
+example_text = """
+over nq
+  value = cross_below_level(close, 100)
+  say "{idx}: {value}"
+end
+"""
+see_also    = ["cross_above_level", "cross_below"]

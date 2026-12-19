@@ -1,0 +1,411 @@
+# Generated catalog for indicators_volume (volume indicators). See docs/CATALOG.md.
+
+[[fn]]
+name = "obv"
+aliases = ["on_balance_volume"]
+category = "volume/flow"
+kind = "stream"
+inputs = 2
+sig = "(close: float, volume: float) -> float"
+cpp = "scrub::math::Obv"
+header = "math/indicators_volume.hpp"
+summary = "On-balance volume: running sum of +volume on up closes and -volume on down closes."
+description = "Granville's OBV with the TA-Lib start: the first row equals its volume, afterwards volume is added when the close rises, subtracted when it falls and ignored when unchanged. Only the slope and divergences matter, not the absolute level. First valid row is 0. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["on balance volume", "obv", "volume flow", "granville", "volume divergence", "accumulation"]
+example_text = """
+over nq
+  o = obv(close, volume)
+  when idx mod 75 == 0
+    say "{idx}: OBV {o}"
+  end
+end
+"""
+see_also = ["ad_line", "volume_price_trend", "force_index"]
+
+[[fn]]
+name = "ad_line"
+aliases = ["accumulation_distribution", "ad"]
+category = "volume/flow"
+kind = "stream"
+inputs = 4
+sig = "(high: float, low: float, close: float, volume: float) -> float"
+cpp = "scrub::math::AdLine"
+header = "math/indicators_volume.hpp"
+summary = "Accumulation/distribution line: running sum of money flow multiplier * volume."
+formula = "\\mathrm{AD}_t = \\mathrm{AD}_{t-1} + V_t\\,\\frac{(C_t - L_t) - (H_t - C_t)}{H_t - L_t}"
+description = "Chaikin's A/D: cumulative sum of CLV * volume where CLV = ((C - L) - (H - C)) / (H - L) (0 for a zero-range bar). Rises when closes sit near the highs. First valid row is 0. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["accumulation distribution", "ad line", "chaikin a/d", "money flow multiplier", "volume accumulation"]
+example_text = """
+over nq
+  ad = ad_line(high, low, close, volume)
+  when idx mod 75 == 0
+    say "{idx}: A/D line {ad}"
+  end
+end
+"""
+see_also = ["obv", "chaikin_money_flow", "chaikin_oscillator", "williams_ad"]
+
+[[fn]]
+name = "chaikin_money_flow"
+aliases = ["cmf"]
+category = "volume/flow"
+kind = "stream"
+inputs = 4
+sig = "(high: float, low: float, close: float, volume: float, n: int = 20) -> float"
+cpp = "scrub::math::ChaikinMoneyFlow"
+header = "math/indicators_volume.hpp"
+summary = "Chaikin money flow: sum(CLV * volume) / sum(volume) over n rows (-1 to 1)."
+description = "Volume-weighted average of the close location value over n rows: positive when closes are in the upper half of their ranges. NaN when the volume sum is 0. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["chaikin money flow", "cmf", "buying selling pressure", "volume weighted close location"]
+example_text = """
+over nq
+  c = chaikin_money_flow(high, low, close, volume, 20)
+  when c crosses above 0
+    say "{idx}: money flow turned positive"
+  end
+end
+"""
+see_also = ["ad_line", "chaikin_oscillator", "mfi"]
+
+[[fn]]
+name = "chaikin_oscillator"
+category = "volume/flow"
+kind = "stream"
+inputs = 4
+sig = "(high: float, low: float, close: float, volume: float, fast: int = 3, slow: int = 10) -> float"
+cpp = "scrub::math::ChaikinOscillator"
+header = "math/indicators_volume.hpp"
+summary = "Chaikin oscillator: EMA(A/D line, fast) - EMA(A/D line, slow)."
+description = "MACD of the accumulation/distribution line; crossing zero marks a change in accumulation momentum. EMAs are SMA-seeded. First valid row is max(fast, slow) - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["chaikin oscillator", "ad oscillator", "accumulation distribution momentum", "volume momentum"]
+example_text = """
+over nq
+  c = chaikin_oscillator(high, low, close, volume, 3, 10)
+  when c crosses above 0
+    say "{idx}: accumulation momentum turned up"
+  end
+end
+"""
+see_also = ["ad_line", "chaikin_money_flow", "macd"]
+
+[[fn]]
+name = "mfi"
+category = "volume/flow"
+kind = "stream"
+inputs = 4
+sig = "(high: float, low: float, close: float, volume: float, n: int = 14) -> float"
+cpp = "scrub::math::Mfi"
+header = "math/indicators_volume.hpp"
+summary = "Money flow index: volume-weighted RSI of the typical price (0 to 100)."
+description = "100 * positive flow / (positive flow + negative flow) over n rows, where flow = typical price * volume and a row counts as positive or negative by whether the typical price rose or fell (unchanged rows count for neither). NaN when there is no flow. First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["money flow index", "mfi", "volume weighted rsi", "overbought oversold volume", "money flow"]
+example_text = """
+over nq
+  m = mfi(high, low, close, volume, 14)
+  when m crosses above 80
+    say "{idx}: overbought, MFI {m}"
+  end
+end
+"""
+see_also = ["rsi", "chaikin_money_flow", "typical_price"]
+
+[[fn]]
+name = "vwap"
+category = "volume/vwap"
+kind = "stream"
+inputs = 4
+sig = "(high: float, low: float, close: float, volume: float) -> float"
+cpp = "scrub::math::Vwap"
+header = "math/indicators_volume.hpp"
+summary = "Cumulative volume-weighted average price of the typical price from the first row."
+formula = "\\mathrm{VWAP}_t = \\frac{\\sum_{i\\le t} TP_i V_i}{\\sum_{i\\le t} V_i}"
+description = "sum(typical price * volume) / sum(volume) from row 0 on, with typical price (H + L + C) / 3. Use vwap_anchored to restart on session boundaries. NaN until the cumulative volume is positive. First valid row is 0. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["vwap", "volume weighted average price", "session vwap", "average price paid", "execution benchmark"]
+example_text = """
+over nq
+  v = vwap(high, low, close, volume)
+  when idx mod 75 == 0
+    say "{idx}: VWAP {v}"
+  end
+end
+"""
+see_also = ["vwap_anchored", "vwap_bands", "vwap_price", "rolling_vwap"]
+
+[[fn]]
+name = "vwap_price"
+category = "volume/vwap"
+kind = "stream"
+inputs = 2
+sig = "(price: float, volume: float) -> float"
+cpp = "scrub::math::VwapPrice"
+header = "math/indicators_volume.hpp"
+summary = "Cumulative volume-weighted average of any price series (e.g. the close)."
+description = "sum(price * volume) / sum(volume) from the first row. Same as vwap but for a price column you choose (tick data, close, trade price). First valid row is 0. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["volume weighted average of price", "vwap of trades", "cumulative vwap close", "average price weighted by volume"]
+example_text = """
+over nq
+  v = vwap_price(close, volume)
+  when idx mod 75 == 0
+    say "{idx}: VWAP of closes {v}"
+  end
+end
+"""
+see_also = ["vwap", "rolling_vwap"]
+
+[[fn]]
+name = "vwap_anchored"
+aliases = ["avwap"]
+category = "volume/vwap"
+kind = "stream"
+inputs = 5
+sig = "(high: float, low: float, close: float, volume: float, anchor: bool) -> float"
+cpp = "scrub::math::VwapAnchored"
+header = "math/indicators_volume.hpp"
+summary = "VWAP that restarts on every row where the anchor flag is true (e.g. a new session)."
+description = "sum(typical price * volume) / sum(volume) accumulated since the most recent row where `anchor` was true (that row starts the new accumulation). Rows before the first anchor accumulate from row 0. A NaN anchor counts as false. First valid row is 0. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["anchored vwap", "session vwap reset", "vwap from event", "vwap restart", "avwap"]
+example_text = """
+over nq
+  v = vwap_anchored(high, low, close, volume, flag)
+  when idx mod 75 == 0
+    say "{idx}: anchored VWAP {v}"
+  end
+end
+"""
+see_also = ["vwap", "rolling_vwap", "vwap_bands"]
+
+[[fn]]
+name = "vwap_bands"
+category = "volume/vwap"
+kind = "stream"
+inputs = 4
+sig = "(high: float, low: float, close: float, volume: float, k: float = 1.0) -> (upper: float, middle: float, lower: float)"
+cpp = "scrub::math::VwapBands"
+header = "math/indicators_volume.hpp"
+summary = "Cumulative VWAP with bands at +/- k volume-weighted standard deviations."
+description = "Returns (upper, middle, lower): VWAP of the typical price and VWAP +/- k times the volume-weighted standard deviation of the typical price about it (West's online algorithm, population form). First valid row is 0. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["vwap bands", "vwap standard deviation bands", "vwap envelope", "volume weighted bands"]
+example_text = """
+over nq
+  upper, middle, lower = vwap_bands(high, low, close, volume, 2.0)
+  when close crosses below lower
+    say "{idx}: close below the lower VWAP band {lower}"
+  end
+end
+"""
+see_also = ["vwap", "vwap_anchored", "bollinger"]
+
+[[fn]]
+name = "rolling_vwap"
+category = "volume/vwap"
+kind = "stream"
+inputs = 4
+sig = "(high: float, low: float, close: float, volume: float, n: int = 20) -> float"
+cpp = "scrub::math::RollingVwap"
+header = "math/indicators_volume.hpp"
+summary = "VWAP of the typical price over the last n rows."
+description = "sum(typical price * volume) / sum(volume) over a sliding window of n rows. NaN when the volume sum is 0. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["rolling vwap", "moving vwap", "windowed vwap", "volume weighted moving average"]
+example_text = """
+over nq
+  v = rolling_vwap(high, low, close, volume, 20)
+  when close crosses above v
+    say "{idx}: close above the 20-row VWAP {v}"
+  end
+end
+"""
+see_also = ["vwap", "vwma"]
+
+[[fn]]
+name = "force_index"
+category = "volume/flow"
+kind = "stream"
+inputs = 2
+sig = "(close: float, volume: float, n: int = 13) -> float"
+cpp = "scrub::math::ForceIndex"
+header = "math/indicators_volume.hpp"
+summary = "Elder force index: EMA(n) of (close - previous close) * volume."
+description = "Raw force = (C_t - C_{t-1}) * V_t, smoothed with an SMA-seeded EMA(n); n = 1 returns the raw force. Positive when price rises on volume. First valid row is n. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["force index", "elder force index", "price volume force", "buying selling force"]
+example_text = """
+over nq
+  f = force_index(close, volume, 13)
+  when f crosses above 0
+    say "{idx}: force turned positive"
+  end
+end
+"""
+see_also = ["obv", "ease_of_movement"]
+
+[[fn]]
+name = "ease_of_movement"
+aliases = ["emv"]
+category = "volume/flow"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, volume: float, n: int = 14, scale: float = 10000.0) -> float"
+cpp = "scrub::math::EaseOfMovement"
+header = "math/indicators_volume.hpp"
+summary = "Arms ease of movement: SMA(n) of midpoint move * range * scale / volume."
+description = "Midpoint move (the change of (H + L) / 2) times the bar range (H - L) divided by volume and multiplied by `scale` (default 10000, 100000000 is common for big-volume markets), averaged over n rows. Large positive values mean price moves up easily on little volume. First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["ease of movement", "emv", "arms emv", "price move per volume"]
+example_text = """
+over nq
+  e = ease_of_movement(high, low, volume, 14, 10000.0)
+  when e crosses above 0
+    say "{idx}: easy upward movement"
+  end
+end
+"""
+see_also = ["force_index", "obv"]
+
+[[fn]]
+name = "volume_price_trend"
+aliases = ["vpt", "pvt"]
+category = "volume/flow"
+kind = "stream"
+inputs = 2
+sig = "(close: float, volume: float) -> float"
+cpp = "scrub::math::VolumePriceTrend"
+header = "math/indicators_volume.hpp"
+summary = "Volume price trend: running sum of volume * percent change of the close."
+description = "VPT_t = VPT_{t-1} + V_t * (C_t - C_{t-1}) / C_{t-1}; like OBV but weighted by the size of the price move. Starts at 0 on row 0. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["volume price trend", "vpt", "price volume trend", "pvt", "volume weighted trend"]
+example_text = """
+over nq
+  v = volume_price_trend(close, volume)
+  when idx mod 75 == 0
+    say "{idx}: VPT {v}"
+  end
+end
+"""
+see_also = ["obv", "ad_line"]
+
+[[fn]]
+name = "nvi"
+category = "volume/flow"
+kind = "stream"
+inputs = 2
+sig = "(close: float, volume: float, start: float = 1000.0) -> float"
+cpp = "scrub::math::Nvi"
+header = "math/indicators_volume.hpp"
+summary = "Negative volume index: changes with the close only on rows where volume fell."
+description = "Starts at `start`; on each row where volume is below the previous row's it is multiplied by the close's growth factor (C_t / C_{t-1}), otherwise unchanged. Dysart's idea: smart money acts on quiet days. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["negative volume index", "nvi", "quiet day price change", "smart money index"]
+example_text = """
+over nq
+  n = nvi(close, volume, 1000.0)
+  when idx mod 75 == 0
+    say "{idx}: NVI {n}"
+  end
+end
+"""
+see_also = ["pvi", "obv"]
+
+[[fn]]
+name = "pvi"
+category = "volume/flow"
+kind = "stream"
+inputs = 2
+sig = "(close: float, volume: float, start: float = 1000.0) -> float"
+cpp = "scrub::math::Pvi"
+header = "math/indicators_volume.hpp"
+summary = "Positive volume index: changes with the close only on rows where volume rose."
+description = "Mirror of nvi: starts at `start` and follows the close's percentage change on rows where volume increased. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["positive volume index", "pvi", "high volume day price change", "crowd index"]
+example_text = """
+over nq
+  p = pvi(close, volume, 1000.0)
+  when idx mod 75 == 0
+    say "{idx}: PVI {p}"
+  end
+end
+"""
+see_also = ["nvi", "obv"]
+
+[[fn]]
+name = "volume_oscillator"
+category = "volume/flow"
+kind = "stream"
+inputs = 1
+sig = "(volume: float, fast: int = 5, slow: int = 10) -> float"
+cpp = "scrub::math::VolumeOscillator"
+header = "math/indicators_volume.hpp"
+summary = "Volume oscillator: 100 (EMA(volume, fast) - EMA(volume, slow)) / EMA(volume, slow)."
+description = "Percentage difference between a fast and a slow EMA of volume (SMA-seeded); positive when volume is expanding. NaN when the slow average is 0. First valid row is max(fast, slow) - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["volume oscillator", "volume momentum", "volume trend", "pvo like"]
+example_text = """
+over nq
+  v = volume_oscillator(volume, 5, 10)
+  when v > 20
+    say "{idx}: volume surge, oscillator {v}"
+  end
+end
+"""
+see_also = ["relative_volume", "chaikin_oscillator"]
+
+[[fn]]
+name = "klinger"
+category = "volume/flow"
+kind = "stream"
+inputs = 4
+sig = "(high: float, low: float, close: float, volume: float, fast: int = 34, slow: int = 55, signal: int = 13) -> (kvo: float, signal: float)"
+cpp = "scrub::math::Klinger"
+header = "math/indicators_volume.hpp"
+summary = "Klinger volume oscillator and its EMA signal line."
+description = "Volume force VF = V * |2 dm / cm - 1| * trend * 100 with dm = H - L, trend = +1 when H + L + C rose versus the previous row (else -1) and cm accumulating dm while the trend persists; KVO = EMA(VF, fast) - EMA(VF, slow), signal = EMA(KVO, signal). All EMAs are SMA-seeded. KVO is first valid at row slow, the signal signal - 1 rows later. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["klinger oscillator", "klinger volume oscillator", "kvo", "long term money flow", "volume force"]
+example_text = """
+over nq
+  kvo, sig = klinger(high, low, close, volume, 34, 55, 13)
+  when kvo crosses above sig
+    say "{idx}: Klinger bullish cross"
+  end
+end
+"""
+see_also = ["chaikin_oscillator", "obv", "ad_line"]
+
+[[fn]]
+name = "relative_volume"
+aliases = ["rvol"]
+category = "volume/flow"
+kind = "stream"
+inputs = 1
+sig = "(volume: float, n: int = 20) -> float"
+cpp = "scrub::math::RelativeVolume"
+header = "math/indicators_volume.hpp"
+summary = "Relative volume: volume / SMA(volume, n)."
+description = "Today's volume as a multiple of its n-row average (the average includes the current row). NaN when the average is 0. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["relative volume", "rvol", "volume ratio", "volume spike", "unusual volume"]
+example_text = """
+over nq
+  r = relative_volume(volume, 20)
+  when r > 2
+    say "{idx}: volume spike, {r} times normal"
+  end
+end
+"""
+see_also = ["volume_oscillator", "sma"]
+
+[[fn]]
+name = "williams_ad"
+aliases = ["wad"]
+category = "volume/flow"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float) -> float"
+cpp = "scrub::math::WilliamsAd"
+header = "math/indicators_volume.hpp"
+summary = "Williams accumulation/distribution: cumulative close minus true low/high."
+description = "Running sum of (close - min(low, previous close)) on up closes and (close - max(high, previous close)) on down closes; unchanged closes add nothing. Ignores volume. Starts at 0 on row 0. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["williams accumulation distribution", "williams ad", "wad", "true range accumulation"]
+example_text = """
+over nq
+  w = williams_ad(high, low, close)
+  when idx mod 75 == 0
+    say "{idx}: Williams A/D {w}"
+  end
+end
+"""
+see_also = ["ad_line", "obv"]
+

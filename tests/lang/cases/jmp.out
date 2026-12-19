@@ -1,0 +1,15 @@
+visit 0
+visit 1
+visit 5
+visit 6
+visit 8
+visit 9
+---
+found 5 108
+---
+prev 3 102
+---
+kept 8
+tail 0
+tail 1
+end

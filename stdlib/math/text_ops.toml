@@ -1,0 +1,1564 @@
+# Core text operations: case, trimming, searching, slicing, padding, splitting, predicates, identifier styles, cleaning and comparison. Indexes count Unicode characters (code points), not bytes. See docs/CATALOG.md.
+
+[[fn]]
+name        = "text_length"
+aliases     = ["char_count", "strlen"]
+category    = "text/basics"
+kind        = "pure"
+sig         = "(s: text) -> int"
+cpp         = "scrub::math::text_length"
+header      = "math/text_ops.hpp"
+summary     = "Number of characters in a text (Unicode code points, not bytes)."
+description = "Counts characters the way a person does: an accented letter is one character even though UTF-8 stores it in several bytes. An empty text has length 0."
+keywords    = ["length of text", "how many characters", "string length", "count characters", "len"]
+example     = "text_length(\"Hello, World\")"
+result      = "12"
+see_also    = ["byte_length", "word_count", "line_count"]
+
+[[fn]]
+name        = "byte_length"
+category    = "text/basics"
+kind        = "pure"
+sig         = "(s: text) -> int"
+cpp         = "scrub::math::byte_length"
+header      = "math/text_ops.hpp"
+summary     = "Number of bytes of a text in UTF-8."
+description = "ASCII characters take one byte, accented letters two, most symbols three. Useful for storage and size limits; use text_length for the number of visible characters."
+keywords    = ["bytes in text", "utf-8 size", "storage size of string", "memory size of text"]
+example     = "byte_length(\"Hello\")"
+result      = "5"
+see_also    = ["text_length"]
+
+[[fn]]
+name        = "upper"
+aliases     = ["uppercase", "to_upper"]
+category    = "text/case"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::upper"
+header      = "math/text_ops.hpp"
+summary     = "Convert a text to upper case (accents, Greek, Cyrillic; German sharp s becomes SS)."
+description = "Case mapping covers ASCII, Latin-1, Latin Extended-A and Additional, Greek and Cyrillic; other scripts pass through unchanged. The German sharp s turns into SS, as in Python."
+keywords    = ["uppercase", "capital letters", "make text capitals", "to upper case", "convert to caps"]
+example     = "upper(\"stra\u00dfe\")"
+result      = "STRASSE"
+see_also    = ["lower", "title_case", "capitalize", "swapcase"]
+
+[[fn]]
+name        = "lower"
+aliases     = ["lowercase", "to_lower"]
+category    = "text/case"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::lower"
+header      = "math/text_ops.hpp"
+summary     = "Convert a text to lower case (handles accents, Greek and Cyrillic)."
+description = "The inverse of upper for letters that have a lower-case form. Use it before comparing texts without regard to case, or use equals_ignore_case directly."
+keywords    = ["lowercase", "small letters", "to lower case", "convert to lowercase", "casefold"]
+example     = "lower(\"Hello WORLD 123\")"
+result      = "hello world 123"
+see_also    = ["upper", "equals_ignore_case"]
+
+[[fn]]
+name        = "title_case"
+aliases     = ["proper_case"]
+category    = "text/case"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::title_case"
+header      = "math/text_ops.hpp"
+summary     = "Capitalize the first letter of every word and lower-case the rest."
+description = "A word is a run of letters and digits; an apostrophe inside a word does not start a new word, so it's stays It's (unlike Python's str.title)."
+keywords    = ["title case", "capitalize each word", "proper case", "headline case", "name case"]
+example     = "title_case(\"hello wORLD, it's me\")"
+result      = "Hello World, It's Me"
+see_also    = ["capitalize", "upper", "lower"]
+
+[[fn]]
+name        = "capitalize"
+aliases     = ["sentence_case"]
+category    = "text/case"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::capitalize"
+header      = "math/text_ops.hpp"
+summary     = "Upper-case the first character and lower-case all others."
+description = "Only the very first character of the whole text is capitalized; use title_case for every word."
+keywords    = ["capitalize first letter", "sentence case", "first letter uppercase", "capital first character"]
+example     = "capitalize(\"hello WORLD\")"
+result      = "Hello world"
+see_also    = ["title_case", "upper"]
+
+[[fn]]
+name        = "swapcase"
+category    = "text/case"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::swapcase"
+header      = "math/text_ops.hpp"
+summary     = "Swap the case of every letter: upper becomes lower and the reverse."
+description = "Characters without case (digits, punctuation, most symbols) stay as they are."
+keywords    = ["invert case", "flip case", "toggle capitals", "reverse letter case"]
+example     = "swapcase(\"Hello World 123\")"
+result      = "hELLO wORLD 123"
+see_also    = ["upper", "lower"]
+
+[[fn]]
+name        = "trim"
+aliases     = ["strip"]
+category    = "text/trim"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::trim"
+header      = "math/text_ops.hpp"
+summary     = "Remove whitespace from both ends of a text."
+description = "Whitespace includes spaces, tabs, line breaks and the Unicode space characters (including the non-breaking space). Inner spaces are kept; use normalize_whitespace to squeeze those too."
+keywords    = ["strip whitespace", "remove spaces around", "trim spaces", "clean edges", "remove leading and trailing spaces"]
+example     = "\"[{trim(\"  hello world \\t\")}]\""
+result      = "[hello world]"
+see_also    = ["ltrim", "rtrim", "strip_chars", "normalize_whitespace"]
+
+[[fn]]
+name        = "ltrim"
+aliases     = ["lstrip", "trim_start"]
+category    = "text/trim"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::ltrim"
+header      = "math/text_ops.hpp"
+summary     = "Remove whitespace from the start of a text."
+description = "Only the left edge is cleaned; trailing whitespace stays."
+keywords    = ["trim left", "remove leading spaces", "left strip", "strip start"]
+example     = "\"[{ltrim(\"  hello  \")}]\""
+result      = "[hello  ]"
+see_also    = ["trim", "rtrim"]
+
+[[fn]]
+name        = "rtrim"
+aliases     = ["rstrip", "trim_end"]
+category    = "text/trim"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::rtrim"
+header      = "math/text_ops.hpp"
+summary     = "Remove whitespace from the end of a text."
+description = "Only the right edge is cleaned; leading whitespace stays."
+keywords    = ["trim right", "remove trailing spaces", "right strip", "strip end"]
+example     = "\"[{rtrim(\"  hello  \")}]\""
+result      = "[  hello]"
+see_also    = ["trim", "ltrim"]
+
+[[fn]]
+name        = "strip_chars"
+category    = "text/trim"
+kind        = "pure"
+sig         = "(s: text, chars: text) -> text"
+cpp         = "scrub::math::strip_chars"
+header      = "math/text_ops.hpp"
+summary     = "Remove any of the given characters from both ends of a text."
+description = "chars is a set of characters (not a prefix): stripping continues while the end character is in the set. Compare remove_prefix, which removes an exact prefix once."
+keywords    = ["strip characters", "trim specific characters", "remove punctuation at ends", "trim set of chars"]
+example     = "strip_chars(\"--**hello**--\", \"-*\")"
+result      = "hello"
+see_also    = ["lstrip_chars", "rstrip_chars", "trim"]
+
+[[fn]]
+name        = "lstrip_chars"
+category    = "text/trim"
+kind        = "pure"
+sig         = "(s: text, chars: text) -> text"
+cpp         = "scrub::math::lstrip_chars"
+header      = "math/text_ops.hpp"
+summary     = "Remove any of the given characters from the start of a text."
+description = "Stops at the first character that is not in chars."
+keywords    = ["strip leading characters", "trim left characters", "remove leading zeros", "left strip set"]
+example     = "lstrip_chars(\"000120\", \"0\")"
+result      = "120"
+see_also    = ["strip_chars", "rstrip_chars"]
+
+[[fn]]
+name        = "rstrip_chars"
+category    = "text/trim"
+kind        = "pure"
+sig         = "(s: text, chars: text) -> text"
+cpp         = "scrub::math::rstrip_chars"
+header      = "math/text_ops.hpp"
+summary     = "Remove any of the given characters from the end of a text."
+description = "Stops at the last character that is not in chars."
+keywords    = ["strip trailing characters", "trim right characters", "remove trailing slash", "right strip set"]
+example     = "rstrip_chars(\"path///\", \"/\")"
+result      = "path"
+see_also    = ["strip_chars", "lstrip_chars"]
+
+[[fn]]
+name        = "remove_prefix"
+category    = "text/trim"
+kind        = "pure"
+sig         = "(s: text, prefix: text) -> text"
+cpp         = "scrub::math::remove_prefix"
+header      = "math/text_ops.hpp"
+summary     = "Remove a prefix once if the text starts with it, else return the text unchanged."
+description = "Exact, case-sensitive match; an empty prefix changes nothing."
+keywords    = ["strip prefix", "drop beginning", "remove start of text", "cut leading part"]
+example     = "remove_prefix(\"https://example.com\", \"https://\")"
+result      = "example.com"
+see_also    = ["remove_suffix", "starts_with", "lstrip_chars"]
+
+[[fn]]
+name        = "remove_suffix"
+category    = "text/trim"
+kind        = "pure"
+sig         = "(s: text, suffix: text) -> text"
+cpp         = "scrub::math::remove_suffix"
+header      = "math/text_ops.hpp"
+summary     = "Remove a suffix once if the text ends with it, else return the text unchanged."
+description = "Exact, case-sensitive match; an empty suffix changes nothing."
+keywords    = ["strip suffix", "drop ending", "remove file extension", "cut trailing part"]
+example     = "remove_suffix(\"report.csv\", \".csv\")"
+result      = "report"
+see_also    = ["remove_prefix", "ends_with", "rstrip_chars"]
+
+[[fn]]
+name        = "replace_text"
+aliases     = ["replace", "replace_all"]
+category    = "text/replace"
+kind        = "pure"
+sig         = "(s: text, old_text: text, new_text: text) -> text"
+cpp         = "scrub::math::replace_text"
+header      = "math/text_ops.hpp"
+summary     = "Replace every occurrence of old_text with new_text."
+description = "Matches are exact, case-sensitive and do not overlap; an empty old_text changes nothing. For patterns use regex_replace."
+keywords    = ["replace substring", "find and replace", "substitute text", "swap text", "replace all"]
+example     = "replace_text(\"a-b-c-d\", \"-\", \"+\")"
+result      = "a+b+c+d"
+see_also    = ["replace_first", "replace_last", "remove_text", "regex_replace"]
+
+[[fn]]
+name        = "replace_first"
+category    = "text/replace"
+kind        = "pure"
+sig         = "(s: text, old_text: text, new_text: text) -> text"
+cpp         = "scrub::math::replace_first"
+header      = "math/text_ops.hpp"
+summary     = "Replace only the first occurrence of old_text."
+description = "Returns the text unchanged when old_text is empty or not found."
+keywords    = ["replace once", "replace first match", "substitute first occurrence", "change the first one"]
+example     = "replace_first(\"a-b-c-d\", \"-\", \"+\")"
+result      = "a+b-c-d"
+see_also    = ["replace_text", "replace_last"]
+
+[[fn]]
+name        = "replace_last"
+category    = "text/replace"
+kind        = "pure"
+sig         = "(s: text, old_text: text, new_text: text) -> text"
+cpp         = "scrub::math::replace_last"
+header      = "math/text_ops.hpp"
+summary     = "Replace only the last occurrence of old_text."
+description = "Returns the text unchanged when old_text is empty or not found."
+keywords    = ["replace last match", "substitute final occurrence", "change the last one"]
+example     = "replace_last(\"a-b-c-d\", \"-\", \"+\")"
+result      = "a-b-c+d"
+see_also    = ["replace_text", "replace_first"]
+
+[[fn]]
+name        = "remove_text"
+category    = "text/replace"
+kind        = "pure"
+sig         = "(s: text, sub: text) -> text"
+cpp         = "scrub::math::remove_text"
+header      = "math/text_ops.hpp"
+summary     = "Delete every occurrence of a substring."
+description = "Same as replacing the substring with nothing."
+keywords    = ["delete substring", "remove all occurrences", "strip out text", "cut out word"]
+example     = "remove_text(\"a-b-c-d\", \"-\")"
+result      = "abcd"
+see_also    = ["replace_text", "delete_chars"]
+
+[[fn]]
+name        = "translate_chars"
+category    = "text/replace"
+kind        = "pure"
+sig         = "(s: text, from_chars: text, to_chars: text) -> text"
+cpp         = "scrub::math::translate_chars"
+header      = "math/text_ops.hpp"
+summary     = "Map each character in from_chars to the character at the same place in to_chars."
+description = "Characters of from_chars that have no counterpart in to_chars (to_chars is shorter) are deleted. Characters not in from_chars are kept."
+keywords    = ["character mapping", "transliterate", "substitute characters", "tr command", "swap letters"]
+example     = "translate_chars(\"hello\", \"el\", \"ip\")"
+result      = "hippo"
+see_also    = ["replace_text", "delete_chars", "caesar"]
+
+[[fn]]
+name        = "delete_chars"
+category    = "text/replace"
+kind        = "pure"
+sig         = "(s: text, chars: text) -> text"
+cpp         = "scrub::math::delete_chars"
+header      = "math/text_ops.hpp"
+summary     = "Remove every character that appears in chars."
+description = "chars is a set of single characters, not a substring; use remove_text to delete a whole substring."
+keywords    = ["remove characters", "strip characters anywhere", "drop punctuation", "delete letters"]
+example     = "delete_chars(\"(555) 123-4567\", \"() -\")"
+result      = "5551234567"
+see_also    = ["keep_chars", "only_digits", "remove_text"]
+
+[[fn]]
+name        = "keep_chars"
+category    = "text/replace"
+kind        = "pure"
+sig         = "(s: text, chars: text) -> text"
+cpp         = "scrub::math::keep_chars"
+header      = "math/text_ops.hpp"
+summary     = "Keep only the characters that appear in chars and drop everything else."
+description = "The opposite of delete_chars."
+keywords    = ["filter characters", "whitelist characters", "keep only these letters", "retain characters"]
+example     = "keep_chars(\"a1b2c3\", \"abc\")"
+result      = "abc"
+see_also    = ["delete_chars", "only_digits", "only_letters"]
+
+[[fn]]
+name        = "only_digits"
+category    = "text/replace"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::only_digits"
+header      = "math/text_ops.hpp"
+summary     = "Keep only the ASCII digits 0-9."
+description = "Handy for cleaning phone numbers, IDs and amounts before parsing."
+keywords    = ["extract digits", "digits only", "remove non numeric characters", "strip non digits"]
+example     = "only_digits(\"Order #A-1042 (v2)\")"
+result      = "10422"
+see_also    = ["only_letters", "only_alnum", "extract_number"]
+
+[[fn]]
+name        = "only_letters"
+category    = "text/replace"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::only_letters"
+header      = "math/text_ops.hpp"
+summary     = "Keep only letters (including accented letters)."
+description = "Digits, spaces and punctuation are dropped."
+keywords    = ["letters only", "remove digits and symbols", "extract alphabetic characters", "strip non letters"]
+example     = "only_letters(\"Order #A-1042 (v2)\")"
+result      = "OrderAv"
+see_also    = ["only_digits", "only_alnum"]
+
+[[fn]]
+name        = "only_alnum"
+category    = "text/replace"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::only_alnum"
+header      = "math/text_ops.hpp"
+summary     = "Keep only letters and digits."
+description = "Spaces and punctuation are dropped; accented letters are kept."
+keywords    = ["alphanumeric only", "remove punctuation and spaces", "strip symbols", "letters and digits only"]
+example     = "only_alnum(\"Order #A-1042 (v2)\")"
+result      = "OrderA1042v2"
+see_also    = ["only_digits", "only_letters", "slugify"]
+
+[[fn]]
+name        = "contains_text"
+aliases     = ["contains"]
+category    = "text/search"
+kind        = "pure"
+sig         = "(s: text, sub: text) -> bool"
+cpp         = "scrub::math::contains_text"
+header      = "math/text_ops.hpp"
+summary     = "True if the text contains the substring (case-sensitive)."
+description = "An empty substring is always contained. For case-insensitive search use contains_ignore_case; for patterns use regex_search."
+keywords    = ["text contains", "substring present", "includes word", "string contains", "has substring"]
+example     = "contains_text(\"The quick brown fox\", \"quick\")"
+result      = "true"
+see_also    = ["contains_ignore_case", "starts_with", "find", "regex_search"]
+
+[[fn]]
+name        = "contains_ignore_case"
+category    = "text/search"
+kind        = "pure"
+sig         = "(s: text, sub: text) -> bool"
+cpp         = "scrub::math::contains_ignore_case"
+header      = "math/text_ops.hpp"
+summary     = "True if the text contains the substring, ignoring upper/lower case."
+description = "Case folding covers the same alphabets as lower."
+keywords    = ["case insensitive contains", "ignore case search", "case insensitive substring", "find regardless of case"]
+example     = "contains_ignore_case(\"The Quick Brown Fox\", \"QUICK\")"
+result      = "true"
+see_also    = ["contains_text", "equals_ignore_case"]
+
+[[fn]]
+name        = "starts_with"
+aliases     = ["startswith"]
+category    = "text/search"
+kind        = "pure"
+sig         = "(s: text, prefix: text) -> bool"
+cpp         = "scrub::math::starts_with"
+header      = "math/text_ops.hpp"
+summary     = "True if the text begins with the prefix (case-sensitive)."
+description = "An empty prefix always matches."
+keywords    = ["begins with", "startswith", "has prefix", "text starts with"]
+example     = "starts_with(\"report_2024.csv\", \"report\")"
+result      = "true"
+see_also    = ["ends_with", "remove_prefix"]
+
+[[fn]]
+name        = "ends_with"
+aliases     = ["endswith"]
+category    = "text/search"
+kind        = "pure"
+sig         = "(s: text, suffix: text) -> bool"
+cpp         = "scrub::math::ends_with"
+header      = "math/text_ops.hpp"
+summary     = "True if the text ends with the suffix (case-sensitive)."
+description = "An empty suffix always matches."
+keywords    = ["endswith", "has suffix", "file extension check", "text ends with"]
+example     = "ends_with(\"report_2024.csv\", \".csv\")"
+result      = "true"
+see_also    = ["starts_with", "remove_suffix"]
+
+[[fn]]
+name        = "contains_any_text"
+category    = "text/search"
+kind        = "series"
+sig         = "(s: text, subs: texts) -> bool"
+cpp         = "scrub::math::contains_any_text"
+header      = "math/text_ops.hpp"
+summary     = "True if the text contains at least one of the substrings."
+description = "Empty substrings in the list are ignored. An empty list gives false."
+keywords    = ["contains any of", "match one of several words", "any keyword present", "keyword search or"]
+example     = "contains_any_text(\"The quick brown fox\", [\"cat\", \"fox\"])"
+result      = "true"
+see_also    = ["contains_all_text", "contains_text", "matches_any_glob"]
+
+[[fn]]
+name        = "contains_all_text"
+category    = "text/search"
+kind        = "series"
+sig         = "(s: text, subs: texts) -> bool"
+cpp         = "scrub::math::contains_all_text"
+header      = "math/text_ops.hpp"
+summary     = "True if the text contains every one of the substrings."
+description = "An empty list gives false."
+keywords    = ["contains all of", "all keywords present", "must include every word", "keyword search and"]
+example     = "contains_all_text(\"The quick brown fox\", [\"quick\", \"fox\"])"
+result      = "true"
+see_also    = ["contains_any_text", "contains_text"]
+
+[[fn]]
+name        = "find"
+aliases     = ["index_of"]
+category    = "text/search"
+kind        = "pure"
+sig         = "(s: text, sub: text) -> int"
+cpp         = "scrub::math::find"
+header      = "math/text_ops.hpp"
+summary     = "Index of the first occurrence of sub, or -1 if it is absent."
+description = "The index counts characters from 0. See find_from to start later and rfind to search from the end."
+keywords    = ["index of substring", "position of text", "locate word", "indexof", "where is"]
+example     = "find(\"hello world\", \"o\")"
+result      = "4"
+see_also    = ["rfind", "find_from", "contains_text", "regex_find_index"]
+
+[[fn]]
+name        = "rfind"
+aliases     = ["last_index_of"]
+category    = "text/search"
+kind        = "pure"
+sig         = "(s: text, sub: text) -> int"
+cpp         = "scrub::math::rfind"
+header      = "math/text_ops.hpp"
+summary     = "Index of the last occurrence of sub, or -1 if it is absent."
+description = "The index counts characters from 0 and refers to the start of the last match."
+keywords    = ["last index of", "position of last match", "search from the end", "lastindexof"]
+example     = "rfind(\"hello world\", \"o\")"
+result      = "7"
+see_also    = ["find", "find_from"]
+
+[[fn]]
+name        = "find_from"
+category    = "text/search"
+kind        = "pure"
+sig         = "(s: text, sub: text, start: int) -> int"
+cpp         = "scrub::math::find_from"
+header      = "math/text_ops.hpp"
+summary     = "Index of the first occurrence of sub at or after position start, or -1."
+description = "start counts characters from 0 (negative counts as 0). Loop with find_from to visit every match."
+keywords    = ["find next occurrence", "search from position", "index of after offset", "find starting at"]
+example     = "find_from(\"hello world\", \"o\", 5)"
+result      = "7"
+see_also    = ["find", "rfind", "count_substring"]
+
+[[fn]]
+name        = "count_substring"
+category    = "text/search"
+kind        = "pure"
+sig         = "(s: text, sub: text, overlap: bool = false) -> int"
+cpp         = "scrub::math::count_substring"
+header      = "math/text_ops.hpp"
+summary     = "Count how many times sub occurs in the text."
+description = "With overlap = true, matches may share characters: \"ana\" occurs twice in \"banana\". Without it matches do not overlap. An empty sub counts 0."
+keywords    = ["count occurrences", "how many times appears", "number of matches", "frequency of substring"]
+example     = "count_substring(\"banana\", \"ana\", true)"
+result      = "2"
+see_also    = ["find", "regex_count", "word_count"]
+
+[[fn]]
+name        = "substr"
+aliases     = ["substring"]
+category    = "text/slice"
+kind        = "pure"
+sig         = "(s: text, start: int, n: int) -> text"
+cpp         = "scrub::math::substr"
+header      = "math/text_ops.hpp"
+summary     = "Up to n characters beginning at index start (0-based; negative start counts from the end)."
+description = "Returns fewer characters when the text is shorter, and an empty text when start is past the end or n <= 0."
+keywords    = ["substring", "take characters", "extract part of text", "slice from position", "mid"]
+example     = "substr(\"hello world\", 6, 5)"
+result      = "world"
+see_also    = ["slice_text", "left_chars", "right_chars", "mid_chars"]
+
+[[fn]]
+name        = "slice_text"
+category    = "text/slice"
+kind        = "pure"
+sig         = "(s: text, start: int, stop: int) -> text"
+cpp         = "scrub::math::slice_text"
+header      = "math/text_ops.hpp"
+summary     = "Characters from index start up to (not including) stop, like Python s[start:stop]."
+description = "Negative indexes count from the end; out-of-range indexes are clamped; an empty text results if start >= stop."
+keywords    = ["slice string", "python slice", "text range", "characters between positions"]
+example     = "slice_text(\"hello world\", 0, -6)"
+result      = "hello"
+see_also    = ["substr", "char_at"]
+
+[[fn]]
+name        = "left_chars"
+aliases     = ["left_text"]
+category    = "text/slice"
+kind        = "pure"
+sig         = "(s: text, n: int) -> text"
+cpp         = "scrub::math::left_chars"
+header      = "math/text_ops.hpp"
+summary     = "The first n characters."
+description = "Returns the whole text if it is shorter than n and an empty text for n <= 0."
+keywords    = ["left", "first characters", "prefix of length n", "take left"]
+example     = "left_chars(\"hello world\", 5)"
+result      = "hello"
+see_also    = ["right_chars", "mid_chars", "substr"]
+
+[[fn]]
+name        = "right_chars"
+aliases     = ["right_text"]
+category    = "text/slice"
+kind        = "pure"
+sig         = "(s: text, n: int) -> text"
+cpp         = "scrub::math::right_chars"
+header      = "math/text_ops.hpp"
+summary     = "The last n characters."
+description = "Returns the whole text if it is shorter than n and an empty text for n <= 0."
+keywords    = ["right", "last characters", "suffix of length n", "take right"]
+example     = "right_chars(\"hello world\", 5)"
+result      = "world"
+see_also    = ["left_chars", "mid_chars"]
+
+[[fn]]
+name        = "mid_chars"
+category    = "text/slice"
+kind        = "pure"
+sig         = "(s: text, start: int, n: int) -> text"
+cpp         = "scrub::math::mid_chars"
+header      = "math/text_ops.hpp"
+summary     = "n characters from position start, counting from 1 like the spreadsheet MID function."
+description = "start must be at least 1, otherwise the result is empty. Use substr for 0-based indexes."
+keywords    = ["mid", "excel mid", "characters from middle", "spreadsheet substring"]
+example     = "mid_chars(\"hello world\", 7, 5)"
+result      = "world"
+see_also    = ["substr", "left_chars", "right_chars"]
+
+[[fn]]
+name        = "char_at"
+category    = "text/slice"
+kind        = "pure"
+sig         = "(s: text, i: int) -> text"
+cpp         = "scrub::math::char_at"
+header      = "math/text_ops.hpp"
+summary     = "The character at index i (0-based; negative counts from the end), or an empty text."
+description = "Returns an empty text when i is out of range."
+keywords    = ["character at position", "nth character", "get letter", "index into text", "last character"]
+example     = "char_at(\"hello\", -1)"
+result      = "o"
+see_also    = ["substr", "char_code", "nth_word"]
+
+[[fn]]
+name        = "insert_text"
+category    = "text/slice"
+kind        = "pure"
+sig         = "(s: text, pos: int, ins: text) -> text"
+cpp         = "scrub::math::insert_text"
+header      = "math/text_ops.hpp"
+summary     = "Insert text at character position pos."
+description = "pos is clamped into the text: 0 or less inserts at the start, a position past the end appends."
+keywords    = ["insert into string", "splice text", "add text at position", "put text inside"]
+example     = "insert_text(\"helloworld\", 5, \", \")"
+result      = "hello, world"
+see_also    = ["substr", "replace_text", "concat_text"]
+
+[[fn]]
+name        = "text_before"
+category    = "text/slice"
+kind        = "pure"
+sig         = "(s: text, sep: text) -> text"
+cpp         = "scrub::math::text_before"
+header      = "math/text_ops.hpp"
+summary     = "The part of the text before the first occurrence of sep (empty if sep is absent)."
+description = "An empty sep or a missing sep gives an empty text."
+keywords    = ["substring before", "text before delimiter", "left of separator", "split first part"]
+example     = "text_before(\"user@example.com\", \"@\")"
+result      = "user"
+see_also    = ["text_after", "text_before_last", "text_between"]
+
+[[fn]]
+name        = "text_after"
+category    = "text/slice"
+kind        = "pure"
+sig         = "(s: text, sep: text) -> text"
+cpp         = "scrub::math::text_after"
+header      = "math/text_ops.hpp"
+summary     = "The part of the text after the first occurrence of sep (empty if sep is absent)."
+description = "An empty sep or a missing sep gives an empty text."
+keywords    = ["substring after", "text after delimiter", "right of separator", "domain of email"]
+example     = "text_after(\"user@example.com\", \"@\")"
+result      = "example.com"
+see_also    = ["text_before", "text_after_last", "text_between"]
+
+[[fn]]
+name        = "text_before_last"
+category    = "text/slice"
+kind        = "pure"
+sig         = "(s: text, sep: text) -> text"
+cpp         = "scrub::math::text_before_last"
+header      = "math/text_ops.hpp"
+summary     = "The part of the text before the last occurrence of sep (empty if sep is absent)."
+description = "Useful for folder paths: everything before the final slash."
+keywords    = ["before last delimiter", "directory of path", "strip file name", "left of last separator"]
+example     = "text_before_last(\"a/b/c.txt\", \"/\")"
+result      = "a/b"
+see_also    = ["text_after_last", "text_before"]
+
+[[fn]]
+name        = "text_after_last"
+category    = "text/slice"
+kind        = "pure"
+sig         = "(s: text, sep: text) -> text"
+cpp         = "scrub::math::text_after_last"
+header      = "math/text_ops.hpp"
+summary     = "The part of the text after the last occurrence of sep (empty if sep is absent)."
+description = "Useful for file names and extensions: everything after the final slash or dot."
+keywords    = ["after last delimiter", "file name of path", "file extension", "right of last separator"]
+example     = "text_after_last(\"a/b/c.txt\", \"/\")"
+result      = "c.txt"
+see_also    = ["text_before_last", "text_after"]
+
+[[fn]]
+name        = "text_between"
+category    = "text/slice"
+kind        = "pure"
+sig         = "(s: text, open_text: text, close_text: text) -> text"
+cpp         = "scrub::math::text_between"
+header      = "math/text_ops.hpp"
+summary     = "The text between the first open_text and the next close_text (empty if either is missing)."
+description = "Both delimiters must be non-empty. Only the first pair is returned; for all pairs use regex_find_all."
+keywords    = ["extract between", "text inside brackets", "between delimiters", "parse between tags", "substring between"]
+example     = "text_between(\"call f(x, y) now\", \"(\", \")\")"
+result      = "x, y"
+see_also    = ["text_before", "text_after", "regex_group"]
+
+[[fn]]
+name        = "pad_left"
+aliases     = ["rjust", "pad_start"]
+category    = "text/pad"
+kind        = "pure"
+sig         = "(s: text, width: int, fill: text = \" \") -> text"
+cpp         = "scrub::math::pad_left"
+header      = "math/text_ops.hpp"
+summary     = "Pad a text on the left to the given width (default fill: space)."
+description = "Only the first character of fill is used. A text already at least width characters long is returned unchanged. Right-aligns text in a column; zfill pads numbers with zeros."
+keywords    = ["left pad", "right align", "pad with spaces", "pad start", "fixed width column"]
+example     = "\"[{pad_left(\"42\", 5)}]\""
+result      = "[   42]"
+see_also    = ["pad_right", "center", "zfill"]
+
+[[fn]]
+name        = "pad_right"
+aliases     = ["pad_end", "ljust"]
+category    = "text/pad"
+kind        = "pure"
+sig         = "(s: text, width: int, fill: text = \" \") -> text"
+cpp         = "scrub::math::pad_right"
+header      = "math/text_ops.hpp"
+summary     = "Pad a text on the right to the given width (default fill: space)."
+description = "Only the first character of fill is used. A text already at least width characters long is returned unchanged. Left-aligns text in a column."
+keywords    = ["right pad", "left align", "pad end", "fixed width field", "ljust"]
+example     = "\"[{pad_right(\"abc\", 6, \".\")}]\""
+result      = "[abc...]"
+see_also    = ["pad_left", "center"]
+
+[[fn]]
+name        = "center"
+aliases     = ["centre"]
+category    = "text/pad"
+kind        = "pure"
+sig         = "(s: text, width: int, fill: text = \" \") -> text"
+cpp         = "scrub::math::center"
+header      = "math/text_ops.hpp"
+summary     = "Center a text in the given width, padding both sides."
+description = "When the padding cannot be split evenly the extra character goes on the side chosen by Python's str.center. Only the first character of fill is used."
+keywords    = ["center text", "middle align", "pad both sides", "centre"]
+example     = "\"[{center(\"abc\", 8, \"*\")}]\""
+result      = "[**abc***]"
+see_also    = ["pad_left", "pad_right"]
+
+[[fn]]
+name        = "zfill"
+category    = "text/pad"
+kind        = "pure"
+sig         = "(s: text, width: int) -> text"
+cpp         = "scrub::math::zfill"
+header      = "math/text_ops.hpp"
+summary     = "Pad a number text with leading zeros to the given width (sign-aware)."
+description = "A leading + or - stays in front of the zeros. Longer texts are returned unchanged."
+keywords    = ["zero pad", "leading zeros", "pad number with zeros", "fixed width number"]
+example     = "zfill(\"-42\", 6)"
+result      = "-00042"
+see_also    = ["pad_left", "to_text"]
+
+[[fn]]
+name        = "truncate_text"
+aliases     = ["shorten_text"]
+category    = "text/pad"
+kind        = "pure"
+sig         = "(s: text, max_chars: int, ellipsis: text = \"...\") -> text"
+cpp         = "scrub::math::truncate_text"
+header      = "math/text_ops.hpp"
+summary     = "Shorten a text to at most max_chars characters, ending with an ellipsis if it was cut."
+description = "The ellipsis counts toward max_chars, so the result is never longer than max_chars. If max_chars is smaller than the ellipsis, the ellipsis itself is cut."
+keywords    = ["shorten text", "truncate with ellipsis", "limit length", "cut long text", "abbreviate"]
+example     = "truncate_text(\"The quick brown fox\", 10)"
+result      = "The qui..."
+see_also    = ["left_chars", "wrap_text"]
+
+[[fn]]
+name        = "repeat_text"
+category    = "text/pad"
+kind        = "pure"
+sig         = "(s: text, n: int) -> text"
+cpp         = "scrub::math::repeat_text"
+header      = "math/text_ops.hpp"
+summary     = "Repeat a text n times."
+description = "n <= 0 or an empty text gives an empty text; results over 64 MiB give an empty text."
+keywords    = ["repeat string", "duplicate text", "multiply string", "make a line of dashes"]
+example     = "repeat_text(\"ab\", 3)"
+result      = "ababab"
+see_also    = ["pad_left", "concat_text"]
+
+[[fn]]
+name        = "reverse_text"
+aliases     = ["reverse_string"]
+category    = "text/pad"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::reverse_text"
+header      = "math/text_ops.hpp"
+summary     = "Reverse the order of the characters of a text."
+description = "Works on whole characters, so accented letters stay intact (combining marks are not special-cased)."
+keywords    = ["reverse string", "backwards text", "flip text", "mirror string"]
+example     = "reverse_text(\"stressed\")"
+result      = "desserts"
+see_also    = ["is_palindrome_text"]
+
+[[fn]]
+name        = "split_text"
+aliases     = ["split"]
+category    = "text/split"
+kind        = "series"
+sig         = "(s: text, sep: text) -> texts"
+cpp         = "scrub::math::split_text"
+header      = "math/text_ops.hpp"
+summary     = "Split a text into a list of pieces at every occurrence of sep."
+description = "Adjacent separators give empty pieces; an empty sep splits into single characters. Use split_and_trim to also trim and drop empty pieces, regex_split for patterns."
+keywords    = ["split string", "explode text", "separate by delimiter", "tokenize", "csv split"]
+example     = "split_text(\"a,b,,c\", \",\")"
+result      = "[\"a\", \"b\", \"\", \"c\"]"
+see_also    = ["split_and_trim", "split_whitespace", "join_texts", "regex_split"]
+
+[[fn]]
+name        = "split_whitespace"
+aliases     = ["words"]
+category    = "text/split"
+kind        = "series"
+sig         = "(s: text) -> texts"
+cpp         = "scrub::math::split_whitespace"
+header      = "math/text_ops.hpp"
+summary     = "Split a text into words separated by any run of whitespace."
+description = "Leading, trailing and repeated whitespace (spaces, tabs, line breaks) never produce empty pieces."
+keywords    = ["split into words", "tokenize words", "words of a sentence", "split on spaces"]
+example     = "split_whitespace(\"  the quick\\tbrown  fox \")"
+result      = "[\"the\", \"quick\", \"brown\", \"fox\"]"
+see_also    = ["split_text", "word_count", "nth_word"]
+
+[[fn]]
+name        = "split_chars"
+aliases     = ["chars"]
+category    = "text/split"
+kind        = "series"
+sig         = "(s: text) -> texts"
+cpp         = "scrub::math::split_chars"
+header      = "math/text_ops.hpp"
+summary     = "Split a text into a list of its single characters."
+description = "Splits by character, not byte, so accented letters stay whole."
+keywords    = ["characters of text", "text to letters", "explode into characters", "list of characters"]
+example     = "split_chars(\"abc\")"
+result      = "[\"a\", \"b\", \"c\"]"
+see_also    = ["split_text", "text_to_bytes"]
+
+[[fn]]
+name        = "split_and_trim"
+category    = "text/split"
+kind        = "series"
+sig         = "(s: text, sep: text) -> texts"
+cpp         = "scrub::math::split_and_trim"
+header      = "math/text_ops.hpp"
+summary     = "Split at sep, trim every piece and drop the empty ones."
+description = "A forgiving way to read comma- or semicolon-separated user input."
+keywords    = ["split and strip", "clean csv list", "parse comma list", "tidy tag list"]
+example     = "split_and_trim(\" a , b ,, c \", \",\")"
+result      = "[\"a\", \"b\", \"c\"]"
+see_also    = ["split_text", "trim"]
+
+[[fn]]
+name        = "lines"
+category    = "text/split"
+kind        = "series"
+sig         = "(s: text) -> texts"
+cpp         = "scrub::math::lines"
+header      = "math/text_ops.hpp"
+summary     = "Split a text into lines at \\n, \\r\\n or \\r."
+description = "The line breaks are not part of the result and a final line break does not create an empty last line."
+keywords    = ["split lines", "text lines", "break into lines", "newline split", "read lines"]
+example     = "lines(\"one\\ntwo\\r\\nthree\")"
+result      = "[\"one\", \"two\", \"three\"]"
+see_also    = ["line_count", "split_text", "join_texts"]
+
+[[fn]]
+name        = "join_texts"
+aliases     = ["join_with", "implode"]
+category    = "text/split"
+kind        = "series"
+sig         = "(xs: texts, sep: text) -> text"
+cpp         = "scrub::math::join_texts"
+header      = "math/text_ops.hpp"
+summary     = "Join a list of texts into one text with sep between the items."
+description = "An empty list gives an empty text. The opposite of split_text."
+keywords    = ["join strings", "concatenate with separator", "implode", "combine list into text", "comma separated"]
+example     = "join_texts([\"a\", \"b\", \"c\"], \", \")"
+result      = "a, b, c"
+see_also    = ["concat_texts", "split_text"]
+
+[[fn]]
+name        = "concat_text"
+aliases     = ["append_text"]
+category    = "text/split"
+kind        = "pure"
+sig         = "(a: text, b: text) -> text"
+cpp         = "scrub::math::concat_text"
+header      = "math/text_ops.hpp"
+summary     = "Join two texts end to end."
+description = "The same as writing a + b for texts; handy inside other calls."
+keywords    = ["concatenate", "append text", "add strings", "glue two texts"]
+example     = "concat_text(\"foo\", \"bar\")"
+result      = "foobar"
+see_also    = ["concat_texts", "join_texts"]
+
+[[fn]]
+name        = "concat_texts"
+category    = "text/split"
+kind        = "series"
+sig         = "(xs: texts) -> text"
+cpp         = "scrub::math::concat_texts"
+header      = "math/text_ops.hpp"
+summary     = "Join every text of a list into one text with nothing between."
+description = "Equivalent to join_texts with an empty separator."
+keywords    = ["concatenate list", "combine strings", "merge pieces", "join without separator"]
+example     = "concat_texts([\"ab\", \"cd\", \"ef\"])"
+result      = "abcdef"
+see_also    = ["join_texts", "concat_text"]
+
+[[fn]]
+name        = "wrap_text"
+category    = "text/split"
+kind        = "series"
+sig         = "(s: text, width: int) -> texts"
+cpp         = "scrub::math::wrap_text"
+header      = "math/text_ops.hpp"
+summary     = "Break a text into lines of at most width characters at word boundaries."
+description = "Words are separated by whitespace and never split; a word longer than width gets a line of its own. Returns a list of lines."
+keywords    = ["word wrap", "wrap long text", "fold lines", "paragraph width", "line breaking"]
+example     = "wrap_text(\"the quick brown fox jumps over the lazy dog\", 15)"
+result      = "[\"the quick brown\", \"fox jumps over\", \"the lazy dog\"]"
+see_also    = ["truncate_text", "split_whitespace", "join_texts"]
+
+[[fn]]
+name        = "nth_field"
+category    = "text/split"
+kind        = "pure"
+sig         = "(s: text, sep: text, n: int) -> text"
+cpp         = "scrub::math::nth_field"
+header      = "math/text_ops.hpp"
+summary     = "The n-th piece (0-based, negative from the end) when splitting at sep, or an empty text."
+description = "Handy for delimited records: nth_field(line, \",\", 2) is the third column."
+keywords    = ["get column from csv line", "nth part", "field of delimited text", "split and pick"]
+example     = "nth_field(\"2024-03-15\", \"-\", 1)"
+result      = "03"
+see_also    = ["split_text", "nth_word"]
+
+[[fn]]
+name        = "word_count"
+category    = "text/split"
+kind        = "pure"
+sig         = "(s: text) -> int"
+cpp         = "scrub::math::word_count"
+header      = "math/text_ops.hpp"
+summary     = "Number of whitespace-separated words."
+description = "Runs of whitespace count as one separator."
+keywords    = ["count words", "number of words", "wc", "words in sentence"]
+example     = "word_count(\"the quick  brown fox\")"
+result      = "4"
+see_also    = ["split_whitespace", "text_length", "line_count"]
+
+[[fn]]
+name        = "nth_word"
+category    = "text/split"
+kind        = "pure"
+sig         = "(s: text, n: int) -> text"
+cpp         = "scrub::math::nth_word"
+header      = "math/text_ops.hpp"
+summary     = "The n-th word (0-based, negative from the end), or an empty text."
+description = "Words are separated by runs of whitespace."
+keywords    = ["get word", "word at position", "pick a word", "last word of sentence"]
+example     = "nth_word(\"the quick brown fox\", 2)"
+result      = "brown"
+see_also    = ["first_word", "last_word", "word_count"]
+
+[[fn]]
+name        = "first_word"
+category    = "text/split"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::first_word"
+header      = "math/text_ops.hpp"
+summary     = "The first whitespace-separated word of a text."
+description = "Empty if the text has no words."
+keywords    = ["first token", "leading word", "first name from full name", "head word"]
+example     = "first_word(\"  Ada Lovelace \")"
+result      = "Ada"
+see_also    = ["last_word", "nth_word"]
+
+[[fn]]
+name        = "last_word"
+category    = "text/split"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::last_word"
+header      = "math/text_ops.hpp"
+summary     = "The last whitespace-separated word of a text."
+description = "Empty if the text has no words."
+keywords    = ["last token", "trailing word", "surname from full name", "final word"]
+example     = "last_word(\"Ada King Lovelace\")"
+result      = "Lovelace"
+see_also    = ["first_word", "nth_word"]
+
+[[fn]]
+name        = "line_count"
+category    = "text/split"
+kind        = "pure"
+sig         = "(s: text) -> int"
+cpp         = "scrub::math::line_count"
+header      = "math/text_ops.hpp"
+summary     = "Number of lines in a text."
+description = "Lines end with \\n, \\r\\n or \\r; a final line break does not add an empty line."
+keywords    = ["count lines", "number of lines", "how many rows of text", "wc -l"]
+example     = "line_count(\"one\\ntwo\\nthree\\n\")"
+result      = "3"
+see_also    = ["lines", "word_count"]
+
+[[fn]]
+name        = "is_empty_text"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_empty_text"
+header      = "math/text_ops.hpp"
+summary     = "True if the text has no characters at all."
+description = "A text of only spaces is not empty; use is_blank for that."
+keywords    = ["empty string", "is empty", "zero length text", "no characters"]
+example     = "is_empty_text(\"\")"
+result      = "true"
+see_also    = ["is_blank", "text_length"]
+
+[[fn]]
+name        = "is_blank"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_blank"
+header      = "math/text_ops.hpp"
+summary     = "True if the text is empty or consists only of whitespace."
+description = "Whitespace includes spaces, tabs, line breaks and Unicode spaces."
+keywords    = ["blank string", "only whitespace", "empty or spaces", "is whitespace or empty"]
+example     = "is_blank(\"  \\t \")"
+result      = "true"
+see_also    = ["is_empty_text", "is_space", "trim"]
+
+[[fn]]
+name        = "is_space"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_space"
+header      = "math/text_ops.hpp"
+summary     = "True if the text is non-empty and only whitespace."
+description = "Unlike is_blank, the empty text is not considered whitespace."
+keywords    = ["only whitespace", "all spaces", "is whitespace"]
+example     = "is_space(\" \\t \")"
+result      = "true"
+see_also    = ["is_blank"]
+
+[[fn]]
+name        = "is_alpha"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_alpha"
+header      = "math/text_ops.hpp"
+summary     = "True if the text is non-empty and every character is a letter."
+description = "Accented, Greek and Cyrillic letters count; digits, spaces and punctuation do not."
+keywords    = ["only letters", "alphabetic", "all letters", "is letters"]
+example     = "is_alpha(\"Hello\")"
+result      = "true"
+see_also    = ["is_alnum", "is_digit"]
+
+[[fn]]
+name        = "is_digit"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_digit"
+header      = "math/text_ops.hpp"
+summary     = "True if the text is non-empty and every character is an ASCII digit 0-9."
+description = "Signs and decimal points are not digits; use is_numeric or is_integer_text to test a number."
+keywords    = ["only digits", "all numeric characters", "is digits", "digits check"]
+example     = "is_digit(\"12345\")"
+result      = "true"
+see_also    = ["is_numeric", "is_integer_text", "only_digits"]
+
+[[fn]]
+name        = "is_alnum"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_alnum"
+header      = "math/text_ops.hpp"
+summary     = "True if the text is non-empty and made only of letters and digits."
+description = "Spaces and punctuation make it false."
+keywords    = ["alphanumeric", "letters and digits", "no symbols", "is alphanumeric"]
+example     = "is_alnum(\"abc123\")"
+result      = "true"
+see_also    = ["is_alpha", "is_digit", "is_identifier"]
+
+[[fn]]
+name        = "is_upper"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_upper"
+header      = "math/text_ops.hpp"
+summary     = "True if the text has at least one letter and no lower-case letters."
+description = "Characters without case are ignored, so \"ABC 123\" is upper case."
+keywords    = ["all caps", "is uppercase", "capital letters only", "uppercase check"]
+example     = "is_upper(\"ABC 123\")"
+result      = "true"
+see_also    = ["is_lower", "upper"]
+
+[[fn]]
+name        = "is_lower"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_lower"
+header      = "math/text_ops.hpp"
+summary     = "True if the text has at least one letter and no upper-case letters."
+description = "Characters without case are ignored, so \"abc 123\" is lower case."
+keywords    = ["all lowercase", "is lowercase", "no capitals", "lowercase check"]
+example     = "is_lower(\"abc 123\")"
+result      = "true"
+see_also    = ["is_upper", "lower"]
+
+[[fn]]
+name        = "is_ascii"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_ascii"
+header      = "math/text_ops.hpp"
+summary     = "True if every character is plain ASCII (code below 128)."
+description = "The empty text is ASCII. Useful before sending text to systems that cannot handle accents."
+keywords    = ["ascii only", "no accents", "plain text check", "7-bit text"]
+example     = "is_ascii(\"hello world\")"
+result      = "true"
+see_also    = ["is_valid_utf8", "remove_accents"]
+
+[[fn]]
+name        = "is_valid_utf8"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_valid_utf8"
+header      = "math/text_ops.hpp"
+summary     = "True if the text is well-formed UTF-8 (no stray bytes)."
+description = "Text read from damaged files can contain invalid bytes; the text functions pass those through unchanged and this tells you whether any exist."
+keywords    = ["valid unicode", "utf8 check", "encoding errors", "corrupt text"]
+example     = "is_valid_utf8(\"hello\")"
+result      = "true"
+see_also    = ["is_ascii"]
+
+[[fn]]
+name        = "is_punct"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_punct"
+header      = "math/text_ops.hpp"
+summary     = "True if the text is non-empty and made only of ASCII punctuation."
+description = "Letters, digits and spaces make it false."
+keywords    = ["only punctuation", "symbols only", "is punctuation"]
+example     = "is_punct(\"?!...\")"
+result      = "true"
+see_also    = ["is_alnum"]
+
+[[fn]]
+name        = "is_hex_text"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_hex_text"
+header      = "math/text_ops.hpp"
+summary     = "True if the text is non-empty and only has hexadecimal digits (0-9, a-f, A-F)."
+description = "No 0x prefix is allowed."
+keywords    = ["hexadecimal digits", "is hex string", "hex check", "valid hex"]
+example     = "is_hex_text(\"DEADbeef\")"
+result      = "true"
+see_also    = ["hex_decode", "is_digit"]
+
+[[fn]]
+name        = "is_identifier"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_identifier"
+header      = "math/text_ops.hpp"
+summary     = "True if the text is a valid name: letters, digits and underscore, not starting with a digit."
+description = "ASCII only. The empty text is not an identifier."
+keywords    = ["valid variable name", "identifier check", "is name valid", "column name check"]
+example     = "is_identifier(\"total_2024\")"
+result      = "true"
+see_also    = ["is_alnum", "snake_case"]
+
+[[fn]]
+name        = "is_palindrome_text"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::is_palindrome_text"
+header      = "math/text_ops.hpp"
+summary     = "True if the text reads the same backwards, ignoring case, spaces and punctuation."
+description = "Only letters and digits are compared."
+keywords    = ["palindrome", "reads same backwards", "is palindrome", "mirror text"]
+example     = "is_palindrome_text(\"A man, a plan, a canal: Panama\")"
+result      = "true"
+see_also    = ["reverse_text", "is_anagram"]
+
+[[fn]]
+name        = "is_anagram"
+category    = "text/predicates"
+kind        = "pure"
+sig         = "(a: text, b: text) -> bool"
+cpp         = "scrub::math::is_anagram"
+header      = "math/text_ops.hpp"
+summary     = "True if both texts use the same letters and digits, ignoring case, spaces and punctuation."
+description = "Compares the sorted letters and digits of the two texts."
+keywords    = ["anagram", "same letters", "rearrangement", "is anagram of"]
+example     = "is_anagram(\"Listen\", \"Silent\")"
+result      = "true"
+see_also    = ["is_palindrome_text", "levenshtein"]
+
+[[fn]]
+name        = "normalize_whitespace"
+aliases     = ["squeeze_whitespace"]
+category    = "text/style"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::normalize_whitespace"
+header      = "math/text_ops.hpp"
+summary     = "Trim a text and squeeze every run of whitespace into a single space."
+description = "Tabs and line breaks also become single spaces. A common first step when cleaning imported text."
+keywords    = ["collapse spaces", "squeeze whitespace", "clean spaces", "remove extra spaces", "normalize spaces"]
+example     = "normalize_whitespace(\"  a   b \\t c\\n\")"
+result      = "a b c"
+see_also    = ["trim", "split_whitespace"]
+
+[[fn]]
+name        = "remove_accents"
+aliases     = ["strip_accents", "unaccent"]
+category    = "text/style"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::remove_accents"
+header      = "math/text_ops.hpp"
+summary     = "Replace accented letters with their plain ASCII letters (Latin scripts)."
+description = "Handles Latin-1 and Latin Extended-A letters and strips combining marks; characters with no ASCII form are kept. Useful for matching names regardless of accents."
+keywords    = ["strip diacritics", "remove umlauts", "ascii fold", "normalize accents", "unaccent"]
+example     = "remove_accents(\"Cr\u00e8me br\u00fbl\u00e9e \u00e0 la fa\u00e7on\")"
+result      = "Creme brulee a la facon"
+see_also    = ["slugify", "is_ascii"]
+
+[[fn]]
+name        = "snake_case"
+category    = "text/style"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::snake_case"
+header      = "math/text_ops.hpp"
+summary     = "Convert text to snake_case: lower-case words joined by underscores."
+description = "Words are split at spaces, punctuation and at changes from lower to upper case, so HelloWorld and XMLHttpRequest are split into words."
+keywords    = ["snake case", "underscore names", "convert to snake_case", "column name style", "identifier style"]
+example     = "snake_case(\"XMLHttpRequest\")"
+result      = "xml_http_request"
+see_also    = ["kebab_case", "camel_case", "constant_case", "slugify"]
+
+[[fn]]
+name        = "kebab_case"
+category    = "text/style"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::kebab_case"
+header      = "math/text_ops.hpp"
+summary     = "Convert text to kebab-case: lower-case words joined by hyphens."
+description = "Words are split the same way as in snake_case."
+keywords    = ["kebab case", "hyphenated names", "dash case", "url style"]
+example     = "kebab_case(\"Hello World example\")"
+result      = "hello-world-example"
+see_also    = ["snake_case", "slugify"]
+
+[[fn]]
+name        = "camel_case"
+category    = "text/style"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::camel_case"
+header      = "math/text_ops.hpp"
+summary     = "Convert text to camelCase: first word lower case, the others capitalized."
+description = "Words are split the same way as in snake_case."
+keywords    = ["camel case", "lower camel", "javascript naming", "convert to camelCase"]
+example     = "camel_case(\"hello_world example\")"
+result      = "helloWorldExample"
+see_also    = ["pascal_case", "snake_case"]
+
+[[fn]]
+name        = "pascal_case"
+aliases     = ["upper_camel_case"]
+category    = "text/style"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::pascal_case"
+header      = "math/text_ops.hpp"
+summary     = "Convert text to PascalCase: every word capitalized and joined."
+description = "Words are split the same way as in snake_case."
+keywords    = ["pascal case", "upper camel", "class name style", "convert to PascalCase"]
+example     = "pascal_case(\"hello_world example\")"
+result      = "HelloWorldExample"
+see_also    = ["camel_case", "snake_case"]
+
+[[fn]]
+name        = "constant_case"
+aliases     = ["screaming_snake_case"]
+category    = "text/style"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::constant_case"
+header      = "math/text_ops.hpp"
+summary     = "Convert text to CONSTANT_CASE: upper-case words joined by underscores."
+description = "Words are split the same way as in snake_case."
+keywords    = ["constant case", "screaming snake case", "upper snake", "environment variable style"]
+example     = "constant_case(\"helloWorld\")"
+result      = "HELLO_WORLD"
+see_also    = ["snake_case", "upper"]
+
+[[fn]]
+name        = "dot_case"
+category    = "text/style"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::dot_case"
+header      = "math/text_ops.hpp"
+summary     = "Convert text to dot.case: lower-case words joined by dots."
+description = "Words are split the same way as in snake_case."
+keywords    = ["dot case", "dotted names", "namespace style", "config key style"]
+example     = "dot_case(\"Hello World\")"
+result      = "hello.world"
+see_also    = ["snake_case", "kebab_case"]
+
+[[fn]]
+name        = "slugify"
+category    = "text/style"
+kind        = "pure"
+sig         = "(s: text, sep: text = \"-\") -> text"
+cpp         = "scrub::math::slugify"
+header      = "math/text_ops.hpp"
+summary     = "Make a URL- and file-name-safe slug: lower case ASCII letters and digits joined by sep."
+description = "Accents are removed first (Cr\u00e8me becomes creme); every other run of characters becomes one separator and leading or trailing separators are dropped."
+keywords    = ["url slug", "safe file name", "make permalink", "clean identifier", "slug"]
+example     = "slugify(\"H\u00e9llo, W\u00f6rld! 2024\", \"_\")"
+result      = "hello_world_2024"
+see_also    = ["remove_accents", "kebab_case", "only_alnum"]
+
+[[fn]]
+name        = "compare_text"
+aliases     = ["strcmp"]
+category    = "text/compare"
+kind        = "pure"
+sig         = "(a: text, b: text) -> int"
+cpp         = "scrub::math::compare_text"
+header      = "math/text_ops.hpp"
+summary     = "Compare two texts character by character: -1 if a is first, 0 if equal, 1 if a is later."
+description = "Case-sensitive, by Unicode code point, so every capital letter sorts before every lower-case letter. Use compare_ignore_case or natural_compare for friendlier orders."
+keywords    = ["compare strings", "alphabetical order", "sort order of two texts", "strcmp", "lexicographic comparison"]
+example     = "compare_text(\"apple\", \"banana\")"
+result      = "-1"
+see_also    = ["compare_ignore_case", "natural_compare", "equals_ignore_case"]
+
+[[fn]]
+name        = "compare_ignore_case"
+category    = "text/compare"
+kind        = "pure"
+sig         = "(a: text, b: text) -> int"
+cpp         = "scrub::math::compare_ignore_case"
+header      = "math/text_ops.hpp"
+summary     = "Like compare_text but ignoring upper/lower case."
+description = "Returns -1, 0 or 1."
+keywords    = ["case insensitive compare", "compare ignoring case", "alphabetical order ignoring case"]
+example     = "compare_ignore_case(\"Apple\", \"apple\")"
+result      = "0"
+see_also    = ["compare_text", "equals_ignore_case"]
+
+[[fn]]
+name        = "equals_ignore_case"
+category    = "text/compare"
+kind        = "pure"
+sig         = "(a: text, b: text) -> bool"
+cpp         = "scrub::math::equals_ignore_case"
+header      = "math/text_ops.hpp"
+summary     = "True if two texts are equal when upper/lower case is ignored."
+description = "Case folding covers Latin, Greek and Cyrillic letters."
+keywords    = ["case insensitive equal", "equal ignoring case", "same text any case", "caseless match"]
+example     = "equals_ignore_case(\"Hello\", \"hELLO\")"
+result      = "true"
+see_also    = ["compare_ignore_case", "contains_ignore_case"]
+
+[[fn]]
+name        = "natural_compare"
+category    = "text/compare"
+kind        = "pure"
+sig         = "(a: text, b: text, ignore_case: bool = false) -> int"
+cpp         = "scrub::math::natural_compare"
+header      = "math/text_ops.hpp"
+summary     = "Compare texts so that embedded numbers sort by value: file2 comes before file10."
+description = "Digit runs are compared as numbers, other characters by code point (optionally ignoring case). Returns -1, 0 or 1."
+keywords    = ["natural sort", "human sort order", "alphanumeric sort", "version number order", "numeric aware compare"]
+example     = "natural_compare(\"file2\", \"file10\")"
+result      = "-1"
+see_also    = ["compare_text", "compare_ignore_case"]
+
+[[fn]]
+name        = "char_code"
+aliases     = ["ord", "unicode_code"]
+category    = "text/compare"
+kind        = "pure"
+sig         = "(s: text) -> int"
+cpp         = "scrub::math::char_code"
+header      = "math/text_ops.hpp"
+summary     = "Unicode code point of the first character (-1 for an empty or invalid text)."
+description = "For example A is 65 and the euro sign is 8364."
+keywords    = ["ascii code", "unicode code point", "ord", "character to number"]
+example     = "char_code(\"A\")"
+result      = "65"
+see_also    = ["char_from_code", "text_to_bytes"]
+
+[[fn]]
+name        = "char_from_code"
+aliases     = ["chr"]
+category    = "text/compare"
+kind        = "pure"
+sig         = "(n: int) -> text"
+cpp         = "scrub::math::char_from_code"
+header      = "math/text_ops.hpp"
+summary     = "The character with the given Unicode code point (empty text if invalid)."
+description = "Valid codes are 0 to 1114111 excluding the surrogate range."
+keywords    = ["character from number", "chr", "code point to character", "number to letter"]
+example     = "char_from_code(97)"
+result      = "a"
+see_also    = ["char_code"]
+
+[[fn]]
+name        = "escape_html"
+aliases     = ["html_escape"]
+category    = "text/compare"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::escape_html"
+header      = "math/text_ops.hpp"
+summary     = "Escape & < > \" and ' so the text can be put safely into HTML."
+description = "The replacements are &amp; &lt; &gt; &quot; and &#39;."
+keywords    = ["html escape", "encode html entities", "sanitize html", "escape markup"]
+example     = "escape_html(\"<a href=\\\"x\\\">Tom & Jerry</a>\")"
+result      = "&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&lt;/a&gt;"
+see_also    = ["unescape_html", "url_encode", "json_quote"]
+
+[[fn]]
+name        = "unescape_html"
+aliases     = ["html_unescape"]
+category    = "text/compare"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::unescape_html"
+header      = "math/text_ops.hpp"
+summary     = "Decode HTML entities (&amp; &lt; &gt; &quot; &apos; &nbsp; and numeric &#65; &#x41;)."
+description = "Unknown or malformed entities are left as they are."
+keywords    = ["html unescape", "decode html entities", "convert entities to characters", "html decode"]
+example     = "unescape_html(\"&lt;b&gt; Tom &amp; Jerry &#65;&#x42;\")"
+result      = "<b> Tom & Jerry AB"
+see_also    = ["escape_html"]
+
+[[fn]]
+name        = "upper_texts"
+category    = "text/lists"
+kind        = "series"
+sig         = "(xs: texts) -> texts"
+cpp         = "scrub::math::upper_texts"
+header      = "math/text_ops.hpp"
+summary     = "Upper-case every text of a list."
+description = "The list version of upper."
+keywords    = ["uppercase list", "capitalize all items", "map upper", "list to upper case"]
+example     = "upper_texts([\"ab\", \"Cd\"])"
+result      = "[\"AB\", \"CD\"]"
+see_also    = ["upper", "lower_texts"]
+
+[[fn]]
+name        = "lower_texts"
+category    = "text/lists"
+kind        = "series"
+sig         = "(xs: texts) -> texts"
+cpp         = "scrub::math::lower_texts"
+header      = "math/text_ops.hpp"
+summary     = "Lower-case every text of a list."
+description = "The list version of lower."
+keywords    = ["lowercase list", "lower all items", "map lower", "list to lower case"]
+example     = "lower_texts([\"AB\", \"Cd\"])"
+result      = "[\"ab\", \"cd\"]"
+see_also    = ["lower", "upper_texts"]
+
+[[fn]]
+name        = "trim_texts"
+category    = "text/lists"
+kind        = "series"
+sig         = "(xs: texts) -> texts"
+cpp         = "scrub::math::trim_texts"
+header      = "math/text_ops.hpp"
+summary     = "Trim whitespace from both ends of every text of a list."
+description = "The list version of trim."
+keywords    = ["trim list", "strip all items", "clean list of texts", "map trim"]
+example     = "trim_texts([\" a \", \"b  \", \"  c\"])"
+result      = "[\"a\", \"b\", \"c\"]"
+see_also    = ["trim", "split_and_trim"]
+
+[[fn]]
+name        = "replace_texts"
+category    = "text/lists"
+kind        = "series"
+sig         = "(xs: texts, old_text: text, new_text: text) -> texts"
+cpp         = "scrub::math::replace_texts"
+header      = "math/text_ops.hpp"
+summary     = "Replace old_text by new_text in every text of a list."
+description = "The list version of replace_text."
+keywords    = ["replace in list", "substitute in all items", "map replace", "bulk replace"]
+example     = "replace_texts([\"cat\", \"concat\"], \"cat\", \"dog\")"
+result      = "[\"dog\", \"condog\"]"
+see_also    = ["replace_text", "filter_texts_containing"]
+
+[[fn]]
+name        = "text_lengths"
+category    = "text/lists"
+kind        = "series"
+sig         = "(xs: texts) -> ints"
+cpp         = "scrub::math::text_lengths"
+header      = "math/text_ops.hpp"
+summary     = "Number of characters of every text of a list."
+description = "The list version of text_length."
+keywords    = ["lengths of strings", "string lengths list", "map length", "character counts"]
+example     = "text_lengths([\"a\", \"bb\", \"\", \"dddd\"])"
+result      = "[1, 2, 0, 4]"
+see_also    = ["text_length"]
+
+[[fn]]
+name        = "contains_flags"
+category    = "text/lists"
+kind        = "series"
+sig         = "(xs: texts, sub: text) -> ints"
+cpp         = "scrub::math::contains_flags"
+header      = "math/text_ops.hpp"
+summary     = "1 for every text that contains sub and 0 for the others."
+description = "A flag list is easy to add up (how many match) or to use as a filter."
+keywords    = ["flag list contains", "mark matching items", "boolean mask for text", "indicator of substring"]
+example     = "contains_flags([\"apple\", \"banana\", \"cherry\"], \"an\")"
+result      = "[0, 1, 0]"
+see_also    = ["starts_with_flags", "filter_texts_containing", "contains_text"]
+
+[[fn]]
+name        = "starts_with_flags"
+category    = "text/lists"
+kind        = "series"
+sig         = "(xs: texts, prefix: text) -> ints"
+cpp         = "scrub::math::starts_with_flags"
+header      = "math/text_ops.hpp"
+summary     = "1 for every text that starts with prefix and 0 for the others."
+description = "The prefix test is case-sensitive."
+keywords    = ["flag list starts with", "mark items by prefix", "prefix mask", "indicator of prefix"]
+example     = "starts_with_flags([\"apple\", \"avocado\", \"banana\"], \"a\")"
+result      = "[1, 1, 0]"
+see_also    = ["contains_flags", "starts_with"]
+
+[[fn]]
+name        = "filter_texts_containing"
+aliases     = ["grep_texts"]
+category    = "text/lists"
+kind        = "series"
+sig         = "(xs: texts, sub: text) -> texts"
+cpp         = "scrub::math::filter_texts_containing"
+header      = "math/text_ops.hpp"
+summary     = "Keep only the texts of a list that contain sub."
+description = "The test is case-sensitive and the original order is kept."
+keywords    = ["filter list by substring", "keep items containing", "search in list", "grep a list"]
+example     = "filter_texts_containing([\"apple\", \"banana\", \"cherry\", \"mango\"], \"an\")"
+result      = "[\"banana\", \"mango\"]"
+see_also    = ["contains_flags", "contains_text", "closest_match"]

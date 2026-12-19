@@ -1,0 +1,19 @@
+# Box plot: median, quartile box, whiskers (1.5 x IQR) and outlier dots, one box per group.
+#   plot box trades using pnl, side
+title "Box plot"
+takes values
+optional group
+option width = 0.5
+stat s, o = boxstats(values, (given(group) then group otherwise ""))
+
+axis x is "" ticks s.pos labels s.label
+
+draw each s
+    line at pos from lo to hi width 1.5
+    box  at pos from q1 to q3 width width opacity 0.35
+    line at median from pos - width / 2 to pos + width / 2 width 2.5 sideways
+end
+
+draw each o
+    dot at pos, value size 4 opacity 0.6
+end

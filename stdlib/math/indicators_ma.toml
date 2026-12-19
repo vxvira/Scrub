@@ -1,0 +1,693 @@
+# Generated catalog for indicators_ma (stream functions). See docs/CATALOG.md.
+
+[[fn]]
+name = "sma"
+aliases = ["simple_moving_average", "ma"]
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Sma"
+header = "math/indicators_ma.hpp"
+summary = "Simple moving average of the last n values."
+formula = "\\mathrm{SMA}_t = \\frac{1}{n}\\sum_{i=0}^{n-1} x_{t-i}"
+description = "Equal-weight mean of the window, O(1) per row with compensated summation. Same value as rolling_mean. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["moving average", "simple moving average", "average price", "trend line", "ma", "rolling mean"]
+example_text = """
+over nq
+  fast = sma(close, 20)
+  slow = sma(close, 50)
+  when fast crosses above slow
+    say "{idx}: golden cross"
+  end
+end
+"""
+see_also = ["ema", "wma", "rolling_mean"]
+
+[[fn]]
+name = "ema"
+aliases = ["exponential_moving_average"]
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Ema"
+header = "math/indicators_ma.hpp"
+summary = "Exponential moving average (alpha = 2/(n+1), SMA-seeded)."
+formula = "y_t = y_{t-1} + \\alpha (x_t - y_{t-1}),\\ \\alpha = \\frac{2}{n+1}"
+description = "Recursive average that weights recent values more. The first output (row n-1) is the SMA of the first n values (the TA-Lib convention); afterwards y = y + alpha (x - y). Use ema_alpha for the pandas adjust=False seeding. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["exponential moving average", "moving average", "ema", "trend", "exponential smoothing", "fast average"]
+example_text = """
+over nq
+  line = ema(close, 21)
+  when close crosses above line
+    say "{idx}: price above the 21 EMA"
+  end
+end
+"""
+see_also = ["sma", "ema_alpha", "smma", "dema"]
+
+[[fn]]
+name = "ema_alpha"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, alpha: float) -> float"
+cpp = "scrub::math::EmaAlpha"
+header = "math/indicators_ma.hpp"
+summary = "Exponential average with an explicit smoothing factor alpha, started at the first value."
+formula = "y_0 = x_0,\\quad y_t = y_{t-1} + \\alpha (x_t - y_{t-1})"
+description = "pandas ewm(alpha, adjust=False): no warm-up, y starts at the first value. alpha in (0, 1], otherwise NaN. alpha = 2/(n+1) reproduces an n-period EMA except for the seed. No warm-up: the first row already has a value. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["exponential smoothing", "smoothing factor", "decay", "ewma", "ema with alpha"]
+example_text = """
+over nq
+  value = ema_alpha(close, 0.20000000000000001)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ema", "ewm_mean"]
+
+[[fn]]
+name = "wma"
+aliases = ["weighted_moving_average"]
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Wma"
+header = "math/indicators_ma.hpp"
+summary = "Linearly weighted moving average (weights 1..n, newest heaviest)."
+formula = "\\mathrm{WMA}_t = \\frac{\\sum_{i=1}^{n} i\\,x_{t-n+i}}{n(n+1)/2}"
+description = "Weights rise linearly toward the newest row. O(1) per row via a running weighted sum, refreshed every n rows. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["weighted moving average", "linear weights", "moving average", "recent bias"]
+example_text = """
+over nq
+  value = wma(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["sma", "hma"]
+
+[[fn]]
+name = "dwma"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Dwma"
+header = "math/indicators_ma.hpp"
+summary = "Double weighted moving average: WMA of the WMA."
+formula = "\\mathrm{DWMA}_t = \\mathrm{WMA}_n(\\mathrm{WMA}_n(x))"
+description = "Smoother than a single WMA at the cost of extra lag. Warm-up: the first valid output is at row 2 * n - 2 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["double wma", "smoothed weighted average", "moving average"]
+example_text = """
+over nq
+  value = dwma(close, 10)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["wma"]
+
+[[fn]]
+name = "dema"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Dema"
+header = "math/indicators_ma.hpp"
+summary = "Double exponential moving average (less lag than an EMA)."
+formula = "\\mathrm{DEMA} = 2\\,\\mathrm{EMA}_1 - \\mathrm{EMA}_2"
+description = "Patrick Mulloy's DEMA: twice the EMA minus the EMA of the EMA, which cancels most of the lag. Both EMAs are SMA-seeded. Warm-up: the first valid output is at row 2 * n - 2 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["double exponential", "low lag moving average", "dema", "mulloy", "fast moving average"]
+example_text = """
+over nq
+  value = dema(close, 10)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ema", "tema"]
+
+[[fn]]
+name = "tema"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Tema"
+header = "math/indicators_ma.hpp"
+summary = "Triple exponential moving average."
+formula = "\\mathrm{TEMA} = 3\\,\\mathrm{EMA}_1 - 3\\,\\mathrm{EMA}_2 + \\mathrm{EMA}_3"
+description = "Mulloy's TEMA, with even less lag than DEMA. All three EMAs are SMA-seeded. Warm-up: the first valid output is at row 3 * n - 3 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["triple exponential", "low lag moving average", "tema", "mulloy"]
+example_text = """
+over nq
+  value = tema(close, 10)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ema", "dema"]
+
+[[fn]]
+name = "hma"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Hma"
+header = "math/indicators_ma.hpp"
+summary = "Hull moving average: smooth with very little lag."
+formula = "\\mathrm{HMA} = \\mathrm{WMA}_{\\lfloor\\sqrt n\\rceil}\\left(2\\,\\mathrm{WMA}_{\\lfloor n/2\\rfloor} - \\mathrm{WMA}_n\\right)"
+description = "Alan Hull's average. Half length = floor(n/2) (at least 1), smoothing length = round(sqrt(n)). Warm-up: the first valid output is at row n - 1 + int(round(math.sqrt(n))) - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["hull moving average", "low lag", "smooth", "fast moving average", "hull"]
+example_text = """
+over nq
+  value = hma(close, 16)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["wma", "ehma"]
+
+[[fn]]
+name = "ehma"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Ehma"
+header = "math/indicators_ma.hpp"
+summary = "Hull moving average built from EMAs."
+formula = "\\mathrm{EHMA} = \\mathrm{EMA}_{\\lfloor\\sqrt n\\rceil}\\left(2\\,\\mathrm{EMA}_{\\lfloor n/2\\rfloor} - \\mathrm{EMA}_n\\right)"
+description = "Exponential variant of the Hull average; all EMAs are SMA-seeded. Warm-up: the first valid output is at row n - 1 + int(round(math.sqrt(n))) - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["exponential hull", "low lag", "hull variant", "ehma"]
+example_text = """
+over nq
+  value = ehma(close, 16)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["hma", "ema"]
+
+[[fn]]
+name = "kama"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, fast: int = 2, slow: int = 30) -> float"
+cpp = "scrub::math::Kama"
+header = "math/indicators_ma.hpp"
+summary = "Kaufman adaptive moving average."
+formula = "K_t = K_{t-1} + sc_t (x_t - K_{t-1}),\\ sc = \\left(ER (f-s) + s\\right)^2"
+description = "Efficiency ratio ER = |x_t - x_{t-n}| / sum|dx| over n rows (1 for a flat window) sets the smoothing constant between the fast (2/(fast+1)) and slow (2/(slow+1)) limits. TA-Lib seeding: the first output is at row n and starts from the previous value. Warm-up: the first valid output is at row n (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["adaptive moving average", "kaufman", "efficiency ratio", "noise filter", "adaptive smoothing"]
+example_text = """
+over nq
+  value = kama(close, 10, 2, 30)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["er", "vidya", "frama"]
+
+[[fn]]
+name = "zlema"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Zlema"
+header = "math/indicators_ma.hpp"
+summary = "Zero-lag exponential moving average."
+formula = "\\mathrm{ZLEMA} = \\mathrm{EMA}_n\\left(2x_t - x_{t-L}\\right),\\ L = \\lfloor (n-1)/2 \\rfloor"
+description = "EMA of a lag-compensated input (price plus its recent change). Warm-up: the first valid output is at row (n - 1) // 2 + n - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["zero lag", "lag compensated", "ema", "low lag ema", "ehlers"]
+example_text = """
+over nq
+  value = zlema(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ema", "dema"]
+
+[[fn]]
+name = "vwma"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 2
+sig = "(x: float, volume: float, n: int) -> float"
+cpp = "scrub::math::Vwma"
+header = "math/indicators_ma.hpp"
+summary = "Volume-weighted moving average."
+formula = "\\mathrm{VWMA}_t = \\frac{\\sum x_i v_i}{\\sum v_i}"
+description = "Average of price over n rows weighted by volume. NaN when the window volume is 0. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["volume weighted", "volume weighted moving average", "vwma", "liquidity weighted average"]
+example_text = """
+over nq
+  value = vwma(close, volume, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["sma", "vwap"]
+
+[[fn]]
+name = "smma"
+aliases = ["rma", "wilder_ma", "wilders"]
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Smma"
+header = "math/indicators_ma.hpp"
+summary = "Wilder's smoothed moving average (alpha = 1/n)."
+formula = "y_t = y_{t-1} + \\frac{1}{n}(x_t - y_{t-1})"
+description = "RMA / SMMA / Wilder smoothing used inside RSI, ATR and ADX, seeded with the SMA of the first n values. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["wilder smoothing", "rma", "running moving average", "smoothed moving average", "wilder moving average"]
+example_text = """
+over nq
+  value = smma(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ema", "rsi", "atr"]
+
+[[fn]]
+name = "alma"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, offset: float = 0.85, sigma: float = 6) -> float"
+cpp = "scrub::math::Alma"
+header = "math/indicators_ma.hpp"
+summary = "Arnaud Legoux moving average (Gaussian-weighted, shiftable)."
+formula = "w_i = e^{-(i-m)^2/(2s^2)},\\ m = \\lfloor \\mathrm{offset}\\,(n-1)\\rfloor,\\ s = n/\\sigma"
+description = "Gaussian weights centred at floor(offset (n-1)) with width n/sigma. offset near 1 reduces lag, near 0 increases smoothness; sigma controls the sharpness. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["gaussian moving average", "legoux", "low lag smooth average", "alma"]
+example_text = """
+over nq
+  value = alma(close, 9, 0.84999999999999998, 6.0)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ema", "hma", "gaussian_filter"]
+
+[[fn]]
+name = "t3"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, vfactor: float = 0.7) -> float"
+cpp = "scrub::math::T3"
+header = "math/indicators_ma.hpp"
+summary = "Tillson T3 moving average."
+formula = "T3 = c_1 e_6 + c_2 e_5 + c_3 e_4 + c_4 e_3,\\ e_k = \\mathrm{EMA}_n(e_{k-1})"
+description = "Six cascaded EMAs combined with the volume factor v: c1 = -v^3, c2 = 3v^2 + 3v^3, c3 = -3v - 6v^2 - 3v^3, c4 = 1 + 3v + v^3 + 3v^2. Very smooth with small lag. Warm-up: the first valid output is at row 6 * n - 6 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["tillson", "smooth moving average", "t3", "low lag smoothing"]
+example_text = """
+over nq
+  value = t3(close, 5, 0.69999999999999996)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ema", "tema"]
+
+[[fn]]
+name = "trima"
+aliases = ["tma"]
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Trima"
+header = "math/indicators_ma.hpp"
+summary = "Triangular moving average (SMA of an SMA)."
+formula = "\\mathrm{TRIMA} = \\mathrm{SMA}_{m_2}(\\mathrm{SMA}_{m_1}(x))"
+description = "Two successive simple averages (lengths (n+1)/2 for odd n; n/2 and n/2+1 for even n) give triangle-shaped weights peaking in the middle of the window. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["triangular moving average", "double smoothed", "trima", "tma"]
+example_text = """
+over nq
+  value = trima(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["sma"]
+
+[[fn]]
+name = "lsma"
+aliases = ["linreg", "linear_regression"]
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, offset: int = 0) -> float"
+cpp = "scrub::math::Lsma"
+header = "math/indicators_ma.hpp"
+summary = "Least-squares moving average (end point of the regression line)."
+formula = "\\mathrm{LSMA}_t = a_t + b_t\\,(n-1+\\mathrm{offset})"
+description = "Value at the newest row (plus offset rows ahead) of the ordinary-least-squares line through the last n values. Also known as linear regression indicator or moving linear regression. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["linear regression", "linear regression indicator", "least squares moving average", "moving linear regression", "lsma"]
+example_text = """
+over nq
+  value = lsma(close, 20, 0)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_slope", "linreg_forecast"]
+
+[[fn]]
+name = "mcginley"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Mcginley"
+header = "math/indicators_ma.hpp"
+summary = "McGinley Dynamic: a self-adjusting moving average."
+formula = "MD_t = MD_{t-1} + \\frac{x_t - MD_{t-1}}{0.6\\,n\\,(x_t/MD_{t-1})^4}"
+description = "Speeds up in falling markets and slows down in rising ones, which reduces whipsaws. Started at the first value (no warm-up); intended for positive prices. No warm-up: the first row already has a value. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["mcginley dynamic", "adaptive moving average", "self adjusting average", "whipsaw reduction"]
+example_text = """
+over nq
+  value = mcginley(close, 14)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["kama", "ema"]
+
+[[fn]]
+name = "vidya"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, cmo_n: int = 9) -> float"
+cpp = "scrub::math::Vidya"
+header = "math/indicators_ma.hpp"
+summary = "Chande's variable index dynamic average."
+formula = "V_t = \\alpha k_t x_t + (1-\\alpha k_t) V_{t-1},\\ \\alpha = \\frac{2}{n+1},\\ k = \\frac{|\\mathrm{CMO}_{m}|}{100}"
+description = "An EMA whose smoothing is scaled by the absolute Chande momentum oscillator of length cmo_n: fast in strong trends, slow in noise. Seeded with the price at the first row where the CMO exists (row cmo_n). Warm-up: the first valid output is at row cmo_n (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["variable index dynamic average", "adaptive average", "chande", "volatility adaptive"]
+example_text = """
+over nq
+  value = vidya(close, 14, 9)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["kama", "cmo"]
+
+[[fn]]
+name = "frama"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Frama"
+header = "math/indicators_ma.hpp"
+summary = "Ehlers' fractal adaptive moving average (single series)."
+formula = "\\alpha = e^{-4.6(D-1)} \\in [0.01, 1],\\ D = \\frac{\\ln(N_1+N_2) - \\ln N_3}{\\ln 2}"
+description = "Smoothing from the fractal dimension D of the window's range (N1, N2 for the two halves, N3 for the whole); here highs and lows are both x. n is rounded down to an even number. Seeded with the price at row n-1. Warm-up: the first valid output is at row n - n % 2 - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["fractal adaptive", "frama", "ehlers", "fractal dimension", "adaptive average"]
+example_text = """
+over nq
+  value = frama(close, 16)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["kama", "vidya"]
+
+[[fn]]
+name = "swma"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float) -> float"
+cpp = "scrub::math::Swma"
+header = "math/indicators_ma.hpp"
+summary = "Symmetrically weighted 4-bar moving average."
+formula = "\\mathrm{SWMA}_t = \\frac{x_t + 2x_{t-1} + 2x_{t-2} + x_{t-3}}{6}"
+description = "Fixed triangle filter over the last four rows. Warm-up: the first valid output is at row 3 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["symmetric weighted", "four bar average", "small smoothing", "triangle filter"]
+example_text = """
+over nq
+  value = swma(close)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["wma", "trima"]
+
+[[fn]]
+name = "fwma"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Fwma"
+header = "math/indicators_ma.hpp"
+summary = "Fibonacci-weighted moving average."
+formula = "w_i = F_i / \\sum F,\\ F = 1, 1, 2, 3, 5, \\dots"
+description = "Weights are the first n Fibonacci numbers, largest on the newest row. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["fibonacci weighted", "fibonacci average", "fwma", "golden weights"]
+example_text = """
+over nq
+  value = fwma(close, 10)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["wma", "pwma"]
+
+[[fn]]
+name = "pwma"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Pwma"
+header = "math/indicators_ma.hpp"
+summary = "Pascal-weighted moving average (binomial weights)."
+formula = "w_i = \\binom{n-1}{i} / 2^{n-1}"
+description = "Binomial coefficients as symmetric weights: a bell-shaped FIR approximating a Gaussian window. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["pascal weighted", "binomial average", "pwma", "bell weights"]
+example_text = """
+over nq
+  value = pwma(close, 10)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["sinwma", "alma"]
+
+[[fn]]
+name = "sinwma"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Sinwma"
+header = "math/indicators_ma.hpp"
+summary = "Sine-weighted moving average."
+formula = "w_i = \\sin\\frac{\\pi (i+1)}{n+1}"
+description = "Half a sine wave as symmetric weights, peaked in the middle of the window. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["sine weighted", "sinewave average", "sinwma", "smooth window"]
+example_text = """
+over nq
+  value = sinwma(close, 10)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["pwma", "trima"]
+
+[[fn]]
+name = "hwma"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, na: float = 0.2, nb: float = 0.1, nc: float = 0.1) -> float"
+cpp = "scrub::math::Hwma"
+header = "math/indicators_ma.hpp"
+summary = "Holt-Winters moving average (level, velocity and acceleration)."
+formula = "F_t = (1-n_a)(F_{t-1}+V_{t-1}+\\tfrac12 A_{t-1}) + n_a x_t,\\ \\mathrm{HWMA} = F + V + \\tfrac12 A"
+description = "Triple exponential smoothing with level, trend and acceleration components, each factor in (0, 1]. Started at the first value. No warm-up: the first row already has a value. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["holt winters", "triple exponential smoothing", "trend following average", "hwma"]
+example_text = """
+over nq
+  value = hwma(close, 0.20000000000000001, 0.10000000000000001, 0.10000000000000001)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ema", "dema"]
+
+[[fn]]
+name = "gaussian_filter"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, poles: int = 2) -> float"
+cpp = "scrub::math::GaussianFilter"
+header = "math/indicators_ma.hpp"
+summary = "Ehlers' Gaussian low-pass filter (1 to 4 poles)."
+formula = "f_t = \\alpha^p x_t + \\sum_{k=1}^{p}(-1)^{k+1}\\binom{p}{k}(1-\\alpha)^k f_{t-k}"
+description = "Recursive filter with alpha from the critical period n (beta = (1 - cos(2 pi/n)) / (2^{1/p} - 1)). Starts from a constant pre-history equal to the first value; the first n-1 rows (the transient) are reported as NaN. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["gaussian filter", "low pass", "ehlers", "smoothing filter", "digital filter"]
+example_text = """
+over nq
+  value = gaussian_filter(close, 14, 2)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["supersmoother", "butterworth2"]
+
+[[fn]]
+name = "butterworth2"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Butterworth2"
+header = "math/indicators_ma.hpp"
+summary = "Ehlers' 2-pole Butterworth low-pass filter."
+formula = "f_t = c_1(x_t + 2x_{t-1} + x_{t-2}) + c_2 f_{t-1} + c_3 f_{t-2}"
+description = "Maximally flat passband; cutoff period n. Constant pre-history; the first n-1 rows are NaN. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["butterworth", "low pass filter", "ehlers", "smoothing"]
+example_text = """
+over nq
+  value = butterworth2(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["butterworth3", "supersmoother"]
+
+[[fn]]
+name = "butterworth3"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Butterworth3"
+header = "math/indicators_ma.hpp"
+summary = "Ehlers' 3-pole Butterworth low-pass filter."
+formula = "f_t = k_1(x_t + 3x_{t-1} + 3x_{t-2} + x_{t-3}) + k_2 f_{t-1} + k_3 f_{t-2} + k_4 f_{t-3}"
+description = "Steeper roll-off than the 2-pole version at slightly more lag. Constant pre-history; the first n-1 rows are NaN. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["butterworth", "three pole filter", "low pass filter", "ehlers"]
+example_text = """
+over nq
+  value = butterworth3(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["butterworth2"]
+
+[[fn]]
+name = "supersmoother"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Supersmoother"
+header = "math/indicators_ma.hpp"
+summary = "Ehlers' 2-pole SuperSmoother."
+formula = "f_t = c_1\\,\\frac{x_t + x_{t-1}}{2} + c_2 f_{t-1} + c_3 f_{t-2}"
+description = "Removes aliasing noise with little lag; period n is the critical period. The first n-1 rows are NaN. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["super smoother", "ehlers", "noise filter", "smoothing filter"]
+example_text = """
+over nq
+  value = supersmoother(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["butterworth2", "ultimate_smoother"]
+
+[[fn]]
+name = "ultimate_smoother"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::UltimateSmoother"
+header = "math/indicators_ma.hpp"
+summary = "Ehlers' Ultimate Smoother (zero lag in the passband)."
+formula = "f_t = (1-c_1)x_t + (2c_1-c_2)x_{t-1} - (c_1+c_3)x_{t-2} + c_2 f_{t-1} + c_3 f_{t-2}"
+description = "Subtracts a high-pass response from the input so that low frequencies pass without lag. The first n-1 rows are NaN. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["ultimate smoother", "ehlers", "zero lag filter", "low lag smoothing"]
+example_text = """
+over nq
+  value = ultimate_smoother(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["supersmoother"]
+
+[[fn]]
+name = "laguerre_filter"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, gamma: float = 0.5) -> float"
+cpp = "scrub::math::LaguerreFilter"
+header = "math/indicators_ma.hpp"
+summary = "Ehlers' Laguerre filter (four-element Laguerre polynomial smoother)."
+formula = "L_0 = (1-\\gamma)x_t + \\gamma L_0',\\ f = \\frac{L_0 + 2L_1 + 2L_2 + L_3}{6}"
+description = "Four cascaded all-pass sections with damping gamma in [0, 1): gamma near 0 follows price, near 1 smooths heavily. Started from the first value, no warm-up. No warm-up: the first row already has a value. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["laguerre", "ehlers", "smoothing filter", "damping factor"]
+example_text = """
+over nq
+  value = laguerre_filter(close, 0.5)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["supersmoother"]
+
+[[fn]]
+name = "midpoint"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::Midpoint"
+header = "math/indicators_ma.hpp"
+summary = "Middle of the highest and lowest value of the last n."
+formula = "\\mathrm{MID}_t = \\frac{\\max_i x_{t-i} + \\min_i x_{t-i}}{2}"
+description = "Center of the window's range, amortized O(1) per row. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["range midpoint", "mid range", "center of range", "highest lowest average"]
+example_text = """
+over nq
+  value = midpoint(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["midprice", "rolling_range"]
+
+[[fn]]
+name = "midprice"
+category = "trend/moving_average"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, n: int) -> float"
+cpp = "scrub::math::Midprice"
+header = "math/indicators_ma.hpp"
+summary = "Middle of the highest high and lowest low of the last n."
+formula = "\\mathrm{MIDPRICE}_t = \\frac{HH_n + LL_n}{2}"
+description = "Donchian channel centre line (also the Ichimoku baseline). Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["donchian middle", "channel midline", "ichimoku baseline", "highest high lowest low midpoint"]
+example_text = """
+over nq
+  value = midprice(high, low, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["midpoint", "donchian"]
+
+[[fn]]
+name = "ma_envelope"
+aliases = ["envelope"]
+category = "trend/moving_average"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, pct: float) -> (middle: float, upper: float, lower: float)"
+cpp = "scrub::math::MaEnvelope"
+header = "math/indicators_ma.hpp"
+summary = "SMA with fixed-percentage bands."
+formula = "U = \\mathrm{SMA}_n\\,(1+p/100),\\ L = \\mathrm{SMA}_n\\,(1-p/100)"
+description = "Moving-average envelope; pct is the band half-width in percent of the average. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["moving average envelope", "percentage bands", "price channel", "envelope"]
+example_text = """
+over nq
+  middle, upper, lower = ma_envelope(close, 20, 2.5)
+  say "{idx}: {middle}"
+end
+"""
+see_also = ["sma", "bollinger", "keltner"]

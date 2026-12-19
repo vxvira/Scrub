@@ -1,0 +1,249 @@
+# Combinatorics: exact counting sequences, lexicographic ranking of permutations / combinations, listing of small sets.
+# Results are exact 64-bit integers (int_invalid on overflow / invalid arguments). Expected example results come from Python big integers, scipy.special and itertools (see tests/math/combinatorics_test.cpp). See docs/CATALOG.md.
+
+[[fn]]
+name = "catalan_number"
+category = "combinatorics/counting"
+kind = "pure"
+sig = "(n: int) -> int"
+cpp = "scrub::math::comb::catalan_number"
+header = "math/combinatorics.hpp"
+summary = "Catalan number C(n) = binomial(2n, n) / (n + 1): 1, 1, 2, 5, 14, 42, ..."
+formula = "C_n=\\frac1{n+1}\\binom{2n}n"
+description = "Counts Dyck paths, balanced parentheses and binary trees. Exact 64-bit integer; an invalid argument or a result above 2^63 - 1 gives the invalid-integer error value. Fits up to n = 35."
+keywords = ["catalan", "dyck paths", "balanced parentheses", "binary trees"]
+example = "catalan_number(10)"
+result = "16796"
+see_also = ["narayana_number", "bell_number"]
+
+[[fn]]
+name = "bell_number"
+category = "combinatorics/counting"
+kind = "pure"
+sig = "(n: int) -> int"
+cpp = "scrub::math::comb::bell_number"
+header = "math/combinatorics.hpp"
+summary = "Bell number B(n): the number of set partitions of n items (1, 1, 2, 5, 15, 52, ...)."
+description = "Computed with the Bell triangle. Exact 64-bit integer; an invalid argument or a result above 2^63 - 1 gives the invalid-integer error value. Fits up to n = 25."
+keywords = ["bell number", "set partitions", "partition a set"]
+example = "bell_number(10)"
+result = "115975"
+see_also = ["stirling2"]
+
+[[fn]]
+name = "stirling2"
+category = "combinatorics/counting"
+kind = "pure"
+sig = "(n: int, k: int) -> int"
+cpp = "scrub::math::comb::stirling2"
+header = "math/combinatorics.hpp"
+summary = "Stirling number of the second kind S(n, k): ways to split n items into k non-empty groups."
+formula = "S(n,k)=kS(n-1,k)+S(n-1,k-1)"
+description = "S(0, 0) = 1; S(n, 0) = 0 for n > 0; 0 when k > n. n <= 3000. Exact 64-bit integer; an invalid argument or a result above 2^63 - 1 gives the invalid-integer error value."
+keywords = ["stirling second kind", "set partition count", "partition into groups"]
+example = "stirling2(10, 3)"
+result = "9330"
+see_also = ["stirling1", "bell_number"]
+
+[[fn]]
+name = "stirling1"
+category = "combinatorics/counting"
+kind = "pure"
+sig = "(n: int, k: int) -> int"
+cpp = "scrub::math::comb::stirling1"
+header = "math/combinatorics.hpp"
+summary = "Unsigned Stirling number of the first kind c(n, k): permutations of n items with k cycles."
+formula = "c(n,k)=(n-1)c(n-1,k)+c(n-1,k-1)"
+description = "The signed value is (-1)^(n - k) times the result. c(0, 0) = 1; 0 when k > n. n <= 3000. Exact 64-bit integer; an invalid argument or a result above 2^63 - 1 gives the invalid-integer error value."
+keywords = ["stirling first kind", "permutation cycles", "cycle count"]
+example = "stirling1(10, 3)"
+result = "1172700"
+see_also = ["stirling2", "derangements"]
+
+[[fn]]
+name = "derangements"
+category = "combinatorics/counting"
+kind = "pure"
+sig = "(n: int) -> int"
+cpp = "scrub::math::comb::derangements"
+header = "math/combinatorics.hpp"
+summary = "Number of derangements (permutations with no fixed point) of n items: 1, 0, 1, 2, 9, 44, ..."
+formula = "D_n=(n-1)(D_{n-1}+D_{n-2})"
+description = "Also called the subfactorial !n. Exact 64-bit integer; an invalid argument or a result above 2^63 - 1 gives the invalid-integer error value. Fits up to n = 20."
+keywords = ["derangements", "subfactorial", "no fixed point", "hat check problem"]
+example = "derangements(10)"
+result = "1334961"
+see_also = ["stirling1"]
+
+[[fn]]
+name = "eulerian_number"
+category = "combinatorics/counting"
+kind = "pure"
+sig = "(n: int, k: int) -> int"
+cpp = "scrub::math::comb::eulerian_number"
+header = "math/combinatorics.hpp"
+summary = "Eulerian number A(n, k): permutations of n items with exactly k ascents."
+formula = "A(n,k)=(k+1)A(n-1,k)+(n-k)A(n-1,k-1)"
+description = "k runs from 0 to n - 1 (0 outside that range, except A(0, 0) = 1). n <= 3000. Exact 64-bit integer; an invalid argument or a result above 2^63 - 1 gives the invalid-integer error value."
+keywords = ["eulerian number", "ascents", "permutation descents"]
+example = "eulerian_number(6, 2)"
+result = "302"
+see_also = ["stirling1"]
+
+[[fn]]
+name = "narayana_number"
+category = "combinatorics/counting"
+kind = "pure"
+sig = "(n: int, k: int) -> int"
+cpp = "scrub::math::comb::narayana_number"
+header = "math/combinatorics.hpp"
+summary = "Narayana number N(n, k) = C(n, k) C(n, k-1) / n: Dyck paths of semilength n with k peaks."
+formula = "N(n,k)=\\frac1n\\binom nk\\binom n{k-1}"
+description = "1 <= k <= n (0 otherwise); n <= 60. Exact 64-bit integer; an invalid argument or a result above 2^63 - 1 gives the invalid-integer error value."
+keywords = ["narayana", "dyck path peaks", "catalan refinement"]
+example = "narayana_number(6, 3)"
+result = "50"
+see_also = ["catalan_number"]
+
+[[fn]]
+name = "multinomial_coefficient"
+category = "combinatorics/counting"
+kind = "series"
+sig = "(ks: ints) -> int"
+cpp = "scrub::math::comb::multinomial_coefficient"
+header = "math/combinatorics.hpp"
+summary = "Multinomial coefficient (k1 + k2 + ...)! / (k1! k2! ...): ways to split into given group sizes."
+formula = "\\frac{(k_1+\\dots+k_m)!}{k_1!\\cdots k_m!}"
+description = "An empty list gives 1; any negative size gives the error value. Exact 64-bit integer; an invalid argument or a result above 2^63 - 1 gives the invalid-integer error value."
+keywords = ["multinomial", "arrangements with repeats", "group sizes"]
+example = "multinomial_coefficient([2, 3, 4])"
+result = "1260"
+see_also = ["choose"]
+
+[[fn]]
+name = "partitions_into_k_parts"
+category = "combinatorics/counting"
+kind = "pure"
+sig = "(n: int, k: int) -> int"
+cpp = "scrub::math::comb::partitions_into_k_parts"
+header = "math/combinatorics.hpp"
+summary = "Number of ways to write n as a sum of exactly k positive integers, order ignored."
+formula = "p(n,k)=p(n-1,k-1)+p(n-k,k)"
+description = "p(0, 0) = 1; 0 when k > n. n <= 3000. Exact 64-bit integer; an invalid argument or a result above 2^63 - 1 gives the invalid-integer error value. See partition_count for all partitions of n."
+keywords = ["integer partitions", "partitions into k parts", "sum of k integers"]
+example = "partitions_into_k_parts(20, 4)"
+result = "64"
+see_also = ["partition_count"]
+
+[[fn]]
+name = "necklace_count"
+category = "combinatorics/counting"
+kind = "pure"
+sig = "(n: int, k: int) -> int"
+cpp = "scrub::math::comb::necklace_count"
+header = "math/combinatorics.hpp"
+summary = "Number of necklaces of n beads in k colours, counting rotations as the same."
+formula = "\\frac1n\\sum_{d|n}\\varphi(d)k^{n/d}"
+description = "Burnside / Polya count (1/n) sum over d | n of phi(d) k^(n/d); n = 0 gives 1. n <= 400. Exact 64-bit integer; an invalid argument or a result above 2^63 - 1 gives the invalid-integer error value."
+keywords = ["necklaces", "burnside", "polya counting", "rotation symmetry"]
+example = "necklace_count(6, 3)"
+result = "130"
+see_also = ["multinomial_coefficient"]
+
+[[fn]]
+name = "next_permutation"
+category = "combinatorics/permutations"
+kind = "series"
+sig = "(a: ints) -> ints"
+cpp = "scrub::math::comb::next_permutation"
+header = "math/combinatorics.hpp"
+summary = "Next permutation of a sequence in lexicographic order (repeats allowed); empty after the last."
+description = "Applying it repeatedly walks through all distinct orderings. Permutations of 0 .. n-1 are ordered lexicographically like Python itertools.permutations; ranks are 0-based."
+keywords = ["next permutation", "lexicographic order", "iterate permutations"]
+example = "next_permutation([1, 2, 3, 6, 5, 4])"
+result = "[1, 2, 4, 3, 5, 6]"
+see_also = ["permutation_rank", "permutations_list"]
+
+[[fn]]
+name = "permutation_rank"
+category = "combinatorics/permutations"
+kind = "series"
+sig = "(p: ints) -> int"
+cpp = "scrub::math::comb::permutation_rank"
+header = "math/combinatorics.hpp"
+summary = "0-based lexicographic rank of a permutation of 0 .. n-1 (n <= 20)."
+description = "The error value is returned when p is not a permutation of 0 .. n-1. Permutations of 0 .. n-1 are ordered lexicographically like Python itertools.permutations; ranks are 0-based."
+keywords = ["permutation rank", "lehmer code", "index of permutation"]
+example = "permutation_rank([2, 0, 3, 1])"
+result = "13"
+see_also = ["permutation_unrank", "combination_rank"]
+
+[[fn]]
+name = "permutation_unrank"
+category = "combinatorics/permutations"
+kind = "pure"
+sig = "(n: int, rank: int) -> ints"
+cpp = "scrub::math::comb::permutation_unrank"
+header = "math/combinatorics.hpp"
+summary = "Permutation of 0 .. n-1 with the given 0-based lexicographic rank (n <= 20)."
+description = "Empty when rank is outside 0 .. n! - 1. Permutations of 0 .. n-1 are ordered lexicographically like Python itertools.permutations; ranks are 0-based."
+keywords = ["permutation unrank", "kth permutation", "factorial number system"]
+example = "permutation_unrank(4, 14)"
+result = "[2, 1, 0, 3]"
+see_also = ["permutation_rank", "permutations_list"]
+
+[[fn]]
+name = "combination_rank"
+category = "combinatorics/permutations"
+kind = "series"
+sig = "(c: ints, n: int) -> int"
+cpp = "scrub::math::comb::combination_rank"
+header = "math/combinatorics.hpp"
+summary = "0-based lexicographic rank of a combination (increasing values in 0 .. n-1) among all C(n, k)."
+description = "Error value for non-increasing or out-of-range values, n > 120, or a rank above 2^63 - 1. Order matches itertools.combinations."
+keywords = ["combination rank", "combinadic", "index of combination"]
+example = "combination_rank([1, 3, 4], 6)"
+result = "13"
+see_also = ["combination_unrank", "permutation_rank"]
+
+[[fn]]
+name = "combination_unrank"
+category = "combinatorics/permutations"
+kind = "pure"
+sig = "(n: int, k: int, rank: int) -> ints"
+cpp = "scrub::math::comb::combination_unrank"
+header = "math/combinatorics.hpp"
+summary = "The k-combination of 0 .. n-1 with the given 0-based lexicographic rank."
+description = "Empty when rank is outside 0 .. C(n, k) - 1 or n > 120. Order matches itertools.combinations."
+keywords = ["combination unrank", "kth combination", "combinadic"]
+example = "combination_unrank(6, 3, 12)"
+result = "[1, 2, 5]"
+see_also = ["combination_rank", "combinations_list"]
+
+[[fn]]
+name = "combinations_list"
+category = "combinatorics/permutations"
+kind = "pure"
+sig = "(n: int, k: int) -> matrix"
+cpp = "scrub::math::comb::combinations_list"
+header = "math/combinatorics.hpp"
+summary = "All k-combinations of 0 .. n-1, one per row, in lexicographic order."
+description = "Needs 1 <= k <= n. Empty matrix when the arguments are invalid or the result would exceed 2,000,000 cells."
+keywords = ["list combinations", "enumerate subsets", "n choose k list"]
+example = "combinations_list(4, 2)"
+result = "[[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]"
+see_also = ["combination_unrank", "permutations_list"]
+
+[[fn]]
+name = "permutations_list"
+category = "combinatorics/permutations"
+kind = "pure"
+sig = "(n: int) -> matrix"
+cpp = "scrub::math::comb::permutations_list"
+header = "math/combinatorics.hpp"
+summary = "All n! permutations of 0 .. n-1, one per row, in lexicographic order."
+description = "Empty matrix for n < 1 or n > 8 (the result would exceed 2,000,000 cells)."
+keywords = ["list permutations", "enumerate orderings", "all permutations"]
+example = "permutations_list(3)"
+result = "[[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]"
+see_also = ["permutation_unrank", "combinations_list"]

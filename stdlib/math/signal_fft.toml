@@ -1,0 +1,661 @@
+# Signal processing: FFT family. Complex values are separate (re, im) series; forward DFT is unscaled, inverse has 1/N (numpy convention).
+# Expected example results come from numpy.fft / scipy.fft / scipy.signal / statsmodels (see tests/math/signal_fft_test.cpp). See docs/CATALOG.md.
+
+[[fn]]
+name = "fft"
+aliases = ["fourier_transform"]
+category = "signal/fft"
+kind = "series"
+sig = "(x: series, n: int = 0) -> (re: series, im: series)"
+cpp = "scrub::math::sig::fft"
+header = "math/signal_fft.hpp"
+summary = "Fast Fourier transform of a real series (any length); returns (re, im)."
+formula = "X_k=\\sum_{n=0}^{N-1}x_n e^{-2\\pi i k n/N}"
+description = "Forward DFT X[k] = sum_n x[n] exp(-2 pi i k n / N) with no scaling; any length N (radix-2 for powers of two, Bluestein chirp-z otherwise, O(N log N)). Input is real; n > 0 zero-pads or truncates to n points (n = 0 keeps the length). Returns the full N-point spectrum as (re, im). NaN or infinite input makes every output NaN. Empty input or negative n gives empty output. Matches numpy.fft.fft to about 1e-15 relative to the largest bin."
+keywords = ["fft", "fourier transform", "dft", "spectrum", "frequency domain"]
+example = "fft([1, 2, 0, -1, 3, 0.5, -2, 1])"
+result = "([4.5, 0.474873734152916, 6, -4.47487373415292, -0.5, -4.47487373415292, 6, 0.474873734152916], [0, -1.64644660940673, -2.5, 2.35355339059327, 0, -2.35355339059327, 2.5, 1.64644660940673])"
+see_also = ["rfft", "ifft", "fft_magnitude", "fft_complex"]
+
+[[fn]]
+name = "fft_complex"
+category = "signal/fft"
+kind = "series"
+sig = "(re: series, im: series) -> (re: series, im: series)"
+cpp = "scrub::math::sig::fft_complex"
+header = "math/signal_fft.hpp"
+summary = "FFT of a complex series given as separate real and imaginary parts."
+formula = "X_k=\\sum_{n}(a_n+ib_n)e^{-2\\pi i k n/N}"
+description = "Forward DFT X[k] = sum_n x[n] exp(-2 pi i k n / N) with no scaling; any length N (radix-2 for powers of two, Bluestein chirp-z otherwise, O(N log N)). Complex data is a pair of series (re, im); a complex result is returned as the tuple (re, im). re and im must have the same length (otherwise the result is empty). NaN or infinite input makes every output NaN. Matches numpy.fft.fft on a complex array."
+keywords = ["complex fft", "complex fourier transform", "dft complex"]
+example = "fft_complex([1, 2, 0, -1], [0.5, 0, 1, -2])"
+result = "([2, 3, 0, -1], [-0.5, -3.5, 3.5, 2.5])"
+see_also = ["fft", "ifft"]
+
+[[fn]]
+name = "ifft"
+category = "signal/fft"
+kind = "series"
+sig = "(re: series, im: series) -> (re: series, im: series)"
+cpp = "scrub::math::sig::ifft"
+header = "math/signal_fft.hpp"
+summary = "Inverse FFT of a complex spectrum (1/N scaling); returns (re, im)."
+formula = "x_n=\\frac1N\\sum_{k}X_k e^{2\\pi i k n/N}"
+description = "x[n] = (1/N) sum_k X[k] exp(+2 pi i k n / N), so ifft(fft(x)) returns x. Complex data is a pair of series (re, im); a complex result is returned as the tuple (re, im). Any length. NaN or infinite input makes every output NaN. Matches numpy.fft.ifft."
+keywords = ["inverse fft", "ifft", "inverse fourier transform", "inverse dft"]
+example = "ifft([1, 2, 0, -1, 3], [0.5, 0, 1, -2, 1])"
+result = "([1, 0.508360545133484, 0.0173705669856497, -1.35901135348552, 0.83328024136639], [0.1, 0.250952544949443, -0.431375151467504, 0.184161555967546, 0.396261050550515])"
+see_also = ["fft", "ifft_real", "irfft"]
+
+[[fn]]
+name = "ifft_real"
+category = "signal/fft"
+kind = "series"
+sig = "(re: series, im: series) -> series"
+cpp = "scrub::math::sig::ifft_real"
+header = "math/signal_fft.hpp"
+summary = "Real part of the inverse FFT (for spectra of real signals)."
+description = "The real part of ifft(re, im). Use it to return to the time domain after editing the spectrum of a real signal. Empty on length mismatch; NaN input gives NaN."
+keywords = ["inverse fft real", "back to time domain", "ifft real part"]
+example = "ifft_real([6, 1, -2, 1], [0, 2, 0, -2])"
+result = "[1.5, 1, 0.5, 3]"
+see_also = ["ifft", "irfft"]
+
+[[fn]]
+name = "rfft"
+category = "signal/fft"
+kind = "series"
+sig = "(x: series, n: int = 0) -> (re: series, im: series)"
+cpp = "scrub::math::sig::rfft"
+header = "math/signal_fft.hpp"
+summary = "One-sided FFT of a real series: bins 0..n/2; returns (re, im)."
+description = "The non-redundant half of the spectrum of a real signal (n/2 + 1 bins for n points; n = 0 keeps the series length, n > 0 zero-pads or truncates). Forward DFT X[k] = sum_n x[n] exp(-2 pi i k n / N) with no scaling; any length N (radix-2 for powers of two, Bluestein chirp-z otherwise, O(N log N)). NaN or infinite input makes every output NaN. Matches numpy.fft.rfft."
+keywords = ["rfft", "real fft", "one sided spectrum", "half spectrum"]
+example = "rfft([0.5, -1.2, 2.2, 0.7, -0.3, 1.5, -0.8])"
+result = "([2.6, -1.9306946065168, -2.13914702258283, 4.51984162909963], [0, -0.803600684657623, 1.47552126472305, -0.254092378807179])"
+see_also = ["irfft", "fft", "rfftfreq", "rfft_magnitude"]
+
+[[fn]]
+name = "irfft"
+category = "signal/fft"
+kind = "series"
+sig = "(re: series, im: series, n: int = 0) -> series"
+cpp = "scrub::math::sig::irfft"
+header = "math/signal_fft.hpp"
+summary = "Inverse of rfft: real series of length n from a one-sided spectrum."
+description = "Rebuilds the Hermitian spectrum and inverts it with 1/n scaling. n = 0 means 2 * (bins - 1) (an even length); pass n explicitly to get odd lengths back. The imaginary parts of bin 0 and of the Nyquist bin are ignored (numpy.fft.irfft). Empty when fewer than 2 bins are given and n = 0. NaN input gives NaN."
+keywords = ["irfft", "inverse real fft", "inverse one sided fft"]
+example = "irfft([3.5, 1, -2], [0, 1, 0], 5)"
+result = "[0.3, 1.09039778673188, -0.105934494166926, 0.364293707667052, 1.851242999768]"
+see_also = ["rfft", "ifft_real"]
+
+[[fn]]
+name = "fft_real"
+category = "signal/fft"
+kind = "series"
+sig = "(x: series, n: int = 0) -> series"
+cpp = "scrub::math::sig::fft_real"
+header = "math/signal_fft.hpp"
+summary = "Real parts of the FFT bins of a real series."
+description = "Real part of the full N-point FFT (see fft for conventions); n pads or truncates, n = 0 keeps the length."
+keywords = ["fft real part", "cosine coefficients", "spectrum real"]
+example = "fft_real([1, 2, 0, -1, 3, 0.5, -2, 1])"
+result = "[4.5, 0.474873734152916, 6, -4.47487373415292, -0.5, -4.47487373415292, 6, 0.474873734152916]"
+see_also = ["fft", "fft_imag"]
+
+[[fn]]
+name = "fft_imag"
+category = "signal/fft"
+kind = "series"
+sig = "(x: series, n: int = 0) -> series"
+cpp = "scrub::math::sig::fft_imag"
+header = "math/signal_fft.hpp"
+summary = "Imaginary parts of the FFT bins of a real series."
+description = "Imaginary part of the full N-point FFT (see fft for conventions); n pads or truncates, n = 0 keeps the length. Equals minus the sine coefficients."
+keywords = ["fft imaginary part", "sine coefficients", "spectrum imaginary"]
+example = "fft_imag([1, 2, 0, -1, 3, 0.5, -2, 1])"
+result = "[0, -1.64644660940673, -2.5, 2.35355339059327, 0, -2.35355339059327, 2.5, 1.64644660940673]"
+see_also = ["fft", "fft_real"]
+
+[[fn]]
+name = "fft_magnitude"
+category = "signal/fft"
+kind = "series"
+sig = "(x: series, n: int = 0) -> series"
+cpp = "scrub::math::sig::fft_magnitude"
+header = "math/signal_fft.hpp"
+summary = "Magnitude |X[k]| of every FFT bin of a real series."
+formula = "|X_k|=\\sqrt{\\Re^2+\\Im^2}"
+description = "sqrt(re^2 + im^2) of the full N-point unscaled FFT (divide by N for amplitudes). n pads or truncates, n = 0 keeps the length."
+keywords = ["fft magnitude", "amplitude spectrum", "spectrum abs"]
+example = "fft_magnitude([1, 2, 0, -1, 3, 0.5, -2, 1])"
+result = "[4.5, 1.71356105844386, 6.5, 5.05605661548452, 0.5, 5.05605661548452, 6.5, 1.71356105844386]"
+see_also = ["fft", "fft_power", "rfft_magnitude"]
+
+[[fn]]
+name = "fft_power"
+category = "signal/fft"
+kind = "series"
+sig = "(x: series, n: int = 0) -> series"
+cpp = "scrub::math::sig::fft_power"
+header = "math/signal_fft.hpp"
+summary = "Power |X[k]|^2 of every FFT bin of a real series."
+description = "re^2 + im^2 of the full N-point unscaled FFT; by Parseval sum(power) = N * sum(x^2). n pads or truncates, n = 0 keeps the length."
+keywords = ["fft power", "power spectrum", "energy spectrum"]
+example = "fft_power([1, 2, 0, -1, 3, 0.5, -2, 1])"
+result = "[20.25, 2.93629150101524, 42.25, 25.5637084989848, 0.25, 25.5637084989848, 42.25, 2.93629150101524]"
+see_also = ["fft_magnitude", "rfft_power", "periodogram"]
+
+[[fn]]
+name = "fft_phase"
+category = "signal/fft"
+kind = "series"
+sig = "(x: series, n: int = 0) -> series"
+cpp = "scrub::math::sig::fft_phase"
+header = "math/signal_fft.hpp"
+summary = "Phase angle (radians, -pi..pi) of every FFT bin of a real series."
+description = "atan2(im, re) of the full N-point FFT; bins with zero magnitude give 0 (atan2(0, 0), numpy.angle). n pads or truncates, n = 0 keeps the length."
+keywords = ["fft phase", "phase spectrum", "argument", "angle"]
+example = "fft_phase([1, 2, 0, -1, 3, 0.5, -2, 1])"
+result = "[0, -1.2899938083841, -0.394791119699761, 2.65740233928968, 3.14159265358979, -2.65740233928968, 0.394791119699761, 1.2899938083841]"
+see_also = ["fft", "phase_unwrap", "rfft_phase"]
+
+[[fn]]
+name = "rfft_magnitude"
+category = "signal/fft"
+kind = "series"
+sig = "(x: series, n: int = 0) -> series"
+cpp = "scrub::math::sig::rfft_magnitude"
+header = "math/signal_fft.hpp"
+summary = "Magnitude of the one-sided FFT bins 0..n/2 of a real series."
+description = "Magnitude of rfft(x, n); the unscaled amplitude of bin k (double it and divide by N for the sine amplitude of an interior bin)."
+keywords = ["rfft magnitude", "one sided amplitude spectrum", "half spectrum abs"]
+example = "rfft_magnitude([0.5, -1.2, 2.2, 0.7, -0.3, 1.5, -0.8])"
+result = "[2.6, 2.09125697225742, 2.59867523689954, 4.52697816309178]"
+see_also = ["rfft", "fft_magnitude", "dominant_frequency"]
+
+[[fn]]
+name = "rfft_power"
+category = "signal/fft"
+kind = "series"
+sig = "(x: series, n: int = 0) -> series"
+cpp = "scrub::math::sig::rfft_power"
+header = "math/signal_fft.hpp"
+summary = "Power |X[k]|^2 of the one-sided FFT bins 0..n/2 of a real series."
+description = "re^2 + im^2 of rfft(x, n), unscaled."
+keywords = ["rfft power", "one sided power spectrum", "half spectrum power"]
+example = "rfft_power([0.5, -1.2, 2.2, 0.7, -0.3, 1.5, -0.8])"
+result = "[6.76, 4.37335572401525, 6.75311298687489, 20.4935312891098]"
+see_also = ["rfft", "fft_power", "periodogram"]
+
+[[fn]]
+name = "rfft_phase"
+category = "signal/fft"
+kind = "series"
+sig = "(x: series, n: int = 0) -> series"
+cpp = "scrub::math::sig::rfft_phase"
+header = "math/signal_fft.hpp"
+summary = "Phase angle (radians) of the one-sided FFT bins of a real series."
+description = "atan2(im, re) of rfft(x, n)."
+keywords = ["rfft phase", "one sided phase", "half spectrum angle"]
+example = "rfft_phase([0.5, -1.2, 2.2, 0.7, -0.3, 1.5, -0.8])"
+result = "[0, -2.74717910647593, 2.53776493064306, -0.0561579876957346]"
+see_also = ["rfft", "fft_phase"]
+
+[[fn]]
+name = "complex_magnitude"
+category = "signal/fft"
+kind = "series"
+sig = "(re: series, im: series) -> series"
+cpp = "scrub::math::sig::complex_magnitude"
+header = "math/signal_fft.hpp"
+summary = "Element-wise magnitude sqrt(re^2 + im^2) of a complex series."
+formula = "|z|=\\sqrt{a^2+b^2}"
+description = "Uses hypot (no overflow). Empty when re and im differ in length."
+keywords = ["complex abs", "modulus", "magnitude of complex numbers"]
+example = "complex_magnitude([3, 0, 1], [4, -2, 1])"
+result = "[5, 2, 1.4142135623731]"
+see_also = ["complex_phase", "fft_magnitude"]
+
+[[fn]]
+name = "complex_phase"
+category = "signal/fft"
+kind = "series"
+sig = "(re: series, im: series) -> series"
+cpp = "scrub::math::sig::complex_phase"
+header = "math/signal_fft.hpp"
+summary = "Element-wise argument atan2(im, re) of a complex series, radians."
+formula = "\\arg z=\\operatorname{atan2}(b,a)"
+description = "Principal value in (-pi, pi]. Empty when re and im differ in length."
+keywords = ["complex angle", "argument of complex", "phase of complex numbers"]
+example = "complex_phase([3, 0, -1], [4, -2, 0])"
+result = "[0.927295218001612, -1.5707963267949, 3.14159265358979]"
+see_also = ["complex_magnitude", "phase_unwrap"]
+
+[[fn]]
+name = "fftfreq"
+category = "signal/fft"
+kind = "pure"
+sig = "(n: int, d: float = 1.0) -> series"
+cpp = "scrub::math::sig::fftfreq"
+header = "math/signal_fft.hpp"
+summary = "DFT sample frequencies for n points with sample spacing d (numpy order)."
+description = "[0, 1, ..., (n-1)/2, -n/2, ..., -1] / (d n): the frequency of every bin of fft(x), in cycles per unit of d (use d = 1/fs for Hz). Empty for n < 1 or d <= 0."
+keywords = ["fft frequencies", "bin frequencies", "frequency axis", "sample frequencies"]
+example = "fftfreq(8, 0.1)"
+result = "[0, 1.25, 2.5, 3.75, -5, -3.75, -2.5, -1.25]"
+see_also = ["rfftfreq", "fftshift"]
+
+[[fn]]
+name = "rfftfreq"
+category = "signal/fft"
+kind = "pure"
+sig = "(n: int, d: float = 1.0) -> series"
+cpp = "scrub::math::sig::rfftfreq"
+header = "math/signal_fft.hpp"
+summary = "Frequencies of the one-sided rfft bins 0..n/2 for sample spacing d."
+description = "[0, 1, ..., n/2] / (d n). Empty for n < 1 or d <= 0."
+keywords = ["rfft frequencies", "half spectrum frequency axis", "positive frequencies"]
+example = "rfftfreq(8, 0.1)"
+result = "[0, 1.25, 2.5, 3.75, 5]"
+see_also = ["fftfreq", "rfft"]
+
+[[fn]]
+name = "fftshift"
+category = "signal/fft"
+kind = "series"
+sig = "(x: series) -> series"
+cpp = "scrub::math::sig::fftshift"
+header = "math/signal_fft.hpp"
+summary = "Move the zero-frequency bin to the centre of a spectrum (numpy fftshift)."
+description = "Rotates the series by floor(n/2) positions to the right so that bin 0 lands at index n // 2. Works for any series."
+keywords = ["fftshift", "center zero frequency", "shift spectrum"]
+example = "fftshift([0, 1, 2, 3, 4, -3, -2, -1])"
+result = "[4, -3, -2, -1, 0, 1, 2, 3]"
+see_also = ["ifftshift", "fftfreq"]
+
+[[fn]]
+name = "ifftshift"
+category = "signal/fft"
+kind = "series"
+sig = "(x: series) -> series"
+cpp = "scrub::math::sig::ifftshift"
+header = "math/signal_fft.hpp"
+summary = "Inverse of fftshift (exact for odd lengths too)."
+description = "ifftshift(fftshift(x)) = x for every length."
+keywords = ["ifftshift", "undo fftshift", "unshift spectrum"]
+example = "ifftshift([-3, -2, -1, 0, 1, 2, 3])"
+result = "[0, 1, 2, 3, -3, -2, -1]"
+see_also = ["fftshift"]
+
+[[fn]]
+name = "zero_pad"
+category = "signal/fft"
+kind = "series"
+sig = "(x: series, n: int) -> series"
+cpp = "scrub::math::sig::zero_pad"
+header = "math/signal_fft.hpp"
+summary = "Pad a series with zeros at the end to length n (truncates when shorter)."
+description = "Exactly n values: the first min(n, len) are the series, the rest are 0. Empty for negative n."
+keywords = ["zero padding", "pad with zeros", "extend series"]
+example = "zero_pad([1, 2, 3], 6)"
+result = "[1, 2, 3, 0, 0, 0]"
+see_also = ["zero_pad_pow2", "next_fast_len"]
+
+[[fn]]
+name = "zero_pad_pow2"
+category = "signal/fft"
+kind = "series"
+sig = "(x: series) -> series"
+cpp = "scrub::math::sig::zero_pad_pow2"
+header = "math/signal_fft.hpp"
+summary = "Pad a series with zeros to the next power-of-two length."
+description = "Returns the series unchanged when its length is already a power of two. Empty input gives empty output."
+keywords = ["pad to power of two", "zero pad pow2", "fft padding"]
+example = "zero_pad_pow2([1, 2, 3, 4, 5])"
+result = "[1, 2, 3, 4, 5, 0, 0, 0]"
+see_also = ["zero_pad", "next_fast_len"]
+
+[[fn]]
+name = "next_fast_len"
+category = "signal/fft"
+kind = "pure"
+sig = "(n: int, real: bool = true) -> int"
+cpp = "scrub::math::sig::next_fast_len"
+header = "math/signal_fft.hpp"
+summary = "Smallest length >= n that is cheap for FFT libraries (scipy next_fast_len)."
+description = "real = true: smallest 5-smooth number (only factors 2, 3, 5), the efficient sizes for real transforms; real = false: smallest 11-smooth number (2, 3, 5, 7, 11). Returns the integer-invalid value for n < 1."
+keywords = ["fast fft length", "efficient fft size", "smooth number", "fft padding length"]
+example = "next_fast_len(1031, true)"
+result = "1080"
+see_also = ["zero_pad", "zero_pad_pow2"]
+
+[[fn]]
+name = "dct"
+category = "signal/transforms"
+kind = "series"
+sig = "(x: series, type: int = 2, ortho: bool = false) -> series"
+cpp = "scrub::math::sig::dct"
+header = "math/signal_fft.hpp"
+summary = "Discrete cosine transform, types 1-4 (type 2 by default), optional orthonormal scaling."
+formula = "y_k=2\\sum_{n=0}^{N-1}x_n\\cos\\frac{\\pi k(2n+1)}{2N}"
+description = "Types 1-4 as in scipy.fft; unnormalised: type 2 y_k = 2 sum_n x_n cos(pi k (2n + 1) / (2N)), type 3 y_k = x_0 + 2 sum_{n>=1} x_n cos(pi (2k + 1) n / (2N)), type 1 y_k = x_0 + (-1)^k x_{N-1} + 2 sum_{0<n<N-1} x_n cos(pi k n / (N - 1)) (needs N >= 2), type 4 y_k = 2 sum_n x_n cos(pi (2k + 1)(2n + 1) / (4N)). ortho = true scales to the orthonormal matrix (Parseval holds). O(N log N) for any N. Empty for an unknown type; NaN input gives NaN. Matches scipy.fft.dct."
+keywords = ["dct", "cosine transform", "dct-ii", "jpeg transform", "energy compaction"]
+example = "dct([1, 2, 0, -1, 3, 0.5, -2, 1], 2, false)"
+result = "[9, 4.53546408927173, -0.38268343236509, 3.86462456843102, 4.94974746830583, -14.6931294636623, 0.923879532511287, 2.57025076676648]"
+see_also = ["idct", "dst", "fft"]
+
+[[fn]]
+name = "idct"
+category = "signal/transforms"
+kind = "series"
+sig = "(x: series, type: int = 2, ortho: bool = false) -> series"
+cpp = "scrub::math::sig::idct"
+header = "math/signal_fft.hpp"
+summary = "Inverse DCT (scipy idct): idct(dct(x, t), t) returns x."
+description = "The inverse of the same-type dct: type 2 uses the unnormalised type 3 divided by 2N (and vice versa), types 1 and 4 are self-inverse up to 1/(2(N-1)) and 1/(2N). Matches scipy.fft.idct."
+keywords = ["idct", "inverse cosine transform", "inverse dct"]
+example = "idct(dct([1, 2, 0, -1, 3], 2, false), 2, false)"
+result = "[1, 2, 0, -1, 3]"
+see_also = ["dct"]
+
+[[fn]]
+name = "dst"
+category = "signal/transforms"
+kind = "series"
+sig = "(x: series, type: int = 2, ortho: bool = false) -> series"
+cpp = "scrub::math::sig::dst"
+header = "math/signal_fft.hpp"
+summary = "Discrete sine transform, types 1-4 (type 2 by default), optional orthonormal scaling."
+description = "Types 1-4 as in scipy.fft.dst, unnormalised: type 1 y_k = 2 sum_n x_n sin(pi (k + 1)(n + 1) / (N + 1)), type 2 y_k = 2 sum_n x_n sin(pi (k + 1)(2n + 1) / (2N)), type 3 y_k = (-1)^k x_{N-1} + 2 sum_{n<N-1} x_n sin(pi (2k + 1)(n + 1) / (2N)), type 4 y_k = 2 sum_n x_n sin(pi (2k + 1)(2n + 1) / (4N)). ortho = true gives the orthonormal matrix. Empty for an unknown type; NaN input gives NaN."
+keywords = ["dst", "sine transform", "dst-ii", "odd extension"]
+example = "dst([1, 2, 0, -1, 3, 0.5, -2, 1], 2, false)"
+result = "[5.53497202197998, 3.40568926865829, -0.908507195115644, 12.0208152801713, 4.56737410088536, -10.0698202866459, 3.69835006656801, -1]"
+see_also = ["idst", "dct"]
+
+[[fn]]
+name = "idst"
+category = "signal/transforms"
+kind = "series"
+sig = "(x: series, type: int = 2, ortho: bool = false) -> series"
+cpp = "scrub::math::sig::idst"
+header = "math/signal_fft.hpp"
+summary = "Inverse DST (scipy idst): idst(dst(x, t), t) returns x."
+description = "Inverse of the same-type dst (type 2 <-> type 3, types 1 and 4 self-inverse up to scaling). Matches scipy.fft.idst."
+keywords = ["idst", "inverse sine transform", "inverse dst"]
+example = "idst(dst([1, 2, 0, -1, 3], 2, false), 2, false)"
+result = "[1, 2, 2.22044604925031e-16, -1, 3]"
+see_also = ["dst"]
+
+[[fn]]
+name = "hilbert_analytic"
+category = "signal/hilbert"
+kind = "series"
+sig = "(x: series) -> (re: series, im: series)"
+cpp = "scrub::math::sig::hilbert_analytic"
+header = "math/signal_fft.hpp"
+summary = "Analytic signal x + i H[x] of a real series (scipy hilbert); returns (re, im)."
+formula = "x_a=x+i\\mathcal H[x]"
+description = "Zeroes the negative-frequency half of the spectrum and doubles the positive half (FFT method), so re equals x and im is the Hilbert transform. Any length. Edge effects are those of a periodic signal; NaN input gives NaN."
+keywords = ["hilbert", "analytic signal", "hilbert transform", "quadrature"]
+example = "hilbert_analytic([1, 2, 0, -1, 3, 0.5, -2, 1])"
+result = "([1, 2, 0, -1, 3, 0.5, -2, 1], [-0.448223304703363, 0.0857864376269049, 1.86243686707646, -1.5, -0.801776695296637, 2.91421356237309, -0.612436867076458, -1.5])"
+see_also = ["hilbert_transform", "hilbert_envelope", "hilbert_phase"]
+
+[[fn]]
+name = "hilbert_transform"
+category = "signal/hilbert"
+kind = "series"
+sig = "(x: series) -> series"
+cpp = "scrub::math::sig::hilbert_transform"
+header = "math/signal_fft.hpp"
+summary = "Hilbert transform H[x] of a real series (the imaginary part of the analytic signal)."
+description = "The 90-degree phase-shifted version of x: H[cos] = sin. FFT based, any length, periodic edge handling; NaN input gives NaN."
+keywords = ["hilbert transform", "phase shift 90", "quadrature component"]
+example = "hilbert_transform([1, 2, 0, -1, 3, 0.5, -2, 1])"
+result = "[-0.448223304703363, 0.0857864376269049, 1.86243686707646, -1.5, -0.801776695296637, 2.91421356237309, -0.612436867076458, -1.5]"
+see_also = ["hilbert_analytic"]
+
+[[fn]]
+name = "hilbert_envelope"
+category = "signal/hilbert"
+kind = "series"
+sig = "(x: series) -> series"
+cpp = "scrub::math::sig::hilbert_envelope"
+header = "math/signal_fft.hpp"
+summary = "Instantaneous amplitude (envelope) |x + i H[x]| of a real series."
+description = "The amplitude envelope of a narrow-band signal from its analytic signal; for A cos(wt) with an integer number of cycles it equals A. Periodic edge handling."
+keywords = ["envelope", "amplitude envelope", "instantaneous amplitude", "demodulate"]
+example = "hilbert_envelope([1, 2, 0, -1, 3, 0.5, -2, 1])"
+result = "[1.09585771470534, 2.00183898275579, 1.86243686707646, 1.80277563773199, 3.10529320179606, 2.95679567896047, 2.09166893081922, 1.80277563773199]"
+see_also = ["hilbert_analytic", "envelope_rms"]
+
+[[fn]]
+name = "hilbert_phase"
+category = "signal/hilbert"
+kind = "series"
+sig = "(x: series) -> series"
+cpp = "scrub::math::sig::hilbert_phase"
+header = "math/signal_fft.hpp"
+summary = "Unwrapped instantaneous phase (radians) of the analytic signal."
+description = "phase_unwrap(atan2(H[x], x)): increases continuously by 2 pi per cycle of an oscillation."
+keywords = ["instantaneous phase", "unwrapped phase", "analytic phase"]
+example = "hilbert_phase([1, 2, 0, -1, 3, 0.5, -2, 1])"
+result = "[-0.421375442915935, 0.0428669424289702, 1.5707963267949, 4.12438637683712, 6.02203008352604, 7.68406317924742, 9.72192993119629, 11.5835768911118]"
+see_also = ["hilbert_frequency", "phase_unwrap"]
+
+[[fn]]
+name = "hilbert_frequency"
+category = "signal/hilbert"
+kind = "series"
+sig = "(x: series, fs: float = 1.0) -> series"
+cpp = "scrub::math::sig::hilbert_frequency"
+header = "math/signal_fft.hpp"
+summary = "Instantaneous frequency (Hz) between samples from the analytic signal; n - 1 values."
+description = "diff(unwrapped phase) * fs / (2 pi). Only meaningful for narrow-band (mono-component) signals. Empty for fewer than 2 samples."
+keywords = ["instantaneous frequency", "frequency demodulation", "hilbert frequency"]
+example = "hilbert_frequency([1, 2, 0, -1, 3, 0.5, -2, 1], 100)"
+result = "[7.38864704204141, 24.3177514217194, 40.6416479094501, 30.2019376146768, 26.4520782766383, 32.4336566935287, 29.629031596256]"
+see_also = ["hilbert_phase"]
+
+[[fn]]
+name = "phase_unwrap"
+category = "signal/hilbert"
+kind = "series"
+sig = "(phase: series) -> series"
+cpp = "scrub::math::sig::phase_unwrap"
+header = "math/signal_fft.hpp"
+summary = "Unwrap a radian phase series: correct jumps larger than pi by multiples of 2 pi (numpy unwrap)."
+description = "Adds the cumulative multiple of 2 pi that keeps consecutive differences within [-pi, pi]; the first value is unchanged. NaN propagates to the end of the series."
+keywords = ["unwrap", "phase unwrap", "remove 2pi jumps", "continuous phase"]
+example = "phase_unwrap([0, 3, 6, 9, 12, 15])"
+result = "[0, 3, 6, 9, 12, 15]"
+see_also = ["hilbert_phase", "complex_phase"]
+
+[[fn]]
+name = "convolve_direct"
+category = "signal/convolution"
+kind = "series"
+sig = "(a: series, b: series, mode: text = \"full\") -> series"
+cpp = "scrub::math::sig::convolve_direct"
+header = "math/signal_fft.hpp"
+summary = "Linear convolution by the O(n m) definition; mode full / same / valid."
+formula = "(a*b)_k=\\sum_j a_j b_{k-j}"
+description = "c[k] = sum_j a[j] b[k - j]. Layouts follow scipy.signal: full has len(a) + len(b) - 1 values; same has the length of a (centred); valid has max - min + 1 values where the shorter series fully overlaps. Unknown mode or empty input gives an empty series. NaN only contaminates the outputs it touches. Matches scipy.signal.convolve(method=\"direct\")."
+keywords = ["convolution", "convolve", "linear convolution", "fir filter apply"]
+example = "convolve_direct([1, 2, 3], [0, 1, 0.5], \"full\")"
+result = "[0, 1, 2.5, 4, 1.5]"
+see_also = ["convolve_fft", "convolve_circular", "convolution_filter"]
+
+[[fn]]
+name = "convolve_fft"
+category = "signal/convolution"
+kind = "series"
+sig = "(a: series, b: series, mode: text = \"full\") -> series"
+cpp = "scrub::math::sig::convolve_fft"
+header = "math/signal_fft.hpp"
+summary = "Linear convolution with FFTs in O(n log n); mode full / same / valid."
+description = "Same result as convolve_direct (to about 1e-15 times the largest output) but much faster for long inputs. Layouts follow scipy.signal: full has len(a) + len(b) - 1 values; same has the length of a (centred); valid has max - min + 1 values where the shorter series fully overlaps. Unknown mode or empty input gives an empty series. Any NaN or infinite input makes the whole output NaN. Matches scipy.signal.fftconvolve."
+keywords = ["fft convolution", "fast convolution", "fftconvolve", "long convolution"]
+example = "convolve_fft([1, 2, 3], [0, 1, 0.5], \"full\")"
+result = "[-3.95516952522712e-17, 1, 2.5, 4, 1.5]"
+see_also = ["convolve_direct", "correlate_fft"]
+
+[[fn]]
+name = "convolve_circular"
+category = "signal/convolution"
+kind = "series"
+sig = "(a: series, b: series) -> series"
+cpp = "scrub::math::sig::convolve_circular"
+header = "math/signal_fft.hpp"
+summary = "Circular (periodic) convolution of two series of equal length via FFT."
+formula = "c_k=\\sum_j a_j b_{(k-j)\\bmod n}"
+description = "c[k] = sum_j a[j] b[(k - j) mod n]. Both series must have the same length, otherwise the result is empty. Any length n (Bluestein for non powers of two)."
+keywords = ["circular convolution", "cyclic convolution", "periodic convolution"]
+example = "convolve_circular([1, 2, 3, 4], [1, 0, 0, 1])"
+result = "[3, 5, 7, 5]"
+see_also = ["convolve_fft"]
+
+[[fn]]
+name = "correlate_direct"
+category = "signal/convolution"
+kind = "series"
+sig = "(a: series, b: series, mode: text = \"full\") -> series"
+cpp = "scrub::math::sig::correlate_direct"
+header = "math/signal_fft.hpp"
+summary = "Cross-correlation sum_n a[n + k] b[n] by the definition; mode full / same / valid."
+formula = "c_k=\\sum_n a_{n+k}\\,b_n"
+description = "The scipy.signal.correlate layout: in full mode the output index i corresponds to lag i - (len(b) - 1). Layouts follow scipy.signal: full has len(a) + len(b) - 1 values; same has the length of a (centred); valid has max - min + 1 values where the shorter series fully overlaps. Unknown mode or empty input gives an empty series. Matches scipy.signal.correlate(method=\"direct\")."
+keywords = ["cross correlation", "correlate", "template matching", "lagged product sum"]
+example = "correlate_direct([1, 2, 3, 4], [1, 0.5], \"full\")"
+result = "[0.5, 2, 3.5, 5, 4]"
+see_also = ["correlate_fft", "xcorr", "matched_filter"]
+
+[[fn]]
+name = "correlate_fft"
+category = "signal/convolution"
+kind = "series"
+sig = "(a: series, b: series, mode: text = \"full\") -> series"
+cpp = "scrub::math::sig::correlate_fft"
+header = "math/signal_fft.hpp"
+summary = "Cross-correlation with FFTs in O(n log n); mode full / same / valid."
+description = "Same values as correlate_direct for long inputs in O(n log n). Layouts follow scipy.signal: full has len(a) + len(b) - 1 values; same has the length of a (centred); valid has max - min + 1 values where the shorter series fully overlaps. Unknown mode or empty input gives an empty series. Any NaN or infinite input makes the whole output NaN."
+keywords = ["fft cross correlation", "fast correlation", "fast template matching"]
+example = "correlate_fft([1, 2, 3, 4], [1, 0.5], \"full\")"
+result = "[0.5, 2, 3.5, 5, 4]"
+see_also = ["correlate_direct", "xcorr"]
+
+[[fn]]
+name = "xcorr"
+category = "signal/convolution"
+kind = "series"
+sig = "(x: series, y: series, normalize: bool = false) -> (lags: series, values: series)"
+cpp = "scrub::math::sig::xcorr"
+header = "math/signal_fft.hpp"
+summary = "Full cross-correlation with its lag axis; optional normalisation to [-1, 1]."
+description = "Returns (lags, values): lags -(len(y)-1) .. len(x)-1 (scipy.signal.correlation_lags); a positive lag means x is delayed relative to y. normalize = true divides by sqrt(sum x^2 * sum y^2) (NaN when an input is all zero). Direct sums for small inputs, FFT otherwise. Not mean-removed: subtract the means first for a covariance-style correlation."
+keywords = ["xcorr", "cross correlation lags", "time delay estimate", "lag finder"]
+example = "xcorr([0, 0, 0, 1, 0], [1, 0, 0, 0, 0])"
+result = "([-4, -3, -2, -1, 0, 1, 2, 3, 4], [0, 0, 0, 0, 0, 0, 0, 1, 0])"
+see_also = ["correlate_fft", "ccf", "autocorr_fft"]
+
+[[fn]]
+name = "autocorr_fft"
+category = "signal/convolution"
+kind = "series"
+sig = "(x: series, nlags: int, demean: bool = true) -> series"
+cpp = "scrub::math::sig::autocorr_fft"
+header = "math/signal_fft.hpp"
+summary = "Sample autocorrelation at lags 0..nlags computed with FFTs (O(n log n))."
+formula = "r_k=\\frac{\\sum_t (x_t-m)(x_{t+k}-m)}{\\sum_t (x_t-m)^2}"
+description = "Same definition as acf with the biased estimator: r_k = sum_t (x_t - m)(x_{t+k} - m) / sum_t (x_t - m)^2 (m = mean when demean, else 0). Returns nlags + 1 values; lags >= n are NaN; constant series give NaN. NaN in the input gives NaN. Matches statsmodels acf(fft=True)."
+keywords = ["autocorrelation fft", "fast acf", "acf fft", "serial correlation"]
+example = "autocorr_fft([1, 3, 2, 5, 4, 6, 5, 8], 3)"
+result = "[1, 0.244718309859155, 0.411971830985915, -0.181338028169014]"
+see_also = ["acf", "xcorr"]
+
+[[fn]]
+name = "goertzel"
+category = "signal/transforms"
+kind = "series"
+sig = "(x: series, k: float) -> (re: float, im: float)"
+cpp = "scrub::math::sig::goertzel"
+header = "math/signal_fft.hpp"
+summary = "Single-bin DFT X(k) by the Goertzel recurrence (fractional bin index allowed); returns (re, im)."
+formula = "X(k)=\\sum_{n=0}^{N-1}x_n e^{-2\\pi i k n/N}"
+description = "X(k) = sum_n x[n] exp(-2 pi i k n / N) for bin index k (frequency k * fs / N); k need not be an integer. O(N) with 2 multiplications per sample, cheaper than an FFT for a few bins. NaN input gives NaN."
+keywords = ["goertzel", "single frequency dft", "tone detection", "dtmf"]
+example = "goertzel([1, 2, 0, -1, 3, 0.5, -2, 1], 1)"
+result = "(0.474873734152917, -1.64644660940673)"
+see_also = ["goertzel_power", "fft", "zoom_fft"]
+
+[[fn]]
+name = "goertzel_power"
+category = "signal/transforms"
+kind = "series"
+sig = "(x: series, freq: float, fs: float) -> float"
+cpp = "scrub::math::sig::goertzel_power"
+header = "math/signal_fft.hpp"
+summary = "Power |X(f)|^2 of a series at frequency f (Hz) for sampling rate fs, via Goertzel."
+description = "Uses the fractional bin k = f N / fs and returns re^2 + im^2 of goertzel(x, k). NaN for fs <= 0 or NaN input."
+keywords = ["tone power", "power at frequency", "goertzel power", "single bin power"]
+example = "goertzel_power([1, 2, 0, -1, 3, 0.5, -2, 1], 1, 8)"
+result = "2.93629150101524"
+see_also = ["goertzel", "band_power"]
+
+[[fn]]
+name = "czt"
+category = "signal/transforms"
+kind = "series"
+sig = "(re: series, im: series, m: int, w_re: float, w_im: float, a_re: float, a_im: float) -> (re: series, im: series)"
+cpp = "scrub::math::sig::czt"
+header = "math/signal_fft.hpp"
+summary = "Chirp-z transform on a spiral contour; returns (re, im) of m points."
+formula = "X_k=\\sum_n x_n a^{-n}w^{nk}"
+description = "X[k] = sum_n x[n] a^-n w^(n k), k = 0..m-1, with complex w = w_re + i w_im and a = a_re + i a_im (scipy.signal.czt). w = exp(-2 pi i / N), a = 1, m = N reproduces the DFT; |w| != 1 spirals inside or outside the unit circle. O((n + m) log(n + m)) by Bluestein convolution; huge |w|^(n m) can overflow. Empty for m < 1, mismatched re/im or n = 0; NaN for a zero a or w."
+keywords = ["chirp z transform", "czt", "zoom dft", "spiral contour", "bluestein"]
+example = "czt([1, 2, 0, -1, 3], [0, 0, 0, 0, 0], 4, 0.9, 0.3, 1, 0)"
+result = "([5, 2.9944, 1.03693744, 1.376479969984], [0, 2.2308, 1.45581408, 0.201950057087999])"
+see_also = ["zoom_fft", "fft_complex"]
+
+[[fn]]
+name = "zoom_fft"
+category = "signal/transforms"
+kind = "series"
+sig = "(x: series, m: int, f0: float, f1: float, fs: float) -> (re: series, im: series)"
+cpp = "scrub::math::sig::zoom_fft"
+header = "math/signal_fft.hpp"
+summary = "DFT sampled on m equally spaced frequencies in [f0, f1) Hz (zoom FFT); returns (re, im)."
+description = "Evaluates X(f_k) = sum_n x[n] exp(-2 pi i f_k n / fs) at f_k = f0 + k (f1 - f0) / m, a magnified view of part of the spectrum computed through the chirp-z transform (scipy.signal.zoom_fft, endpoint = false). Empty for m < 1 or fs <= 0."
+keywords = ["zoom fft", "zoom spectrum", "frequency zoom", "narrow band dft"]
+example = "zoom_fft([1, 2, 0, -1, 3, 0.5, -2, 1], 4, 0, 4, 8)"
+result = "([4.5, 0.474873734152917, 6, -4.47487373415292], [-3.22973970800046e-16, -1.64644660940673, -2.5, 2.35355339059327])"
+see_also = ["czt", "goertzel", "rfft"]
+
+[[fn]]
+name = "fft2"
+category = "signal/fft"
+kind = "series"
+sig = "(m: matrix) -> (re: matrix, im: matrix)"
+cpp = "scrub::math::sig::fft2"
+header = "math/signal_fft.hpp"
+summary = "2-D FFT of a real matrix (rows then columns); returns (re, im) matrices."
+description = "2-D DFT with no scaling; any matrix shape. Matches numpy.fft.fft2. NaN input gives all-NaN matrices; an empty matrix gives empty matrices."
+keywords = ["2d fft", "image fft", "fft2", "two dimensional fourier transform"]
+example = "fft2(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result = "([[21, -3, -3], [-9, 0, 0]], [[0, 1.73205080756888, -1.73205080756888], [0, 0, 0]])"
+see_also = ["ifft2", "fft"]
+
+[[fn]]
+name = "ifft2"
+category = "signal/fft"
+kind = "series"
+sig = "(re: matrix, im: matrix) -> (re: matrix, im: matrix)"
+cpp = "scrub::math::sig::ifft2"
+header = "math/signal_fft.hpp"
+summary = "Inverse 2-D FFT of a complex matrix (re, im) with 1 / (rows cols) scaling."
+description = "Inverse of fft2; re and im must have the same shape (otherwise empty results). NaN input gives all-NaN matrices."
+keywords = ["inverse 2d fft", "ifft2", "inverse image fft"]
+example = "ifft2(mat_from_rows([1, 2, 3, 4], 2), mat_from_rows([0, 1, 0, -1], 2))"
+result = "([[2.5, -0.5], [-1, 0]], [[0, 0], [0.5, -0.5]])"
+see_also = ["fft2"]

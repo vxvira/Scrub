@@ -1,0 +1,442 @@
+# Numerical integration of sampled data, quadrature nodes and weights, and error bounds. Callable (function-argument) rules are not available from Scrub yet. See docs/CATALOG.md.
+
+[[fn]]
+name        = "gauss_legendre_nodes"
+category    = "numerical/quadrature"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::gauss_legendre_nodes"
+header      = "math/numerical_integrate.hpp"
+summary     = "Nodes of the n-point Gauss-Legendre rule on [-1, 1], ascending."
+description = "Roots of the Legendre polynomial P_n. With gauss_legendre_weights they integrate polynomials up to degree 2n - 1 exactly: the integral of f over [a, b] is (b - a)/2 * sum w[i] f((b - a)/2 * x[i] + (a + b)/2). n must be 1 to 1000, otherwise the result is empty."
+keywords    = ["gauss legendre points", "quadrature abscissae", "legendre roots", "integration points", "gaussian quadrature nodes"]
+example     = "gauss_legendre_nodes(4)"
+result      = "[-0.861136311594053, -0.339981043584856, 0.339981043584856, 0.861136311594053]"
+see_also    = ["gauss_legendre_weights", "gauss_lobatto_nodes", "clenshaw_curtis_nodes"]
+
+[[fn]]
+name        = "gauss_legendre_weights"
+category    = "numerical/quadrature"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::gauss_legendre_weights"
+header      = "math/numerical_integrate.hpp"
+summary     = "Weights of the n-point Gauss-Legendre rule on [-1, 1]."
+formula     = "w_i=\\frac{2}{(1-x_i^2)\\,[P_n'(x_i)]^2}"
+description = "Positive weights that sum to 2, matching gauss_legendre_nodes. n must be 1 to 1000, otherwise the result is empty."
+keywords    = ["gauss legendre coefficients", "quadrature weights", "gaussian quadrature weights", "integration weights legendre"]
+example     = "gauss_legendre_weights(4)"
+result      = "[0.347854845137454, 0.652145154862546, 0.652145154862546, 0.347854845137454]"
+see_also    = ["gauss_legendre_nodes", "newton_cotes_weights"]
+
+[[fn]]
+name        = "gauss_hermite_nodes"
+category    = "numerical/quadrature"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::gauss_hermite_nodes"
+header      = "math/numerical_integrate.hpp"
+summary     = "Nodes of the n-point Gauss-Hermite rule, ascending."
+description = "Roots of the physicists' Hermite polynomial H_n. With gauss_hermite_weights: the integral of exp(-x^2) f(x) over the whole real line is approximately sum w[i] f(x[i]), exact for polynomials up to degree 2n - 1. Useful for normal expectations (substitute x = z / sqrt(2)). n must be 1 to 100, otherwise empty."
+keywords    = ["hermite quadrature points", "gaussian weight integration nodes", "normal expectation quadrature", "integrate against exp(-x^2)"]
+example     = "gauss_hermite_nodes(4)"
+result      = "[-1.65068012388578, -0.52464762327529, 0.52464762327529, 1.65068012388578]"
+see_also    = ["gauss_hermite_weights", "gauss_laguerre_nodes"]
+
+[[fn]]
+name        = "gauss_hermite_weights"
+category    = "numerical/quadrature"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::gauss_hermite_weights"
+header      = "math/numerical_integrate.hpp"
+summary     = "Weights of the n-point Gauss-Hermite rule (they sum to sqrt(pi))."
+description = "Matching weights for gauss_hermite_nodes with weight function exp(-x^2). n must be 1 to 100, otherwise empty."
+keywords    = ["hermite quadrature weights", "gaussian integration weights", "weights for normal expectation"]
+example     = "gauss_hermite_weights(4)"
+result      = "[0.081312835447245, 0.804914090005513, 0.804914090005513, 0.081312835447245]"
+see_also    = ["gauss_hermite_nodes"]
+
+[[fn]]
+name        = "gauss_laguerre_nodes"
+category    = "numerical/quadrature"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::gauss_laguerre_nodes"
+header      = "math/numerical_integrate.hpp"
+summary     = "Nodes of the n-point Gauss-Laguerre rule on [0, inf), ascending."
+description = "Roots of the Laguerre polynomial L_n. With gauss_laguerre_weights: the integral of exp(-x) f(x) over [0, inf) is approximately sum w[i] f(x[i]), exact for polynomials up to degree 2n - 1. n must be 1 to 100, otherwise empty."
+keywords    = ["laguerre quadrature points", "integrate exponential weight", "semi infinite integral nodes", "integral of exp(-x) f(x)"]
+example     = "gauss_laguerre_nodes(4)"
+result      = "[0.322547689619392, 1.74576110115835, 4.53662029692113, 9.39507091230113]"
+see_also    = ["gauss_laguerre_weights", "gauss_hermite_nodes"]
+
+[[fn]]
+name        = "gauss_laguerre_weights"
+category    = "numerical/quadrature"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::gauss_laguerre_weights"
+header      = "math/numerical_integrate.hpp"
+summary     = "Weights of the n-point Gauss-Laguerre rule (they sum to 1)."
+description = "Matching weights for gauss_laguerre_nodes with weight function exp(-x). n must be 1 to 100, otherwise empty."
+keywords    = ["laguerre quadrature weights", "semi infinite integral weights", "exponential weight quadrature"]
+example     = "gauss_laguerre_weights(4)"
+result      = "[0.603154104341633, 0.3574186924378, 0.0388879085150054, 0.000539294705561329]"
+see_also    = ["gauss_laguerre_nodes"]
+
+[[fn]]
+name        = "gauss_lobatto_nodes"
+category    = "numerical/quadrature"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::gauss_lobatto_nodes"
+header      = "math/numerical_integrate.hpp"
+summary     = "Nodes of the n-point Gauss-Lobatto rule on [-1, 1], ascending (endpoints included)."
+description = "The two endpoints plus the roots of P'_(n-1). The rule is exact up to degree 2n - 3 and is used when both ends of the interval must be sampled (spectral methods). n must be 2 to 1000, otherwise empty."
+keywords    = ["lobatto points", "quadrature including endpoints", "legendre gauss lobatto", "closed gaussian rule nodes"]
+example     = "gauss_lobatto_nodes(4)"
+result      = "[-1, -0.447213595499958, 0.447213595499958, 1]"
+see_also    = ["gauss_lobatto_weights", "gauss_legendre_nodes"]
+
+[[fn]]
+name        = "gauss_lobatto_weights"
+category    = "numerical/quadrature"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::gauss_lobatto_weights"
+header      = "math/numerical_integrate.hpp"
+summary     = "Weights of the n-point Gauss-Lobatto rule on [-1, 1]."
+formula     = "w_i=\\frac{2}{n(n-1)\\,[P_{n-1}(x_i)]^2}"
+description = "w = 2 / (n (n - 1) P_(n-1)(x)^2); they sum to 2. n must be 2 to 1000, otherwise empty."
+keywords    = ["lobatto weights", "closed gaussian quadrature weights", "legendre gauss lobatto weights"]
+example     = "gauss_lobatto_weights(4)"
+result      = "[0.166666666666667, 0.833333333333333, 0.833333333333333, 0.166666666666667]"
+see_also    = ["gauss_lobatto_nodes"]
+
+[[fn]]
+name        = "clenshaw_curtis_nodes"
+category    = "numerical/quadrature"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::clenshaw_curtis_nodes"
+header      = "math/numerical_integrate.hpp"
+summary     = "The n + 1 Chebyshev extreme points cos(k pi / n) on [-1, 1], ascending."
+description = "Nodes of the Clenshaw-Curtis rule with n panels. Because the nodes are nested (n doubled reuses all old points) it suits adaptive quadrature. n must be 1 to 4000, otherwise empty."
+keywords    = ["chebyshev points", "clenshaw curtis points", "chebyshev extrema", "nested quadrature nodes"]
+example     = "clenshaw_curtis_nodes(3)"
+result      = "[-1, -0.5, 0.5, 1]"
+see_also    = ["clenshaw_curtis_weights", "gauss_lobatto_nodes"]
+
+[[fn]]
+name        = "clenshaw_curtis_weights"
+category    = "numerical/quadrature"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::clenshaw_curtis_weights"
+header      = "math/numerical_integrate.hpp"
+summary     = "Weights of the (n + 1)-point Clenshaw-Curtis rule on [-1, 1]."
+description = "Positive weights summing to 2, exact for polynomials up to degree n. Matching clenshaw_curtis_nodes. n must be 1 to 4000, otherwise empty."
+keywords    = ["clenshaw curtis coefficients", "chebyshev quadrature weights", "fejer clenshaw curtis"]
+example     = "clenshaw_curtis_weights(3)"
+result      = "[0.111111111111111, 0.888888888888889, 0.888888888888889, 0.111111111111111]"
+see_also    = ["clenshaw_curtis_nodes", "newton_cotes_weights"]
+
+[[fn]]
+name        = "newton_cotes_weights"
+category    = "numerical/quadrature"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::newton_cotes_weights"
+header      = "math/numerical_integrate.hpp"
+summary     = "Closed Newton-Cotes weights for n equal panels (n + 1 points), normalized to sum to n."
+description = "Multiply by the step h to integrate: n = 1 trapezoid, 2 Simpson (1/3, 4/3, 1/3), 3 Simpson 3/8, 4 Boole (14, 64, 24, 64, 14) / 45. Weights turn negative from n = 8, so high orders are unstable; prefer composite rules. n must be 1 to 20, otherwise empty."
+keywords    = ["newton cotes coefficients", "simpson weights", "boole rule weights", "equally spaced quadrature weights", "integration formula coefficients"]
+example     = "newton_cotes_weights(4)"
+result      = "[0.311111111111114, 1.42222222222221, 0.533333333333343, 1.42222222222222, 0.311111111111112]"
+see_also    = ["integrate_simpson", "integrate_boole", "gauss_legendre_weights"]
+
+[[fn]]
+name        = "integrate_trapezoid"
+aliases     = ["trapezoid", "trapz"]
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(y: series, dx: float) -> float"
+cpp         = "scrub::math::integrate_trapezoid"
+header      = "math/numerical_integrate.hpp"
+summary     = "Area under evenly spaced samples by the trapezoid rule."
+formula     = "\\Delta x\\Big(\\tfrac{y_0+y_{n-1}}{2}+\\sum_{i=1}^{n-2}y_i\\Big)"
+description = "dx * (y0/2 + y1 + ... + y(n-2) + y(n-1)/2), like numpy.trapezoid(y, dx=dx). One sample gives 0. NaN anywhere in the data gives NaN (an integral across a gap is undefined)."
+keywords    = ["area under curve", "integrate samples", "numerical integral of data", "trapz", "numpy trapezoid", "total from rate"]
+example     = "integrate_trapezoid([1, 3, 2, 5, 4, 6, 3], 0.5)"
+result      = "11"
+see_also    = ["integrate_trapezoid_xy", "integrate_simpson", "cumulative_trapezoid"]
+
+[[fn]]
+name        = "integrate_trapezoid_xy"
+aliases     = ["trapezoid_xy", "trapz_xy"]
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(x: series, y: series) -> float"
+cpp         = "scrub::math::integrate_trapezoid_xy"
+header      = "math/numerical_integrate.hpp"
+summary     = "Area under a curve given by unevenly spaced points, trapezoid rule."
+description = "Sum of (x[i+1] - x[i]) * (y[i] + y[i+1]) / 2, like numpy.trapezoid(y, x). NaN for different lengths. NaN anywhere in the data gives NaN (an integral across a gap is undefined)."
+keywords    = ["integrate with x values", "area under irregular samples", "trapz with x", "non uniform integral", "area under a plotted curve"]
+example     = "integrate_trapezoid_xy([0, 0.5, 1.5, 2, 3.5, 4, 5.5], [1, 3, 2, 5, 4, 6, 3])"
+result      = "21.25"
+see_also    = ["integrate_trapezoid", "integrate_simpson_xy"]
+
+[[fn]]
+name        = "integrate_simpson"
+aliases     = ["simpson"]
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(y: series, dx: float) -> float"
+cpp         = "scrub::math::integrate_simpson"
+header      = "math/numerical_integrate.hpp"
+summary     = "Area under evenly spaced samples by Simpson's rule, like scipy.integrate.simpson."
+formula     = "\\frac{\\Delta x}{3}\\big(y_0+4y_1+2y_2+4y_3+\\cdots+y_{n-1}\\big)"
+description = "Fits parabolas through consecutive triples of points (weights 1, 4, 2, 4, ..., 1 times dx/3). With an even number of samples the last interval uses the Cartwright correction as SciPy does. Exact for cubics. Two samples fall back to the trapezoid, one gives 0. NaN anywhere in the data gives NaN (an integral across a gap is undefined)."
+keywords    = ["simpson rule", "simpsons 1/3 rule", "accurate area under samples", "scipy simpson", "parabolic integration of data"]
+example     = "integrate_simpson([1, 2, 5, 3, 4, 7, 6, 8], 0.5)"
+result      = "15.5416666666667"
+see_also    = ["integrate_simpson_xy", "integrate_trapezoid", "integrate_romberg"]
+
+[[fn]]
+name        = "integrate_simpson_xy"
+aliases     = ["simpson_xy"]
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(x: series, y: series) -> float"
+cpp         = "scrub::math::integrate_simpson_xy"
+header      = "math/numerical_integrate.hpp"
+summary     = "Area under unevenly spaced points by Simpson's rule, like scipy.integrate.simpson(y, x=x)."
+description = "Parabola through each pair of intervals with the exact non-uniform weights; an odd number of intervals gets the Cartwright end correction. NaN for different lengths. NaN anywhere in the data gives NaN (an integral across a gap is undefined)."
+keywords    = ["simpson with x values", "uneven spacing simpson", "irregular grid integral", "scipy simpson x"]
+example     = "integrate_simpson_xy([0, 0.5, 1.5, 2, 3.5, 4.5, 5, 6.5], [1, 2, 5, 3, 4, 7, 6, 8])"
+result      = "28.9513888888889"
+see_also    = ["integrate_simpson", "integrate_trapezoid_xy"]
+
+[[fn]]
+name        = "integrate_simpson_38"
+aliases     = ["simpson_38"]
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(y: series, dx: float) -> float"
+cpp         = "scrub::math::integrate_simpson_38"
+header      = "math/numerical_integrate.hpp"
+summary     = "Area by the composite Simpson 3/8 rule (needs 3k + 1 samples)."
+description = "Cubic fit through every four points (weights 1, 3, 3, 2, 3, 3, ..., 1 times 3 dx / 8); exact for cubics. NaN unless the number of samples is 4, 7, 10, ... NaN anywhere in the data gives NaN (an integral across a gap is undefined)."
+keywords    = ["simpson three eighths", "3/8 rule", "cubic interpolation integral", "newton cotes four point"]
+example     = "integrate_simpson_38([1, 0.921060994, 0.6967067093, 0.3623577545, -0.0291995223, -0.4161468365, -0.7373937155], 0.4)"
+result      = "0.67568787405"
+see_also    = ["integrate_simpson", "integrate_boole", "newton_cotes_weights"]
+
+[[fn]]
+name        = "integrate_boole"
+aliases     = ["boole"]
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(y: series, dx: float) -> float"
+cpp         = "scrub::math::integrate_boole"
+header      = "math/numerical_integrate.hpp"
+summary     = "Area by the composite Boole rule (needs 4k + 1 samples)."
+description = "Quartic fit through every five points (weights 7, 32, 12, 32, 14, 32, 12, 32, ..., 7 times 2 dx / 45); exact up to degree 5. NaN unless the number of samples is 5, 9, 13, ... NaN anywhere in the data gives NaN (an integral across a gap is undefined)."
+keywords    = ["booles rule", "five point newton cotes", "high order integration of samples", "bodes rule"]
+example     = "integrate_boole([1, 0.7788007831, 0.6065306597, 0.4723665527, 0.3678794412, 0.2865047969, 0.2231301601, 0.1737739435, 0.1353352832], 0.25)"
+result      = "0.86466514928"
+see_also    = ["integrate_simpson_38", "integrate_romberg"]
+
+[[fn]]
+name        = "integrate_romberg"
+aliases     = ["romb"]
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(y: series, dx: float) -> float"
+cpp         = "scrub::math::integrate_romberg"
+header      = "math/numerical_integrate.hpp"
+summary     = "Romberg integration of 2^k + 1 evenly spaced samples, like scipy.integrate.romb."
+description = "Repeated trapezoid rules on halved grids combined by Richardson extrapolation: very accurate for smooth data. NaN unless the number of samples is 2, 3, 5, 9, 17, 33, ... NaN anywhere in the data gives NaN (an integral across a gap is undefined)."
+keywords    = ["romberg", "scipy romb", "extrapolated trapezoid", "high accuracy integral of equally spaced data"]
+example     = "integrate_romberg([1, 0.8, 0.6666666667, 0.5714285714, 0.5, 0.4444444444, 0.4, 0.3636363636, 0.3333333333], 0.25)"
+result      = "1.09863054832808"
+see_also    = ["integrate_trapezoid", "integrate_boole", "richardson_limit"]
+
+[[fn]]
+name        = "integrate_left_riemann"
+aliases     = ["left_riemann"]
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(y: series, dx: float) -> float"
+cpp         = "scrub::math::integrate_left_riemann"
+header      = "math/numerical_integrate.hpp"
+summary     = "Left Riemann sum: dx times the sum of all samples except the last."
+description = "Each interval takes the value at its left end. Exact for constants, biased for trends (low for rising data). One sample gives 0. NaN anywhere in the data gives NaN (an integral across a gap is undefined)."
+keywords    = ["left endpoint rule", "riemann sum", "rectangle rule left", "step function integral"]
+example     = "integrate_left_riemann([1, 3, 2, 5, 4, 6, 3], 0.5)"
+result      = "10.5"
+see_also    = ["integrate_right_riemann", "integrate_midpoint_cells", "integrate_trapezoid"]
+
+[[fn]]
+name        = "integrate_right_riemann"
+aliases     = ["right_riemann"]
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(y: series, dx: float) -> float"
+cpp         = "scrub::math::integrate_right_riemann"
+header      = "math/numerical_integrate.hpp"
+summary     = "Right Riemann sum: dx times the sum of all samples except the first."
+description = "Each interval takes the value at its right end. One sample gives 0. NaN anywhere in the data gives NaN (an integral across a gap is undefined)."
+keywords    = ["right endpoint rule", "riemann sum right", "rectangle rule right", "step integral"]
+example     = "integrate_right_riemann([1, 3, 2, 5, 4, 6, 3], 0.5)"
+result      = "11.5"
+see_also    = ["integrate_left_riemann", "integrate_trapezoid"]
+
+[[fn]]
+name        = "integrate_midpoint_cells"
+aliases     = ["midpoint_rule_cells"]
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(y: series, dx: float) -> float"
+cpp         = "scrub::math::integrate_midpoint_cells"
+header      = "math/numerical_integrate.hpp"
+summary     = "Midpoint rule: dx times the sum of values taken at the centres of cells of width dx."
+description = "Unlike the other rules the samples are cell-centre values, so n samples cover n cells (second order accurate). NaN anywhere in the data gives NaN (an integral across a gap is undefined)."
+keywords    = ["midpoint rule", "cell centered integral", "rectangle rule midpoint", "bin sum times width"]
+example     = "integrate_midpoint_cells([1, 3, 2, 5, 4, 6, 3], 0.5)"
+result      = "12"
+see_also    = ["integrate_left_riemann", "integrate_trapezoid"]
+
+[[fn]]
+name        = "cumulative_trapezoid"
+aliases     = ["cumtrapz"]
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(y: series, dx: float) -> series"
+cpp         = "scrub::math::cumulative_trapezoid"
+header      = "math/numerical_integrate.hpp"
+summary     = "Running integral of evenly spaced samples (trapezoid rule), starting at 0."
+description = "out[i] is the area from the first sample to sample i; same length as y, like scipy.integrate.cumulative_trapezoid(..., initial=0). The last value equals integrate_trapezoid."
+keywords    = ["running integral", "cumulative area", "integrate rate to total", "cumulative trapz", "accumulated area under curve"]
+example     = "cumulative_trapezoid([1, 3, 2, 5, 4, 6, 3], 0.5)"
+result      = "[0, 1, 2.25, 4, 6.25, 8.75, 11]"
+see_also    = ["cumulative_trapezoid_xy", "cumulative_simpson", "integrate_trapezoid"]
+
+[[fn]]
+name        = "cumulative_trapezoid_xy"
+aliases     = ["cumtrapz_xy"]
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(x: series, y: series) -> series"
+cpp         = "scrub::math::cumulative_trapezoid_xy"
+header      = "math/numerical_integrate.hpp"
+summary     = "Running integral over unevenly spaced points (trapezoid rule), starting at 0."
+description = "out[i] is the area from the first point to point i. Empty for different lengths."
+keywords    = ["cumulative area with x values", "running integral irregular", "cumtrapz with x", "accumulated integral"]
+example     = "cumulative_trapezoid_xy([0, 0.5, 1.5, 2, 3.5, 4, 5.5], [1, 3, 2, 5, 4, 6, 3])"
+result      = "[0, 1, 3.5, 5.25, 12, 14.5, 21.25]"
+see_also    = ["cumulative_trapezoid", "integrate_trapezoid_xy"]
+
+[[fn]]
+name        = "cumulative_simpson"
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(y: series, dx: float) -> series"
+cpp         = "scrub::math::cumulative_simpson"
+header      = "math/numerical_integrate.hpp"
+summary     = "Running integral with quadratic (Simpson) pieces, starting at 0, like scipy cumulative_simpson."
+description = "Each interval is integrated using the parabola through three neighbouring samples, so smooth data is more accurate than with cumulative_trapezoid. Fewer than 3 samples fall back to the trapezoid version."
+keywords    = ["accurate running integral", "cumulative simpson", "cumulative area quadratic", "running area smooth curve"]
+example     = "cumulative_simpson([1, 2, 5, 3, 4, 7, 6, 8], 0.5)"
+result      = "[0, 0.666666666666667, 2.33333333333333, 4.20833333333333, 5.83333333333333, 8.75, 12.1666666666667, 15.5416666666667]"
+see_also    = ["cumulative_trapezoid", "integrate_simpson"]
+
+[[fn]]
+name        = "arc_length"
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(x: series, y: series) -> float"
+cpp         = "scrub::math::arc_length"
+header      = "math/numerical_integrate.hpp"
+summary     = "Length of the polyline through the points (x[i], y[i])."
+formula     = "\\sum_i\\sqrt{(x_{i+1}-x_i)^2+(y_{i+1}-y_i)^2}"
+description = "Sum of the straight-line distances between consecutive points: the distance travelled along a path or a price chart. NaN for different lengths or no points."
+keywords    = ["curve length", "path length", "length of polyline", "distance along a trajectory", "total variation path"]
+example     = "arc_length([0, 1, 3, 4, 7], [0, 2, 1, 5, 3])"
+result      = "12.2007928560812"
+see_also    = ["integrate_trapezoid_xy"]
+
+[[fn]]
+name        = "average_value_xy"
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(x: series, y: series) -> float"
+cpp         = "scrub::math::average_value_xy"
+header      = "math/numerical_integrate.hpp"
+summary     = "Mean value of y over the x range: trapezoid integral divided by the width."
+formula     = "\\frac{1}{x_{n-1}-x_0}\\int y\\,dx"
+description = "Time-weighted average of irregularly spaced samples: samples that cover longer intervals count more. NaN for different lengths, fewer than 2 points or zero width."
+keywords    = ["time weighted average", "mean value of a function", "average of irregular samples", "integral mean", "average over interval"]
+example     = "average_value_xy([0, 0.5, 1.5, 2, 3.5, 4, 5.5], [1, 3, 2, 5, 4, 6, 3])"
+result      = "3.86363636363636"
+see_also    = ["integrate_trapezoid_xy", "arc_length"]
+
+[[fn]]
+name        = "area_between_curves"
+category    = "numerical/integration"
+kind        = "series"
+sig         = "(x: series, y1: series, y2: series) -> float"
+cpp         = "scrub::math::area_between_curves"
+header      = "math/numerical_integrate.hpp"
+summary     = "Area enclosed between two piecewise-linear curves sampled at the same x."
+description = "Integral of |y1 - y2| dx, splitting segments exactly where the curves cross so positive and negative gaps never cancel. NaN for different lengths or fewer than 2 points."
+keywords    = ["area between two lines", "gap between curves", "total difference area", "area between price and average", "shaded area between series"]
+example     = "area_between_curves([0, 1, 2, 3, 4], [1, 3, 2, 4, 1], [2, 2, 3, 2, 2])"
+result      = "2.66666666666667"
+see_also    = ["integrate_trapezoid_xy", "arc_length"]
+
+[[fn]]
+name        = "trapezoid_error_bound"
+category    = "numerical/integration"
+kind        = "pure"
+sig         = "(max_d2: float, a: float, b: float, n: int) -> float"
+cpp         = "scrub::math::trapezoid_error_bound"
+header      = "math/numerical_integrate.hpp"
+summary     = "Error bound of the composite trapezoid rule: (b - a)^3 max|f''| / (12 n^2)."
+formula     = "\\frac{(b-a)^3}{12\\,n^2}\\max|f''|"
+description = "max_d2 is an upper bound for |f''| on [a, b]. Gives the worst-case size of the error of the composite rule with n panels. NaN for n < 1."
+keywords    = ["trapezoid error estimate", "how many panels for accuracy", "integration error bound", "quadrature error formula"]
+example     = "trapezoid_error_bound(1, 0, 3.14159265358979, 100)"
+result      = "0.000258385639002498"
+see_also    = ["midpoint_error_bound", "simpson_error_bound"]
+
+[[fn]]
+name        = "midpoint_error_bound"
+category    = "numerical/integration"
+kind        = "pure"
+sig         = "(max_d2: float, a: float, b: float, n: int) -> float"
+cpp         = "scrub::math::midpoint_error_bound"
+header      = "math/numerical_integrate.hpp"
+summary     = "Error bound of the composite midpoint rule: (b - a)^3 max|f''| / (24 n^2)."
+formula     = "\\frac{(b-a)^3}{24\\,n^2}\\max|f''|"
+description = "max_d2 is an upper bound for |f''| on [a, b]; half the trapezoid bound. Gives the worst-case size of the error of the composite rule with n panels. NaN for n < 1."
+keywords    = ["midpoint error estimate", "rectangle rule error", "integration error bound midpoint"]
+example     = "midpoint_error_bound(1, 0, 3.14159265358979, 100)"
+result      = "0.000129192819501249"
+see_also    = ["trapezoid_error_bound", "simpson_error_bound"]
+
+[[fn]]
+name        = "simpson_error_bound"
+category    = "numerical/integration"
+kind        = "pure"
+sig         = "(max_d4: float, a: float, b: float, n: int) -> float"
+cpp         = "scrub::math::simpson_error_bound"
+header      = "math/numerical_integrate.hpp"
+summary     = "Error bound of the composite Simpson rule: (b - a)^5 max|f''''| / (180 n^4)."
+formula     = "\\frac{(b-a)^5}{180\\,n^4}\\max|f^{(4)}|"
+description = "max_d4 is an upper bound for the fourth derivative on [a, b]; n must be even. Gives the worst-case size of the error of the composite rule with n panels. NaN for odd n or n < 2."
+keywords    = ["simpson error estimate", "simpson accuracy", "fourth derivative error bound", "panels needed for simpson"]
+example     = "simpson_error_bound(1, 0, 3.14159265358979, 10)"
+result      = "0.000170010935991822"
+see_also    = ["trapezoid_error_bound", "integrate_simpson"]

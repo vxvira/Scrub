@@ -1,0 +1,21 @@
+/* Custom title bar (Windows/Linux) and the macOS variant (native traffic lights, title only). */
+
+.titlebar { height: 30px; flex: none; display: flex; align-items: center; background: var(--title-bar); color: var(--title-bar-foreground); -webkit-app-region: drag; position: relative; z-index: 30; }
+.titlebar button, .titlebar .menubar, .titlebar .win-controls { -webkit-app-region: no-drag; }
+.titlebar.mac { justify-content: center; }
+.tb-mac-spacer { position: absolute; left: 0; width: 80px; height: 100%; }
+.tb-icon { width: 36px; height: 30px; display: flex; align-items: center; justify-content: center; flex: none; }
+.tb-title { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--title-bar-foreground); opacity: .85; padding: 0 8px; }
+.titlebar.mac .tb-title { flex: none; max-width: 60%; }
+
+.menubar { display: flex; height: 100%; flex: none; }
+.menu-btn { height: 100%; padding: 0 8px; font-size: 13px; color: var(--title-bar-foreground); border-radius: 4px; margin: 3px 0; height: 24px; }
+.menu-btn:hover, .menu-btn.open { background: var(--hover); }
+.menubar .mnemonic { text-decoration: none; }
+.menubar.alt .mnemonic { text-decoration: underline; }
+
+.win-controls { display: flex; height: 100%; flex: none; }
+.win-btn { width: 46px; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--title-bar-foreground); }
+.win-btn .codicon { font-size: 16px; }
+.win-btn:hover { background: var(--hover); }
+.win-btn.close:hover { background: #e81123; color: #fff; }

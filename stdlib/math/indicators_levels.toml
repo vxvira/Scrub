@@ -1,0 +1,291 @@
+# Generated catalog for indicators_levels (price transforms, pivot levels and Heikin-Ashi). See docs/CATALOG.md.
+
+[[fn]]
+name = "typical_price"
+aliases = ["hlc3"]
+category = "price/transform"
+kind = "pure"
+sig = "(high: float, low: float, close: float) -> float"
+cpp = "scrub::math::typical_price"
+header = "math/indicators_levels.hpp"
+summary = "Typical price (H + L + C) / 3."
+formula = "TP = \\frac{H + L + C}{3}"
+description = "The average of the high, low and close of a bar, used by VWAP, CCI and MFI. NaN input gives NaN."
+keywords = ["typical price", "hlc3", "bar average price", "pivot point price", "tp"]
+example = "typical_price(12, 8, 10)"
+result = "10"
+see_also = ["median_price", "weighted_close", "ohlc4"]
+
+[[fn]]
+name = "median_price"
+aliases = ["hl2"]
+category = "price/transform"
+kind = "pure"
+sig = "(high: float, low: float) -> float"
+cpp = "scrub::math::median_price"
+header = "math/indicators_levels.hpp"
+summary = "Median price (H + L) / 2, the midpoint of the bar range."
+formula = "MP = \\frac{H + L}{2}"
+description = "Midpoint of the high-low range; the input of the awesome oscillator. NaN input gives NaN."
+keywords = ["median price", "hl2", "bar midpoint", "mid range", "midpoint of high and low"]
+example = "median_price(12, 8)"
+result = "10"
+see_also = ["typical_price", "weighted_close"]
+
+[[fn]]
+name = "weighted_close"
+aliases = ["hlcc4", "wclprice"]
+category = "price/transform"
+kind = "pure"
+sig = "(high: float, low: float, close: float) -> float"
+cpp = "scrub::math::weighted_close"
+header = "math/indicators_levels.hpp"
+summary = "Weighted close (H + L + 2 C) / 4."
+formula = "WC = \\frac{H + L + 2C}{4}"
+description = "Typical price with the close counted twice (TA-Lib WCLPRICE), also the Woodie pivot. NaN input gives NaN."
+keywords = ["weighted close", "hlcc4", "close weighted price", "wclprice"]
+example = "weighted_close(12, 8, 11)"
+result = "10.5"
+see_also = ["typical_price", "median_price", "woodie_pivots"]
+
+[[fn]]
+name = "ohlc4"
+aliases = ["avgprice"]
+category = "price/transform"
+kind = "pure"
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::ohlc4"
+header = "math/indicators_levels.hpp"
+summary = "Average of open, high, low and close."
+formula = "\\frac{O + H + L + C}{4}"
+description = "The mean of the four prices of a bar (TA-Lib AVGPRICE); the close of a Heikin-Ashi candle. NaN input gives NaN."
+keywords = ["ohlc4", "average price", "avgprice", "four price average", "bar mean"]
+example = "ohlc4(9, 12, 8, 11)"
+result = "10"
+see_also = ["typical_price", "heikin_ashi"]
+
+[[fn]]
+name = "classic_pivots"
+aliases = ["pivot_points", "floor_pivots"]
+category = "levels/pivots"
+kind = "pure"
+sig = "(high: float, low: float, close: float) -> (pivot: float, r1: float, r2: float, r3: float, s1: float, s2: float, s3: float)"
+cpp = "scrub::math::classic_pivots"
+header = "math/indicators_levels.hpp"
+summary = "Classic floor-trader pivot point with three resistance and three support levels."
+description = "From the previous period's high, low and close: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L), R3 = H + 2 (P - L), S3 = L - 2 (H - P). Returns (pivot, r1, r2, r3, s1, s2, s3). Feed it the previous day, week or month bar. NaN input gives NaN."
+keywords = ["pivot points", "floor pivots", "classic pivots", "support resistance levels", "daily pivots"]
+example = "classic_pivots(110, 100, 105)"
+result = "(105, 110, 115, 120, 100, 95, 90)"
+see_also = ["fibonacci_pivots", "woodie_pivots", "camarilla_pivots", "demark_pivots", "central_pivot_range"]
+
+[[fn]]
+name = "fibonacci_pivots"
+category = "levels/pivots"
+kind = "pure"
+sig = "(high: float, low: float, close: float) -> (pivot: float, r1: float, r2: float, r3: float, s1: float, s2: float, s3: float)"
+cpp = "scrub::math::fibonacci_pivots"
+header = "math/indicators_levels.hpp"
+summary = "Fibonacci pivot levels: P +/- 0.382, 0.618 and 1.0 of the previous range."
+description = "P = (H + L + C) / 3 and the levels P +/- 0.382 (H - L), P +/- 0.618 (H - L), P +/- 1.0 (H - L). Returns (pivot, r1, r2, r3, s1, s2, s3). NaN input gives NaN."
+keywords = ["fibonacci pivots", "fib pivot points", "fibonacci support resistance", "pivot ratios"]
+example = "fibonacci_pivots(110, 100, 105)"
+result = "(105, 108.82, 111.18, 115, 101.18, 98.82, 95)"
+see_also = ["classic_pivots", "fibonacci_retracement", "camarilla_pivots"]
+
+[[fn]]
+name = "woodie_pivots"
+category = "levels/pivots"
+kind = "pure"
+sig = "(high: float, low: float, close: float) -> (pivot: float, r1: float, r2: float, s1: float, s2: float)"
+cpp = "scrub::math::woodie_pivots"
+header = "math/indicators_levels.hpp"
+summary = "Woodie pivots: pivot (H + L + 2 C) / 4 with two resistance and two support levels."
+description = "P = (H + L + 2C) / 4, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L): the close gets double weight. Returns (pivot, r1, r2, s1, s2). NaN input gives NaN."
+keywords = ["woodie pivots", "woodies pivot points", "weighted close pivot", "pivot levels"]
+example = "woodie_pivots(110, 100, 106)"
+result = "(105.5, 111, 115.5, 101, 95.5)"
+see_also = ["classic_pivots", "weighted_close"]
+
+[[fn]]
+name = "camarilla_pivots"
+category = "levels/pivots"
+kind = "pure"
+sig = "(high: float, low: float, close: float) -> (pivot: float, r1: float, r2: float, r3: float, r4: float, s1: float, s2: float, s3: float, s4: float)"
+cpp = "scrub::math::camarilla_pivots"
+header = "math/indicators_levels.hpp"
+summary = "Camarilla pivots: close +/- 1.1 * range / 12, / 6, / 4 and / 2."
+description = "R_k = C + 1.1 (H - L) / d_k and S_k = C - 1.1 (H - L) / d_k for d = 12, 6, 4, 2 (k = 1..4); the pivot is (H + L + C) / 3. Returns (pivot, r1, r2, r3, r4, s1, s2, s3, s4); R3/S3 are the usual reversal levels and R4/S4 breakout levels. NaN input gives NaN."
+keywords = ["camarilla pivots", "camarilla levels", "intraday reversal levels", "r3 s3 r4 s4"]
+example = "camarilla_pivots(110, 100, 105)"
+result = "(105, 105.916666666667, 106.833333333333, 107.75, 110.5, 104.083333333333, 103.166666666667, 102.25, 99.5)"
+see_also = ["classic_pivots", "fibonacci_pivots"]
+
+[[fn]]
+name = "demark_pivots"
+aliases = ["demark_pivot_points"]
+category = "levels/pivots"
+kind = "pure"
+sig = "(open: float, high: float, low: float, close: float) -> (pivot: float, r1: float, s1: float)"
+cpp = "scrub::math::demark_pivots"
+header = "math/indicators_levels.hpp"
+summary = "Tom DeMark pivot with one resistance and one support level."
+description = "X = H + 2L + C if close < open, 2H + L + C if close > open, H + L + 2C otherwise; pivot = X / 4, R1 = X / 2 - L, S1 = X / 2 - H. Returns (pivot, r1, s1). NaN input gives NaN."
+keywords = ["demark pivot", "tom demark pivot points", "open close weighted pivot", "x value pivot"]
+example = "demark_pivots(104, 110, 100, 102)"
+result = "(103, 106, 96)"
+see_also = ["classic_pivots", "woodie_pivots"]
+
+[[fn]]
+name = "central_pivot_range"
+aliases = ["cpr"]
+category = "levels/pivots"
+kind = "pure"
+sig = "(high: float, low: float, close: float) -> (bc: float, pivot: float, tc: float)"
+cpp = "scrub::math::central_pivot_range"
+header = "math/indicators_levels.hpp"
+summary = "Central pivot range (CPR): bottom central, pivot and top central."
+description = "BC = (H + L) / 2, P = (H + L + C) / 3, TC = 2P - BC. Returns (bc, pivot, tc); a narrow range hints at a trending day, a wide one at a range day (the bounds can come in either order when the close is below the midpoint). NaN input gives NaN (BC needs only high and low)."
+keywords = ["central pivot range", "cpr", "bottom central pivot", "top central pivot", "narrow cpr trend day"]
+example = "central_pivot_range(110, 100, 106)"
+result = "(105, 105.333333333333, 105.666666666667)"
+see_also = ["classic_pivots", "typical_price"]
+
+[[fn]]
+name = "fibonacci_retracement"
+aliases = ["fib_retracement"]
+category = "levels/fibonacci"
+kind = "pure"
+sig = "(high: float, low: float, ratio: float) -> float"
+cpp = "scrub::math::fibonacci_retracement"
+header = "math/indicators_levels.hpp"
+summary = "Fibonacci retracement level of a swing: high - ratio * (high - low)."
+formula = "P = H - r\\,(H - L)"
+description = "The price that has retraced `ratio` (0.236, 0.382, 0.5, 0.618, 0.786) of a swing from low up to high; pass swing_high / swing_low values for automatic levels. NaN input gives NaN."
+keywords = ["fibonacci retracement", "fib retracement level", "pullback level", "golden ratio 0.618", "retracement price"]
+example = "fibonacci_retracement(110, 100, 0.618)"
+result = "103.82"
+see_also = ["fibonacci_extension", "fibonacci_pivots", "swing_high", "swing_low"]
+
+[[fn]]
+name = "fibonacci_extension"
+aliases = ["fib_extension"]
+category = "levels/fibonacci"
+kind = "pure"
+sig = "(start: float, end: float, retrace: float, ratio: float) -> float"
+cpp = "scrub::math::fibonacci_extension"
+header = "math/indicators_levels.hpp"
+summary = "Fibonacci extension target: retrace + ratio * (end - start)."
+formula = "T = R + r\\,(E - S)"
+description = "Projects the swing start -> end from the pullback price `retrace` by `ratio` (1.0, 1.272, 1.618, ...); works for down swings too because end - start is signed. NaN input gives NaN."
+keywords = ["fibonacci extension", "fib extension target", "profit target projection", "1.618 extension", "swing projection"]
+example = "fibonacci_extension(100, 110, 105, 1.618)"
+result = "121.18"
+see_also = ["fibonacci_retracement", "swing_high"]
+
+[[fn]]
+name = "heikin_ashi"
+aliases = ["heiken_ashi"]
+category = "charting/heikin_ashi"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float) -> (open: float, high: float, low: float, close: float)"
+cpp = "scrub::math::HeikinAshi"
+header = "math/indicators_levels.hpp"
+summary = "Heikin-Ashi candles: smoothed (open, high, low, close)."
+description = "close = (O + H + L + C) / 4; open = average of the previous Heikin-Ashi open and close (first row (O + C) / 2); high = max(H, ha_open, ha_close), low = min(L, ha_open, ha_close). Smooths noise so trends show as runs of same-coloured candles. First valid row is 0. A row with a NaN input outputs NaN and is skipped (the previous Heikin-Ashi bar is kept)."
+keywords = ["heikin ashi", "heiken ashi", "smoothed candles", "ha candles", "trend candles"]
+example_text = """
+over nq
+  o, h, l, c = heikin_ashi(open, high, low, close)
+  when c crosses above o
+    say "{idx}: Heikin-Ashi turned green"
+  end
+end
+"""
+see_also = ["ha_open", "ha_high", "ha_low", "ha_close", "ohlc4"]
+
+[[fn]]
+name = "ha_open"
+category = "charting/heikin_ashi"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::HaOpen"
+header = "math/indicators_levels.hpp"
+summary = "Heikin-Ashi open as a single value."
+description = "Single-output form of heikin_ashi: the open of the Heikin-Ashi candle. First valid row is 0. A row with a NaN input outputs NaN and is skipped."
+keywords = ["heikin ashi open", "ha open", "smoothed candle open"]
+example_text = """
+over nq
+  v = ha_open(open, high, low, close)
+  when idx mod 75 == 0
+    say "{idx}: ha_open {v}"
+  end
+end
+"""
+see_also = ["heikin_ashi"]
+
+[[fn]]
+name = "ha_high"
+category = "charting/heikin_ashi"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::HaHigh"
+header = "math/indicators_levels.hpp"
+summary = "Heikin-Ashi high as a single value."
+description = "Single-output form of heikin_ashi: the high of the Heikin-Ashi candle. First valid row is 0. A row with a NaN input outputs NaN and is skipped."
+keywords = ["heikin ashi high", "ha high", "smoothed candle high"]
+example_text = """
+over nq
+  v = ha_high(open, high, low, close)
+  when idx mod 75 == 0
+    say "{idx}: ha_high {v}"
+  end
+end
+"""
+see_also = ["heikin_ashi"]
+
+[[fn]]
+name = "ha_low"
+category = "charting/heikin_ashi"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::HaLow"
+header = "math/indicators_levels.hpp"
+summary = "Heikin-Ashi low as a single value."
+description = "Single-output form of heikin_ashi: the low of the Heikin-Ashi candle. First valid row is 0. A row with a NaN input outputs NaN and is skipped."
+keywords = ["heikin ashi low", "ha low", "smoothed candle low"]
+example_text = """
+over nq
+  v = ha_low(open, high, low, close)
+  when idx mod 75 == 0
+    say "{idx}: ha_low {v}"
+  end
+end
+"""
+see_also = ["heikin_ashi"]
+
+[[fn]]
+name = "ha_close"
+category = "charting/heikin_ashi"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::HaClose"
+header = "math/indicators_levels.hpp"
+summary = "Heikin-Ashi close as a single value."
+description = "Single-output form of heikin_ashi: the close of the Heikin-Ashi candle. First valid row is 0. A row with a NaN input outputs NaN and is skipped."
+keywords = ["heikin ashi close", "ha close", "smoothed candle close"]
+example_text = """
+over nq
+  v = ha_close(open, high, low, close)
+  when idx mod 75 == 0
+    say "{idx}: ha_close {v}"
+  end
+end
+"""
+see_also = ["heikin_ashi"]
+

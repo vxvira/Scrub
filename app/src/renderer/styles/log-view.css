@@ -1,0 +1,16 @@
+/* Output panel log: a virtualized list of fixed-height lines. */
+
+.output-view { display: flex; flex-direction: column; height: 100%; }
+.output-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 2px 12px; }
+.output-channel { height: 22px; padding: 0 4px; }
+.log-view { flex: 1; min-height: 0; position: relative; }
+.log-scroller { position: absolute; inset: 0; overflow: auto; font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: 12px; user-select: text; }
+.log-spacer { position: absolute; top: 0; left: 0; width: 1px; pointer-events: none; }
+.log-window { position: absolute; top: 0; left: 0; min-width: 100%; padding: 0 12px; }
+.log-line { height: 18px; line-height: 18px; white-space: pre; }
+.log-line.stderr, .log-line.error { color: var(--error); }
+.log-line.header { color: var(--accent); font-weight: 600; }
+.log-line.ok { color: var(--success); }
+.log-line.info { color: var(--muted); }
+.log-line.link { cursor: pointer; }
+.log-line.link:hover { text-decoration: underline; }

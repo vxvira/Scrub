@@ -1,0 +1,295 @@
+# Text similarity and phonetics: edit distances, Jaro-Winkler, bigram Dice, longest common subsequence/substring, n-grams, Soundex, a simplified Metaphone and fuzzy lookup. Distances count characters (code points). See docs/CATALOG.md.
+
+[[fn]]
+name        = "levenshtein"
+aliases     = ["edit_distance"]
+category    = "text/distance"
+kind        = "pure"
+sig         = "(a: text, b: text) -> int"
+cpp         = "scrub::math::levenshtein"
+header      = "math/text_dist.hpp"
+summary     = "Edit distance: fewest single-character inserts, deletes and replacements turning a into b."
+description = "Counts characters, not bytes. Case-sensitive. Costs time proportional to the product of the lengths; returns -1 for absurdly long inputs (over 2^36 character pairs)."
+keywords    = ["edit distance", "string distance", "how different are two words", "typo distance", "fuzzy compare"]
+example     = "levenshtein(\"kitten\", \"sitting\")"
+result      = "3"
+see_also    = ["damerau_levenshtein", "osa_distance", "similarity_ratio", "hamming_distance"]
+
+[[fn]]
+name        = "osa_distance"
+aliases     = ["osa"]
+category    = "text/distance"
+kind        = "pure"
+sig         = "(a: text, b: text) -> int"
+cpp         = "scrub::math::osa_distance"
+header      = "math/text_dist.hpp"
+summary     = "Optimal string alignment distance: Levenshtein plus swaps of adjacent characters."
+description = "Restricted Damerau-Levenshtein: a transposition costs 1 but no substring may be edited twice, so osa_distance(\"ca\", \"abc\") is 3 while damerau_levenshtein gives 2. -1 for absurdly long inputs."
+keywords    = ["optimal string alignment", "restricted damerau", "typo with transposition", "adjacent swap distance"]
+example     = "osa_distance(\"ca\", \"abc\")"
+result      = "3"
+see_also    = ["damerau_levenshtein", "levenshtein"]
+
+[[fn]]
+name        = "damerau_levenshtein"
+aliases     = ["damerau_distance"]
+category    = "text/distance"
+kind        = "pure"
+sig         = "(a: text, b: text) -> int"
+cpp         = "scrub::math::damerau_levenshtein"
+header      = "math/text_dist.hpp"
+summary     = "Damerau-Levenshtein distance: inserts, deletes, replacements and adjacent swaps, unrestricted."
+description = "The true metric version (transposition costs 1 even after other edits). Needs a matrix of lengths a x b, so returns -1 above 16 million character pairs."
+keywords    = ["damerau levenshtein", "edit distance with transpositions", "spelling distance", "typo distance with swaps"]
+example     = "damerau_levenshtein(\"ca\", \"abc\")"
+result      = "2"
+see_also    = ["osa_distance", "levenshtein"]
+
+[[fn]]
+name        = "hamming_distance"
+aliases     = ["hamming_text", "text_hamming_distance"]
+category    = "text/distance"
+kind        = "pure"
+sig         = "(a: text, b: text) -> int"
+cpp         = "scrub::math::hamming_text"
+header      = "math/text_dist.hpp"
+summary     = "Number of positions at which two texts of equal length differ (-1 if the lengths differ)."
+description = "Counts characters, not bytes. For bit-level Hamming distance of numbers see bit_hamming_distance."
+keywords    = ["hamming distance", "number of differing positions", "compare equal length strings", "mismatches"]
+example     = "hamming_distance(\"karolin\", \"kathrin\")"
+result      = "3"
+see_also    = ["levenshtein", "bit_hamming_distance"]
+
+[[fn]]
+name        = "similarity_ratio"
+aliases     = ["text_similarity", "fuzzy_ratio"]
+category    = "text/similarity"
+kind        = "pure"
+sig         = "(a: text, b: text) -> float"
+cpp         = "scrub::math::similarity_ratio"
+header      = "math/text_dist.hpp"
+summary     = "Similarity from 0 to 1 based on the Levenshtein distance: 1 - distance / longer length."
+formula     = "1-\\frac{d_{\\mathrm{Lev}}(a,b)}{\\max(|a|,|b|)}"
+description = "1 means identical (two empty texts also give 1), 0 means nothing in common. Case-sensitive; lower both texts first for a case-insensitive score. NaN for absurdly long inputs."
+keywords    = ["string similarity", "fuzzy match score", "percent similar", "how alike are two strings", "similarity percentage"]
+example     = "similarity_ratio(\"kitten\", \"sitting\")"
+result      = "0.571428571428571"
+see_also    = ["levenshtein", "jaro_winkler", "is_similar", "dice_coefficient"]
+
+[[fn]]
+name        = "jaro"
+aliases     = ["jaro_similarity"]
+category    = "text/similarity"
+kind        = "pure"
+sig         = "(a: text, b: text) -> float"
+cpp         = "scrub::math::jaro"
+header      = "math/text_dist.hpp"
+summary     = "Jaro similarity from 0 to 1, good for short strings such as names."
+description = "Counts matching characters within a window and penalizes transposed ones. 1 means identical, 0 nothing in common."
+keywords    = ["jaro similarity", "name matching", "record linkage", "short string similarity"]
+example     = "jaro(\"MARTHA\", \"MARHTA\")"
+result      = "0.944444444444445"
+see_also    = ["jaro_winkler", "similarity_ratio"]
+
+[[fn]]
+name        = "jaro_winkler"
+aliases     = ["jaro_winkler_similarity"]
+category    = "text/similarity"
+kind        = "pure"
+sig         = "(a: text, b: text, prefix_scale: float = 0.1) -> float"
+cpp         = "scrub::math::jaro_winkler"
+header      = "math/text_dist.hpp"
+summary     = "Jaro-Winkler similarity from 0 to 1: Jaro boosted for a shared prefix of up to four characters."
+description = "prefix_scale (0 to 0.25, default 0.1) is how much each shared prefix character adds; the boost only applies when the Jaro score is above 0.7. NaN for a prefix_scale outside 0 to 0.25."
+keywords    = ["jaro winkler", "name similarity", "fuzzy name match", "record linkage score", "prefix weighted similarity"]
+example     = "jaro_winkler(\"MARTHA\", \"MARHTA\")"
+result      = "0.961111111111111"
+see_also    = ["jaro", "similarity_ratio", "sounds_like"]
+
+[[fn]]
+name        = "dice_coefficient"
+aliases     = ["bigram_similarity"]
+category    = "text/similarity"
+kind        = "pure"
+sig         = "(a: text, b: text) -> float"
+cpp         = "scrub::math::dice_coefficient"
+header      = "math/text_dist.hpp"
+summary     = "Sorensen-Dice similarity of the character bigrams of two texts (0 to 1)."
+description = "2 x shared bigrams / total bigrams. Two texts shorter than two characters score 1 if equal, else 0. Insensitive to word order within long texts."
+keywords    = ["dice coefficient", "bigram similarity", "sorensen dice", "n gram overlap", "set similarity of text"]
+example     = "dice_coefficient(\"night\", \"nacht\")"
+result      = "0.25"
+see_also    = ["similarity_ratio", "ngrams", "jaro_winkler"]
+
+[[fn]]
+name        = "lcs_length"
+aliases     = ["longest_common_subsequence_length"]
+category    = "text/similarity"
+kind        = "pure"
+sig         = "(a: text, b: text) -> int"
+cpp         = "scrub::math::lcs_length"
+header      = "math/text_dist.hpp"
+summary     = "Length of the longest common subsequence: characters in the same order, not necessarily adjacent."
+description = "AGGTAB and GXTXAYB share GTAB. -1 for absurdly long inputs."
+keywords    = ["longest common subsequence", "lcs", "diff length", "common characters in order"]
+example     = "lcs_length(\"AGGTAB\", \"GXTXAYB\")"
+result      = "4"
+see_also    = ["longest_common_substring", "levenshtein"]
+
+[[fn]]
+name        = "longest_common_substring"
+category    = "text/similarity"
+kind        = "pure"
+sig         = "(a: text, b: text) -> text"
+cpp         = "scrub::math::longest_common_substring"
+header      = "math/text_dist.hpp"
+summary     = "The longest run of characters that appears in both texts."
+description = "The first such run in a if there are ties; empty if nothing is shared. Different from lcs_length, which allows gaps."
+keywords    = ["longest common substring", "shared text", "common part of two strings", "overlap of two texts"]
+example     = "longest_common_substring(\"ABABC\", \"BABCA\")"
+result      = "BABC"
+see_also    = ["lcs_length", "common_prefix", "common_suffix"]
+
+[[fn]]
+name        = "common_prefix"
+category    = "text/similarity"
+kind        = "pure"
+sig         = "(a: text, b: text) -> text"
+cpp         = "scrub::math::common_prefix"
+header      = "math/text_dist.hpp"
+summary     = "The longest shared beginning of two texts."
+description = "Empty if the first characters differ."
+keywords    = ["common prefix", "shared start", "same beginning", "prefix in common"]
+example     = "common_prefix(\"interstellar\", \"internet\")"
+result      = "inter"
+see_also    = ["common_suffix", "longest_common_substring", "starts_with"]
+
+[[fn]]
+name        = "common_suffix"
+category    = "text/similarity"
+kind        = "pure"
+sig         = "(a: text, b: text) -> text"
+cpp         = "scrub::math::common_suffix"
+header      = "math/text_dist.hpp"
+summary     = "The longest shared ending of two texts."
+description = "Empty if the last characters differ."
+keywords    = ["common suffix", "shared ending", "same ending", "suffix in common"]
+example     = "common_suffix(\"running\", \"jumping\")"
+result      = "ing"
+see_also    = ["common_prefix", "ends_with"]
+
+[[fn]]
+name        = "ngrams"
+aliases     = ["char_ngrams"]
+category    = "text/ngrams"
+kind        = "series"
+sig         = "(s: text, n: int) -> texts"
+cpp         = "scrub::math::ngrams"
+header      = "math/text_dist.hpp"
+summary     = "All runs of n consecutive characters of a text."
+description = "A text of length L gives L - n + 1 pieces; an empty list if n < 1 or n is longer than the text."
+keywords    = ["character n grams", "bigrams", "trigrams", "sliding window of characters", "shingles"]
+example     = "ngrams(\"night\", 2)"
+result      = "[\"ni\", \"ig\", \"gh\", \"ht\"]"
+see_also    = ["word_ngrams", "dice_coefficient"]
+
+[[fn]]
+name        = "word_ngrams"
+category    = "text/ngrams"
+kind        = "series"
+sig         = "(s: text, n: int) -> texts"
+cpp         = "scrub::math::word_ngrams"
+header      = "math/text_dist.hpp"
+summary     = "All runs of n consecutive words of a text, joined by single spaces."
+description = "Words are separated by whitespace. An empty list if n < 1 or n is more than the number of words."
+keywords    = ["word bigrams", "phrases of n words", "word shingles", "n gram of words", "collocations"]
+example     = "word_ngrams(\"the quick brown fox\", 2)"
+result      = "[\"the quick\", \"quick brown\", \"brown fox\"]"
+see_also    = ["ngrams", "split_whitespace"]
+
+[[fn]]
+name        = "soundex"
+category    = "text/phonetic"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::soundex"
+header      = "math/text_dist.hpp"
+summary     = "American Soundex code: first letter plus three digits that group similar-sounding consonants."
+description = "Accents are removed and non-letters ignored; empty for a text without letters. Names that sound alike (Robert, Rupert) share a code."
+keywords    = ["soundex", "phonetic code", "sounds like encoding", "name phonetics", "similar sounding names"]
+example     = "soundex(\"Robert\")"
+result      = "R163"
+see_also    = ["sounds_like", "metaphone_lite"]
+
+[[fn]]
+name        = "metaphone_lite"
+category    = "text/phonetic"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::metaphone_lite"
+header      = "math/text_dist.hpp"
+summary     = "Simplified Metaphone: a phonetic key of consonant sounds (Knight becomes NT, Phone becomes FN)."
+description = "A lightweight English approximation (not full Double Metaphone); accents are removed, non-letters ignored and vowels are dropped except at the start. Compare keys to match different spellings."
+keywords    = ["metaphone", "phonetic key", "english phonetic encoding", "sound based matching"]
+example     = "metaphone_lite(\"Knight\")"
+result      = "NT"
+see_also    = ["soundex", "sounds_like"]
+
+[[fn]]
+name        = "sounds_like"
+category    = "text/phonetic"
+kind        = "pure"
+sig         = "(a: text, b: text) -> bool"
+cpp         = "scrub::math::sounds_like"
+header      = "math/text_dist.hpp"
+summary     = "True if two texts have the same Soundex code."
+description = "False when either text has no letters."
+keywords    = ["sound alike", "phonetic match", "homophone check", "similar pronunciation"]
+example     = "sounds_like(\"Robert\", \"Rupert\")"
+result      = "true"
+see_also    = ["soundex", "jaro_winkler"]
+
+[[fn]]
+name        = "closest_index"
+aliases     = ["fuzzy_index"]
+category    = "text/fuzzy"
+kind        = "series"
+sig         = "(query: text, choices: texts) -> int"
+cpp         = "scrub::math::closest_index"
+header      = "math/text_dist.hpp"
+summary     = "Index (0-based) of the choice most similar to the query, ignoring case; -1 for an empty list."
+description = "Similarity is similarity_ratio of the lower-cased texts; ties go to the earlier choice."
+keywords    = ["best match index", "fuzzy lookup position", "nearest string", "autocorrect index"]
+example     = "closest_index(\"aple\", [\"banana\", \"apple\", \"grape\"])"
+result      = "1"
+see_also    = ["closest_match", "similarity_ratio"]
+
+[[fn]]
+name        = "closest_match"
+aliases     = ["fuzzy_match"]
+category    = "text/fuzzy"
+kind        = "series"
+sig         = "(query: text, choices: texts) -> text"
+cpp         = "scrub::math::closest_match"
+header      = "math/text_dist.hpp"
+summary     = "The choice most similar to the query, ignoring case (empty for an empty list)."
+description = "Use it to correct typos against a list of valid values."
+keywords    = ["fuzzy match", "autocorrect", "did you mean", "nearest string in list", "typo correction"]
+example     = "closest_match(\"aple\", [\"banana\", \"apple\", \"grape\"])"
+result      = "apple"
+see_also    = ["closest_index", "is_similar"]
+
+[[fn]]
+name        = "is_similar"
+aliases     = ["fuzzy_equal"]
+category    = "text/fuzzy"
+kind        = "pure"
+sig         = "(a: text, b: text, threshold: float = 0.8) -> bool"
+cpp         = "scrub::math::is_similar"
+header      = "math/text_dist.hpp"
+summary     = "True if similarity_ratio of the two texts is at least the threshold (default 0.8)."
+description = "Case-sensitive. False when the ratio cannot be computed."
+keywords    = ["fuzzy equal", "approximately same text", "near duplicate", "similar strings"]
+example     = "is_similar(\"color\", \"colour\")"
+result      = "true"
+see_also    = ["similarity_ratio", "closest_match"]

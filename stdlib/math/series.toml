@@ -1,0 +1,25 @@
+[[fn]]
+name        = "length"
+category    = "series/shape"
+kind        = "series"
+sig         = "(xs: series) -> int"
+cpp         = "scrub::math::length"
+header      = "math/series_ops.hpp"
+summary     = "Number of elements in a list or column."
+description = "Counts all elements including NaN."
+keywords    = ["size", "how many", "count of rows"]
+example     = "length([1, 2, nan])"
+result      = "3"
+
+[[fn]]
+name        = "head"
+category    = "series/shape"
+kind        = "series"
+sig         = "(xs: series, n: int) -> series"
+cpp         = "scrub::math::head"
+header      = "math/series_ops.hpp"
+summary     = "First n elements."
+description = "d"
+keywords    = ["take first", "leading", "first elements"]
+example     = "head([1, 2, 3, 4], 2)"
+result      = "[1, 2]"

@@ -1,0 +1,356 @@
+# Geometry: great-circle geodesy on a sphere, planar polygons / segments / convex hull, 2D-3D rotations and quaternions.
+# Expected example results come from shapely, scipy.spatial.transform and scikit-learn (see tests/math/geom_test.cpp). See docs/CATALOG.md.
+
+[[fn]]
+name = "haversine_distance"
+category = "geometry/geo"
+kind = "pure"
+sig = "(lat1: float, lon1: float, lat2: float, lon2: float, radius: float = 6371008.8) -> float"
+cpp = "scrub::math::geom::haversine_distance"
+header = "math/geom.hpp"
+summary = "Great-circle distance between two latitude / longitude points (degrees), in metres by default."
+formula = "d=2R\\arcsin\\sqrt{\\sin^2\\tfrac{\\Delta\\varphi}2+\\cos\\varphi_1\\cos\\varphi_2\\sin^2\\tfrac{\\Delta\\lambda}2}"
+description = "Haversine formula on a sphere. Spherical earth, default radius 6371008.8 m (no ellipsoid model); degrees in, metres out. Pass radius = 1 for the central angle in radians, or 6378137 / 3389500 for other bodies. NaN for non-finite input or negative radius."
+keywords = ["haversine", "great circle", "distance between coordinates", "lat lon distance", "geodesic"]
+example = "haversine_distance(51.5074, -0.1278, 48.8566, 2.3522)"
+result = "343556.534880883"
+see_also = ["initial_bearing", "destination_point", "geo_midpoint"]
+
+[[fn]]
+name = "initial_bearing"
+category = "geometry/geo"
+kind = "pure"
+sig = "(lat1: float, lon1: float, lat2: float, lon2: float) -> float"
+cpp = "scrub::math::geom::initial_bearing"
+header = "math/geom.hpp"
+summary = "Initial great-circle bearing in degrees clockwise from north (0 to 360) from point 1 to point 2."
+description = "Forward azimuth on a sphere; identical points give 0. Spherical earth, default radius 6371008.8 m (no ellipsoid model); degrees in, metres out."
+keywords = ["bearing", "azimuth", "heading", "compass direction"]
+example = "initial_bearing(51.5074, -0.1278, 48.8566, 2.3522)"
+result = "148.115616871053"
+see_also = ["haversine_distance", "destination_point"]
+
+[[fn]]
+name = "destination_point"
+category = "geometry/geo"
+kind = "pure"
+sig = "(lat: float, lon: float, bearing_deg: float, distance: float, radius: float = 6371008.8) -> (lat: float, lon: float)"
+cpp = "scrub::math::geom::destination_point"
+header = "math/geom.hpp"
+summary = "Point reached from (lat, lon) after travelling a distance on a great circle with an initial bearing."
+description = "Longitude is wrapped to [-180, 180). Spherical earth, default radius 6371008.8 m (no ellipsoid model); degrees in, metres out. distance is in the unit of radius. NaN for non-finite input or radius <= 0."
+keywords = ["destination point", "travel along bearing", "waypoint", "great circle"]
+example = "destination_point(51.5, -0.1, 90.0, 100000.0)"
+result = "(51.4911280344675, 1.34446992591867)"
+see_also = ["haversine_distance", "initial_bearing"]
+
+[[fn]]
+name = "geo_midpoint"
+category = "geometry/geo"
+kind = "pure"
+sig = "(lat1: float, lon1: float, lat2: float, lon2: float) -> (lat: float, lon: float)"
+cpp = "scrub::math::geom::geo_midpoint"
+header = "math/geom.hpp"
+summary = "Midpoint of the great-circle arc between two latitude / longitude points (degrees)."
+description = "Undefined (arbitrary) for exactly antipodal points. Spherical earth, default radius 6371008.8 m (no ellipsoid model); degrees in, metres out."
+keywords = ["geographic midpoint", "halfway point", "great circle midpoint"]
+example = "geo_midpoint(51.5074, -0.1278, 48.8566, 2.3522)"
+result = "(50.1885948775683, 1.14661762903033)"
+see_also = ["haversine_distance"]
+
+[[fn]]
+name = "polygon_signed_area"
+category = "geometry/polygon"
+kind = "series"
+sig = "(xs: series, ys: series) -> float"
+cpp = "scrub::math::geom::polygon_signed_area"
+header = "math/geom.hpp"
+summary = "Shoelace area of a polygon: positive for counter-clockwise, negative for clockwise vertex order."
+formula = "A=\\tfrac12\\sum_i(x_iy_{i+1}-x_{i+1}y_i)"
+description = "0 for fewer than 3 vertices. Polygons are implicitly closed (do not repeat the first vertex) and assumed simple; NaN input or mismatched lengths give NaN."
+keywords = ["shoelace", "signed area", "polygon orientation", "winding"]
+example = "polygon_signed_area([0.0, 4.0, 4.0, 0.0], [0.0, 0.0, 3.0, 3.0])"
+result = "12"
+see_also = ["polygon_area"]
+
+[[fn]]
+name = "polygon_area"
+category = "geometry/polygon"
+kind = "series"
+sig = "(xs: series, ys: series) -> float"
+cpp = "scrub::math::geom::polygon_area"
+header = "math/geom.hpp"
+summary = "Area of a simple polygon given by its vertex coordinates (shoelace formula)."
+description = "0 for fewer than 3 vertices. Polygons are implicitly closed (do not repeat the first vertex) and assumed simple; NaN input or mismatched lengths give NaN."
+keywords = ["polygon area", "shoelace", "area of shape"]
+example = "polygon_area([0.0, 4.0, 4.0, 0.0], [0.0, 0.0, 3.0, 3.0])"
+result = "12"
+see_also = ["polygon_signed_area", "polygon_perimeter"]
+
+[[fn]]
+name = "polygon_perimeter"
+category = "geometry/polygon"
+kind = "series"
+sig = "(xs: series, ys: series) -> float"
+cpp = "scrub::math::geom::polygon_perimeter"
+header = "math/geom.hpp"
+summary = "Length of the closed boundary of a polygon (the last vertex joins the first)."
+description = "Fewer than 2 vertices give 0; two vertices give twice the distance. Polygons are implicitly closed (do not repeat the first vertex) and assumed simple; NaN input or mismatched lengths give NaN."
+keywords = ["perimeter", "polygon boundary length", "shape outline length"]
+example = "polygon_perimeter([0.0, 4.0, 4.0, 0.0], [0.0, 0.0, 3.0, 3.0])"
+result = "14"
+see_also = ["polyline_length", "polygon_area"]
+
+[[fn]]
+name = "polyline_length"
+category = "geometry/polygon"
+kind = "series"
+sig = "(xs: series, ys: series) -> float"
+cpp = "scrub::math::geom::polyline_length"
+header = "math/geom.hpp"
+summary = "Length of the open polyline through the points (no closing segment)."
+description = "Fewer than 2 points give 0. NaN input or mismatched lengths give NaN."
+keywords = ["polyline length", "path length", "curve length"]
+example = "polyline_length([0.0, 3.0, 3.0], [0.0, 0.0, 4.0])"
+result = "7"
+see_also = ["polygon_perimeter"]
+
+[[fn]]
+name = "polygon_centroid"
+category = "geometry/polygon"
+kind = "series"
+sig = "(xs: series, ys: series) -> (x: float, y: float)"
+cpp = "scrub::math::geom::polygon_centroid"
+header = "math/geom.hpp"
+summary = "Area centroid (x, y) of a simple polygon of either orientation."
+description = "NaN for fewer than 3 vertices or zero area (the vertex mean would not be the centroid of the shape). Polygons are implicitly closed (do not repeat the first vertex) and assumed simple; NaN input or mismatched lengths give NaN."
+keywords = ["centroid", "center of mass", "polygon center"]
+example = "polygon_centroid([0.0, 6.0, 6.0, 0.0], [0.0, 0.0, 2.0, 2.0])"
+result = "(3, 1)"
+see_also = ["polygon_area", "bounding_box"]
+
+[[fn]]
+name = "point_in_polygon"
+category = "geometry/polygon"
+kind = "series"
+sig = "(px: float, py: float, xs: series, ys: series) -> bool"
+cpp = "scrub::math::geom::point_in_polygon"
+header = "math/geom.hpp"
+summary = "True when the point lies inside or on the boundary of the simple polygon (either orientation)."
+description = "Ray casting with an exact boundary test. False for fewer than 3 vertices, NaN input or mismatched lengths. Polygons are implicitly closed (do not repeat the first vertex) and assumed simple; NaN input or mismatched lengths give NaN."
+keywords = ["point in polygon", "inside test", "contains point", "hit test"]
+example = "point_in_polygon(2.0, 2.0, [0.0, 4.0, 4.0, 0.0], [0.0, 0.0, 4.0, 4.0])"
+result = "true"
+see_also = ["polygon_area", "point_segment_distance"]
+
+[[fn]]
+name = "is_convex_polygon"
+category = "geometry/polygon"
+kind = "series"
+sig = "(xs: series, ys: series) -> bool"
+cpp = "scrub::math::geom::is_convex_polygon"
+header = "math/geom.hpp"
+summary = "True when a simple polygon is convex (all turns go the same way; collinear vertices allowed)."
+description = "False for fewer than 3 vertices or zero area. Self-intersecting polygons are not detected. Polygons are implicitly closed (do not repeat the first vertex) and assumed simple; NaN input or mismatched lengths give NaN."
+keywords = ["convex polygon", "convexity test", "is convex"]
+example = "is_convex_polygon([0.0, 4.0, 4.0, 2.0, 0.0], [0.0, 0.0, 4.0, 1.0, 4.0])"
+result = "false"
+see_also = ["convex_hull"]
+
+[[fn]]
+name = "convex_hull"
+category = "geometry/polygon"
+kind = "series"
+sig = "(xs: series, ys: series) -> (hull_x: series, hull_y: series)"
+cpp = "scrub::math::geom::convex_hull"
+header = "math/geom.hpp"
+summary = "Convex hull of a point set: counter-clockwise vertices from the lowest-leftmost point."
+description = "Monotone chain; collinear boundary points are removed. Duplicates are ignored; one distinct point gives that point and collinear points give the two extreme points. Empty, NaN or mismatched input gives empty results."
+keywords = ["convex hull", "monotone chain", "outline of points", "enclosing polygon"]
+example = "convex_hull([0.0, 4.0, 4.0, 0.0, 2.0], [0.0, 0.0, 4.0, 4.0, 2.0])"
+result = "([0, 4, 4, 0], [0, 0, 4, 4])"
+see_also = ["is_convex_polygon", "polygon_area", "bounding_box"]
+
+[[fn]]
+name = "bounding_box"
+category = "geometry/polygon"
+kind = "series"
+sig = "(xs: series, ys: series) -> (xmin: float, ymin: float, xmax: float, ymax: float)"
+cpp = "scrub::math::geom::bounding_box"
+header = "math/geom.hpp"
+summary = "Axis-aligned bounding box (xmin, ymin, xmax, ymax) of a point set."
+description = "NaN for empty input, NaN coordinates or mismatched lengths."
+keywords = ["bounding box", "extent", "min max coordinates", "mbr"]
+example = "bounding_box([3.0, -1.0, 2.0], [4.0, 9.0, -9.0])"
+result = "(-1, -9, 3, 9)"
+see_also = ["convex_hull"]
+
+[[fn]]
+name = "triangle_area"
+category = "geometry/polygon"
+kind = "pure"
+sig = "(x1: float, y1: float, x2: float, y2: float, x3: float, y3: float) -> float"
+cpp = "scrub::math::geom::triangle_area"
+header = "math/geom.hpp"
+summary = "Area of the triangle with the three vertices."
+description = "Half the absolute cross product; 0 for collinear points."
+keywords = ["triangle area", "area of triangle", "cross product area"]
+example = "triangle_area(0.0, 0.0, 4.0, 0.0, 0.0, 3.0)"
+result = "6"
+see_also = ["polygon_area"]
+
+[[fn]]
+name = "segment_intersection"
+category = "geometry/segment"
+kind = "pure"
+sig = "(ax1: float, ay1: float, ax2: float, ay2: float, bx1: float, by1: float, bx2: float, by2: float) -> (x: float, y: float)"
+cpp = "scrub::math::geom::segment_intersection"
+header = "math/geom.hpp"
+summary = "Intersection point (x, y) of segment A and segment B, endpoints included."
+description = "NaN when there is no single common point: disjoint, parallel, overlapping collinear or zero-length segments. Collinear segments touching at one endpoint return it."
+keywords = ["segment intersection", "line crossing", "intersect segments"]
+example = "segment_intersection(0.0, 0.0, 4.0, 4.0, 0.0, 4.0, 4.0, 0.0)"
+result = "(2, 2)"
+see_also = ["point_segment_distance"]
+
+[[fn]]
+name = "point_segment_distance"
+category = "geometry/segment"
+kind = "pure"
+sig = "(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float"
+cpp = "scrub::math::geom::point_segment_distance"
+header = "math/geom.hpp"
+summary = "Shortest distance from a point to a segment (endpoints included)."
+description = "A zero-length segment gives the distance to its point."
+keywords = ["point to line distance", "distance to segment", "nearest point on segment"]
+example = "point_segment_distance(2.0, 2.0, 1.0, 0.0, 3.0, 0.0)"
+result = "2"
+see_also = ["segment_intersection"]
+
+[[fn]]
+name = "rotate_point"
+category = "geometry/rotation"
+kind = "pure"
+sig = "(x: float, y: float, angle_deg: float, cx: float = 0.0, cy: float = 0.0) -> (x: float, y: float)"
+cpp = "scrub::math::geom::rotate_point"
+header = "math/geom.hpp"
+summary = "Rotate a point counter-clockwise by an angle in degrees around (cx, cy)."
+description = "Default centre is the origin."
+keywords = ["rotate point", "2d rotation", "rotate around center"]
+example = "rotate_point(1.0, 0.0, 90.0)"
+result = "(0, 1)"
+see_also = ["rotation_matrix_2d"]
+
+[[fn]]
+name = "rotation_matrix_2d"
+category = "geometry/rotation"
+kind = "pure"
+sig = "(angle_deg: float) -> matrix"
+cpp = "scrub::math::geom::rotation_matrix_2d"
+header = "math/geom.hpp"
+summary = "2 x 2 counter-clockwise rotation matrix for an angle in degrees."
+formula = "\\begin{pmatrix}\\cos a&-\\sin a\\\\\\sin a&\\cos a\\end{pmatrix}"
+description = "[[cos a, -sin a], [sin a, cos a]]; empty for a non-finite angle."
+keywords = ["rotation matrix", "2d rotation matrix", "rotate coordinates"]
+example = "rotation_matrix_2d(30.0)"
+result = "[[0.866025403784439, -0.5], [0.5, 0.866025403784439]]"
+see_also = ["rotate_point", "rotation_matrix_axis"]
+
+[[fn]]
+name = "rotation_matrix_axis"
+category = "geometry/rotation"
+kind = "series"
+sig = "(axis: series, angle_deg: float) -> matrix"
+cpp = "scrub::math::geom::rotation_matrix_axis"
+header = "math/geom.hpp"
+summary = "3 x 3 rotation matrix for a rotation of angle_deg about an axis (right-hand rule)."
+description = "Rodrigues formula. The axis (3 numbers) is normalised; a zero or malformed axis gives an empty matrix."
+keywords = ["rotation matrix", "axis angle", "rodrigues", "3d rotation"]
+example = "rotation_matrix_axis([0.0, 0.0, 1.0], 90.0)"
+result = "[[2.22044604925031e-16, -1, 0], [1, 2.22044604925031e-16, 0], [0, 0, 1]]"
+see_also = ["quat_from_axis_angle", "quat_to_matrix"]
+
+[[fn]]
+name = "quat_from_axis_angle"
+category = "geometry/quaternion"
+kind = "series"
+sig = "(axis: series, angle_deg: float) -> series"
+cpp = "scrub::math::geom::quat_from_axis_angle"
+header = "math/geom.hpp"
+summary = "Unit quaternion [w, x, y, z] for a rotation of angle_deg about an axis."
+description = "The axis is normalised; a zero or malformed axis gives an empty result. Quaternions are [w, x, y, z], Hamilton convention, active rotation."
+keywords = ["quaternion", "axis angle to quaternion", "rotation quaternion"]
+example = "quat_from_axis_angle([0.0, 0.0, 1.0], 90.0)"
+result = "[0.707106781186548, 0, 0, 0.707106781186547]"
+see_also = ["quat_multiply", "quat_rotate", "quat_to_matrix"]
+
+[[fn]]
+name = "quat_multiply"
+category = "geometry/quaternion"
+kind = "series"
+sig = "(a: series, b: series) -> series"
+cpp = "scrub::math::geom::quat_multiply"
+header = "math/geom.hpp"
+summary = "Hamilton product a * b of two quaternions: the rotation b followed by the rotation a."
+description = "Inputs are used as given (not normalised). Quaternions are [w, x, y, z], Hamilton convention, active rotation."
+keywords = ["quaternion product", "compose rotations", "hamilton product"]
+example = "quat_multiply([0.7071067811865476, 0.0, 0.0, 0.7071067811865476], [0.7071067811865476, 0.0, 0.0, 0.7071067811865476])"
+result = "[0, 0, 0, 1]"
+see_also = ["quat_from_axis_angle", "quat_slerp"]
+
+[[fn]]
+name = "quat_rotate"
+category = "geometry/quaternion"
+kind = "series"
+sig = "(q: series, v: series) -> series"
+cpp = "scrub::math::geom::quat_rotate"
+header = "math/geom.hpp"
+summary = "Rotate the 3-vector v by the quaternion q."
+description = "q is normalised first; a zero or malformed quaternion or a vector that is not 3 long gives an empty result. Quaternions are [w, x, y, z], Hamilton convention, active rotation."
+keywords = ["rotate vector", "quaternion rotation", "apply rotation"]
+example = "quat_rotate(quat_from_axis_angle([0.0, 0.0, 1.0], 90.0), [1.0, 0.0, 0.0])"
+result = "[2.22044604925031e-16, 1, 0]"
+see_also = ["quat_to_matrix"]
+
+[[fn]]
+name = "quat_to_matrix"
+category = "geometry/quaternion"
+kind = "series"
+sig = "(q: series) -> matrix"
+cpp = "scrub::math::geom::quat_to_matrix"
+header = "math/geom.hpp"
+summary = "3 x 3 rotation matrix of a quaternion (normalised first)."
+description = "Empty for a zero or malformed quaternion. Quaternions are [w, x, y, z], Hamilton convention, active rotation."
+keywords = ["quaternion to matrix", "rotation matrix", "quaternion"]
+example = "quat_to_matrix([0.7071067811865476, 0.0, 0.0, 0.7071067811865476])"
+result = "[[0, -1, 0], [1, 0, 0], [0, 0, 1]]"
+see_also = ["rotation_matrix_axis", "quat_rotate"]
+
+[[fn]]
+name = "quat_slerp"
+category = "geometry/quaternion"
+kind = "series"
+sig = "(a: series, b: series, t: float) -> series"
+cpp = "scrub::math::geom::quat_slerp"
+header = "math/geom.hpp"
+summary = "Spherical linear interpolation between rotations a (t = 0) and b (t = 1) along the shortest arc."
+description = "Both quaternions are normalised; t outside 0..1 extrapolates. The result is a unit quaternion with w >= 0 (canonical sign). Quaternions are [w, x, y, z], Hamilton convention, active rotation."
+keywords = ["slerp", "interpolate rotations", "quaternion interpolation"]
+example = "quat_slerp([1.0, 0.0, 0.0, 0.0], [0.7071067811865476, 0.0, 0.0, 0.7071067811865476], 0.5)"
+result = "[0.923879532511287, 0, 0, 0.38268343236509]"
+see_also = ["quat_multiply"]
+
+[[fn]]
+name = "angle_between_vectors"
+category = "geometry/vector"
+kind = "series"
+sig = "(a: series, b: series) -> float"
+cpp = "scrub::math::geom::angle_between_vectors"
+header = "math/geom.hpp"
+summary = "Angle in degrees (0 to 180) between two vectors of any equal length."
+formula = "\\theta=\\operatorname{atan2}(|a\\times b|,\\,a\\cdot b)"
+description = "Accurate for nearly parallel and anti-parallel vectors. NaN for zero vectors, empty input or mismatched lengths."
+keywords = ["angle between vectors", "vector angle", "cosine angle"]
+example = "angle_between_vectors([1.0, 2.0, 3.0], [4.0, 5.0, 6.0])"
+result = "12.9331544918991"
+see_also = ["dot_product", "cross_product"]

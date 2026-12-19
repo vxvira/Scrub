@@ -1,0 +1,216 @@
+# Linear algebra catalog: statistics flavoured linear algebra. Generated together with tests/math/linalg_test.cpp; expected values come from numpy/scipy. See docs/CATALOG.md.
+
+[[fn]]
+name        = "mahalanobis"
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(x: series, mean: series, cov: matrix) -> float"
+cpp         = "scrub::math::mahalanobis"
+header      = "math/linalg_stats.hpp"
+summary     = "Mahalanobis distance of a point from a distribution."
+formula     = "d = \\sqrt{(x-\\mu)^T \\Sigma^{-1} (x-\\mu)}"
+description = "Distance in units of the covariance: 1 is one standard deviation along any direction. Computed with a Cholesky factor of the covariance (no explicit inverse). Used for outlier detection and elliptical regions. Different lengths, a covariance that is not symmetric positive definite (only the lower triangle is read), or non-finite input give NaN. O(n^3)."
+keywords    = ["mahalanobis distance", "outlier distance", "covariance weighted distance", "multivariate distance", "standardized distance"]
+example     = "mahalanobis([1, 2, 3], [0, 0, 0], mat_from_rows([4, 2, 0.6, 2, 3, 0.4, 0.6, 0.4, 2], 3))"
+result      = "2.32751430385415"
+see_also    = ["mahalanobis_sq", "vec_distance", "cholesky"]
+
+[[fn]]
+name        = "mahalanobis_sq"
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(x: series, mean: series, cov: matrix) -> float"
+cpp         = "scrub::math::mahalanobis_sq"
+header      = "math/linalg_stats.hpp"
+summary     = "Squared Mahalanobis distance (chi-square distributed for normal data)."
+formula     = "d^2 = (x-\\mu)^T \\Sigma^{-1} (x-\\mu)"
+description = "Compare with chi-square quantiles with n degrees of freedom to flag outliers. Same input rules as mahalanobis. O(n^3)."
+keywords    = ["squared mahalanobis", "chi square distance", "outlier score", "covariance quadratic form"]
+example     = "mahalanobis_sq([1, 2, 3], [0, 0, 0], mat_from_rows([4, 2, 0.6, 2, 3, 0.4, 0.6, 0.4, 2], 3))"
+result      = "5.41732283464567"
+see_also    = ["mahalanobis"]
+
+[[fn]]
+name        = "gram_matrix"
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::gram_matrix"
+header      = "math/linalg_stats.hpp"
+summary     = "Gram matrix M^T M of the columns."
+formula     = "G = M^TM,\\; G_{ij} = m_i\\cdot m_j"
+description = "Symmetric positive semi-definite matrix of column inner products (the normal-equations matrix of regression). Forming it squares the condition number; prefer qr/lstsq for solving. Empty input gives an empty matrix, non-finite input an all-NaN matrix. O(rows cols^2)."
+keywords    = ["gram matrix", "normal equations matrix", "x transpose x", "inner product matrix"]
+example     = "gram_matrix(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[[17, 22, 27], [22, 29, 36], [27, 36, 45]]"
+see_also    = ["mat_mul", "lstsq", "hat_matrix"]
+
+[[fn]]
+name        = "hat_matrix"
+aliases     = ["projection_matrix"]
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(a: matrix) -> matrix"
+cpp         = "scrub::math::hat_matrix"
+header      = "math/linalg_stats.hpp"
+summary     = "Projection (hat) matrix onto the column space: X (X^T X)^+ X^T."
+formula     = "H = X (X^TX)^{+} X^T,\\; \\hat y = Hy"
+description = "Maps observations to fitted values in linear regression; symmetric, idempotent (H H = H) with trace equal to the rank. Built from the SVD so rank-deficient designs are fine. rows x rows result: use leverage when only the diagonal is needed. Non-finite input gives an all-NaN matrix."
+keywords    = ["hat matrix", "projection matrix", "fitted values operator", "influence matrix", "orthogonal projector"]
+example     = "hat_matrix(mat_from_rows([1, 1, 1, 2, 1, 3, 1, 4], 2))"
+result      = "[[0.7, 0.4, 0.1, -0.2], [0.4, 0.3, 0.2, 0.0999999999999999], [0.1, 0.2, 0.3, 0.4], [-0.2, 0.1, 0.4, 0.7]]"
+see_also    = ["leverage", "lstsq", "mat_pinv"]
+
+[[fn]]
+name        = "leverage"
+aliases     = ["hat_values"]
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(a: matrix) -> series"
+cpp         = "scrub::math::leverage"
+header      = "math/linalg_stats.hpp"
+summary     = "Leverage of each observation: the diagonal of the hat matrix."
+formula     = "h_i = H_{ii} \\in [0, 1]"
+description = "Values near 1 mark observations that dominate the fit; they sum to the rank of the design matrix. Computed without forming the full hat matrix. Non-finite input gives NaN entries, an empty matrix an empty list. O(m n k)."
+keywords    = ["leverage", "influence", "hat values", "outlier in x space", "cook distance ingredient"]
+example     = "leverage(mat_from_rows([1, 1, 1, 2, 1, 3, 1, 4], 2))"
+result      = "[0.7, 0.3, 0.3, 0.7]"
+see_also    = ["hat_matrix", "lstsq"]
+
+[[fn]]
+name        = "pca"
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(m: matrix, k: int) -> (scores: matrix, components: matrix, explained: series)"
+cpp         = "scrub::math::pca"
+header      = "math/linalg_stats.hpp"
+summary     = "Principal component analysis of the column-centred data."
+formula     = "X_c = U S V^T,\\; \\mathrm{scores} = X_c V_k"
+description = "Rows are observations, columns variables. The columns are centred (not scaled, standardise first for correlation PCA), then the SVD gives the top k principal axes: `components` is k x p (one axis per row, signs normalised so the first component of largest magnitude is positive), `scores` is n x k (the data in the new coordinates) and `explained` the fraction of total variance of each component (s_i^2 / sum s^2). Needs at least two rows and 1 <= k <= min(n, p), otherwise empty results; NaN data gives NaN results. O(n p min(n, p))."
+keywords    = ["principal component analysis", "pca", "dimensionality reduction", "variance explained", "principal axes", "factor scores"]
+example     = "pca(mat_from_rows([2.5, 2.4, 1, 0.5, 0.7, 0.2, 2.2, 2.9, 0.9, 1.9, 2.2, 1.4, 3.1, 3, 0.3], 3), 2)"
+result      = "([[0.468681287543388, 0.138551660850609], [-2.22885606340488, -0.298005757166405], [0.584434421899237, 0.145487472469552], [-0.0509947420961836, 0.650614644251581], [1.22673509605844, -0.636648020405338]], [[0.717546569398669, 0.686066851500793, 0.120163205749471], [-0.229687261064364, 0.0702050888671596, 0.970729111339464]], [0.860629226246778, 0.117146613976885])"
+see_also    = ["svd", "eig_sym", "mat_center", "mat_standardize"]
+
+[[fn]]
+name        = "ridge_solve"
+aliases     = ["ridge_regression", "tikhonov"]
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(a: matrix, b: series, penalty: float) -> series"
+cpp         = "scrub::math::ridge_solve"
+header      = "math/linalg_stats.hpp"
+summary     = "Ridge (Tikhonov) regression coefficients."
+formula     = "\\hat x = (A^TA + \\lambda I)^{-1}A^Tb"
+description = "Minimises |A x - b|^2 + penalty |x|^2 through the SVD, so it stays stable for collinear designs and penalty = 0 reproduces lstsq (minimum norm). No intercept and no centring: add a column of ones and consider standardising first. A negative penalty or wrong sizes give an empty list, non-finite input NaN entries. O(m n k)."
+keywords    = ["ridge regression", "tikhonov regularization", "l2 regularized least squares", "shrinkage regression", "collinearity"]
+example     = "ridge_solve(mat_from_rows([1, 2, 0.5, 1, 3.5, 0.1, 1, 1, 0.9, 1, 4.2, 0.4, 1, 2.8, 0.8, 1, 0.5, 0.3], 3), [1, 2, 1.5, 3.1, 2.4, 0.9], 0.5)"
+result      = "[0.273905284477679, 0.546473001388955, 0.489664543816572]"
+see_also    = ["lstsq", "lstsq_weighted", "mat_standardize"]
+
+[[fn]]
+name        = "mat_center"
+aliases     = ["demean"]
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::mat_center"
+header      = "math/linalg_stats.hpp"
+summary     = "Subtract each column's mean."
+formula     = "x_{ij} - \\bar x_j"
+description = "Column centring, the first step of PCA. NaN entries are ignored when computing a column mean and stay NaN; an all-NaN column stays NaN. Empty input gives an empty matrix. O(n)."
+keywords    = ["center columns", "demean", "subtract mean", "zero mean columns"]
+example     = "mat_center(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[[-1.5, -1.5, -1.5], [1.5, 1.5, 1.5]]"
+see_also    = ["mat_standardize", "mat_col_means", "pca"]
+
+[[fn]]
+name        = "mat_standardize"
+aliases     = ["zscore_columns"]
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(m: matrix, ddof: int = 1) -> matrix"
+cpp         = "scrub::math::mat_standardize"
+header      = "math/linalg_stats.hpp"
+summary     = "Z-score every column: (x - mean) / sd."
+formula     = "z_{ij} = (x_{ij} - \\bar x_j)/s_j"
+description = "Each column gets mean 0 and standard deviation 1 (ddof = 1 sample sd, 0 population sd); NaN entries are ignored for the statistics and stay NaN. A constant column, or one with too few values for the ddof, becomes NaN. PCA of the standardised data is PCA of the correlation matrix. Negative ddof or empty input gives an empty matrix. O(n)."
+keywords    = ["standardize columns", "z score matrix", "normalize features", "scale to unit variance"]
+example     = "mat_standardize(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[[-0.707106781186548, -0.707106781186548, -0.707106781186548], [0.707106781186548, 0.707106781186548, 0.707106781186548]]"
+see_also    = ["mat_center", "pca"]
+
+[[fn]]
+name        = "portfolio_variance"
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(w: series, cov: matrix) -> float"
+cpp         = "scrub::math::portfolio_variance"
+header      = "math/linalg_stats.hpp"
+summary     = "Variance of a portfolio with weights w and covariance matrix cov."
+formula     = "\\sigma_p^2 = w^T \\Sigma w"
+description = "Take the square root for volatility. Weights need one entry per asset, the covariance must be square of that size, otherwise NaN. O(n^2)."
+keywords    = ["portfolio variance", "portfolio risk", "w sigma w", "quadratic form risk"]
+example     = "portfolio_variance([0.5, 0.3, 0.2], mat_from_rows([4, 2, 0.6, 2, 3, 0.4, 0.6, 0.4, 2], 3))"
+result      = "2.118"
+see_also    = ["risk_contributions", "min_variance_weights", "mat_quadratic_form"]
+
+[[fn]]
+name        = "min_variance_weights"
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(cov: matrix) -> series"
+cpp         = "scrub::math::min_variance_weights"
+header      = "math/linalg_stats.hpp"
+summary     = "Global minimum variance portfolio weights (summing to 1, shorting allowed)."
+formula     = "w = \\frac{\\Sigma^{-1}\\mathbf 1}{\\mathbf 1^T\\Sigma^{-1}\\mathbf 1}"
+description = "Solves cov x = 1 by LU and normalises. A singular covariance, non-finite input or a zero sum give NaN entries; non-square input gives an empty list. Weights can be negative (no constraints)."
+keywords    = ["minimum variance portfolio", "gmv weights", "markowitz", "lowest risk allocation"]
+example     = "min_variance_weights(mat_from_rows([4, 2, 0.6, 2, 3, 0.4, 0.6, 0.4, 2], 3))"
+result      = "[0.0967741935483871, 0.311827956989247, 0.591397849462366]"
+see_also    = ["portfolio_variance", "risk_contributions"]
+
+[[fn]]
+name        = "risk_contributions"
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(w: series, cov: matrix) -> series"
+cpp         = "scrub::math::risk_contributions"
+header      = "math/linalg_stats.hpp"
+summary     = "Each asset's contribution to portfolio volatility."
+formula     = "RC_i = \\frac{w_i (\\Sigma w)_i}{\\sqrt{w^T\\Sigma w}}"
+description = "The contributions add up to the portfolio volatility (Euler decomposition); equal contributions give risk parity. Zero or negative total variance, non-finite input give NaN entries; size mismatches give an empty list. O(n^2)."
+keywords    = ["risk contribution", "marginal risk", "risk parity", "euler decomposition"]
+example     = "risk_contributions([0.5, 0.3, 0.2], mat_from_rows([4, 2, 0.6, 2, 3, 0.4, 0.6, 0.4, 2], 3))"
+result      = "[0.934492737323056, 0.408153445566099, 0.112688830088957]"
+see_also    = ["portfolio_variance", "min_variance_weights"]
+
+[[fn]]
+name        = "covariance_shrunk"
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(cov: matrix, alpha: float) -> matrix"
+cpp         = "scrub::math::covariance_shrunk"
+header      = "math/linalg_stats.hpp"
+summary     = "Linear shrinkage of a covariance matrix towards a scaled identity."
+formula     = "\\Sigma_\\alpha = (1-\\alpha)\\Sigma + \\alpha\\,\\frac{\\mathrm{tr}\\,\\Sigma}{p} I"
+description = "alpha = 0 keeps the sample covariance, alpha = 1 gives a spherical matrix with the same trace; intermediate values improve conditioning of noisy covariance estimates (ridge-type regularisation, the target of Ledoit-Wolf). alpha outside [0, 1] or non-finite input gives an all-NaN matrix; non-square input an empty matrix. O(n^2)."
+keywords    = ["shrinkage covariance", "regularized covariance", "ledoit wolf target", "improve conditioning", "ridge covariance"]
+example     = "covariance_shrunk(mat_from_rows([4, 2, 0.6, 2, 3, 0.4, 0.6, 0.4, 2], 3), 0.3)"
+result      = "[[3.7, 1.4, 0.42], [1.4, 3, 0.28], [0.42, 0.28, 2.3]]"
+see_also    = ["whitening_matrix", "mat_cond", "min_variance_weights"]
+
+[[fn]]
+name        = "whitening_matrix"
+category    = "linear_algebra/statistics"
+kind        = "series"
+sig         = "(cov: matrix) -> matrix"
+cpp         = "scrub::math::whitening_matrix"
+header      = "math/linalg_stats.hpp"
+summary     = "Symmetric whitening transform cov^(-1/2)."
+formula     = "W = \\Sigma^{-1/2},\\; W\\Sigma W = I"
+description = "Multiplying centred data by W decorrelates it and gives unit variance (ZCA whitening). Needs a symmetric (relative 1e-10) positive definite covariance, otherwise an all-NaN matrix; non-square input gives an empty matrix. O(n^3)."
+keywords    = ["whitening", "zca whitening", "decorrelate", "inverse square root of covariance", "sphering"]
+example     = "whitening_matrix(mat_from_rows([4, 2, 2, 3], 2))"
+result      = "[[0.57921991783809, -0.198756853415513], [-0.198756853415513, 0.678598344545847]]"
+see_also    = ["mat_sqrtm", "eig_sym", "covariance_shrunk"]

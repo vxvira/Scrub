@@ -1,0 +1,814 @@
+# Numerical optimization: named benchmark functions and their minimizers, quadratic programs, line-search conditions, quasi-Newton updates, linear programming and discrete optimization (dynamic programming, assignment, graphs). Callable (function-argument) minimizers are not available from Scrub yet. See docs/CATALOG.md.
+
+[[fn]]
+name        = "test_function_value"
+aliases     = ["benchmark_value"]
+category    = "numerical/test_functions"
+kind        = "series"
+sig         = "(name: text, x: series) -> float"
+cpp         = "scrub::math::test_function_value"
+header      = "math/numerical_optimize.hpp"
+summary     = "Value of a standard optimization benchmark function at the point x."
+description = "Benchmarks used to test minimizers: rosenbrock (banana valley, minimum 0 at all ones), sphere, rastrigin and ackley (many local minima, minimum 0 at the origin), himmelblau (four minima), beale, booth, matyas, easom, griewank, three_hump_camel, levi, goldstein_price (minimum 3), styblinski_tang, schwefel. name is one of: rosenbrock (any dimension >= 2), sphere, rastrigin, ackley, griewank, styblinski_tang, schwefel (any dimension >= 1), himmelblau, beale, booth, matyas, easom, three_hump_camel, levi, goldstein_price (2 dimensions) (case-insensitive); an unknown name or a wrong dimension gives NaN results."
+keywords    = ["benchmark function", "rosenbrock function value", "optimization test function", "banana function", "himmelblau", "ackley function", "objective function for testing"]
+example     = "test_function_value(\"rosenbrock\", [-1.2, 1])"
+result      = "24.2"
+see_also    = ["test_function_gradient", "test_function_optimum", "minimize_bfgs"]
+
+[[fn]]
+name        = "test_function_gradient"
+aliases     = ["benchmark_gradient"]
+category    = "numerical/test_functions"
+kind        = "series"
+sig         = "(name: text, x: series) -> series"
+cpp         = "scrub::math::test_function_gradient"
+header      = "math/numerical_optimize.hpp"
+summary     = "Gradient of a standard optimization benchmark function at x."
+description = "Analytic partial derivatives of the function named in test_function_value. name is one of: rosenbrock (any dimension >= 2), sphere, rastrigin, ackley, griewank, styblinski_tang, schwefel (any dimension >= 1), himmelblau, beale, booth, matyas, easom, three_hump_camel, levi, goldstein_price (2 dimensions) (case-insensitive); an unknown name or a wrong dimension gives NaN results. Empty series for an unknown name or wrong dimension."
+keywords    = ["gradient of rosenbrock", "derivative of benchmark function", "slope of test function", "optimization gradient"]
+example     = "test_function_gradient(\"rosenbrock\", [-1.2, 1])"
+result      = "[-215.6, -88]"
+see_also    = ["test_function_value", "minimize_gradient_descent"]
+
+[[fn]]
+name        = "test_function_optimum"
+aliases     = ["benchmark_optimum"]
+category    = "numerical/test_functions"
+kind        = "series"
+sig         = "(name: text, n: int) -> series"
+cpp         = "scrub::math::test_function_optimum"
+header      = "math/numerical_optimize.hpp"
+summary     = "Known global minimizer of a benchmark function in n dimensions."
+description = "Returns the location of a global minimum (himmelblau has four, this is (3, 2); easom is (pi, pi)). Useful to measure how close a minimizer got. name is one of: rosenbrock (any dimension >= 2), sphere, rastrigin, ackley, griewank, styblinski_tang, schwefel (any dimension >= 1), himmelblau, beale, booth, matyas, easom, three_hump_camel, levi, goldstein_price (2 dimensions) (case-insensitive); an unknown name or a wrong dimension gives NaN results. Empty series otherwise."
+keywords    = ["where is the minimum of rosenbrock", "global optimum of benchmark", "true minimizer", "known solution of test function"]
+example     = "test_function_optimum(\"rosenbrock\", 3)"
+result      = "[1, 1, 1]"
+see_also    = ["test_function_value", "minimize_nelder_mead"]
+
+[[fn]]
+name        = "minimize_nelder_mead"
+category    = "numerical/minimize"
+kind        = "series"
+sig         = "(name: text, x0: series, tol: float, max_iter: int) -> (x: series, fx: float, iterations: int)"
+cpp         = "scrub::math::minimize_nelder_mead"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimize a benchmark function with the Nelder-Mead simplex method (no gradient)."
+description = "Derivative-free simplex search; robust for smooth low-dimensional problems. tol applies to both the simplex size and the spread of function values. Returns (best point, function value there, iterations used); the point is all NaN for an unknown name or a wrong dimension of the start."
+keywords    = ["simplex minimization", "derivative free optimizer", "amoeba", "minimize without gradient"]
+example     = "minimize_nelder_mead(\"rosenbrock\", [-1.2, 1], 0.00000001, 2000)"
+result      = "([0.999999999187801, 0.999999998441958], 1.09997651438717e-18, 116)"
+see_also    = ["test_function_value", "test_function_optimum"]
+
+[[fn]]
+name        = "minimize_powell"
+category    = "numerical/minimize"
+kind        = "series"
+sig         = "(name: text, x0: series, tol: float, max_iter: int) -> (x: series, fx: float, iterations: int)"
+cpp         = "scrub::math::minimize_powell"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimize a benchmark function with Powell's conjugate direction method (no gradient)."
+description = "Repeated line minimizations along an evolving set of directions; no derivatives needed. Returns (best point, function value there, iterations used); the point is all NaN for an unknown name or a wrong dimension of the start."
+keywords    = ["powell method", "conjugate direction search", "derivative free line search minimizer"]
+example     = "minimize_powell(\"rosenbrock\", [-1.2, 1], 0.0000000001, 200)"
+result      = "([1, 1], 1.97215226305253e-31, 14)"
+see_also    = ["test_function_value", "test_function_optimum"]
+
+[[fn]]
+name        = "minimize_bfgs"
+category    = "numerical/minimize"
+kind        = "series"
+sig         = "(name: text, x0: series, tol: float, max_iter: int) -> (x: series, fx: float, iterations: int)"
+cpp         = "scrub::math::minimize_bfgs"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimize a benchmark function with the BFGS quasi-Newton method."
+description = "Builds an inverse Hessian estimate from gradients (the library's analytic gradient of the named function) with a Wolfe line search; superlinear convergence on smooth problems. tol applies to max |gradient|. Returns (best point, function value there, iterations used); the point is all NaN for an unknown name or a wrong dimension of the start."
+keywords    = ["bfgs optimizer", "quasi newton minimization", "minimize with gradient", "broyden fletcher goldfarb shanno"]
+example     = "minimize_bfgs(\"rosenbrock\", [-1.2, 1], 0.0000001, 200)"
+result      = "([0.999999999866745, 0.999999999753005], 5.58446157466205e-20, 39)"
+see_also    = ["test_function_value", "bfgs_update"]
+
+[[fn]]
+name        = "minimize_lbfgs"
+category    = "numerical/minimize"
+kind        = "series"
+sig         = "(name: text, x0: series, tol: float, max_iter: int) -> (x: series, fx: float, iterations: int)"
+cpp         = "scrub::math::minimize_lbfgs"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimize a benchmark function with limited-memory BFGS (10 stored pairs)."
+description = "Like BFGS but keeps only the last 10 update pairs, so memory stays small in many dimensions. tol applies to max |gradient|. Returns (best point, function value there, iterations used); the point is all NaN for an unknown name or a wrong dimension of the start."
+keywords    = ["l-bfgs", "limited memory bfgs", "large scale optimizer", "lbfgs minimize"]
+example     = "minimize_lbfgs(\"rosenbrock\", [-1.2, 1], 0.0000001, 200)"
+result      = "([0.999999999933972, 0.999999999864397], 5.61816414552006e-21, 35)"
+see_also    = ["minimize_bfgs", "test_function_value"]
+
+[[fn]]
+name        = "minimize_cg"
+category    = "numerical/minimize"
+kind        = "series"
+sig         = "(name: text, x0: series, tol: float, max_iter: int) -> (x: series, fx: float, iterations: int)"
+cpp         = "scrub::math::minimize_cg"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimize a benchmark function with nonlinear conjugate gradients (Polak-Ribiere+)."
+description = "Needs only gradients and O(n) memory. tol applies to max |gradient|. Returns (best point, function value there, iterations used); the point is all NaN for an unknown name or a wrong dimension of the start."
+keywords    = ["conjugate gradient minimizer", "polak ribiere", "nonlinear cg", "gradient based optimizer low memory"]
+example     = "minimize_cg(\"rosenbrock\", [-1.2, 1], 0.0000001, 500)"
+result      = "([1.00000000647307, 1.00000001275194], 4.56721739611808e-17, 30)"
+see_also    = ["minimize_bfgs", "minimize_quadratic_cg"]
+
+[[fn]]
+name        = "minimize_newton"
+category    = "numerical/minimize"
+kind        = "series"
+sig         = "(name: text, x0: series, tol: float, max_iter: int) -> (x: series, fx: float, iterations: int)"
+cpp         = "scrub::math::minimize_newton"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimize a benchmark function with Newton's method (finite-difference Hessian)."
+description = "Quadratic convergence near the minimum; the Hessian is built from the analytic gradient and damped when it is not positive definite. tol applies to max |gradient|. Returns (best point, function value there, iterations used); the point is all NaN for an unknown name or a wrong dimension of the start."
+keywords    = ["newton optimizer", "second order minimization", "hessian based optimizer", "newton raphson minimum"]
+example     = "minimize_newton(\"rosenbrock\", [-1.2, 1], 0.0000001, 100)"
+result      = "([0.999999999940056, 0.999999999878879], 3.74529399728198e-21, 21)"
+see_also    = ["newton_direction", "minimize_bfgs"]
+
+[[fn]]
+name        = "minimize_gradient_descent"
+category    = "numerical/minimize"
+kind        = "series"
+sig         = "(name: text, x0: series, tol: float, max_iter: int) -> (x: series, fx: float, iterations: int)"
+cpp         = "scrub::math::minimize_gradient_descent"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimize a benchmark function by gradient descent with a line search."
+description = "The simplest gradient method; slow on narrow valleys such as rosenbrock. tol applies to max |gradient|. Returns (best point, function value there, iterations used); the point is all NaN for an unknown name or a wrong dimension of the start."
+keywords    = ["steepest descent", "gradient descent optimizer", "basic minimizer", "descent method"]
+example     = "minimize_gradient_descent(\"booth\", [0, 0], 0.000001, 500)"
+result      = "([1.00000016817648, 2.99999976611029], 1.00260642701012e-13, 56)"
+see_also    = ["minimize_adam", "gradient_descent_quadratic"]
+
+[[fn]]
+name        = "minimize_adam"
+category    = "numerical/minimize"
+kind        = "series"
+sig         = "(name: text, x0: series, learning_rate: float, max_iter: int) -> (x: series, fx: float, iterations: int)"
+cpp         = "scrub::math::minimize_adam"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimize a benchmark function with the Adam optimizer."
+description = "Adaptive moment estimation (beta1 0.9, beta2 0.999) with a fixed learning_rate; stops when |gradient| is tiny or after max_iter steps. Returns (best point, function value there, iterations used); the point is all NaN for an unknown name or a wrong dimension of the start."
+keywords    = ["adam optimizer", "adaptive learning rate descent", "stochastic optimizer deterministic", "momentum optimizer"]
+example     = "minimize_adam(\"sphere\", [1.5, -2], 0.1, 500)"
+result      = "([4.87790446023845e-09, 3.32811369240272e-09], 3.48702926727727e-17, 368)"
+see_also    = ["minimize_gradient_descent", "minimize_bfgs"]
+
+[[fn]]
+name        = "minimize_de"
+category    = "numerical/minimize"
+kind        = "series"
+sig         = "(name: text, lo: series, hi: series, seed: int, max_iter: int) -> (x: series, fx: float, iterations: int)"
+cpp         = "scrub::math::minimize_de"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimize a benchmark function by differential evolution inside a box."
+description = "Population-based global search (rand/1/bin) for functions with many local minima; the same seed gives the same result. lo and hi are the bounds per coordinate; seed fixes the random generator. Returns (best point, function value there, iterations used); the point is all NaN for an unknown name or a wrong dimension of the start."
+keywords    = ["differential evolution", "global optimizer", "population search", "evolutionary algorithm"]
+example     = "minimize_de(\"rastrigin\", [-5.12, -5.12], [5.12, 5.12], 1, 300)"
+result      = "([4.24213103416455e-09, 4.29296911968086e-09], 7.105427357601e-15, 98)"
+see_also    = ["test_function_value", "minimize_grid"]
+
+[[fn]]
+name        = "minimize_pso"
+category    = "numerical/minimize"
+kind        = "series"
+sig         = "(name: text, lo: series, hi: series, seed: int, max_iter: int) -> (x: series, fx: float, iterations: int)"
+cpp         = "scrub::math::minimize_pso"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimize a benchmark function by particle swarm optimization inside a box."
+description = "Swarm of particles pulled to the best positions found; deterministic for a given seed. Returns (best point, function value there, iterations used); the point is all NaN for an unknown name or a wrong dimension of the start."
+keywords    = ["particle swarm", "swarm optimizer", "global minimization", "pso"]
+example     = "minimize_pso(\"himmelblau\", [-5, -5], [5, 5], 1, 300)"
+result      = "([2.99999999982464, 2.00000000033554], 1.87493070805558e-18, 209)"
+see_also    = ["minimize_de", "test_function_value"]
+
+[[fn]]
+name        = "minimize_anneal"
+category    = "numerical/minimize"
+kind        = "series"
+sig         = "(name: text, lo: series, hi: series, seed: int, max_iter: int) -> (x: series, fx: float, iterations: int)"
+cpp         = "scrub::math::minimize_anneal"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimize a benchmark function by simulated annealing inside a box."
+description = "Starts from the centre of the box, cools geometrically and polishes with Nelder-Mead; deterministic for a given seed. Returns (best point, function value there, iterations used); the point is all NaN for an unknown name or a wrong dimension of the start."
+keywords    = ["simulated annealing", "global search with cooling", "stochastic optimizer", "annealing"]
+example     = "minimize_anneal(\"himmelblau\", [-5, -5], [5, 5], 1, 3000)"
+result      = "([3.58442834033058, -1.84812652696416], 1.36786272154789e-24, 3000)"
+see_also    = ["minimize_de", "test_function_value"]
+
+[[fn]]
+name        = "minimize_grid"
+category    = "numerical/minimize"
+kind        = "series"
+sig         = "(name: text, lo: series, hi: series, points: int) -> (x: series, fx: float, iterations: int)"
+cpp         = "scrub::math::minimize_grid"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimize a benchmark function by exhaustive grid search inside a box."
+description = "Evaluates a grid with `points` samples per axis (both ends included, at most 5 million evaluations in total) and returns the best node; a safe way to see the landscape. Returns (best point, function value there, evaluations): 5 points per axis in 2 dimensions are 25 evaluations."
+keywords    = ["grid search", "brute force minimization", "exhaustive search optimum", "scan parameter grid"]
+example     = "minimize_grid(\"sphere\", [-2, -2], [2, 2], 5)"
+result      = "([0, 0], 0, 25)"
+see_also    = ["minimize_de", "test_function_value"]
+
+[[fn]]
+name        = "backtracking_line_search"
+category    = "numerical/line_search"
+kind        = "series"
+sig         = "(name: text, x: series, d: series, alpha0: float, c1: float, rho: float) -> float"
+cpp         = "scrub::math::backtracking_line_search"
+header      = "math/numerical_optimize.hpp"
+summary     = "Armijo backtracking step length along direction d for a benchmark function."
+description = "Starts at alpha0 and multiplies by rho (0 < rho < 1) until f(x + a d) <= f(x) + c1 a grad.d, the sufficient decrease condition. NaN if d is not a descent direction, no step is found in 60 tries, or the name or dimension is invalid."
+keywords    = ["armijo line search", "step length selection", "sufficient decrease step", "backtracking step size"]
+example     = "backtracking_line_search(\"rosenbrock\", [-1.2, 1], [215.6, 88], 1, 0.0001, 0.5)"
+result      = "0.0009765625"
+see_also    = ["armijo_condition", "strong_wolfe_conditions"]
+
+[[fn]]
+name        = "armijo_condition"
+category    = "numerical/line_search"
+kind        = "pure"
+sig         = "(f0: float, f_new: float, slope: float, step: float, c1: float) -> bool"
+cpp         = "scrub::math::armijo_condition"
+header      = "math/numerical_optimize.hpp"
+summary     = "Armijo (sufficient decrease) condition: f_new <= f0 + c1 * step * slope."
+formula     = "f(x+\\alpha d)\\le f(x)+c_1\\alpha\\nabla f^T d"
+description = "slope is the directional derivative at the start (negative for a descent direction). True means the step decreases f enough. Typical c1 = 1e-4."
+keywords    = ["sufficient decrease", "armijo rule", "line search acceptance test", "wolfe first condition"]
+example     = "armijo_condition(1, 0.9, -1, 0.5, 0.0001)"
+result      = "true"
+see_also    = ["curvature_condition", "strong_wolfe_conditions", "backtracking_line_search"]
+
+[[fn]]
+name        = "curvature_condition"
+category    = "numerical/line_search"
+kind        = "pure"
+sig         = "(slope0: float, slope_new: float, c2: float) -> bool"
+cpp         = "scrub::math::curvature_condition"
+header      = "math/numerical_optimize.hpp"
+summary     = "Curvature condition: slope_new >= c2 * slope0."
+formula     = "\\nabla f(x+\\alpha d)^T d\\ge c_2\\nabla f(x)^T d"
+description = "Requires that the slope has flattened enough at the new point so that steps are not too short. Typical c2 = 0.9 (quasi-Newton) or 0.1 (conjugate gradient)."
+keywords    = ["wolfe second condition", "curvature test", "step not too short", "line search curvature"]
+example     = "curvature_condition(-1, -0.3, 0.9)"
+result      = "true"
+see_also    = ["armijo_condition", "strong_wolfe_conditions"]
+
+[[fn]]
+name        = "strong_wolfe_conditions"
+category    = "numerical/line_search"
+kind        = "pure"
+sig         = "(f0: float, f_new: float, slope0: float, slope_new: float, step: float, c1: float, c2: float) -> bool"
+cpp         = "scrub::math::strong_wolfe_conditions"
+header      = "math/numerical_optimize.hpp"
+summary     = "Strong Wolfe conditions: Armijo decrease and |slope_new| <= c2 * |slope0|."
+formula     = "|\\nabla f(x+\\alpha d)^T d|\\le c_2|\\nabla f(x)^T d|"
+description = "True when the step both decreases f sufficiently and lands where the slope is small in absolute value (close to a line minimum). Requires 0 < c1 < c2 < 1."
+keywords    = ["strong wolfe", "wolfe conditions", "acceptable step length", "line search convergence test"]
+example     = "strong_wolfe_conditions(1, 0.6, -1, -0.5, 0.5, 0.0001, 0.9)"
+result      = "true"
+see_also    = ["armijo_condition", "curvature_condition"]
+
+[[fn]]
+name        = "goldstein_condition"
+category    = "numerical/line_search"
+kind        = "pure"
+sig         = "(f0: float, f_new: float, slope: float, step: float, c: float) -> bool"
+cpp         = "scrub::math::goldstein_condition"
+header      = "math/numerical_optimize.hpp"
+summary     = "Goldstein conditions: f0 + (1 - c) step slope <= f_new <= f0 + c step slope."
+description = "Bounds the new value from both sides so the step is neither too long nor too short; 0 < c < 1/2."
+keywords    = ["goldstein test", "goldstein line search", "two sided step test", "step length bounds"]
+example     = "goldstein_condition(1, 0.7, -1, 0.5, 0.25)"
+result      = "true"
+see_also    = ["armijo_condition", "strong_wolfe_conditions"]
+
+[[fn]]
+name        = "minimize_quadratic"
+category    = "numerical/quadratic"
+kind        = "series"
+sig         = "(a: matrix, b: series) -> series"
+cpp         = "scrub::math::minimize_quadratic"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimizer of the quadratic 0.5 x'Ax - b'x: the solution of A x = b (A symmetric positive definite)."
+formula     = "x^*=A^{-1}b"
+description = "Solved by Cholesky factorization. Gives an all-NaN series when A is not symmetric positive definite and an empty series for mismatched sizes or non-finite entries."
+keywords    = ["minimize quadratic form", "solve spd system", "quadratic program without constraints", "least energy solution", "cholesky solve for minimum"]
+example     = "minimize_quadratic(mat_from_rows([4, 1, 0.5, 1, 3, 0.2, 0.5, 0.2, 2], 3), [1, 2, 3])"
+result      = "[-0.081728511038046, 0.596524189760451, 1.46077970878347]"
+see_also    = ["minimize_quadratic_cg", "newton_direction"]
+
+[[fn]]
+name        = "minimize_quadratic_cg"
+category    = "numerical/quadratic"
+kind        = "series"
+sig         = "(a: matrix, b: series, tol: float, max_iter: int) -> (x: series, residual: float, iterations: int)"
+cpp         = "scrub::math::minimize_quadratic_cg"
+header      = "math/numerical_optimize.hpp"
+summary     = "Conjugate gradient solution of A x = b for symmetric positive definite A."
+description = "Iterates until the residual norm is below tol times the norm of b (at most n steps in exact arithmetic) and returns (solution, final residual norm, iterations). Works for large sparse-like systems with O(n) extra memory. All-NaN solution if A is not positive definite."
+keywords    = ["conjugate gradient solver", "iterative solve spd", "cg method", "krylov solver", "solve large symmetric system"]
+example     = "minimize_quadratic_cg(mat_from_rows([4, 1, 0.5, 1, 3, 0.2, 0.5, 0.2, 2], 3), [1, 2, 3], 0.0000000001, 100)"
+result      = "([-0.0817285110380462, 0.596524189760451, 1.46077970878347], 0, 3)"
+see_also    = ["minimize_quadratic", "gradient_descent_quadratic"]
+
+[[fn]]
+name        = "gradient_descent_quadratic"
+category    = "numerical/quadratic"
+kind        = "series"
+sig         = "(a: matrix, b: series, x0: series, steps: int) -> series"
+cpp         = "scrub::math::gradient_descent_quadratic"
+header      = "math/numerical_optimize.hpp"
+summary     = "Steepest descent with exact line search on 0.5 x'Ax - b'x, run for a fixed number of steps."
+description = "Each step moves along the negative gradient by the exact minimizing length g.g / g.Ag. Converges linearly, slowly when A is badly conditioned. Starting point x0."
+keywords    = ["steepest descent steps", "gradient descent on quadratic", "exact line search descent", "show slow convergence"]
+example     = "gradient_descent_quadratic(mat_from_rows([4, 1, 0.5, 1, 3, 0.2, 0.5, 0.2, 2], 3), [1, 2, 3], [0, 0, 0], 5)"
+result      = "[-0.0693091725069716, 0.599717407530033, 1.4440769864084]"
+see_also    = ["steepest_descent_step_quadratic", "minimize_quadratic_cg"]
+
+[[fn]]
+name        = "steepest_descent_step_quadratic"
+category    = "numerical/quadratic"
+kind        = "series"
+sig         = "(a: matrix, b: series, x: series) -> (x: series, step: float)"
+cpp         = "scrub::math::steepest_descent_step_quadratic"
+header      = "math/numerical_optimize.hpp"
+summary     = "One exact steepest-descent step on 0.5 x'Ax - b'x; returns the new point and the step length."
+description = "The step length is g.g / g.Ag with g = Ax - b. Gives (x, 0) when the gradient is already zero."
+keywords    = ["single gradient step quadratic", "optimal step length", "exact line search step"]
+example     = "steepest_descent_step_quadratic(mat_from_rows([4, 1, 0.5, 1, 3, 0.2, 0.5, 0.2, 2], 3), [1, 2, 3], [0, 0, 0])"
+result      = "([0.32258064516129, 0.645161290322581, 0.967741935483871], 0.32258064516129)"
+see_also    = ["gradient_descent_quadratic"]
+
+[[fn]]
+name        = "newton_direction"
+category    = "numerical/quadratic"
+kind        = "series"
+sig         = "(grad: series, hessian: matrix) -> series"
+cpp         = "scrub::math::newton_direction"
+header      = "math/numerical_optimize.hpp"
+summary     = "Newton step direction p = -H^-1 g."
+formula     = "p=-H^{-1}g"
+description = "Solved by Cholesky for a positive definite Hessian and by Gaussian elimination otherwise (a saddle gives an ascent-capable direction; check the slope). All-NaN for a singular Hessian."
+keywords    = ["newton step", "second order search direction", "solve hessian system", "newton method direction"]
+example     = "newton_direction([1, -2], mat_from_rows([2, 0.5, 0.5, 1], 2))"
+result      = "[-1.14285714285714, 2.57142857142857]"
+see_also    = ["minimize_quadratic", "bfgs_update"]
+
+[[fn]]
+name        = "bfgs_update"
+category    = "numerical/quasi_newton"
+kind        = "series"
+sig         = "(h: matrix, s: series, y: series) -> matrix"
+cpp         = "scrub::math::bfgs_update"
+header      = "math/numerical_optimize.hpp"
+summary     = "BFGS update of an inverse Hessian approximation H from a step s and gradient change y."
+formula     = "H_{+}=(I-\\rho sy^T)H(I-\\rho ys^T)+\\rho ss^T,\\ \\rho=\\frac{1}{s^Ty}"
+description = "H+ = (I - s y'/sy) H (I - y s'/sy) + s s'/sy keeps H positive definite when s.y > 0 (otherwise an all-NaN matrix is returned). Empty matrix for mismatched sizes."
+keywords    = ["bfgs formula", "quasi newton update", "inverse hessian update", "secant update", "rank two update"]
+example     = "bfgs_update(mat_from_rows([1, 0, 0, 1], 2), [0.5, -0.2], [0.8, -0.1])"
+result      = "[[0.611678004535147, -0.106575963718821], [-0.106575963718821, 1.14739229024943]]"
+see_also    = ["dfp_update", "sr1_update"]
+
+[[fn]]
+name        = "dfp_update"
+category    = "numerical/quasi_newton"
+kind        = "series"
+sig         = "(h: matrix, s: series, y: series) -> matrix"
+cpp         = "scrub::math::dfp_update"
+header      = "math/numerical_optimize.hpp"
+summary     = "Davidon-Fletcher-Powell update of an inverse Hessian approximation."
+formula     = "H_{+}=H+\\frac{ss^T}{s^Ty}-\\frac{Hyy^TH}{y^THy}"
+description = "H+ = H + s s'/(s.y) - H y y' H/(y.H y). The original quasi-Newton formula, usually less robust than BFGS. All-NaN matrix when s.y <= 0 or y.H y <= 0."
+keywords    = ["dfp formula", "davidon fletcher powell", "quasi newton update dfp", "inverse hessian rank two"]
+example     = "dfp_update(mat_from_rows([1, 0, 0, 1], 2), [0.5, -0.2], [0.8, -0.1])"
+result      = "[[0.610622710622711, -0.115018315018315], [-0.115018315018315, 1.07985347985348]]"
+see_also    = ["bfgs_update", "sr1_update"]
+
+[[fn]]
+name        = "sr1_update"
+category    = "numerical/quasi_newton"
+kind        = "series"
+sig         = "(h: matrix, s: series, y: series) -> matrix"
+cpp         = "scrub::math::sr1_update"
+header      = "math/numerical_optimize.hpp"
+summary     = "Symmetric rank-one update of an inverse Hessian approximation."
+formula     = "H_{+}=H+\\frac{(s-Hy)(s-Hy)^T}{(s-Hy)^Ty}"
+description = "H+ = H + (s - H y)(s - H y)' / ((s - H y).y). Can produce an indefinite matrix, which makes it useful for trust-region methods. All-NaN matrix when the denominator is nearly zero."
+keywords    = ["sr1 formula", "symmetric rank one", "quasi newton rank one update", "indefinite hessian approximation"]
+example     = "sr1_update(mat_from_rows([1, 0, 0, 1], 2), [0.5, -0.2], [0.8, -0.1])"
+result      = "[[0.608695652173913, -0.130434782608696], [-0.130434782608696, 0.956521739130435]]"
+see_also    = ["bfgs_update", "dfp_update"]
+
+[[fn]]
+name        = "parabola_vertex"
+category    = "numerical/dynamic_programming"
+kind        = "pure"
+sig         = "(x1: float, y1: float, x2: float, y2: float, x3: float, y3: float) -> (x: float, y: float)"
+cpp         = "scrub::math::parabola_vertex"
+header      = "math/numerical_optimize.hpp"
+summary     = "Vertex (turning point) of the parabola through three points."
+formula     = "x_v=-\\frac{b}{2a}"
+description = "Fits y = a x^2 + b x + c exactly through the points and returns the x and y of the extremum: a refined minimum or maximum from three samples. NaN when the points are collinear or two share an x."
+keywords    = ["peak of three points", "parabolic interpolation extremum", "vertex of quadratic", "refine minimum from samples", "turning point"]
+example     = "parabola_vertex(0, 5, 1, 2, 4, 5)"
+result      = "(2, 0.999999999999997)"
+see_also    = ["parabolic_minimum"]
+
+[[fn]]
+name        = "parabolic_minimum"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(x: series, y: series) -> (x: float, y: float)"
+cpp         = "scrub::math::parabolic_minimum"
+header      = "math/numerical_optimize.hpp"
+summary     = "Minimum of sampled data, refined by a parabola through the lowest sample and its neighbours."
+description = "x must be strictly increasing. The result lies between the neighbours of the lowest sample, so it can be between samples; at the ends of the data the lowest sample itself is returned. NaN for non-finite data or mismatching lengths."
+keywords    = ["sub sample minimum", "interpolated minimum", "refine optimum from grid", "minimum between samples", "curve minimum"]
+example     = "parabolic_minimum([0, 1, 2, 3, 4], [6.29, 2.69, 1.09, 1.49, 3.89])"
+result      = "(2.3, 1)"
+see_also    = ["parabola_vertex", "argmin_unimodal"]
+
+[[fn]]
+name        = "argmin_unimodal"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(y: series) -> int"
+cpp         = "scrub::math::argmin_unimodal"
+header      = "math/numerical_optimize.hpp"
+summary     = "Index of the minimum of a unimodal sample (falls then rises) by ternary search in O(log n)."
+description = "Faster than scanning when each element is expensive; only correct for data that decreases and then increases. -1 for empty or non-finite data."
+keywords    = ["find minimum of a valley shaped sequence", "ternary search minimum", "index of lowest point unimodal"]
+example     = "argmin_unimodal([9, 6, 3, 1, 2, 5, 8])"
+result      = "3"
+see_also    = ["argmax_unimodal", "parabolic_minimum"]
+
+[[fn]]
+name        = "argmax_unimodal"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(y: series) -> int"
+cpp         = "scrub::math::argmax_unimodal"
+header      = "math/numerical_optimize.hpp"
+summary     = "Index of the maximum of a unimodal sample (rises then falls) by ternary search in O(log n)."
+description = "Only correct for data that increases and then decreases. -1 for empty or non-finite data."
+keywords    = ["find peak of a hill shaped sequence", "ternary search maximum", "index of highest point unimodal"]
+example     = "argmax_unimodal([1, 4, 9, 12, 8, 3])"
+result      = "3"
+see_also    = ["argmin_unimodal"]
+
+[[fn]]
+name        = "bisect_sampled_monotone"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(y: series, target: float) -> float"
+cpp         = "scrub::math::bisect_sampled_monotone"
+header      = "math/numerical_optimize.hpp"
+summary     = "Fractional index at which a monotone sample crosses target (linear interpolation)."
+description = "Works for increasing or decreasing data by binary search. NaN if the data is not monotone, target is outside the range or entries are not finite."
+keywords    = ["where does the series reach a value", "inverse lookup monotone", "find crossing index", "interpolated position of target"]
+example     = "bisect_sampled_monotone([0, 2, 4, 8], 3)"
+result      = "1.5"
+see_also    = ["zero_crossing_positions", "interp_linear"]
+
+[[fn]]
+name        = "linprog_simplex"
+category    = "numerical/linear_programming"
+kind        = "series"
+sig         = "(c: series, a: matrix, b: series, maximize: bool) -> (x: series, objective: float, status: int)"
+cpp         = "scrub::math::linprog_simplex"
+header      = "math/numerical_optimize.hpp"
+summary     = "Linear program: optimize c.x subject to A x <= b and x >= 0 (dense two-phase simplex)."
+description = "Set maximize = true to maximize, false to minimize. Returns (solution, objective value, status) with status 0 optimal, 1 unbounded, 2 infeasible, 3 numerical failure or bad input (the solution is then NaN). Right-hand sides b may be negative."
+keywords    = ["linear programming", "simplex method", "maximize profit with constraints", "lp solver", "optimal product mix", "resource allocation"]
+example     = "linprog_simplex([3, 2], mat_from_rows([1, 1, 1, 3, 1, 0], 2), [4, 6, 3], true)"
+result      = "([3, 1], 11, 0)"
+see_also    = ["linprog_standard_form", "assignment_hungarian"]
+
+[[fn]]
+name        = "linprog_standard_form"
+category    = "numerical/linear_programming"
+kind        = "series"
+sig         = "(c: series, a_eq: matrix, b_eq: series, maximize: bool) -> (x: series, objective: float, status: int)"
+cpp         = "scrub::math::linprog_standard_form"
+header      = "math/numerical_optimize.hpp"
+summary     = "Linear program in standard form: optimize c.x subject to A x = b and x >= 0."
+description = "Two-phase simplex for equality constraints. Returns (solution, objective, status) with status 0 optimal, 1 unbounded, 2 infeasible, 3 numerical failure or bad input."
+keywords    = ["standard form lp", "equality constrained linear program", "simplex with equalities", "transportation problem", "linear program with equalities"]
+example     = "linprog_standard_form([2, 3, 1], mat_from_rows([1, 1, 1, 1, -1, 0], 3), [10, 2], false)"
+result      = "([2, 0, 8], 12, 0)"
+see_also    = ["linprog_simplex"]
+
+[[fn]]
+name        = "assignment_hungarian"
+aliases     = ["linear_sum_assignment"]
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(cost: matrix, maximize: bool) -> (assignment: ints, total: float)"
+cpp         = "scrub::math::assignment_hungarian"
+header      = "math/numerical_optimize.hpp"
+summary     = "Optimal one-to-one assignment of rows to columns (Hungarian algorithm)."
+description = "Returns the column chosen for each row and the total cost (or total profit with maximize = true). Rows must not outnumber columns. Empty assignment and NaN for non-finite entries."
+keywords    = ["hungarian algorithm", "assignment problem", "match workers to jobs", "minimum cost matching", "linear sum assignment"]
+example     = "assignment_hungarian(mat_from_rows([4, 1, 3, 2, 0, 5, 3, 2, 2], 3), false)"
+result      = "([1, 0, 2], 5)"
+see_also    = ["linprog_simplex"]
+
+[[fn]]
+name        = "knapsack_01"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(values: series, weights: ints, capacity: int) -> (best: float, items: ints)"
+cpp         = "scrub::math::knapsack_01"
+header      = "math/numerical_optimize.hpp"
+summary     = "0/1 knapsack: most valuable subset of items that fits in the capacity."
+description = "Each item is taken at most once; weights are non-negative integers. Returns (best total value, chosen item indices ascending). Dynamic programming in O(items x capacity); NaN for invalid input or a table over 50 million cells."
+keywords    = ["knapsack problem", "which items to pack", "budget allocation integer", "subset with maximum value", "capital budgeting"]
+example     = "knapsack_01([60, 100, 120], [10, 20, 30], 50)"
+result      = "(220, [1, 2])"
+see_also    = ["unbounded_knapsack", "fractional_knapsack", "subset_sum"]
+
+[[fn]]
+name        = "unbounded_knapsack"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(values: series, weights: ints, capacity: int) -> float"
+cpp         = "scrub::math::unbounded_knapsack"
+header      = "math/numerical_optimize.hpp"
+summary     = "Unbounded knapsack: best value when every item may be used any number of times."
+description = "Weights must be positive integers. NaN for invalid input."
+keywords    = ["knapsack unlimited copies", "complete knapsack", "unlimited items packing", "maximum value repeating items"]
+example     = "unbounded_knapsack([10, 30, 20], [5, 10, 15], 100)"
+result      = "300"
+see_also    = ["knapsack_01", "fractional_knapsack"]
+
+[[fn]]
+name        = "fractional_knapsack"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(values: series, weights: series, capacity: float) -> float"
+cpp         = "scrub::math::fractional_knapsack"
+header      = "math/numerical_optimize.hpp"
+summary     = "Fractional knapsack: best value when items may be split (greedy by value per weight)."
+description = "Optimal because splitting is allowed. Weights must be positive; NaN for invalid input. An upper bound for the 0/1 knapsack value."
+keywords    = ["greedy knapsack", "split items value density", "best value per weight", "continuous knapsack"]
+example     = "fractional_knapsack([60, 100, 120], [10, 20, 30], 50)"
+result      = "240"
+see_also    = ["knapsack_01", "unbounded_knapsack"]
+
+[[fn]]
+name        = "coin_change_min"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(coins: ints, amount: int) -> int"
+cpp         = "scrub::math::coin_change_min"
+header      = "math/numerical_optimize.hpp"
+summary     = "Fewest coins that add up to an amount, or -1 when impossible."
+description = "Dynamic programming over amounts; coin values must be positive integers and each coin can be used repeatedly. Greedy choice is not always optimal, this is."
+keywords    = ["minimum number of coins", "make change with fewest coins", "coin change problem", "least notes for amount"]
+example     = "coin_change_min([1, 5, 10, 25], 63)"
+result      = "6"
+see_also    = ["coin_change_ways"]
+
+[[fn]]
+name        = "coin_change_ways"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(coins: ints, amount: int) -> int"
+cpp         = "scrub::math::coin_change_ways"
+header      = "math/numerical_optimize.hpp"
+summary     = "Number of different combinations of coins (order ignored) that add up to an amount."
+description = "-1 for invalid input or if the count overflows 64 bits."
+keywords    = ["ways to make change", "count coin combinations", "number of ways to pay", "coin combinations"]
+example     = "coin_change_ways([1, 2, 5], 11)"
+result      = "11"
+see_also    = ["coin_change_min"]
+
+[[fn]]
+name        = "longest_increasing_subsequence_length"
+aliases     = ["lis_length"]
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(xs: series) -> int"
+cpp         = "scrub::math::longest_increasing_subsequence_length"
+header      = "math/numerical_optimize.hpp"
+summary     = "Length of the longest strictly increasing subsequence (patience sorting, O(n log n))."
+description = "Elements need not be adjacent. NaN entries are skipped. For [10, 9, 2, 5, 3, 7, 101, 18] the answer is 4 (2, 3, 7, 18)."
+keywords    = ["longest increasing subsequence", "lis", "longest rising run not contiguous", "patience sorting", "longest uptrend subsequence"]
+example     = "longest_increasing_subsequence_length([10, 9, 2, 5, 3, 7, 101, 18])"
+result      = "4"
+see_also    = ["max_subarray"]
+
+[[fn]]
+name        = "max_subarray"
+aliases     = ["kadane"]
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(xs: series) -> (best: float, first: int, last: int)"
+cpp         = "scrub::math::max_subarray"
+header      = "math/numerical_optimize.hpp"
+summary     = "Contiguous block with the largest sum (Kadane's algorithm): sum and first and last index."
+description = "The block must contain at least one element, so an all-negative series returns its largest element. Returns (NaN, -1, -1) for empty or non-finite input. For profit series it finds the best holding period."
+keywords    = ["maximum subarray sum", "kadane", "best contiguous stretch", "best window to hold", "largest sum run"]
+example     = "max_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4])"
+result      = "(6, 3, 6)"
+see_also    = ["longest_increasing_subsequence_length"]
+
+[[fn]]
+name        = "subset_sum"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(values: ints, target: int) -> bool"
+cpp         = "scrub::math::subset_sum"
+header      = "math/numerical_optimize.hpp"
+summary     = "True when some subset of the values adds up to the target."
+description = "Values must be non-negative integers; dynamic programming in O(n x target), target up to 50 million."
+keywords    = ["subset sum problem", "can these numbers make the total", "exact sum from subset", "is there a combination that sums to"]
+example     = "subset_sum([3, 34, 4, 12, 5, 2], 9)"
+result      = "true"
+see_also    = ["partition_equal_subsets", "knapsack_01"]
+
+[[fn]]
+name        = "partition_equal_subsets"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(values: ints) -> bool"
+cpp         = "scrub::math::partition_equal_subsets"
+header      = "math/numerical_optimize.hpp"
+summary     = "True when the values can be split into two groups with equal sums."
+description = "Needs an even total and a subset reaching half of it. Values must be non-negative integers."
+keywords    = ["partition problem", "split into two equal halves", "fair split", "can be divided evenly"]
+example     = "partition_equal_subsets([1, 5, 11, 5])"
+result      = "true"
+see_also    = ["subset_sum"]
+
+[[fn]]
+name        = "bin_packing_first_fit"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(sizes: series, capacity: float) -> int"
+cpp         = "scrub::math::bin_packing_first_fit"
+header      = "math/numerical_optimize.hpp"
+summary     = "Number of bins used when items are placed first-fit in the given order."
+description = "Each item goes into the first bin with room, else a new bin. A quick heuristic (at most about 1.7 times the optimum). -1 when an item is larger than a bin."
+keywords    = ["bin packing", "first fit heuristic", "how many boxes needed", "container loading count"]
+example     = "bin_packing_first_fit([4, 8, 1, 4, 2, 1], 10)"
+result      = "2"
+see_also    = ["bin_packing_first_fit_decreasing"]
+
+[[fn]]
+name        = "bin_packing_first_fit_decreasing"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(sizes: series, capacity: float) -> int"
+cpp         = "scrub::math::bin_packing_first_fit_decreasing"
+header      = "math/numerical_optimize.hpp"
+summary     = "Number of bins used when items are sorted largest first and placed first-fit."
+description = "Usually uses fewer bins than plain first fit (at most about 11/9 of the optimum plus 1). -1 when an item is larger than a bin."
+keywords    = ["first fit decreasing", "better bin packing heuristic", "pack largest first", "fewest bins heuristic"]
+example     = "bin_packing_first_fit_decreasing([4, 8, 1, 4, 2, 1], 10)"
+result      = "2"
+see_also    = ["bin_packing_first_fit"]
+
+[[fn]]
+name        = "matrix_chain_order"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(dims: series) -> float"
+cpp         = "scrub::math::matrix_chain_order"
+header      = "math/numerical_optimize.hpp"
+summary     = "Fewest scalar multiplications to multiply a chain of matrices with dimensions dims[i] x dims[i+1]."
+description = "Dynamic programming over parenthesizations. For dims = [10, 30, 5, 60] (a 10x30, 30x5 and 5x60 matrix) the best order costs 4500 multiplications. NaN for fewer than 2 entries or non-positive dimensions."
+keywords    = ["matrix chain multiplication", "best parenthesization", "cheapest multiplication order", "optimal matrix product order"]
+example     = "matrix_chain_order([10, 30, 5, 60])"
+result      = "4500"
+see_also    = ["mat_mul"]
+
+[[fn]]
+name        = "rod_cutting"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(prices: series, n: int) -> float"
+cpp         = "scrub::math::rod_cutting"
+header      = "math/numerical_optimize.hpp"
+summary     = "Best revenue from cutting a rod of length n when prices[i] is the price of a piece of length i + 1."
+description = "Classic dynamic program; n must not exceed the number of prices. NaN for invalid input."
+keywords    = ["rod cutting problem", "best way to cut for profit", "cut a pipe for revenue", "optimal cutting"]
+example     = "rod_cutting([1, 5, 8, 9, 10, 17, 17, 20], 8)"
+result      = "22"
+see_also    = ["knapsack_01", "unbounded_knapsack"]
+
+[[fn]]
+name        = "min_path_sum_grid"
+category    = "numerical/dynamic_programming"
+kind        = "series"
+sig         = "(grid: matrix) -> float"
+cpp         = "scrub::math::min_path_sum_grid"
+header      = "math/numerical_optimize.hpp"
+summary     = "Cheapest path from top-left to bottom-right of a grid, moving only right or down."
+description = "Costs may be negative. NaN for an empty grid or non-finite entries."
+keywords    = ["minimum path sum", "cheapest route through grid", "grid dynamic programming", "lowest cost path right down"]
+example     = "min_path_sum_grid(mat_from_rows([1, 3, 1, 1, 5, 1, 4, 2, 1], 3))"
+result      = "7"
+see_also    = ["dijkstra_dense"]
+
+[[fn]]
+name        = "floyd_warshall"
+category    = "numerical/graph"
+kind        = "series"
+sig         = "(w: matrix) -> matrix"
+cpp         = "scrub::math::floyd_warshall"
+header      = "math/numerical_optimize.hpp"
+summary     = "All-pairs shortest path lengths in a weighted directed graph (Floyd-Warshall)."
+description = "w[i][j] is the edge weight from i to j, inf where there is no edge; negative weights are allowed. Entry [i][j] of the result is the shortest distance, inf if unreachable. All-NaN when a negative cycle exists; empty for a non-square matrix."
+keywords    = ["all pairs shortest path", "distance matrix of a graph", "shortest paths between every pair", "route lengths", "transitive distances"]
+example     = "floyd_warshall(mat_from_rows([0, 3, inf, 7, 8, 0, 2, inf, 5, inf, 0, 1, 2, inf, inf, 0], 4))"
+result      = "[[0, 3, 5, 6], [5, 0, 2, 3], [3, 6, 0, 1], [2, 5, 7, 0]]"
+see_also    = ["dijkstra_dense", "minimum_spanning_tree_weight"]
+
+[[fn]]
+name        = "dijkstra_dense"
+category    = "numerical/graph"
+kind        = "series"
+sig         = "(w: matrix, source: int) -> series"
+cpp         = "scrub::math::dijkstra_dense"
+header      = "math/numerical_optimize.hpp"
+summary     = "Shortest distances from one node to all others (Dijkstra, non-negative weights)."
+description = "w is a dense weight matrix with inf for missing edges; the result has inf for nodes that cannot be reached. Empty for negative weights, a non-square matrix or a bad source index (0-based)."
+keywords    = ["shortest path from a node", "single source shortest paths", "dijkstra algorithm", "cheapest route lengths"]
+example     = "dijkstra_dense(mat_from_rows([0, 4, 1, inf, inf, 4, 0, 2, 5, inf, 1, 2, 0, 8, inf, inf, 5, 8, 0, inf, inf, inf, inf, inf, 0], 5), 0)"
+result      = "[0, 3, 1, 8, inf]"
+see_also    = ["floyd_warshall", "max_flow_dense"]
+
+[[fn]]
+name        = "minimum_spanning_tree_weight"
+category    = "numerical/graph"
+kind        = "series"
+sig         = "(w: matrix) -> float"
+cpp         = "scrub::math::minimum_spanning_tree_weight"
+header      = "math/numerical_optimize.hpp"
+summary     = "Total weight of a minimum spanning tree of an undirected weighted graph (Prim)."
+description = "w must be symmetric with inf for missing edges. NaN if the graph is not connected or w is not symmetric. Used for cheapest network design."
+keywords    = ["minimum spanning tree", "cheapest connection of all nodes", "mst weight", "prim algorithm", "cheapest cable layout"]
+example     = "minimum_spanning_tree_weight(mat_from_rows([0, 2, inf, 6, inf, 2, 0, 3, 8, 5, inf, 3, 0, inf, 7, 6, 8, inf, 0, 9, inf, 5, 7, 9, 0], 5))"
+result      = "16"
+see_also    = ["floyd_warshall", "tsp_held_karp"]
+
+[[fn]]
+name        = "max_flow_dense"
+category    = "numerical/graph"
+kind        = "series"
+sig         = "(capacity: matrix, source: int, sink: int) -> float"
+cpp         = "scrub::math::max_flow_dense"
+header      = "math/numerical_optimize.hpp"
+summary     = "Maximum flow from source to sink through a network of capacities (Edmonds-Karp)."
+description = "capacity[i][j] is the capacity of the edge i to j (0 = no edge), nodes are 0-based. Equals the minimum cut. NaN for negative or infinite capacities, equal source and sink or networks above 600 nodes."
+keywords    = ["max flow min cut", "network flow", "maximum throughput", "edmonds karp", "bottleneck capacity of a network"]
+example     = "max_flow_dense(mat_from_rows([0, 16, 13, 0, 0, 0, 0, 0, 10, 12, 0, 0, 0, 4, 0, 0, 14, 0, 0, 0, 9, 0, 0, 20, 0, 0, 0, 7, 0, 4, 0, 0, 0, 0, 0, 0], 6), 0, 5)"
+result      = "23"
+see_also    = ["dijkstra_dense", "assignment_hungarian"]
+
+[[fn]]
+name        = "tsp_nearest_neighbor"
+category    = "numerical/graph"
+kind        = "series"
+sig         = "(dist: matrix, start: int) -> (tour: ints, length: float)"
+cpp         = "scrub::math::tsp_nearest_neighbor"
+header      = "math/numerical_optimize.hpp"
+summary     = "Travelling salesman tour by the nearest-neighbour heuristic."
+description = "From the start city always go to the closest unvisited one; the tour is closed by returning to start. Fast but typically 25% above optimal. dist may be asymmetric. Returns (tour starting at start, closed length); empty tour and NaN for invalid input (negative or infinite distances, over 2000 cities)."
+keywords    = ["travelling salesman", "tsp heuristic", "greedy route", "shortest tour through cities", "delivery route"]
+example     = "tsp_nearest_neighbor(mat_from_rows([0, 7, 2, 9, 4, 6, 0, 8, 2, 7, 4, 5, 0, 6, 3, 8, 2, 7, 0, 5, 4, 9, 2, 4, 0], 5), 0)"
+result      = "([0, 2, 4, 3, 1], 17)"
+see_also    = ["tsp_two_opt", "tsp_held_karp"]
+
+[[fn]]
+name        = "tsp_two_opt"
+category    = "numerical/graph"
+kind        = "series"
+sig         = "(dist: matrix, start: int) -> (tour: ints, length: float)"
+cpp         = "scrub::math::tsp_two_opt"
+header      = "math/numerical_optimize.hpp"
+summary     = "Travelling salesman tour improved by 2-opt local search from the nearest-neighbour tour."
+description = "Repeatedly reverses a segment of the tour whenever that shortens it, until no reversal helps. Usually within about 5% of optimal. Returns (tour starting at start, closed length)."
+keywords    = ["2-opt", "improve a tour", "tsp local search", "uncross route"]
+example     = "tsp_two_opt(mat_from_rows([0, 7, 2, 9, 4, 6, 0, 8, 2, 7, 4, 5, 0, 6, 3, 8, 2, 7, 0, 5, 4, 9, 2, 4, 0], 5), 0)"
+result      = "([0, 2, 4, 3, 1], 17)"
+see_also    = ["tsp_nearest_neighbor", "tsp_held_karp"]
+
+[[fn]]
+name        = "tsp_held_karp"
+category    = "numerical/graph"
+kind        = "series"
+sig         = "(dist: matrix) -> (tour: ints, length: float)"
+cpp         = "scrub::math::tsp_held_karp"
+header      = "math/numerical_optimize.hpp"
+summary     = "Exactly optimal travelling salesman tour (Held-Karp dynamic programming, up to 16 cities)."
+description = "Time O(2^n n^2); the tour starts and ends at city 0. Returns (tour, closed length); empty tour and NaN for more than 16 cities or invalid distances."
+keywords    = ["optimal tsp", "exact travelling salesman", "shortest round trip", "held karp", "best route through all cities"]
+example     = "tsp_held_karp(mat_from_rows([0, 7, 2, 9, 4, 6, 0, 8, 2, 7, 4, 5, 0, 6, 3, 8, 2, 7, 0, 5, 4, 9, 2, 4, 0], 5))"
+result      = "([0, 2, 4, 3, 1], 17)"
+see_also    = ["tsp_two_opt", "tsp_nearest_neighbor"]

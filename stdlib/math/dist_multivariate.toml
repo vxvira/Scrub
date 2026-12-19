@@ -1,0 +1,296 @@
+# dist_multivariate. Generated from the authoring scripts; expected example results come from scipy. See docs/CATALOG.md.
+
+[[fn]]
+name        = "bvnormcdf"
+aliases     = ['bvncdf']
+category    = "probability/multivariate"
+kind        = "pure"
+sig         = '(x: float, y: float, rho: float, mux: float = 0.0, muy: float = 0.0, sx: float = 1.0, sy: float = 1.0) -> float'
+cpp         = "scrub::math::dist::bvnormcdf"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Bivariate normal cdf P(X <= x, Y <= y) for correlation rho.'
+formula     = '\Phi_2(h,k;\rho)=\tfrac12[\Phi(h)+\Phi(k)]-T(h,a_h)-T(k,a_k)-\beta'
+description = "P(X <= x, Y <= y) for a bivariate normal with correlation rho. Computed with Owen's T function (exact closed form, no numerical integration over rho), so it is smooth, monotone and accurate to about 5e-16 absolute for every rho in [-1, 1], including rho = +-1 and infinite arguments; relative accuracy is kept while the result is above about 1e-13. Optional mux, muy, sx, sy give the means and standard deviations (defaults 0 and 1); rho is the correlation. NaN input, |rho| > 1 or a non-positive standard deviation give NaN."
+keywords    = ['bivariate normal cdf', 'joint probability two correlated normals', 'orthant probability', 'gaussian copula', 'bvn cdf']
+example     = 'bvnormcdf(0.0, 0.0, 0.5)'
+result      = '0.333333333333333'
+see_also    = ['bvnormsf', 'bvnormrect', 'bvnormpdf', 'owens_t', 'normcdf']
+
+[[fn]]
+name        = "bvnormsf"
+category    = "probability/multivariate"
+kind        = "pure"
+sig         = '(x: float, y: float, rho: float, mux: float = 0.0, muy: float = 0.0, sx: float = 1.0, sy: float = 1.0) -> float'
+cpp         = "scrub::math::dist::bvnormsf"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Bivariate normal upper orthant probability P(X > x, Y > y).'
+formula     = 'P(X>x,Y>y)=\Phi_2(-x,-y;\rho)'
+description = 'P(X > x, Y > y) for a bivariate normal with correlation rho, equal to bvnormcdf(-x, -y, rho) for standard margins. Used for joint exceedance and joint default probabilities. Optional mux, muy, sx, sy give the means and standard deviations (defaults 0 and 1); rho is the correlation. NaN input, |rho| > 1 or a non-positive standard deviation give NaN.'
+keywords    = ['bivariate normal upper tail', 'joint exceedance probability', 'both variables above threshold', 'joint tail probability', 'orthant survival']
+example     = 'bvnormsf(1.0, 1.0, 0.5)'
+result      = '0.0625140947096638'
+see_also    = ['bvnormcdf', 'bvnormrect']
+
+[[fn]]
+name        = "bvnormrect"
+category    = "probability/multivariate"
+kind        = "pure"
+sig         = '(x1: float, x2: float, y1: float, y2: float, rho: float, mux: float = 0.0, muy: float = 0.0, sx: float = 1.0, sy: float = 1.0) -> float'
+cpp         = "scrub::math::dist::bvnormrect"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Probability that a bivariate normal falls in the rectangle (x1, x2] x (y1, y2].'
+formula     = 'F(x_2,y_2)-F(x_1,y_2)-F(x_2,y_1)+F(x_1,y_1)'
+description = 'P(x1 < X <= x2, y1 < Y <= y2) for a bivariate normal with correlation rho, by inclusion-exclusion of four exact cdf values. Returns 0 when x2 <= x1 or y2 <= y1. Optional mux, muy, sx, sy give the means and standard deviations. NaN input, |rho| > 1 or a non-positive standard deviation give NaN.'
+keywords    = ['rectangle probability bivariate normal', 'joint probability inside box', 'probability both variables in range', 'bivariate interval probability']
+example     = 'bvnormrect(-1.0, 1.0, -1.0, 1.0, 0.5)'
+result      = '0.497971777839208'
+see_also    = ['bvnormcdf', 'bvnormsf', 'normprob']
+
+[[fn]]
+name        = "bvnormpdf"
+aliases     = ['bvnpdf']
+category    = "probability/multivariate"
+kind        = "pure"
+sig         = '(x: float, y: float, rho: float, mux: float = 0.0, muy: float = 0.0, sx: float = 1.0, sy: float = 1.0) -> float'
+cpp         = "scrub::math::dist::bvnormpdf"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Bivariate normal probability density.'
+formula     = 'f=\frac{\exp\{-\frac{u^2-2\rho uv+v^2}{2(1-\rho^2)}\}}{2\pi\sigma_x\sigma_y\sqrt{1-\rho^2}}'
+description = 'Joint density of a bivariate normal with correlation rho at (x, y). Needs |rho| < 1 (the density does not exist at +-1). Optional mux, muy, sx, sy give the means and standard deviations (defaults 0 and 1); rho is the correlation. NaN input, |rho| > 1 or a non-positive standard deviation give NaN.'
+keywords    = ['bivariate normal pdf', 'joint density two normals', '2d gaussian density', 'bvn pdf']
+example     = 'bvnormpdf(0.5, -0.5, 0.3)'
+result      = '0.116733165702276'
+see_also    = ['bvnormlogpdf', 'bvnormcdf', 'mvnormpdf']
+
+[[fn]]
+name        = "bvnormlogpdf"
+category    = "probability/multivariate"
+kind        = "pure"
+sig         = '(x: float, y: float, rho: float, mux: float = 0.0, muy: float = 0.0, sx: float = 1.0, sy: float = 1.0) -> float'
+cpp         = "scrub::math::dist::bvnormlogpdf"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Natural log of the bivariate normal density.'
+description = 'ln of the joint density of a bivariate normal with correlation rho; finite far in the tails where the density underflows. Optional mux, muy, sx, sy give the means and standard deviations (defaults 0 and 1); rho is the correlation. NaN input, |rho| > 1 or a non-positive standard deviation give NaN.'
+keywords    = ['bivariate normal log pdf', 'log likelihood bivariate normal', 'log density two correlated normals']
+example     = 'bvnormlogpdf(0.5, -0.5, 0.3)'
+result      = '-2.14786458381658'
+see_also    = ['bvnormpdf', 'mvnormlogpdf']
+
+[[fn]]
+name        = "bvnormcond"
+category    = "probability/multivariate"
+kind        = "pure"
+sig         = '(x: float, rho: float, mux: float = 0.0, muy: float = 0.0, sx: float = 1.0, sy: float = 1.0) -> (mean: float, sd: float)'
+cpp         = "scrub::math::dist::bvnormcond"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Conditional mean and standard deviation of Y given X = x for a bivariate normal.'
+formula     = 'Y|X=x \sim N(\mu_y+\rho\sigma_y\frac{x-\mu_x}{\sigma_x},\ \sigma_y^2(1-\rho^2))'
+description = 'Returns (mean, sd) of Y given X = x: mean = muy + rho * sy * (x - mux) / sx and sd = sy * sqrt(1 - rho^2). The regression line of a bivariate normal. NaN for invalid input.'
+keywords    = ['conditional distribution bivariate normal', 'regression line gaussian', 'expected y given x', 'conditional mean']
+example     = 'bvnormcond(1.0, 0.5)'
+result      = '(0.5, 0.866025403784439)'
+see_also    = ['bvnormpdf', 'bvnormcdf']
+
+[[fn]]
+name        = "mvnormlogpdf"
+aliases     = ['mvn_logpdf']
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(x: series, mean: series, cov: matrix) -> float'
+cpp         = "scrub::math::dist::mvnormlogpdf"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Log density of a multivariate normal at x for a mean vector and covariance matrix.'
+formula     = '-\tfrac12\left[k\ln 2\pi+\ln|\Sigma|+(x-\mu)^T\Sigma^{-1}(x-\mu)\right]'
+description = "ln N(x; mean, cov) = -(k ln(2 pi) + ln det cov + (x - mean)' cov^-1 (x - mean)) / 2, evaluated through a Cholesky factor (no explicit inverse or determinant). cov must be a symmetric positive definite k x k matrix and x, mean must have k entries; otherwise (singular, indefinite, asymmetric, wrong size, NaN) the result is NaN."
+keywords    = ['multivariate normal log density', 'gaussian log likelihood', 'mvn logpdf', 'log likelihood covariance matrix', 'multivariate gaussian']
+example     = 'mvnormlogpdf([0.5, 1.0], [0.0, 0.0], mat_from_rows([2.0, 0.5, 0.5, 1.0], 2))'
+result      = '-2.61768496037706'
+see_also    = ['mvnormpdf', 'mvnormlogpdf_rows', 'mahalanobis_sq', 'mvtlogpdf']
+
+[[fn]]
+name        = "mvnormpdf"
+aliases     = ['mvn_pdf']
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(x: series, mean: series, cov: matrix) -> float'
+cpp         = "scrub::math::dist::mvnormpdf"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Density of a multivariate normal at x for a mean vector and covariance matrix.'
+description = 'exp of mvnormlogpdf: the multivariate normal density at x. cov must be symmetric positive definite; invalid input gives NaN. Use mvnormlogpdf for high dimensions where the density underflows.'
+keywords    = ['multivariate normal density', 'mvn pdf', 'gaussian density covariance matrix', 'joint normal density']
+example     = 'mvnormpdf([0.5, 1.0], [0.0, 0.0], mat_from_rows([2.0, 0.5, 0.5, 1.0], 2))'
+result      = '0.0729715995803184'
+see_also    = ['mvnormlogpdf', 'bvnormpdf']
+
+[[fn]]
+name        = "mvnormlogpdf_rows"
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(data: matrix, mean: series, cov: matrix) -> series'
+cpp         = "scrub::math::dist::mvnormlogpdf_rows"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Log density of a multivariate normal for every row of a data matrix.'
+description = 'Returns one log density per row of data (one observation per row, one variable per column): the whole log likelihood of a sample is the sum of the result. The covariance is factorised once. Invalid cov or a column count different from the length of mean gives a series of NaN.'
+keywords    = ['log likelihood of sample multivariate normal', 'row wise mvn logpdf', 'gaussian likelihood every observation', 'multivariate normal log density rows']
+example     = 'mvnormlogpdf_rows(mat_from_rows([0.5, 1.0, 0.0, 1.0, 2.0, 3.0, 0.0, 0.0, 0.0, -1.0, 0.5, 2.5], 3), [0.5, 1.5, 2.5], mat_from_rows([4.0, 1.0, 0.5, 1.0, 3.0, 0.2, 0.5, 0.2, 2.0], 3))'
+result      = '[-5.92843081628606, -4.38991508119917, -6.14895688486286, -4.64901559787366]'
+see_also    = ['mvnormlogpdf', 'mahalanobis_sq']
+
+[[fn]]
+name        = "mvnormentropy"
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(cov: matrix) -> float'
+cpp         = "scrub::math::dist::mvnormentropy"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Differential entropy of a multivariate normal with covariance cov.'
+formula     = 'H=\tfrac12\left[k(1+\ln 2\pi)+\ln|\Sigma|\right]'
+description = 'H = (k (1 + ln 2 pi) + ln det cov) / 2 in nats. cov must be symmetric positive definite, otherwise NaN.'
+keywords    = ['entropy multivariate normal', 'differential entropy gaussian', 'information content covariance', 'log determinant entropy']
+example     = 'mvnormentropy(mat_from_rows([4.0, 1.0, 0.5, 1.0, 3.0, 0.2, 0.5, 0.2, 2.0], 3))'
+result      = '5.78593433906671'
+see_also    = ['mvnormkl', 'mvnormlogpdf']
+
+[[fn]]
+name        = "mvnormkl"
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(mean0: series, cov0: matrix, mean1: series, cov1: matrix) -> float'
+cpp         = "scrub::math::dist::mvnormkl"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Kullback-Leibler divergence KL(N0 || N1) between two multivariate normals.'
+formula     = '\tfrac12\left[\operatorname{tr}(\Sigma_1^{-1}\Sigma_0)+(\mu_1-\mu_0)^T\Sigma_1^{-1}(\mu_1-\mu_0)-k+\ln\frac{|\Sigma_1|}{|\Sigma_0|}\right]'
+description = "KL(N(mean0, cov0) || N(mean1, cov1)) in nats: (tr(cov1^-1 cov0) + (mean1-mean0)' cov1^-1 (mean1-mean0) - k + ln(det cov1 / det cov0)) / 2. 0 only when the two are equal. Both covariances must be symmetric positive definite k x k matrices; otherwise NaN."
+keywords    = ['kl divergence gaussians', 'relative entropy multivariate normal', 'distance between normal distributions', 'kullback leibler covariance']
+example     = 'mvnormkl([0.0, 0.0], mat_from_rows([2.0, 0.5, 0.5, 1.0], 2), [1.0, -1.0], mat_from_rows([2.0, 0.5, 0.5, 1.0], 2))'
+result      = '1.14285714285714'
+see_also    = ['mvnormentropy', 'mvnormlogpdf']
+
+[[fn]]
+name        = "mvtlogpdf"
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(x: series, loc: series, shape: matrix, df: float) -> float'
+cpp         = "scrub::math::dist::mvtlogpdf"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Log density of a multivariate Student t distribution.'
+formula     = '\ln\frac{\Gamma(\frac{\nu+k}{2})}{\Gamma(\frac\nu2)(\nu\pi)^{k/2}|\Sigma|^{1/2}}-\frac{\nu+k}{2}\ln\left(1+\frac{d^2}{\nu}\right)'
+description = 'ln of the multivariate t density with location vector loc, symmetric positive definite shape matrix and df degrees of freedom (heavy-tailed alternative to the multivariate normal; df = inf is the normal). The shape matrix is not the covariance: the covariance is shape * df / (df - 2) for df > 2. Invalid input gives NaN.'
+keywords    = ['multivariate t log density', 'heavy tailed joint distribution', 'student t copula density', 'mvt logpdf', 'robust multivariate likelihood']
+example     = 'mvtlogpdf([0.5, 1.0], [0.0, 0.0], mat_from_rows([2.0, 0.5, 0.5, 1.0], 2), 5.0)'
+result      = '-2.7558104091559'
+see_also    = ['mvtpdf', 'mvnormlogpdf', 'tlogpdf']
+
+[[fn]]
+name        = "mvtpdf"
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(x: series, loc: series, shape: matrix, df: float) -> float'
+cpp         = "scrub::math::dist::mvtpdf"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Density of a multivariate Student t distribution.'
+description = 'exp of mvtlogpdf: the multivariate t density at x. Invalid input (shape not symmetric positive definite, df <= 0, size mismatch) gives NaN.'
+keywords    = ['multivariate t density', 'mvt pdf', 'joint heavy tailed density']
+example     = 'mvtpdf([0.5, 1.0], [0.0, 0.0], mat_from_rows([2.0, 0.5, 0.5, 1.0], 2), 5.0)'
+result      = '0.0635574912192184'
+see_also    = ['mvtlogpdf', 'mvnormpdf']
+
+[[fn]]
+name        = "dirichletlogpdf"
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(x: series, alpha: series) -> float'
+cpp         = "scrub::math::dist::dirichletlogpdf"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Log density of the Dirichlet distribution on the probability simplex.'
+formula     = '\sum_i(\alpha_i-1)\ln x_i-\ln B(\alpha),\ B(\alpha)=\frac{\prod\Gamma(\alpha_i)}{\Gamma(\sum\alpha_i)}'
+description = 'ln Dir(x; alpha) for a probability vector x (non-negative entries summing to 1 within 1e-9) and concentration vector alpha (all > 0, at least 2 components). A zero entry in x gives -inf where alpha > 1, +inf where alpha < 1, and is ignored where alpha = 1. Invalid input gives NaN.'
+keywords    = ['dirichlet log density', 'distribution over probabilities', 'simplex density', 'bayesian multinomial prior', 'dirichlet logpdf']
+example     = 'dirichletlogpdf([0.2, 0.3, 0.5], [2.0, 3.0, 4.0])'
+result      = '2.02287119019144'
+see_also    = ['dirichletpdf', 'dirichletmean', 'multinomlogpmf', 'betapdf']
+
+[[fn]]
+name        = "dirichletpdf"
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(x: series, alpha: series) -> float'
+cpp         = "scrub::math::dist::dirichletpdf"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Density of the Dirichlet distribution on the probability simplex.'
+description = 'exp of dirichletlogpdf. Invalid input (x not a probability vector, alpha not positive, size mismatch) gives NaN.'
+keywords    = ['dirichlet density', 'dirichlet pdf', 'probability vector density']
+example     = 'dirichletpdf([0.2, 0.3, 0.5], [2.0, 3.0, 4.0])'
+result      = '7.56000000000001'
+see_also    = ['dirichletlogpdf', 'dirichletmean']
+
+[[fn]]
+name        = "dirichletmean"
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(alpha: series) -> series'
+cpp         = "scrub::math::dist::dirichletmean"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Mean vector alpha / sum(alpha) of a Dirichlet distribution.'
+description = 'The expected probability vector of Dir(alpha): each entry is alpha_i divided by the total concentration. Invalid alpha (any entry <= 0, fewer than two) gives NaN entries.'
+keywords    = ['dirichlet expected value', 'mean of probability vector prior', 'posterior mean counts plus prior']
+example     = 'dirichletmean([2.0, 3.0, 4.0])'
+result      = '[0.222222222222222, 0.333333333333333, 0.444444444444444]'
+see_also    = ['dirichletvar', 'dirichletlogpdf']
+
+[[fn]]
+name        = "dirichletvar"
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(alpha: series) -> series'
+cpp         = "scrub::math::dist::dirichletvar"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Variance vector of a Dirichlet distribution.'
+description = 'Var(X_i) = alpha_i (a0 - alpha_i) / (a0^2 (a0 + 1)) with a0 = sum(alpha). Invalid alpha gives NaN entries.'
+keywords    = ['dirichlet variance', 'variance of probability vector prior', 'uncertainty of category probabilities']
+example     = 'dirichletvar([2.0, 3.0, 4.0])'
+result      = '[0.0172839506172839, 0.0222222222222222, 0.0246913580246914]'
+see_also    = ['dirichletmean']
+
+[[fn]]
+name        = "dirichletentropy"
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(alpha: series) -> float'
+cpp         = "scrub::math::dist::dirichletentropy"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Differential entropy of a Dirichlet distribution.'
+description = 'H = ln B(alpha) + (a0 - K) psi(a0) - sum (alpha_j - 1) psi(alpha_j) in nats, with a0 = sum(alpha), K the number of components and psi the digamma function. Invalid alpha gives NaN.'
+keywords    = ['dirichlet entropy', 'information in probability vector prior', 'uncertainty of a categorical prior']
+example     = 'dirichletentropy([2.0, 3.0, 4.0])'
+result      = '-1.31255339581439'
+see_also    = ['dirichletlogpdf', 'mvnormentropy']
+
+[[fn]]
+name        = "multinomlogpmf"
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(counts: ints, probs: series) -> float'
+cpp         = "scrub::math::dist::multinomlogpmf"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Log probability of observed category counts under a multinomial distribution.'
+formula     = '\ln n!-\sum\ln x_i!+\sum x_i\ln p_i'
+description = 'ln P(counts) for n = sum(counts) independent draws over categories with probabilities probs (non-negative, summing to 1 within 1e-9, at least 2 categories). A positive count in a category with probability 0 gives -inf. Negative counts, a size mismatch or invalid probs give NaN.'
+keywords    = ['multinomial log probability', 'category counts likelihood', 'multinomial logpmf', 'dice roll counts probability', 'chi square goodness of fit exact']
+example     = 'multinomlogpmf([2, 3, 5], [0.2, 0.3, 0.5])'
+result      = '-2.46451596014027'
+see_also    = ['multinompmf', 'binompmf', 'dirichletlogpdf']
+
+[[fn]]
+name        = "multinompmf"
+category    = "probability/multivariate"
+kind        = "series"
+sig         = '(counts: ints, probs: series) -> float'
+cpp         = "scrub::math::dist::multinompmf"
+header      = "math/dist_multivariate.hpp"
+summary     = 'Probability of observed category counts under a multinomial distribution.'
+description = 'P(counts) = n! / prod(x_i!) * prod(p_i^x_i) with n = sum(counts). Invalid input gives NaN. For large counts use multinomlogpmf, which does not underflow.'
+keywords    = ['multinomial probability', 'multinomial pmf', 'probability of category counts']
+example     = 'multinompmf([2, 3, 5], [0.2, 0.3, 0.5])'
+result      = '0.08505'
+see_also    = ['multinomlogpmf', 'binompmf']

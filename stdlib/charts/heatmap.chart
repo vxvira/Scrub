@@ -1,0 +1,12 @@
+# Heatmap: one cell per (x, y) row, colored by z. Cells missing from the data stay empty.
+#   plot heatmap grid using hour, weekday, pnl with palette: "coolwarm"
+# palettes: viridis, magma, plasma, inferno, coolwarm, blues, greens, reds, gray, theme
+title "Heatmap"
+takes x, y, z
+option palette = "viridis"
+option zmin = nan                  # nan: use the smallest z
+option zmax = nan                  # nan: use the largest z
+
+draw each row
+    cell at x, y value z color palette from zmin to zmax
+end

@@ -1,0 +1,920 @@
+# fin_rates. Interest-rate, curve, cash-flow, annuity and loan functions; example results come from the independent Python reference. See docs/CATALOG.md.
+
+[[fn]]
+name        = "rate_convert"
+category    = "finance/rates"
+kind        = "pure"
+sig         = "(rate: float, from_m: float, to_m: float) -> float"
+cpp         = "scrub::math::fin::rate_convert"
+header      = "math/fin_rates.hpp"
+summary     = "Convert a rate between compounding frequencies (0 = continuous)."
+formula     = '(1+\frac{r_1}{m_1})^{m_1}=(1+\frac{r_2}{m_2})^{m_2}'
+description = "Converts an annual rate quoted with from_m compounding periods per year into the equivalent annual rate quoted with to_m periods per year (0 means continuous compounding on either side), keeping the annual growth factor equal. rate_convert(0.05, 1, 0) is the continuous rate with the same effective yield as 5 % annual. NaN when a frequency is negative or 1 + rate/from_m <= 0."
+keywords    = ["compounding conversion", "nominal to effective", "apr apy", "change compounding frequency", "continuous to periodic"]
+example     = "rate_convert(0.05, 1, 0)"
+result      = "0.048790164169432"
+see_also    = ["effective_to_nominal", "continuous_to_effective", "effective_rate"]
+
+[[fn]]
+name        = "effective_to_nominal"
+category    = "finance/rates"
+kind        = "pure"
+sig         = "(effective: float, m: float) -> float"
+cpp         = "scrub::math::fin::effective_to_nominal"
+header      = "math/fin_rates.hpp"
+summary     = "Nominal annual rate compounded m times a year from an effective annual rate."
+formula     = 'r_{nom}=m\left((1+r_{eff})^{1/m}-1\right)'
+description = "Inverse of effective_rate: m * ((1 + effective)^(1/m) - 1). m = 0 gives the continuously compounded rate ln(1 + effective). NaN when m is negative or effective <= -1."
+keywords    = ["apy to apr", "effective annual to nominal", "nominal rate", "annual percentage rate from yield"]
+example     = "effective_to_nominal(0.1268250301319698, 12)"
+result      = "0.12"
+see_also    = ["rate_convert", "effective_rate"]
+
+[[fn]]
+name        = "continuous_to_effective"
+category    = "finance/rates"
+kind        = "pure"
+sig         = "(rate: float) -> float"
+cpp         = "scrub::math::fin::continuous_to_effective"
+header      = "math/fin_rates.hpp"
+summary     = "Effective annual rate from a continuously compounded rate."
+formula     = 'r_{eff}=e^{r_c}-1'
+description = "exp(rate) - 1. NaN input gives NaN."
+keywords    = ["continuous compounding", "force of interest to effective", "exp rate minus one"]
+example     = "continuous_to_effective(0.05)"
+result      = "0.0512710963760241"
+see_also    = ["effective_to_continuous", "rate_convert"]
+
+[[fn]]
+name        = "effective_to_continuous"
+category    = "finance/rates"
+kind        = "pure"
+sig         = "(effective: float) -> float"
+cpp         = "scrub::math::fin::effective_to_continuous"
+header      = "math/fin_rates.hpp"
+summary     = "Continuously compounded rate from an effective annual rate."
+formula     = 'r_c=\ln(1+r_{eff})'
+description = "ln(1 + effective). NaN when effective <= -1 or the input is NaN."
+keywords    = ["force of interest", "log rate", "continuous rate from annual"]
+example     = "effective_to_continuous(0.05127109637602412)"
+result      = "0.0500000000000001"
+see_also    = ["continuous_to_effective", "rate_convert"]
+
+[[fn]]
+name        = "simple_to_compound_rate"
+category    = "finance/rates"
+kind        = "pure"
+sig         = "(simple_rate: float, t: float, m: float) -> float"
+cpp         = "scrub::math::fin::simple_to_compound_rate"
+header      = "math/fin_rates.hpp"
+summary     = "Compounded rate that grows like a simple rate over a horizon t."
+description = "Finds the annual rate quoted with m compounding periods per year (0 = continuous) whose growth over t years equals 1 + simple_rate * t. Typical use: turning a money-market (simple, e.g. 6-month) rate into an annual compounded rate. NaN unless t > 0 and 1 + simple_rate*t > 0."
+keywords    = ["money market rate to annual", "simple to compound", "simple interest equivalent", "libor to annual rate"]
+example     = "simple_to_compound_rate(0.06, 0.5, 1)"
+result      = "0.0609"
+see_also    = ["compound_to_simple_rate", "rate_convert"]
+
+[[fn]]
+name        = "compound_to_simple_rate"
+category    = "finance/rates"
+kind        = "pure"
+sig         = "(rate: float, t: float, m: float) -> float"
+cpp         = "scrub::math::fin::compound_to_simple_rate"
+header      = "math/fin_rates.hpp"
+summary     = "Simple (money-market) rate over t years equivalent to a compounded rate."
+description = "((growth over t years) - 1) / t where growth is (1 + rate/m)^(m t), or exp(rate t) for m = 0. NaN unless t > 0."
+keywords    = ["annual to simple rate", "compound to simple", "money market equivalent"]
+example     = "compound_to_simple_rate(0.06, 0.5, 1)"
+result      = "0.0591260281974"
+see_also    = ["simple_to_compound_rate", "rate_convert"]
+
+[[fn]]
+name        = "discount_factor"
+category    = "finance/rates"
+kind        = "pure"
+sig         = "(rate: float, t: float, m: float = 1.0) -> float"
+cpp         = "scrub::math::fin::discount_factor"
+header      = "math/fin_rates.hpp"
+summary     = "Discount factor for t years at a rate compounded m times a year (0 = continuous)."
+formula     = 'DF=\left(1+\frac{r}{m}\right)^{-mt}'
+description = "(1 + rate/m)^(-m t), or exp(-rate t) when m = 0. Default is annual compounding. t = 0 gives 1; negative t gives NaN; also NaN when 1 + rate/m <= 0."
+keywords    = ["discount factor", "present value factor", "pv factor", "discounting", "df"]
+example     = "discount_factor(0.05, 2)"
+result      = "0.90702947845805"
+see_also    = ["discount_factor_simple", "zero_rate_from_discount_factor"]
+
+[[fn]]
+name        = "discount_factor_simple"
+category    = "finance/rates"
+kind        = "pure"
+sig         = "(rate: float, t: float) -> float"
+cpp         = "scrub::math::fin::discount_factor_simple"
+header      = "math/fin_rates.hpp"
+summary     = "Discount factor 1/(1 + rate t) under simple interest."
+formula     = 'DF=\frac{1}{1+rt}'
+description = "Money-market style discounting 1 / (1 + rate * t). NaN for t < 0 or 1 + rate*t <= 0."
+keywords    = ["simple discount", "money market discount factor", "libor discount"]
+example     = "discount_factor_simple(0.04, 0.5)"
+result      = "0.980392156862745"
+see_also    = ["discount_factor"]
+
+[[fn]]
+name        = "zero_rate_from_discount_factor"
+category    = "finance/curves"
+kind        = "pure"
+sig         = "(df: float, t: float, m: float = 0.0) -> float"
+cpp         = "scrub::math::fin::zero_rate_from_discount_factor"
+header      = "math/fin_rates.hpp"
+summary     = "Zero rate implied by a discount factor (m = 0 continuous, default)."
+description = "Continuous: -ln(df)/t. Otherwise the rate compounded m times a year: m (df^(-1/(m t)) - 1). NaN unless df > 0 and t > 0."
+keywords    = ["zero rate", "spot rate from discount factor", "implied zero", "bootstrap discount"]
+example     = "zero_rate_from_discount_factor(0.9, 2)"
+result      = "0.0526802578289132"
+see_also    = ["discount_factor", "forward_rate_from_df"]
+
+[[fn]]
+name        = "forward_rate_from_df"
+category    = "finance/curves"
+kind        = "pure"
+sig         = "(t1: float, df1: float, t2: float, df2: float, m: float = 0.0) -> float"
+cpp         = "scrub::math::fin::forward_rate_from_df"
+header      = "math/fin_rates.hpp"
+summary     = "Forward rate between t1 and t2 implied by two discount factors."
+formula     = 'f=\frac{1}{\tau}\ln\frac{DF(t_1)}{DF(t_2)}'
+description = "The rate for the period [t1, t2] (compounding m times a year, 0 = continuous) whose growth over the period equals df1/df2. NaN unless 0 <= t1 < t2 and both factors are positive."
+keywords    = ["forward rate", "implied forward", "forward from discount factors", "fwd rate"]
+example     = "forward_rate_from_df(1, 0.96, 2, 0.91)"
+result      = "0.0534886849509862"
+see_also    = ["forward_rate_from_zero", "fra_rate"]
+
+[[fn]]
+name        = "forward_rate_from_zero"
+category    = "finance/curves"
+kind        = "pure"
+sig         = "(t1: float, r1: float, t2: float, r2: float, m: float = 0.0) -> float"
+cpp         = "scrub::math::fin::forward_rate_from_zero"
+header      = "math/fin_rates.hpp"
+summary     = "Forward rate between t1 and t2 from two zero rates."
+formula     = 'f(t_1,t_2)=\frac{r_2t_2-r_1t_1}{t_2-t_1}'
+description = "Zero rates r1, r2 and the output are all quoted with the same compounding m (0 = continuous, default). For m = 0 it is (r2 t2 - r1 t1)/(t2 - t1). NaN unless 0 <= t1 < t2."
+keywords    = ["forward rate", "implied forward from spot rates", "forward from zero curve", "1y1y forward"]
+example     = "forward_rate_from_zero(1, 0.03, 2, 0.035)"
+result      = "0.04"
+see_also    = ["forward_rate_from_df", "forward_rates_from_zeros"]
+
+[[fn]]
+name        = "fra_rate"
+category    = "finance/curves"
+kind        = "pure"
+sig         = "(t1: float, r1: float, t2: float, r2: float) -> float"
+cpp         = "scrub::math::fin::fra_rate"
+header      = "math/fin_rates.hpp"
+summary     = "Simple forward (FRA) rate for [t1, t2] from two simple spot rates."
+formula     = 'F=\frac{1}{t_2-t_1}\left(\frac{1+r_2t_2}{1+r_1t_1}-1\right)'
+description = "((1 + r2 t2)/(1 + r1 t1) - 1)/(t2 - t1) with simple (money-market) rates r1, r2. NaN unless 0 <= t1 < t2."
+keywords    = ["forward rate agreement", "fra", "forward libor", "implied forward simple rate"]
+example     = "fra_rate(1, 0.05, 2, 0.06)"
+result      = "0.0666666666666667"
+see_also    = ["fra_value", "forward_rate_from_zero"]
+
+[[fn]]
+name        = "fra_value"
+category    = "finance/curves"
+kind        = "pure"
+sig         = "(notional: float, contract_rate: float, forward_rate: float, tau: float, df_end: float) -> float"
+cpp         = "scrub::math::fin::fra_value"
+header      = "math/fin_rates.hpp"
+summary     = "Present value of a FRA to the floating-rate receiver (pays the contract rate)."
+description = "Value today to the party that receives the floating forward rate and pays the contract rate: notional * tau * (forward_rate - contract_rate) * df_end, where tau is the accrual fraction and df_end the discount factor to the end of the accrual period (payment in arrears; identical to discounting the start-settled payoff tau(F-K)/(1+F tau) with the discount factor to the start)."
+keywords    = ["fra value", "forward rate agreement pv", "fra mark to market"]
+example     = "fra_value(1000000, 0.05, 0.0666666666666667, 0.5, 0.95)"
+result      = "7916.66666666668"
+see_also    = ["fra_rate", "swap_value"]
+
+[[fn]]
+name        = "bootstrap_discount_factors"
+category    = "finance/curves"
+kind        = "series"
+sig         = "(par_yields: series, freq: int = 1) -> series"
+cpp         = "scrub::math::fin::bootstrap_discount_factors"
+header      = "math/fin_rates.hpp"
+summary     = "Discount factors bootstrapped from par yields at maturities k/freq."
+formula     = 'd_k=\frac{1-c\sum_{j<k}d_j}{1+c}'
+description = "par_yields[k] is the par coupon rate (per year, paid freq times a year) of a bond maturing at (k+1)/freq years priced at par. The discount factors satisfy 1 = c * sum(d_j) + d_k with c = yield/freq; d_k = (1 - c sum_{j<k} d_j)/(1 + c). Output has the same length. Empty input or freq < 1 gives an empty result; a NaN or yield <= -freq gives all NaN."
+keywords    = ["bootstrap zero curve", "par yield to discount factors", "curve bootstrapping", "par curve", "treasury curve bootstrap"]
+example     = "bootstrap_discount_factors([0.02, 0.025, 0.03, 0.032], 2)"
+result      = "[0.99009900990099, 0.975430876420975, 0.956174435177508, 0.93824087682678]"
+see_also    = ["bootstrap_zero_rates", "zero_rates_from_discount_factors"]
+
+[[fn]]
+name        = "bootstrap_zero_rates"
+category    = "finance/curves"
+kind        = "series"
+sig         = "(par_yields: series, freq: int = 1, m: float = 0.0) -> series"
+cpp         = "scrub::math::fin::bootstrap_zero_rates"
+header      = "math/fin_rates.hpp"
+summary     = "Zero rates bootstrapped from par yields (m = 0 continuous, default)."
+description = "Bootstraps discount factors from par yields at maturities k/freq (see bootstrap_discount_factors) and converts them to zero rates quoted with compounding m (0 = continuous). Same length as the input."
+keywords    = ["bootstrap zero rates", "spot curve from par yields", "zero curve", "spot rates from par"]
+example     = "bootstrap_zero_rates([0.02, 0.025, 0.03, 0.032])"
+result      = "[0.0198026272961797, 0.0247538908550477, 0.0297564026448587, 0.0317530821342618]"
+see_also    = ["bootstrap_discount_factors", "forward_rates_from_zeros"]
+
+[[fn]]
+name        = "discount_factors_from_zeros"
+category    = "finance/curves"
+kind        = "series"
+sig         = "(times: series, zeros: series, m: float = 0.0) -> series"
+cpp         = "scrub::math::fin::discount_factors_from_zeros"
+header      = "math/fin_rates.hpp"
+summary     = "Discount factors from zero rates at the given times."
+description = "Element-wise discount_factor(zeros[i], times[i], m) with compounding m (0 = continuous, default). Length mismatch gives an empty result."
+keywords    = ["zero curve to discount curve", "discount curve", "df from zero rates", "curve conversion"]
+example     = "discount_factors_from_zeros([0.5, 1, 2, 5], [0.02, 0.025, 0.03, 0.035])"
+result      = "[0.990049833749168, 0.975309912028333, 0.941764533584249, 0.839457020769207]"
+see_also    = ["zero_rates_from_discount_factors", "discount_factor"]
+
+[[fn]]
+name        = "zero_rates_from_discount_factors"
+category    = "finance/curves"
+kind        = "series"
+sig         = "(times: series, dfs: series, m: float = 0.0) -> series"
+cpp         = "scrub::math::fin::zero_rates_from_discount_factors"
+header      = "math/fin_rates.hpp"
+summary     = "Zero rates from discount factors at the given times."
+description = "Element-wise zero_rate_from_discount_factor with compounding m (0 = continuous, default). Length mismatch gives an empty result; non-positive factors or times give NaN entries."
+keywords    = ["discount curve to zero curve", "spot rates from discount factors", "implied zero rates"]
+example     = "zero_rates_from_discount_factors([0.5, 1, 2, 5], [0.99, 0.975, 0.94, 0.84])"
+result      = "[0.020100671707003, 0.02531780798429, 0.0309377018590437, 0.0348706774289555]"
+see_also    = ["discount_factors_from_zeros", "zero_rate_from_discount_factor"]
+
+[[fn]]
+name        = "forward_rates_from_discount_factors"
+category    = "finance/curves"
+kind        = "series"
+sig         = "(times: series, dfs: series, m: float = 0.0) -> series"
+cpp         = "scrub::math::fin::forward_rates_from_discount_factors"
+header      = "math/fin_rates.hpp"
+summary     = "Forward rates between consecutive pillars from discount factors."
+description = "Output[0] is the rate from 0 to times[0] (the zero rate); Output[i] is the forward rate from times[i-1] to times[i], compounding m (0 = continuous, default). times must be strictly increasing and positive, else all NaN; length mismatch gives an empty result."
+keywords    = ["forward curve", "forward rates from discount curve", "piecewise forward rates", "instantaneous forward approximation"]
+example     = "forward_rates_from_discount_factors([0.5, 1, 2, 5], [0.99, 0.975, 0.94, 0.84])"
+result      = "[0.020100671707003, 0.0305349442615768, 0.0365575957337977, 0.0374926611422301]"
+see_also    = ["forward_rates_from_zeros", "forward_rate_from_df"]
+
+[[fn]]
+name        = "forward_rates_from_zeros"
+category    = "finance/curves"
+kind        = "series"
+sig         = "(times: series, zeros: series, m: float = 0.0) -> series"
+cpp         = "scrub::math::fin::forward_rates_from_zeros"
+header      = "math/fin_rates.hpp"
+summary     = "Forward rates between consecutive pillars from zero rates."
+description = "Same layout as forward_rates_from_discount_factors: element 0 is the zero rate, element i the forward rate over [times[i-1], times[i]]; zero rates and outputs use compounding m (0 = continuous, default)."
+keywords    = ["forward curve from zero curve", "forward rates", "implied forwards", "curve forwards"]
+example     = "forward_rates_from_zeros([0.5, 1, 2, 5], [0.02, 0.025, 0.03, 0.035])"
+result      = "[0.0199999999999998, 0.0300000000000003, 0.035, 0.0383333333333333]"
+see_also    = ["forward_rates_from_discount_factors", "forward_rate_from_zero"]
+
+[[fn]]
+name        = "zero_rate_interp"
+category    = "finance/curves"
+kind        = "series"
+sig         = "(times: series, rates: series, t: float, method: int = 0) -> float"
+cpp         = "scrub::math::fin::zero_rate_interp"
+header      = "math/fin_rates.hpp"
+summary     = "Interpolate a zero curve at maturity t (flat outside the pillars)."
+description = "method 0: linear in the zero rate; 1: linear in ln(discount factor) (rates continuously compounded, i.e. log-linear discount factors); 2: natural cubic spline in the zero rate; 3: monotone PCHIP in the zero rate. times must be finite and strictly increasing, rates finite; t <= times[0] returns rates[0] and t >= last time returns the last rate. NaN for t < 0, an unknown method or invalid pillars."
+keywords    = ["yield curve interpolation", "zero curve interpolation", "log-linear discount factors", "cubic spline yield curve", "curve lookup"]
+example     = "zero_rate_interp([0.5, 1, 2, 5], [0.02, 0.025, 0.03, 0.035], 1.5)"
+result      = "0.0275"
+see_also    = ["interp_linear_at", "spline_at", "pchip_at"]
+
+[[fn]]
+name        = "nelson_siegel_rate"
+category    = "finance/curves"
+kind        = "pure"
+sig         = "(t: float, beta0: float, beta1: float, beta2: float, tau: float) -> float"
+cpp         = "scrub::math::fin::nelson_siegel_rate"
+header      = "math/fin_rates.hpp"
+summary     = "Nelson-Siegel zero rate at maturity t."
+formula     = 'r(t)=\beta_0+\beta_1\frac{1-e^{-t/\tau}}{t/\tau}+\beta_2\left(\frac{1-e^{-t/\tau}}{t/\tau}-e^{-t/\tau}\right)'
+description = "r(t) = beta0 + beta1 (1 - e^-x)/x + beta2 ((1 - e^-x)/x - e^-x) with x = t/tau; beta0 is the long rate, beta0 + beta1 the instantaneous short rate (t = 0 returns it exactly), beta2 the curvature. NaN for t < 0 or tau <= 0."
+keywords    = ["nelson siegel", "ns curve", "yield curve model", "parametric yield curve", "level slope curvature"]
+example     = "nelson_siegel_rate(5, 0.05, -0.02, 0.01, 2)"
+result      = "0.0455074900082566"
+see_also    = ["svensson_rate", "nelson_siegel_loadings", "nelson_siegel_fit"]
+
+[[fn]]
+name        = "nelson_siegel_forward"
+category    = "finance/curves"
+kind        = "pure"
+sig         = "(t: float, beta0: float, beta1: float, beta2: float, tau: float) -> float"
+cpp         = "scrub::math::fin::nelson_siegel_forward"
+header      = "math/fin_rates.hpp"
+summary     = "Nelson-Siegel instantaneous forward rate at maturity t."
+formula     = 'f(t)=\beta_0+\beta_1e^{-t/\tau}+\beta_2\frac{t}{\tau}e^{-t/\tau}'
+description = "f(t) = beta0 + beta1 e^-x + beta2 x e^-x with x = t/tau. NaN for t < 0 or tau <= 0."
+keywords    = ["nelson siegel forward", "instantaneous forward rate", "forward curve model"]
+example     = "nelson_siegel_forward(5, 0.05, -0.02, 0.01, 2)"
+result      = "0.0504104249931195"
+see_also    = ["nelson_siegel_rate"]
+
+[[fn]]
+name        = "nelson_siegel_loadings"
+category    = "finance/curves"
+kind        = "pure"
+sig         = "(t: float, tau: float) -> (level: float, slope: float, curvature: float)"
+cpp         = "scrub::math::fin::nelson_siegel_loadings"
+header      = "math/fin_rates.hpp"
+summary     = "Nelson-Siegel factor loadings (1, slope, curvature) at maturity t."
+description = "Returns (1, (1 - e^-x)/x, (1 - e^-x)/x - e^-x) with x = t/tau, so r(t) = beta0*level + beta1*slope + beta2*curvature. All NaN for t < 0 or tau <= 0."
+keywords    = ["nelson siegel factors", "yield curve factor loadings", "level slope curvature loadings", "dns loadings"]
+example     = "nelson_siegel_loadings(5, 2)"
+result      = "(1, 0.36716600055044, 0.285081001926542)"
+see_also    = ["nelson_siegel_rate", "nelson_siegel_fit"]
+
+[[fn]]
+name        = "svensson_rate"
+category    = "finance/curves"
+kind        = "pure"
+sig         = "(t: float, beta0: float, beta1: float, beta2: float, beta3: float, tau1: float, tau2: float) -> float"
+cpp         = "scrub::math::fin::svensson_rate"
+header      = "math/fin_rates.hpp"
+summary     = "Svensson zero rate at maturity t."
+description = "Nelson-Siegel plus a second curvature term beta3 ((1 - e^-x2)/x2 - e^-x2) with x2 = t/tau2. NaN for t < 0 or a non-positive tau."
+keywords    = ["svensson", "nelson siegel svensson", "nss curve", "ecb yield curve model", "parametric curve"]
+example     = "svensson_rate(5, 0.05, -0.02, 0.01, 0.015, 2, 8)"
+result      = "0.048632294296016"
+see_also    = ["nelson_siegel_rate", "svensson_loadings"]
+
+[[fn]]
+name        = "svensson_loadings"
+category    = "finance/curves"
+kind        = "pure"
+sig         = "(t: float, tau1: float, tau2: float) -> (level: float, slope: float, curvature1: float, curvature2: float)"
+cpp         = "scrub::math::fin::svensson_loadings"
+header      = "math/fin_rates.hpp"
+summary     = "Svensson factor loadings at maturity t."
+description = "Returns (1, (1 - e^-x1)/x1, (1 - e^-x1)/x1 - e^-x1, (1 - e^-x2)/x2 - e^-x2) with x1 = t/tau1, x2 = t/tau2. All NaN for t < 0 or a non-positive tau."
+keywords    = ["svensson factors", "nss loadings", "four factor yield curve loadings"]
+example     = "svensson_loadings(5, 2, 8)"
+result      = "(1, 0.36716600055044, 0.285081001926542, 0.208320285850625)"
+see_also    = ["svensson_rate", "nelson_siegel_loadings"]
+
+[[fn]]
+name        = "nelson_siegel_fit"
+category    = "finance/curves"
+kind        = "series"
+sig         = "(times: series, rates: series, tau: float) -> (beta0: float, beta1: float, beta2: float)"
+cpp         = "scrub::math::fin::nelson_siegel_fit"
+header      = "math/fin_rates.hpp"
+summary     = "Least-squares Nelson-Siegel betas for a fixed decay tau."
+description = "Ordinary least squares of the observed zero rates on the three loadings at the given maturities (the standard Diebold-Li step). Needs at least three finite points, tau > 0 and times >= 0; otherwise all NaN. Rank-deficient designs return the minimum-norm solution."
+keywords    = ["fit yield curve", "diebold li", "nelson siegel regression", "curve fitting", "estimate betas"]
+example     = "nelson_siegel_fit([0.25, 0.5, 1, 2, 3, 5, 7, 10, 20, 30], [0.0212, 0.0224, 0.0243, 0.0272, 0.0291, 0.0323, 0.0338, 0.0352, 0.0381, 0.0379], 2)"
+result      = "(0.0395543144733092, -0.0192990948833598, -0.00109296970521763)"
+see_also    = ["nelson_siegel_rate", "nelson_siegel_loadings"]
+
+[[fn]]
+name        = "npv"
+category    = "finance/cashflows"
+kind        = "series"
+sig         = "(rate: float, cashflows: series) -> float"
+cpp         = "scrub::math::fin::npv"
+header      = "math/fin_rates.hpp"
+summary     = "Net present value with the first cash flow at time 0."
+formula     = 'NPV=\sum_{k=0}^{n-1}\frac{CF_k}{(1+r)^k}'
+description = "sum cf_k / (1 + rate)^k for k = 0, 1, ...: the first element is NOT discounted (textbook convention). For the spreadsheet NPV that discounts the first element one period use npv_excel. NaN when rate <= -1, a cash flow is NaN or the list is empty."
+keywords    = ["net present value", "npv", "discounted cash flow", "present value of cash flows", "capital budgeting"]
+example     = "npv(0.08, [-1000, 300, 400, 500, 200])"
+result      = "164.635396967867"
+see_also    = ["npv_excel", "irr", "xnpv", "pv_at_times"]
+
+[[fn]]
+name        = "npv_excel"
+category    = "finance/cashflows"
+kind        = "series"
+sig         = "(rate: float, cashflows: series) -> float"
+cpp         = "scrub::math::fin::npv_excel"
+header      = "math/fin_rates.hpp"
+summary     = "Spreadsheet NPV: first cash flow discounted one period."
+description = "sum cf_k / (1 + rate)^(k+1) for k = 0, 1, ..., identical to Excel/Sheets NPV(); equals npv(rate, cashflows) / (1 + rate). NaN when rate <= -1, a cash flow is NaN or the list is empty."
+keywords    = ["excel npv", "spreadsheet npv", "npv function", "net present value excel"]
+example     = "npv_excel(0.1, [-100, 10, 10, 110])"
+result      = "-2.8421709430404e-14"
+see_also    = ["npv"]
+
+[[fn]]
+name        = "pv_at_times"
+category    = "finance/cashflows"
+kind        = "series"
+sig         = "(cashflows: series, times: series, rate: float, m: float = 1.0) -> float"
+cpp         = "scrub::math::fin::pv_at_times"
+header      = "math/fin_rates.hpp"
+summary     = "Present value of cash flows at arbitrary times (years)."
+description = "sum cf_i * discount_factor(rate, times_i, m) with compounding m (1 = annual, default; 0 = continuous). Lists must have the same length, else NaN."
+keywords    = ["pv irregular cash flows", "present value at times", "discount cash flows by year fraction"]
+example     = "pv_at_times([-1000, 300, 400, 500, 200], [0, 0.5, 1, 2.5, 4], 0.07)"
+result      = "238.624309607816"
+see_also    = ["npv", "xnpv"]
+
+[[fn]]
+name        = "xnpv"
+category    = "finance/cashflows"
+kind        = "series"
+sig         = "(rate: float, cashflows: series, days: series) -> float"
+cpp         = "scrub::math::fin::xnpv"
+header      = "math/fin_rates.hpp"
+summary     = "Spreadsheet XNPV: irregular cash flows discounted on an ACT/365 basis."
+description = "sum cf_i / (1 + rate)^((d_i - d_0)/365) where d are dates as day numbers (for example Excel serial dates); the first date is the valuation date. Same length lists required. NaN for rate <= -1 or mismatched input."
+keywords    = ["xnpv", "irregular cash flows npv", "dated cash flows", "npv with dates"]
+example     = "xnpv(0.09, [-10000, 2750, 4250, 3250, 2750], [39448, 39508, 39751, 39859, 39904])"
+result      = "2086.64760203153"
+see_also    = ["xirr", "npv", "pv_at_times"]
+
+[[fn]]
+name        = "irr"
+category    = "finance/cashflows"
+kind        = "series"
+sig         = "(cashflows: series, guess: float = 0.1) -> float"
+cpp         = "scrub::math::fin::irr"
+header      = "math/fin_rates.hpp"
+summary     = "Internal rate of return of equally spaced cash flows (first at time 0)."
+formula     = '\sum_{k=0}^{n-1}\frac{CF_k}{(1+IRR)^k}=0'
+description = "The rate r with NPV(r) = 0, searched on (-99.99 %, 100000 %) by scanning for sign changes and polishing with Brent; with several roots the one closest to guess is returned. NaN without both positive and negative cash flows, with a NaN entry, or when no root exists."
+keywords    = ["irr", "internal rate of return", "yield of cash flows", "project return", "discount rate making npv zero"]
+example     = "irr([-100, 10, 10, 110])"
+result      = "0.0999999999999994"
+see_also    = ["xirr", "mirr", "npv"]
+
+[[fn]]
+name        = "xirr"
+category    = "finance/cashflows"
+kind        = "series"
+sig         = "(cashflows: series, days: series, guess: float = 0.1) -> float"
+cpp         = "scrub::math::fin::xirr"
+header      = "math/fin_rates.hpp"
+summary     = "Internal rate of return of dated cash flows (ACT/365)."
+description = "The rate making xnpv zero, found like irr (scan + Brent, root closest to guess). days are day numbers such as Excel serial dates; cash flows and days must have the same length. NaN without a sign change, with NaN input or no root."
+keywords    = ["xirr", "irregular irr", "dated irr", "annualised irr with dates", "money weighted return"]
+example     = "xirr([-10000, 2750, 4250, 3250, 2750], [39448, 39508, 39751, 39859, 39904])"
+result      = "0.373362533518831"
+see_also    = ["irr", "xnpv"]
+
+[[fn]]
+name        = "mirr"
+category    = "finance/cashflows"
+kind        = "series"
+sig         = "(cashflows: series, finance_rate: float, reinvest_rate: float) -> float"
+cpp         = "scrub::math::fin::mirr"
+header      = "math/fin_rates.hpp"
+summary     = "Modified internal rate of return (negatives financed, positives reinvested)."
+description = "(FV of positive flows at reinvest_rate / -PV of negative flows at finance_rate)^(1/(n-1)) - 1 with the first flow at time 0, as Excel MIRR. NaN without both signs, fewer than 2 flows or rates <= -1."
+keywords    = ["mirr", "modified irr", "reinvestment rate return", "finance rate reinvest rate"]
+example     = "mirr([-120000, 39000, 30000, 21000, 37000, 46000], 0.1, 0.12)"
+result      = "0.126094130365905"
+see_also    = ["irr", "npv"]
+
+[[fn]]
+name        = "payback_period"
+category    = "finance/cashflows"
+kind        = "series"
+sig         = "(cashflows: series) -> float"
+cpp         = "scrub::math::fin::payback_period"
+header      = "math/fin_rates.hpp"
+summary     = "Payback period in periods, linearly interpolated."
+description = "Time at which the cumulative cash flow first reaches zero (the first flow is at time 0), interpolating linearly inside the period where it crosses. 0 if the first flow is already non-negative; NaN if never recovered or any entry is NaN."
+keywords    = ["payback period", "simple payback", "capital recovery time", "break even time"]
+example     = "payback_period([-1000, 300, 400, 500, 200])"
+result      = "2.6"
+see_also    = ["discounted_payback_period", "npv"]
+
+[[fn]]
+name        = "discounted_payback_period"
+category    = "finance/cashflows"
+kind        = "series"
+sig         = "(cashflows: series, rate: float) -> float"
+cpp         = "scrub::math::fin::discounted_payback_period"
+header      = "math/fin_rates.hpp"
+summary     = "Discounted payback period in periods, linearly interpolated."
+description = "Like payback_period but on cash flows discounted at `rate` (cf_k/(1+rate)^k). NaN if the discounted flows never recover the investment, rate <= -1 or any entry is NaN."
+keywords    = ["discounted payback", "payback with discounting", "capital recovery discounted"]
+example     = "discounted_payback_period([-1000, 300, 400, 500, 200], 0.1)"
+result      = "3.154"
+see_also    = ["payback_period", "npv"]
+
+[[fn]]
+name        = "annuity_factor"
+category    = "finance/annuities"
+kind        = "pure"
+sig         = "(rate: float, n: float, type: float = 0.0) -> float"
+cpp         = "scrub::math::fin::annuity_factor"
+header      = "math/fin_rates.hpp"
+summary     = "Present value factor of n unit payments (ordinary annuity or annuity due)."
+formula     = 'a_{\overline{n}|}=\frac{1-(1+r)^{-n}}{r}'
+description = "(1 - (1+rate)^-n)/rate, times (1 + rate) for an annuity due (type = 1). rate = 0 gives n. NaN unless type is 0 or 1 and rate > -1."
+keywords    = ["annuity factor", "pv annuity factor", "present value interest factor annuity", "pvifa"]
+example     = "annuity_factor(0.05, 10)"
+result      = "7.72173492918482"
+see_also    = ["annuity_pv", "loan_payment"]
+
+[[fn]]
+name        = "annuity_fv"
+category    = "finance/annuities"
+kind        = "pure"
+sig         = "(rate: float, nper: float, pmt: float, pv: float = 0.0, type: float = 0.0) -> float"
+cpp         = "scrub::math::fin::annuity_fv"
+header      = "math/fin_rates.hpp"
+summary     = "Spreadsheet FV: future value of an annuity (Excel sign convention)."
+formula     = 'FV=-\left(pv(1+r)^n+pmt(1+rt)\frac{(1+r)^n-1}{r}\right)'
+description = "Excel FV(): -(pv (1+rate)^nper + pmt (1 + rate type) ((1+rate)^nper - 1)/rate); cash paid out is negative. type 0 = payments at the end of each period, 1 = at the beginning. rate = 0 gives -(pv + pmt nper). NaN for type other than 0/1 or rate <= -1."
+keywords    = ["future value annuity", "fv function", "savings plan future value", "excel fv", "sinking fund value"]
+example     = "annuity_fv(0.005, 10, -200, -500, 1)"
+result      = "2581.40337406018"
+see_also    = ["annuity_pv", "annuity_pmt"]
+
+[[fn]]
+name        = "annuity_pv"
+category    = "finance/annuities"
+kind        = "pure"
+sig         = "(rate: float, nper: float, pmt: float, fv: float = 0.0, type: float = 0.0) -> float"
+cpp         = "scrub::math::fin::annuity_pv"
+header      = "math/fin_rates.hpp"
+summary     = "Spreadsheet PV: present value of an annuity (Excel sign convention)."
+description = "Excel PV(): -(fv + pmt (1 + rate type) ((1+rate)^nper - 1)/rate) / (1+rate)^nper; cash received is positive, paid out negative. type 0 = end of period, 1 = beginning. rate = 0 gives -(fv + pmt nper). NaN for type other than 0/1 or rate <= -1."
+keywords    = ["present value annuity", "pv function", "excel pv", "value of payment stream", "loan amount affordable"]
+example     = "annuity_pv(0.006666666666666667, 240, 500)"
+result      = "-59777.1458511885"
+see_also    = ["annuity_fv", "annuity_pmt", "annuity_factor"]
+
+[[fn]]
+name        = "annuity_pmt"
+category    = "finance/annuities"
+kind        = "pure"
+sig         = "(rate: float, nper: float, pv: float, fv: float = 0.0, type: float = 0.0) -> float"
+cpp         = "scrub::math::fin::annuity_pmt"
+header      = "math/fin_rates.hpp"
+summary     = "Spreadsheet PMT: periodic payment of a loan or annuity (Excel sign)."
+description = "Excel PMT(): -(fv + pv (1+rate)^nper) rate / ((1 + rate type)((1+rate)^nper - 1)); a positive loan balance gives a negative payment. rate = 0 gives -(pv + fv)/nper. NaN for nper = 0, type other than 0/1 or rate <= -1. Use loan_payment for a positive number."
+keywords    = ["pmt", "loan payment", "mortgage payment", "excel pmt", "periodic payment", "annuity payment"]
+example     = "annuity_pmt(0.004166666666666667, 360, 200000)"
+result      = "-1073.64324602427"
+see_also    = ["loan_payment", "annuity_ipmt", "annuity_ppmt"]
+
+[[fn]]
+name        = "annuity_nper"
+category    = "finance/annuities"
+kind        = "pure"
+sig         = "(rate: float, pmt: float, pv: float, fv: float = 0.0, type: float = 0.0) -> float"
+cpp         = "scrub::math::fin::annuity_nper"
+header      = "math/fin_rates.hpp"
+summary     = "Spreadsheet NPER: number of periods of an annuity (Excel sign)."
+description = "Excel NPER(): ln((pmt (1+rate type) - fv rate)/(pmt (1+rate type) + pv rate))/ln(1+rate); rate = 0 gives -(pv + fv)/pmt. NaN when no non-negative solution exists (log of a non-positive number, payment too small to repay the loan, negative result)."
+keywords    = ["nper", "number of periods", "loan term", "time to pay off", "excel nper", "periods to reach target"]
+example     = "annuity_nper(0.01, -100, -1000, 10000, 1)"
+result      = "59.6738656742946"
+see_also    = ["annuity_pmt", "loan_payoff_periods"]
+
+[[fn]]
+name        = "annuity_rate"
+category    = "finance/annuities"
+kind        = "pure"
+sig         = "(nper: float, pmt: float, pv: float, fv: float = 0.0, type: float = 0.0, guess: float = 0.1) -> float"
+cpp         = "scrub::math::fin::annuity_rate"
+header      = "math/fin_rates.hpp"
+summary     = "Spreadsheet RATE: interest rate per period of an annuity (Excel sign)."
+description = "Solves pv (1+r)^nper + pmt (1 + r type)((1+r)^nper - 1)/r + fv = 0 for r by scanning (-99.99 %, 100000 %) and polishing sign changes with Brent; the root closest to guess is returned. NaN when no root exists, nper <= 0, or type is not 0/1."
+keywords    = ["rate function", "interest rate of loan", "implied loan rate", "apr from payment", "excel rate", "yield of annuity"]
+example     = "annuity_rate(48, -200, 8000)"
+result      = "0.00770147248819764"
+see_also    = ["annuity_pmt", "irr"]
+
+[[fn]]
+name        = "annuity_ipmt"
+category    = "finance/annuities"
+kind        = "pure"
+sig         = "(rate: float, per: float, nper: float, pv: float, fv: float = 0.0, type: float = 0.0) -> float"
+cpp         = "scrub::math::fin::annuity_ipmt"
+header      = "math/fin_rates.hpp"
+summary     = "Spreadsheet IPMT: interest part of payment number per (Excel sign)."
+description = "Interest included in payment per (1-based) of the annuity defined by rate, nper, pv, fv, type, negative for a positive loan (Excel IPMT). For type = 1 the first payment carries no interest. NaN unless 1 <= per <= nper."
+keywords    = ["ipmt", "interest portion of payment", "interest paid in period", "excel ipmt", "amortization interest"]
+example     = "annuity_ipmt(0.008333333333333333, 1, 36, 8000)"
+result      = "-66.6666666666667"
+see_also    = ["annuity_ppmt", "annuity_cumipmt", "amortization_schedule"]
+
+[[fn]]
+name        = "annuity_ppmt"
+category    = "finance/annuities"
+kind        = "pure"
+sig         = "(rate: float, per: float, nper: float, pv: float, fv: float = 0.0, type: float = 0.0) -> float"
+cpp         = "scrub::math::fin::annuity_ppmt"
+header      = "math/fin_rates.hpp"
+summary     = "Spreadsheet PPMT: principal part of payment number per (Excel sign)."
+description = "annuity_pmt minus annuity_ipmt for payment per (1-based); negative for a positive loan. NaN unless 1 <= per <= nper."
+keywords    = ["ppmt", "principal portion of payment", "principal paid in period", "excel ppmt"]
+example     = "annuity_ppmt(0.008333333333333333, 1, 24, 2000)"
+result      = "-75.6231860083663"
+see_also    = ["annuity_ipmt", "annuity_cumprinc", "amortization_schedule"]
+
+[[fn]]
+name        = "annuity_cumipmt"
+category    = "finance/annuities"
+kind        = "pure"
+sig         = "(rate: float, nper: float, pv: float, start: int, end: int, type: float = 0.0) -> float"
+cpp         = "scrub::math::fin::annuity_cumipmt"
+header      = "math/fin_rates.hpp"
+summary     = "Spreadsheet CUMIPMT: cumulative interest between two payments (Excel sign)."
+description = "Sum of annuity_ipmt over payments start..end (1-based, inclusive) of a loan with fv = 0; negative for a positive loan. NaN unless 1 <= start <= end <= nper."
+keywords    = ["cumipmt", "cumulative interest", "interest paid between periods", "total interest year two"]
+example     = "annuity_cumipmt(0.0075, 360, 125000, 13, 24)"
+result      = "-11135.2321307508"
+see_also    = ["annuity_cumprinc", "annuity_ipmt", "loan_interest_paid"]
+
+[[fn]]
+name        = "annuity_cumprinc"
+category    = "finance/annuities"
+kind        = "pure"
+sig         = "(rate: float, nper: float, pv: float, start: int, end: int, type: float = 0.0) -> float"
+cpp         = "scrub::math::fin::annuity_cumprinc"
+header      = "math/fin_rates.hpp"
+summary     = "Spreadsheet CUMPRINC: cumulative principal between two payments (Excel sign)."
+description = "Sum of annuity_ppmt over payments start..end (1-based, inclusive) of a loan with fv = 0; negative for a positive loan. NaN unless 1 <= start <= end <= nper."
+keywords    = ["cumprinc", "cumulative principal", "principal repaid between periods", "equity built in loan"]
+example     = "annuity_cumprinc(0.0075, 360, 125000, 13, 24)"
+result      = "-934.107123420997"
+see_also    = ["annuity_cumipmt", "annuity_ppmt", "loan_principal_paid"]
+
+[[fn]]
+name        = "loan_payment"
+category    = "finance/loans"
+kind        = "pure"
+sig         = "(principal: float, rate: float, nper: float) -> float"
+cpp         = "scrub::math::fin::loan_payment"
+header      = "math/fin_rates.hpp"
+summary     = "Level payment of an amortising loan (positive number, rate per period)."
+formula     = 'PMT=\frac{P\,r}{1-(1+r)^{-n}}'
+description = "principal * rate / (1 - (1+rate)^-nper); rate = 0 gives principal/nper. Payments at the end of each period and rate per period (divide an APR by 12 for monthly loans). NaN for nper <= 0 or rate <= -1."
+keywords    = ["loan payment", "mortgage payment", "installment", "monthly payment", "amortizing loan payment"]
+example     = "loan_payment(200000, 0.005, 360)"
+result      = "1199.10105030549"
+see_also    = ["annuity_pmt", "amortization_schedule", "loan_balance"]
+
+[[fn]]
+name        = "loan_balance"
+category    = "finance/loans"
+kind        = "pure"
+sig         = "(principal: float, rate: float, nper: float, k: float) -> float"
+cpp         = "scrub::math::fin::loan_balance"
+header      = "math/fin_rates.hpp"
+summary     = "Outstanding balance of an amortising loan after k payments."
+description = "principal (1+rate)^k - payment ((1+rate)^k - 1)/rate with the level payment of loan_payment. k = 0 returns the principal, k = nper returns 0 (to rounding). NaN unless 0 <= k <= nper."
+keywords    = ["remaining balance", "loan balance after k payments", "outstanding principal", "payoff amount"]
+example     = "loan_balance(200000, 0.005, 360, 60)"
+result      = "186108.713645638"
+see_also    = ["loan_payment", "loan_principal_paid", "amortization_schedule"]
+
+[[fn]]
+name        = "loan_principal_paid"
+category    = "finance/loans"
+kind        = "pure"
+sig         = "(principal: float, rate: float, nper: float, k: float) -> float"
+cpp         = "scrub::math::fin::loan_principal_paid"
+header      = "math/fin_rates.hpp"
+summary     = "Cumulative principal repaid after k payments."
+description = "principal - loan_balance(principal, rate, nper, k). NaN unless 0 <= k <= nper."
+keywords    = ["principal paid", "equity built", "principal repaid so far"]
+example     = "loan_principal_paid(200000, 0.005, 360, 60)"
+result      = "13891.286354362"
+see_also    = ["loan_balance", "loan_interest_paid"]
+
+[[fn]]
+name        = "loan_interest_paid"
+category    = "finance/loans"
+kind        = "pure"
+sig         = "(principal: float, rate: float, nper: float, k: float) -> float"
+cpp         = "scrub::math::fin::loan_interest_paid"
+header      = "math/fin_rates.hpp"
+summary     = "Cumulative interest paid in the first k payments."
+description = "k * payment - principal repaid after k payments. NaN unless 0 <= k <= nper."
+keywords    = ["interest paid so far", "cumulative interest", "interest cost of loan to date"]
+example     = "loan_interest_paid(200000, 0.005, 360, 60)"
+result      = "58054.7766639673"
+see_also    = ["loan_balance", "loan_total_interest", "annuity_cumipmt"]
+
+[[fn]]
+name        = "loan_total_interest"
+category    = "finance/loans"
+kind        = "pure"
+sig         = "(principal: float, rate: float, nper: float) -> float"
+cpp         = "scrub::math::fin::loan_total_interest"
+header      = "math/fin_rates.hpp"
+summary     = "Total interest over the life of an amortising loan."
+description = "nper * payment - principal for the level payment of loan_payment."
+keywords    = ["total interest", "lifetime interest", "cost of borrowing"]
+example     = "loan_total_interest(200000, 0.005, 360)"
+result      = "231676.378109976"
+see_also    = ["loan_payment", "loan_interest_paid"]
+
+[[fn]]
+name        = "loan_payoff_periods"
+category    = "finance/loans"
+kind        = "pure"
+sig         = "(principal: float, rate: float, payment: float) -> float"
+cpp         = "scrub::math::fin::loan_payoff_periods"
+header      = "math/fin_rates.hpp"
+summary     = "Number of periods needed to repay a loan with a fixed payment."
+description = "-ln(1 - principal rate / payment) / ln(1 + rate); principal/payment for rate = 0. NaN when the payment does not cover the interest (payment <= principal rate) or inputs are invalid."
+keywords    = ["time to payoff", "months to pay off loan", "loan term from payment", "debt payoff periods"]
+example     = "loan_payoff_periods(10000, 0.01, 500)"
+result      = "22.4257418780364"
+see_also    = ["annuity_nper", "loan_payment"]
+
+[[fn]]
+name        = "amortization_schedule"
+category    = "finance/loans"
+kind        = "series"
+sig         = "(principal: float, rate: float, nper: int) -> matrix"
+cpp         = "scrub::math::fin::amortization_schedule"
+header      = "math/fin_rates.hpp"
+summary     = "Amortisation table: period, payment, interest, principal, balance."
+description = "An nper x 5 matrix: columns are the period number, level payment, interest, principal repaid and closing balance (rate per period, end-of-period payments); the final balance is exactly 0 up to rounding. Empty matrix for nper < 1 or nper > 100000; all NaN for NaN input."
+keywords    = ["amortization schedule", "loan table", "payment schedule", "principal interest split", "repayment plan"]
+example     = "mat_get(amortization_schedule(1000, 0.01, 3), 1, 2)"
+result      = "6.69977888518531"
+see_also    = ["loan_payment", "loan_balance"]
+
+[[fn]]
+name        = "swap_annuity"
+category    = "finance/swaps"
+kind        = "series"
+sig         = "(dfs: series, tau: float = 1.0) -> float"
+cpp         = "scrub::math::fin::swap_annuity"
+header      = "math/fin_rates.hpp"
+summary     = "Swap annuity (PV01 base): tau times the sum of payment-date discount factors."
+formula     = 'A=\tau\sum_{i=1}^{n}DF_i'
+description = "dfs are discount factors at payment dates 1..n of a spot-starting swap, tau the accrual fraction of every period (1 = annual, 0.5 = semi-annual). NaN for an empty list or tau <= 0."
+keywords    = ["swap annuity", "pv01", "annuity factor curve", "fixed leg pv per unit rate", "dv01 of swap"]
+example     = "swap_annuity([0.97, 0.94, 0.905, 0.87, 0.835])"
+result      = "4.52"
+see_also    = ["swap_par_rate", "swap_value"]
+
+[[fn]]
+name        = "swap_par_rate"
+category    = "finance/swaps"
+kind        = "series"
+sig         = "(dfs: series, tau: float = 1.0) -> float"
+cpp         = "scrub::math::fin::swap_par_rate"
+header      = "math/fin_rates.hpp"
+summary     = "Par (fair fixed) rate of a spot-starting single-curve swap."
+formula     = 'S=\frac{1-DF_n}{\tau\sum_{i=1}^{n}DF_i}'
+description = "(1 - DF_n) / (tau sum DF_i) from discount factors at payment dates 1..n. NaN for an empty list or tau <= 0."
+keywords    = ["swap rate", "par swap rate", "fair fixed rate", "irs rate", "fixed float swap rate"]
+example     = "swap_par_rate([0.97, 0.94, 0.905, 0.87, 0.835])"
+result      = "0.0365044247787611"
+see_also    = ["forward_swap_rate", "swap_value", "bootstrap_discount_factors"]
+
+[[fn]]
+name        = "forward_swap_rate"
+category    = "finance/swaps"
+kind        = "series"
+sig         = "(dfs: series, start: int, tau: float = 1.0) -> float"
+cpp         = "scrub::math::fin::forward_swap_rate"
+header      = "math/fin_rates.hpp"
+summary     = "Forward par rate of a swap that starts at payment date `start`."
+description = "(DF_start - DF_n)/(tau sum_{i=start+1}^{n} DF_i) with DF_0 = 1; dfs[i-1] is the factor for date i. start = 0 gives the spot-starting par rate. NaN unless 0 <= start < n and tau > 0."
+keywords    = ["forward swap rate", "forward starting swap", "2y3y swap rate", "forward par rate"]
+example     = "forward_swap_rate([0.97, 0.94, 0.905, 0.87, 0.835], 0)"
+result      = "0.0365044247787611"
+see_also    = ["swap_par_rate", "swap_value"]
+
+[[fn]]
+name        = "swap_value"
+category    = "finance/swaps"
+kind        = "series"
+sig         = "(notional: float, fixed_rate: float, dfs: series, tau: float = 1.0, payer: bool = true) -> float"
+cpp         = "scrub::math::fin::swap_value"
+header      = "math/fin_rates.hpp"
+summary     = "Value of a spot-starting fixed-for-floating swap on a single curve."
+description = "Payer (pays fixed, receives floating): notional ((1 - DF_n) - fixed_rate * tau * sum DF_i); the receiver's value is the negative. The floating leg is valued as notional (1 - DF_n) (single-curve, par floater). NaN for invalid input."
+keywords    = ["swap value", "swap mark to market", "irs pv", "fixed float swap pv", "payer swap"]
+example     = "swap_value(1000000, 0.03, [0.97, 0.94, 0.905, 0.87, 0.835])"
+result      = "29400"
+see_also    = ["swap_par_rate", "swap_annuity"]
+
+[[fn]]
+name        = "fisher_nominal_rate"
+category    = "finance/inflation"
+kind        = "pure"
+sig         = "(real_rate: float, inflation: float) -> float"
+cpp         = "scrub::math::fin::fisher_nominal_rate"
+header      = "math/fin_rates.hpp"
+summary     = "Nominal rate from a real rate and inflation (exact Fisher equation)."
+formula     = '1+i=(1+r)(1+\pi)'
+description = "(1 + real_rate)(1 + inflation) - 1. The inverse is real_return(nominal, inflation)."
+keywords    = ["fisher equation", "nominal from real", "real interest rate", "inflation adjusted rate"]
+example     = "fisher_nominal_rate(0.03, 0.02)"
+result      = "0.0506"
+see_also    = ["real_return", "breakeven_inflation"]
+
+[[fn]]
+name        = "breakeven_inflation"
+category    = "finance/inflation"
+kind        = "pure"
+sig         = "(nominal_rate: float, real_rate: float) -> float"
+cpp         = "scrub::math::fin::breakeven_inflation"
+header      = "math/fin_rates.hpp"
+summary     = "Breakeven inflation implied by nominal and real (TIPS) yields."
+description = "(1 + nominal)/(1 + real) - 1."
+keywords    = ["breakeven inflation", "tips breakeven", "market implied inflation", "inflation expectation"]
+example     = "breakeven_inflation(0.045, 0.02)"
+result      = "0.0245098039215685"
+see_also    = ["fisher_nominal_rate", "real_return"]
+
+[[fn]]
+name        = "inflation_rate_from_index"
+category    = "finance/inflation"
+kind        = "pure"
+sig         = "(index_start: float, index_end: float, years: float) -> float"
+cpp         = "scrub::math::fin::inflation_rate_from_index"
+header      = "math/fin_rates.hpp"
+summary     = "Annualised inflation from two price index levels."
+description = "(index_end/index_start)^(1/years) - 1. NaN for non-positive indices or years <= 0."
+keywords    = ["cpi inflation rate", "annualized inflation", "price index growth", "average inflation"]
+example     = "inflation_rate_from_index(100, 125, 5)"
+result      = "0.0456395525912732"
+see_also    = ["inflation_adjusted_value", "inflated_value"]
+
+[[fn]]
+name        = "inflation_adjusted_value"
+category    = "finance/inflation"
+kind        = "pure"
+sig         = "(amount: float, inflation: float, years: float) -> float"
+cpp         = "scrub::math::fin::inflation_adjusted_value"
+header      = "math/fin_rates.hpp"
+summary     = "Value of a future amount in today's purchasing power."
+formula     = '\frac{A}{(1+\pi)^t}'
+description = "amount / (1 + inflation)^years. NaN for inflation <= -1 or NaN input."
+keywords    = ["real value", "purchasing power", "deflate", "inflation adjusted amount", "today's dollars"]
+example     = "inflation_adjusted_value(1000, 0.03, 10)"
+result      = "744.093914896725"
+see_also    = ["inflated_value", "real_return"]
+
+[[fn]]
+name        = "inflated_value"
+category    = "finance/inflation"
+kind        = "pure"
+sig         = "(amount: float, inflation: float, years: float) -> float"
+cpp         = "scrub::math::fin::inflated_value"
+header      = "math/fin_rates.hpp"
+summary     = "Amount grown by inflation: the future price of something that costs `amount` today."
+formula     = 'A(1+\pi)^t'
+description = "amount (1 + inflation)^years. NaN for inflation <= -1 or NaN input."
+keywords    = ["future cost", "inflate", "cost in the future", "retirement cost inflation"]
+example     = "inflated_value(1000, 0.03, 10)"
+result      = "1343.91637934412"
+see_also    = ["inflation_adjusted_value", "inflation_rate_from_index"]
+
+[[fn]]
+name        = "doubling_time_continuous"
+category    = "finance/rates"
+kind        = "pure"
+sig         = "(rate: float) -> float"
+cpp         = "scrub::math::fin::doubling_time_continuous"
+header      = "math/fin_rates.hpp"
+summary     = "Time to double under continuous compounding: ln 2 / rate."
+formula     = 't_2=\frac{\ln 2}{r}'
+description = "NaN for rate <= 0. For discrete compounding per period use doubling_time."
+keywords    = ["doubling time", "continuous compounding", "time to double money"]
+example     = "doubling_time_continuous(0.05)"
+result      = "13.8629436111989"
+see_also    = ["doubling_time", "rule_of_72", "rule_of_n"]
+
+[[fn]]
+name        = "rule_of_n"
+category    = "finance/rates"
+kind        = "pure"
+sig         = "(rate_percent: float, n: float = 72.0) -> float"
+cpp         = "scrub::math::fin::rule_of_n"
+header      = "math/fin_rates.hpp"
+summary     = "Rule-of-N doubling time n / rate (rate in percent), e.g. rule of 70 or 69.3."
+description = "n / rate_percent, with n = 72 (default), 70, 69.3 (continuous) or 69 as common variants. NaN for a non-positive rate or n."
+keywords    = ["rule of 70", "rule of 69", "doubling time estimate", "rule of 72 variants"]
+example     = "rule_of_n(6)"
+result      = "12"
+see_also    = ["rule_of_72", "doubling_time_continuous", "rule_of_72_em"]
+
+[[fn]]
+name        = "rule_of_72_em"
+category    = "finance/rates"
+kind        = "pure"
+sig         = "(rate_percent: float) -> float"
+cpp         = "scrub::math::fin::rule_of_72_em"
+header      = "math/fin_rates.hpp"
+summary     = "Eckart-McHale refinement of the rule of 72 (rate in percent)."
+description = "(72 + (rate_percent - 8)/3) / rate_percent, accurate to about 0.01 years over rates of 1 to 20 percent for annual compounding. NaN for a non-positive rate."
+keywords    = ["eckart mchale rule", "better rule of 72", "doubling time approximation"]
+example     = "rule_of_72_em(8)"
+result      = "9"
+see_also    = ["rule_of_72", "rule_of_n", "doubling_time"]

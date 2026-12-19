@@ -1,0 +1,26 @@
+#%% scrub-notebook v1
+#%% markdown
+# A tiny notebook
+Cells share variables and datasets.
+
+#%% code
+load "../data/mini.csv" as px
+total = 0.0
+over px
+    total += volume
+end
+say "total volume {total}"
+
+#%% code
+say "still here: {total} over {count(px)} rows"
+big = px where volume > 80
+say "big {count(big)}"
+
+#%% code
+say "and big again: {count(big)}"
+define twice(x)
+    give x * 2
+end
+
+#%% code
+say "functions persist: {twice(21)}"

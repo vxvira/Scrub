@@ -1,0 +1,246 @@
+# Pattern matching: glob wildcards, SQL LIKE and a small regular-expression engine (no backreferences or lookaround; matching time is bounded). See docs/CATALOG.md.
+
+[[fn]]
+name        = "glob_match"
+aliases     = ["wildcard_match", "fnmatch"]
+category    = "text/glob"
+kind        = "pure"
+sig         = "(s: text, pattern: text) -> bool"
+cpp         = "scrub::math::glob_match"
+header      = "math/text_match.hpp"
+summary     = "True if the whole text matches a wildcard pattern (* ? [abc] [a-z] [!x])."
+description = "* matches any run of characters (including none), ? exactly one, [abc] one of the listed characters, [a-z] a range, [!abc] anything else, and a backslash escapes the next character. Case-sensitive; the pattern must match the entire text."
+keywords    = ["wildcard match", "file name pattern", "fnmatch", "star wildcard", "glob pattern"]
+example     = "glob_match(\"report_2024.csv\", \"report_*.csv\")"
+result      = "true"
+see_also    = ["glob_match_ignore_case", "matches_any_glob", "sql_like", "regex_match"]
+
+[[fn]]
+name        = "glob_match_ignore_case"
+category    = "text/glob"
+kind        = "pure"
+sig         = "(s: text, pattern: text) -> bool"
+cpp         = "scrub::math::glob_match_ignore_case"
+header      = "math/text_match.hpp"
+summary     = "Like glob_match but ignoring upper/lower case."
+description = "Same wildcard syntax as glob_match."
+keywords    = ["case insensitive wildcard", "glob ignore case", "file pattern any case"]
+example     = "glob_match_ignore_case(\"README.MD\", \"*.md\")"
+result      = "true"
+see_also    = ["glob_match", "matches_any_glob"]
+
+[[fn]]
+name        = "matches_any_glob"
+category    = "text/glob"
+kind        = "series"
+sig         = "(s: text, patterns: texts) -> bool"
+cpp         = "scrub::math::matches_any_glob"
+header      = "math/text_match.hpp"
+summary     = "True if the text matches at least one of the wildcard patterns."
+description = "Each pattern uses the glob_match syntax (case-sensitive). An empty list gives false."
+keywords    = ["match any pattern", "file filter list", "include patterns", "whitelist wildcards"]
+example     = "matches_any_glob(\"notes.txt\", [\"*.csv\", \"*.txt\"])"
+result      = "true"
+see_also    = ["glob_match", "contains_any_text"]
+
+[[fn]]
+name        = "sql_like"
+aliases     = ["text_like"]
+category    = "text/glob"
+kind        = "pure"
+sig         = "(s: text, pattern: text) -> bool"
+cpp         = "scrub::math::sql_like"
+header      = "math/text_match.hpp"
+summary     = "SQL LIKE match: % matches any run of characters and _ exactly one; case-insensitive."
+description = "The whole text must match. There is no escape character."
+keywords    = ["like operator", "sql wildcard", "percent wildcard", "like pattern", "database like"]
+example     = "sql_like(\"Hello World\", \"hel%o_w%\")"
+result      = "true"
+see_also    = ["glob_match", "regex_match", "contains_ignore_case"]
+
+[[fn]]
+name        = "regex_valid"
+aliases     = ["is_valid_regex"]
+category    = "text/regex"
+kind        = "pure"
+sig         = "(pattern: text) -> bool"
+cpp         = "scrub::math::regex_valid"
+header      = "math/text_match.hpp"
+summary     = "True if the regular expression can be compiled by the built-in engine."
+description = "Patterns with unsupported features (backreferences, lookaround, named groups) or syntax errors are invalid. Pattern syntax: literals, . [abc] [a-z] [^x], \\d \\w \\s (ASCII) and their negations, ^ $ \\b, groups ( ) and (?: ), |, * + ? {m,n} (add ? for lazy) and (?i) (?m) (?s) flags at the start. An invalid pattern never matches."
+keywords    = ["validate regex", "is pattern valid", "check regular expression", "regex syntax check"]
+example     = "regex_valid(\"(a|b\")"
+result      = "false"
+see_also    = ["regex_match", "regex_escape"]
+
+[[fn]]
+name        = "regex_match"
+aliases     = ["regex_fullmatch", "matches_regex"]
+category    = "text/regex"
+kind        = "pure"
+sig         = "(s: text, pattern: text) -> bool"
+cpp         = "scrub::math::regex_match"
+header      = "math/text_match.hpp"
+summary     = "True if the whole text matches the regular expression."
+description = "Like Python's re.fullmatch: the pattern must cover the entire text. Use regex_search to find a match anywhere. Pattern syntax: literals, . [abc] [a-z] [^x], \\d \\w \\s (ASCII) and their negations, ^ $ \\b, groups ( ) and (?: ), |, * + ? {m,n} (add ? for lazy) and (?i) (?m) (?s) flags at the start. An invalid pattern never matches."
+keywords    = ["regex full match", "matches pattern", "validate with regex", "regular expression test", "regexp"]
+example     = "regex_match(\"2024-03-15\", \"\\\\d\\{4\\}-\\\\d\\{2\\}-\\\\d\\{2\\}\")"
+result      = "true"
+see_also    = ["regex_search", "glob_match", "regex_valid"]
+
+[[fn]]
+name        = "regex_search"
+aliases     = ["regex_test"]
+category    = "text/regex"
+kind        = "pure"
+sig         = "(s: text, pattern: text) -> bool"
+cpp         = "scrub::math::regex_search"
+header      = "math/text_match.hpp"
+summary     = "True if the regular expression matches anywhere in the text."
+description = "Like Python's re.search. Pattern syntax: literals, . [abc] [a-z] [^x], \\d \\w \\s (ASCII) and their negations, ^ $ \\b, groups ( ) and (?: ), |, * + ? {m,n} (add ? for lazy) and (?i) (?m) (?s) flags at the start. An invalid pattern never matches."
+keywords    = ["regex contains", "pattern found in text", "regex test", "search with regular expression"]
+example     = "regex_search(\"order 42 shipped\", \"\\\\d+\")"
+result      = "true"
+see_also    = ["regex_match", "regex_find", "contains_text"]
+
+[[fn]]
+name        = "regex_find"
+category    = "text/regex"
+kind        = "pure"
+sig         = "(s: text, pattern: text) -> text"
+cpp         = "scrub::math::regex_find"
+header      = "math/text_match.hpp"
+summary     = "The first part of the text that matches the regular expression (empty if none)."
+description = "Returns the whole match, not a group. Pattern syntax: literals, . [abc] [a-z] [^x], \\d \\w \\s (ASCII) and their negations, ^ $ \\b, groups ( ) and (?: ), |, * + ? {m,n} (add ? for lazy) and (?i) (?m) (?s) flags at the start. An invalid pattern never matches."
+keywords    = ["extract with regex", "first regex match", "find pattern", "regexp extract"]
+example     = "regex_find(\"order 42 shipped on 2024-03-15\", \"\\\\d+\")"
+result      = "42"
+see_also    = ["regex_find_all", "regex_group", "regex_find_index"]
+
+[[fn]]
+name        = "regex_find_index"
+category    = "text/regex"
+kind        = "pure"
+sig         = "(s: text, pattern: text) -> int"
+cpp         = "scrub::math::regex_find_index"
+header      = "math/text_match.hpp"
+summary     = "Character position of the first regular-expression match, or -1."
+description = "The index counts characters from 0, like find. Pattern syntax: literals, . [abc] [a-z] [^x], \\d \\w \\s (ASCII) and their negations, ^ $ \\b, groups ( ) and (?: ), |, * + ? {m,n} (add ? for lazy) and (?i) (?m) (?s) flags at the start. An invalid pattern never matches."
+keywords    = ["position of regex match", "where does pattern match", "regex index", "locate pattern"]
+example     = "regex_find_index(\"order 42 shipped\", \"\\\\d+\")"
+result      = "6"
+see_also    = ["regex_find", "find"]
+
+[[fn]]
+name        = "regex_find_all"
+category    = "text/regex"
+kind        = "series"
+sig         = "(s: text, pattern: text) -> texts"
+cpp         = "scrub::math::regex_find_all"
+header      = "math/text_match.hpp"
+summary     = "Every non-overlapping match of the regular expression, in order."
+description = "Returns the whole matches as a list; an empty list if nothing matches. Pattern syntax: literals, . [abc] [a-z] [^x], \\d \\w \\s (ASCII) and their negations, ^ $ \\b, groups ( ) and (?: ), |, * + ? {m,n} (add ? for lazy) and (?i) (?m) (?s) flags at the start. An invalid pattern never matches."
+keywords    = ["all regex matches", "findall", "extract all patterns", "list all matches"]
+example     = "regex_find_all(\"a1b22c333\", \"\\\\d+\")"
+result      = "[\"1\", \"22\", \"333\"]"
+see_also    = ["regex_find", "regex_count", "extract_all_numbers"]
+
+[[fn]]
+name        = "regex_count"
+category    = "text/regex"
+kind        = "pure"
+sig         = "(s: text, pattern: text) -> int"
+cpp         = "scrub::math::regex_count"
+header      = "math/text_match.hpp"
+summary     = "Number of non-overlapping matches of the regular expression."
+description = "0 if the pattern is invalid or nothing matches. Pattern syntax: literals, . [abc] [a-z] [^x], \\d \\w \\s (ASCII) and their negations, ^ $ \\b, groups ( ) and (?: ), |, * + ? {m,n} (add ? for lazy) and (?i) (?m) (?s) flags at the start. An invalid pattern never matches."
+keywords    = ["count regex matches", "how many matches", "number of pattern occurrences"]
+example     = "regex_count(\"a1b22c333\", \"\\\\d+\")"
+result      = "3"
+see_also    = ["regex_find_all", "count_substring"]
+
+[[fn]]
+name        = "regex_group"
+category    = "text/regex"
+kind        = "pure"
+sig         = "(s: text, pattern: text, n: int) -> text"
+cpp         = "scrub::math::regex_group"
+header      = "math/text_match.hpp"
+summary     = "Capture group n of the first match (0 is the whole match, 1 the first parenthesis)."
+description = "Empty text if there is no match, the group did not take part, or n is not a group of the pattern. Pattern syntax: literals, . [abc] [a-z] [^x], \\d \\w \\s (ASCII) and their negations, ^ $ \\b, groups ( ) and (?: ), |, * + ? {m,n} (add ? for lazy) and (?i) (?m) (?s) flags at the start. An invalid pattern never matches."
+keywords    = ["capture group", "regex group", "extract part of match", "submatch"]
+example     = "regex_group(\"2024-03-15\", \"(\\\\d+)-(\\\\d+)-(\\\\d+)\", 2)"
+result      = "03"
+see_also    = ["regex_groups", "regex_find", "text_between"]
+
+[[fn]]
+name        = "regex_groups"
+category    = "text/regex"
+kind        = "series"
+sig         = "(s: text, pattern: text) -> texts"
+cpp         = "scrub::math::regex_groups"
+header      = "math/text_match.hpp"
+summary     = "All capture groups of the first match as a list."
+description = "Empty list if there is no match or the pattern has no groups. Pattern syntax: literals, . [abc] [a-z] [^x], \\d \\w \\s (ASCII) and their negations, ^ $ \\b, groups ( ) and (?: ), |, * + ? {m,n} (add ? for lazy) and (?i) (?m) (?s) flags at the start. An invalid pattern never matches."
+keywords    = ["all capture groups", "regex captures", "split match into parts", "parse with regex"]
+example     = "regex_groups(\"2024-03-15\", \"(\\\\d+)-(\\\\d+)-(\\\\d+)\")"
+result      = "[\"2024\", \"03\", \"15\"]"
+see_also    = ["regex_group", "regex_find_all"]
+
+[[fn]]
+name        = "regex_replace"
+aliases     = ["regex_sub"]
+category    = "text/regex"
+kind        = "pure"
+sig         = "(s: text, pattern: text, replacement: text) -> text"
+cpp         = "scrub::math::regex_replace"
+header      = "math/text_match.hpp"
+summary     = "Replace every match of the regular expression; $1 .. $9 in the replacement insert groups."
+description = "$0 is the whole match and $$ a literal dollar sign. An invalid pattern returns the text unchanged. Pattern syntax: literals, . [abc] [a-z] [^x], \\d \\w \\s (ASCII) and their negations, ^ $ \\b, groups ( ) and (?: ), |, * + ? {m,n} (add ? for lazy) and (?i) (?m) (?s) flags at the start. An invalid pattern never matches."
+keywords    = ["regex substitute", "sub", "replace with pattern", "reformat with groups", "rewrite text by regex"]
+example     = "regex_replace(\"2024-03-15\", \"(\\\\d+)-(\\\\d+)-(\\\\d+)\", \"$3/$2/$1\")"
+result      = "15/03/2024"
+see_also    = ["regex_replace_first", "replace_text", "regex_split"]
+
+[[fn]]
+name        = "regex_replace_first"
+category    = "text/regex"
+kind        = "pure"
+sig         = "(s: text, pattern: text, replacement: text) -> text"
+cpp         = "scrub::math::regex_replace_first"
+header      = "math/text_match.hpp"
+summary     = "Replace only the first match of the regular expression."
+description = "Replacement syntax as in regex_replace. Pattern syntax: literals, . [abc] [a-z] [^x], \\d \\w \\s (ASCII) and their negations, ^ $ \\b, groups ( ) and (?: ), |, * + ? {m,n} (add ? for lazy) and (?i) (?m) (?s) flags at the start. An invalid pattern never matches."
+keywords    = ["replace first regex match", "substitute once", "regex replace one"]
+example     = "regex_replace_first(\"a1b2c3\", \"\\\\d\", \"#\")"
+result      = "a#b2c3"
+see_also    = ["regex_replace", "replace_first"]
+
+[[fn]]
+name        = "regex_split"
+category    = "text/regex"
+kind        = "series"
+sig         = "(s: text, pattern: text) -> texts"
+cpp         = "scrub::math::regex_split"
+header      = "math/text_match.hpp"
+summary     = "Split a text at every match of the regular expression."
+description = "Empty matches do not split. An invalid pattern returns the text as a single piece. Pattern syntax: literals, . [abc] [a-z] [^x], \\d \\w \\s (ASCII) and their negations, ^ $ \\b, groups ( ) and (?: ), |, * + ? {m,n} (add ? for lazy) and (?i) (?m) (?s) flags at the start. An invalid pattern never matches."
+keywords    = ["split by regex", "split on pattern", "tokenize with regular expression", "split on digits or spaces"]
+example     = "regex_split(\"a1b22c333d\", \"\\\\d+\")"
+result      = "[\"a\", \"b\", \"c\", \"d\"]"
+see_also    = ["split_text", "split_whitespace", "regex_find_all"]
+
+[[fn]]
+name        = "regex_escape"
+aliases     = ["escape_regex"]
+category    = "text/regex"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::regex_escape"
+header      = "math/text_match.hpp"
+summary     = "Escape the special characters of a text so it can be used literally inside a regular expression."
+description = "Puts a backslash before \\ . ^ $ | ? * + ( ) [ ] { } and -."
+keywords    = ["escape regex", "literal pattern", "quote metacharacters", "re escape"]
+example     = "regex_escape(\"1+1=2 (really?)\")"
+result      = "1\\+1=2 \\(really\\?\\)"
+see_also    = ["regex_match", "replace_text"]

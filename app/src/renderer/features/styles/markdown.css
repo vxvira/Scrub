@@ -1,0 +1,30 @@
+/* Rendered markdown (notebook markdown cells, documentation pages). */
+
+.fx-md { font-size: 13px; line-height: 1.55; color: var(--foreground); overflow-wrap: anywhere; }
+.fx-md > :first-child { margin-top: 0; }
+.fx-md > :last-child { margin-bottom: 0; }
+.fx-md h1, .fx-md h2, .fx-md h3, .fx-md h4 { margin: 1.1em 0 0.4em; line-height: 1.25; font-weight: 600; }
+.fx-md h1 { font-size: 1.7em; padding-bottom: 0.2em; border-bottom: 1px solid var(--border); }
+.fx-md h2 { font-size: 1.35em; padding-bottom: 0.15em; border-bottom: 1px solid var(--border); }
+.fx-md h3 { font-size: 1.15em; }
+.fx-md p, .fx-md ul, .fx-md ol, .fx-md blockquote, .fx-md pre, .fx-md table { margin: 0.5em 0 0.8em; }
+.fx-md ul, .fx-md ol { padding-left: 1.6em; }
+.fx-md li + li { margin-top: 0.15em; }
+.fx-md a { color: var(--accent); text-decoration: none; cursor: pointer; }
+.fx-md a:hover { text-decoration: underline; }
+.fx-md a:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+.fx-md code { font-family: var(--font-mono, Consolas, monospace); font-size: 0.92em; padding: 0.1em 0.35em; border-radius: 3px; background: var(--line-highlight); }
+.fx-md pre { position: relative; padding: 8px 10px; border-radius: 3px; background: var(--line-highlight); overflow-x: auto; }
+.fx-md pre code { padding: 0; background: transparent; font-size: var(--font-size-mono, 13px); }
+.fx-md blockquote { padding: 0 1em; border-left: 3px solid var(--border); color: var(--muted); }
+.fx-md table { border-collapse: collapse; }
+.fx-md th, .fx-md td { padding: 3px 10px; border: 1px solid var(--border); }
+.fx-md th { background: var(--line-highlight); text-align: left; }
+.fx-md img { max-width: 100%; }
+.fx-md hr { border: 0; border-top: 1px solid var(--border); margin: 1em 0; }
+.fx-md .fx-math-display { overflow-x: auto; margin: 0.6em 0; text-align: center; }
+.fx-md .fx-code-actions { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; opacity: 0; transition: opacity 0.1s; }
+.fx-md pre:hover .fx-code-actions, .fx-md pre:focus-within .fx-code-actions { opacity: 1; }
+.fx-code-result { margin: -0.4em 0 0.8em; padding: 6px 10px; border-left: 3px solid var(--border); font-family: var(--font-mono, Consolas, monospace); font-size: 12px; white-space: pre-wrap; color: var(--foreground); }
+.fx-code-result.error { border-left-color: var(--error); color: var(--error); }
+.fx-code-result.ok { border-left-color: var(--success); }

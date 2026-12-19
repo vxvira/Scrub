@@ -1,0 +1,59 @@
+[package]
+name = "scrub-driver"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "scrub_driver"
+path = "src/lib.rs"
+
+[[bin]]
+name = "scrub"
+path = "src/main.rs"
+
+[features]
+# `data` wires the real scrub-data crate into src/data.rs; without it the adapter returns "not built" errors.
+default = []
+data = ["dep:scrub-data"]
+# `catalog` wires scrub_lang::catalog::export_json into src/catalog.rs.
+catalog = []
+
+[dependencies]
+scrub-lang = { path = "../scrub-lang" }
+scrub-data = { path = "../scrub-data", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+toml_edit = "0.22"
+clap = { version = "4", features = ["derive"] }
+anyhow = "1"
+thiserror = "2"
+blake3 = "1"
+sha2 = "0.10"
+portable-pty = "0.9"
+notify = "8"
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip", "json"] }
+# ring (not aws-lc-rs) as the TLS crypto provider: no cmake/NASM needed on Windows
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+tar = "0.4"
+lzma-rs = "0.3"
+dirs = "6"
+crossbeam-channel = "0.5"
+regex = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+    "Win32_System_Memory",
+    "Win32_System_ProcessStatus",
+] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"

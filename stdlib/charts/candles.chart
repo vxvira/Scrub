@@ -1,0 +1,15 @@
+# Candles: one candle per row. Rising candles use `up`, falling ones `down`.
+# For intraday data with overnight and weekend gaps add:  with compress_gaps: true
+title "Candles"
+takes time, open, high, low, close
+option up = theme.up
+option down = theme.down
+option width = 0.7                 # fraction of the spacing between candles
+
+axis x is time
+axis y is price from low to high
+
+draw each row
+    line at time from low to high    color (close >= open then up otherwise down)
+    box  at time from open to close  width width  color (close >= open then up otherwise down)
+end

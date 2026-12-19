@@ -1,0 +1,2 @@
+load "../data/mini.csv" as px
+plot line px using close

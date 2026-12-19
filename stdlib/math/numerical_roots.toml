@@ -1,0 +1,277 @@
+# Root finding helpers: single iteration steps, Kepler's equation, zero crossings of sampled data, closed-form polynomial roots and Cramer's rule. Callable (function-argument) root finders are not available from Scrub yet. See docs/CATALOG.md.
+
+[[fn]]
+name        = "newton_step"
+category    = "numerical/steps"
+kind        = "pure"
+sig         = "(x: float, fx: float, dfx: float) -> float"
+cpp         = "scrub::math::newton_step"
+header      = "math/numerical_roots.hpp"
+summary     = "One Newton-Raphson step: x - f(x) / f'(x)."
+formula     = "x-\\frac{f(x)}{f'(x)}"
+description = "Pass the current guess, the function value and the slope there. Example: f(x) = x^2 - 2 at x = 1 has f = -1 and f' = 2, giving 1.5, closer to the square root of 2. Infinite or NaN when the slope is 0."
+keywords    = ["newton raphson", "newton iteration step", "tangent line root estimate", "next guess for root", "improve a root estimate"]
+example     = "newton_step(1, -1, 2)"
+result      = "1.5"
+see_also    = ["halley_step", "secant_step", "newton_sqrt"]
+
+[[fn]]
+name        = "halley_step"
+category    = "numerical/steps"
+kind        = "pure"
+sig         = "(x: float, fx: float, dfx: float, d2fx: float) -> float"
+cpp         = "scrub::math::halley_step"
+header      = "math/numerical_roots.hpp"
+summary     = "One Halley step (cubic convergence): x - 2 f f' / (2 f'^2 - f f'')."
+formula     = "x-\\frac{2ff'}{2f'^2-ff''}"
+description = "Uses the value, first and second derivative at the current guess. For f(x) = x^2 - 2 at x = 1 (f = -1, f' = 2, f'' = 2) it gives 1.4, closer than Newton's 1.5."
+keywords    = ["halley method", "third order root step", "halley iteration", "faster than newton step"]
+example     = "halley_step(1, -1, 2, 2)"
+result      = "1.4"
+see_also    = ["newton_step", "secant_step"]
+
+[[fn]]
+name        = "secant_step"
+category    = "numerical/steps"
+kind        = "pure"
+sig         = "(x0: float, x1: float, f0: float, f1: float) -> float"
+cpp         = "scrub::math::secant_step"
+header      = "math/numerical_roots.hpp"
+summary     = "One secant step: the root of the line through (x0, f0) and (x1, f1)."
+formula     = "x_1-f_1\\,\\frac{x_1-x_0}{f_1-f_0}"
+description = "x1 - f1 (x1 - x0) / (f1 - f0); no derivative needed. For f(x) = x^2 - 2 with x0 = 1 and x1 = 2 (f = -1 and 2) it gives 4/3. Infinite when f0 = f1."
+keywords    = ["secant method", "linear interpolation root estimate", "derivative free root step", "regula falsi step"]
+example     = "secant_step(1, 2, -1, 2)"
+result      = "1.33333333333333"
+see_also    = ["newton_step", "inverse_quadratic_step", "ridder_step"]
+
+[[fn]]
+name        = "ridder_step"
+category    = "numerical/steps"
+kind        = "pure"
+sig         = "(a: float, b: float, fa: float, fb: float, fm: float) -> float"
+cpp         = "scrub::math::ridder_step"
+header      = "math/numerical_roots.hpp"
+summary     = "One step of Ridders' method from a bracket [a, b] and the midpoint value fm."
+description = "Fits an exponential correction to f at a, the midpoint m and b and returns the new estimate m + (m - a) sign(fa - fb) fm / sqrt(fm^2 - fa fb). Example: f(x) = x^2 - 2 on [1, 2] (fa = -1, fb = 2, fm = f(1.5) = 0.25) gives 1.41297. NaN when the square root is 0."
+keywords    = ["ridders method", "bracketing root step", "exponential interpolation root", "ridder iteration"]
+example     = "ridder_step(1, 2, -1, 2, 0.25)"
+result      = "1.41296117202215"
+see_also    = ["secant_step", "inverse_quadratic_step"]
+
+[[fn]]
+name        = "inverse_quadratic_step"
+category    = "numerical/steps"
+kind        = "pure"
+sig         = "(x0: float, x1: float, x2: float, f0: float, f1: float, f2: float) -> float"
+cpp         = "scrub::math::inverse_quadratic_step"
+header      = "math/numerical_roots.hpp"
+summary     = "Root estimate by inverse quadratic interpolation through three points."
+description = "Fits x as a quadratic function of f through the three points and evaluates it at f = 0 (the step used inside Brent's method). The three function values must differ. Example: f(x) = x^2 - 2 at 1, 1.5, 2 gives 1.4137."
+keywords    = ["inverse quadratic interpolation", "brent method step", "three point root estimate", "parabola root step"]
+example     = "inverse_quadratic_step(1, 1.5, 2, -1, 0.25, 2)"
+result      = "1.40952380952381"
+see_also    = ["secant_step", "ridder_step"]
+
+[[fn]]
+name        = "bisection_step_count"
+category    = "numerical/steps"
+kind        = "pure"
+sig         = "(a: float, b: float, tol: float) -> int"
+cpp         = "scrub::math::bisection_step_count"
+header      = "math/numerical_roots.hpp"
+summary     = "Number of bisection halvings needed to shrink [a, b] to a width of at most tol."
+formula     = "\\left\\lceil\\log_2\\frac{|b-a|}{\\text{tol}}\\right\\rceil"
+description = "ceil(log2(|b - a| / tol)): finding a root to 1e-6 in [0, 1] takes 20 steps. 0 when the interval is already narrow enough; -1 for tol <= 0, non-finite input or more than 2000 steps."
+keywords    = ["how many bisection iterations", "iterations to reach tolerance", "bisection convergence steps", "binary search steps needed"]
+example     = "bisection_step_count(0, 1, 0.000001)"
+result      = "20"
+see_also    = ["fixed_point_iterations_needed", "newton_step"]
+
+[[fn]]
+name        = "newton_sqrt"
+category    = "numerical/steps"
+kind        = "pure"
+sig         = "(a: float, iterations: int) -> float"
+cpp         = "scrub::math::newton_sqrt"
+header      = "math/numerical_roots.hpp"
+summary     = "Square root of a by a fixed number of Newton (Heron/Babylonian) iterations."
+formula     = "x\\leftarrow\\tfrac12\\left(x+\\frac{a}{x}\\right)"
+description = "Starts at max(a, 1) and repeats x = (x + a / x) / 2; the number of correct digits roughly doubles each step (5 iterations give full double precision for a = 2). 0 gives 0, negative a or NaN gives NaN."
+keywords    = ["heron method", "babylonian square root", "square root by iteration", "newton square root", "manual sqrt algorithm"]
+example     = "newton_sqrt(2, 5)"
+result      = "1.41421356237309"
+see_also    = ["newton_step", "sqrt"]
+
+[[fn]]
+name        = "kepler_solve"
+category    = "numerical/roots"
+kind        = "pure"
+sig         = "(mean_anomaly: float, ecc: float) -> float"
+cpp         = "scrub::math::kepler_solve"
+header      = "math/numerical_roots.hpp"
+summary     = "Eccentric anomaly E from the mean anomaly M by solving Kepler's equation E - e sin E = M."
+formula     = "E-e\\sin E=M"
+description = "Newton iteration to machine precision for an elliptic orbit (0 <= ecc < 1); works for any M (reduced modulo a full turn, and the result keeps the same turn count) and for high eccentricity. NaN for ecc outside [0, 1) or a non-finite M. Angles are in radians."
+keywords    = ["kepler equation", "eccentric anomaly", "orbit position from time", "solve e - e sin e = m", "orbital mechanics", "mean anomaly to eccentric anomaly"]
+example     = "kepler_solve(1, 0.5)"
+result      = "1.49870113351785"
+see_also    = ["newton_step"]
+
+[[fn]]
+name        = "zero_crossings"
+aliases     = ["find_zero_crossings"]
+category    = "numerical/zero_crossing"
+kind        = "series"
+sig         = "(x: series, y: series) -> series"
+cpp         = "scrub::math::zero_crossings"
+header      = "math/numerical_roots.hpp"
+summary     = "X positions where the piecewise-linear curve through (x, y) crosses zero."
+description = "Each sign change between two neighbouring points gives one crossing found by linear interpolation; a point with y exactly 0 counts once (at its own x). Segments that touch NaN are skipped. Empty for different lengths."
+keywords    = ["where does the line cross zero", "root of sampled data", "zero crossing positions", "sign change location", "crossing points of a curve", "interpolated zero"]
+example     = "zero_crossings([0, 1, 2, 3, 4], [-1, 1, 2, -3, 0])"
+result      = "[0.5, 2.4, 4]"
+see_also    = ["first_zero_crossing", "zero_crossing_positions", "sign_change_count"]
+
+[[fn]]
+name        = "first_zero_crossing"
+category    = "numerical/zero_crossing"
+kind        = "series"
+sig         = "(x: series, y: series) -> float"
+cpp         = "scrub::math::first_zero_crossing"
+header      = "math/numerical_roots.hpp"
+summary     = "X position of the first zero crossing of the curve through (x, y), or NaN."
+description = "The first element of zero_crossings; NaN when the curve never crosses zero."
+keywords    = ["first root of sampled data", "first sign change position", "first time series crosses zero", "earliest crossing"]
+example     = "first_zero_crossing([0, 1, 2, 3, 4], [-1, 1, 2, -3, 0])"
+result      = "0.5"
+see_also    = ["zero_crossings", "zero_crossing_positions"]
+
+[[fn]]
+name        = "zero_crossing_positions"
+category    = "numerical/zero_crossing"
+kind        = "series"
+sig         = "(y: series) -> series"
+cpp         = "scrub::math::zero_crossing_positions"
+header      = "math/numerical_roots.hpp"
+summary     = "Fractional row positions (0, 1, 2, ...) where the series crosses zero."
+description = "Like zero_crossings with x = 0, 1, 2, ...: a result of 1.5 means halfway between rows 1 and 2. Useful to locate when a signal or an equity curve changes sign. Segments touching NaN are skipped; a row equal to 0 counts at its own position."
+keywords    = ["when does the series cross zero", "fractional index of sign change", "crossing locations in rows", "zero crossing indices"]
+example     = "zero_crossing_positions([2, 1, -1, -2, 0.5, 1, -0.5])"
+result      = "[1.5, 3.8, 5.66666666666667]"
+see_also    = ["zero_crossings", "sign_change_count"]
+
+[[fn]]
+name        = "sign_change_count"
+aliases     = ["count_sign_changes"]
+category    = "numerical/zero_crossing"
+kind        = "series"
+sig         = "(y: series) -> int"
+cpp         = "scrub::math::sign_changes"
+header      = "math/numerical_roots.hpp"
+summary     = "Number of sign changes along the non-zero, non-NaN entries of a series."
+description = "Zeros and NaN are ignored, so [1, -2, 0, -3, 4] has 2 changes. 0 for a series that never changes sign. For a rolling count over the last n rows use sign_changes."
+keywords    = ["how often does the sign flip", "count zero crossings", "number of sign flips", "oscillation count", "choppiness measure"]
+example     = "sign_change_count([1, -2, 0, nan, -3, 4, 5])"
+result      = "2"
+see_also    = ["zero_crossings", "sign_changes", "cum_sign_changes"]
+
+[[fn]]
+name        = "quadratic_roots_complex"
+aliases     = ["quadratic_complex_roots"]
+category    = "numerical/polynomial"
+kind        = "series"
+sig         = "(a: float, b: float, c: float) -> (re: series, im: series)"
+cpp         = "scrub::math::quadratic_roots_complex"
+header      = "math/numerical_roots.hpp"
+summary     = "Both roots (real or complex) of a x^2 + b x + c, as real and imaginary parts."
+description = "Returns two series, the real parts and the imaginary parts, sorted by real part then imaginary part. Uses the cancellation-free form q = -(b + sign(b) sqrt(disc)) / 2, so tiny roots stay accurate. a = 0 gives the single linear root; a = b = 0 or a non-finite coefficient gives empty series. For real roots only see quadratic_roots."
+keywords    = ["complex roots of a quadratic", "solve quadratic with imaginary roots", "quadratic formula complex", "roots of ax2+bx+c", "negative discriminant roots"]
+example     = "quadratic_roots_complex(1, 2, 5)"
+result      = "([-1, -1], [-2, 2])"
+see_also    = ["quadratic_roots", "cubic_roots", "quartic_roots"]
+
+[[fn]]
+name        = "cubic_roots"
+category    = "numerical/polynomial"
+kind        = "series"
+sig         = "(a: float, b: float, c: float, d: float) -> (re: series, im: series)"
+cpp         = "scrub::math::cubic_roots"
+header      = "math/numerical_roots.hpp"
+summary     = "All three roots of a x^3 + b x^2 + c x + d, as real and imaginary parts."
+description = "Cardano's formula (one real root) or the trigonometric form (three real roots), followed by Newton polishing on the original polynomial. Sorted by real part then imaginary part; complex roots come as conjugate pairs. A zero leading coefficient lowers the degree; non-finite coefficients give empty series."
+keywords    = ["solve cubic equation", "roots of a cubic polynomial", "cardano formula", "third degree equation solver", "cubic roots complex"]
+example     = "cubic_roots(1, -6, 11, -6)"
+result      = "([1, 2, 3], [0, 0, 0])"
+see_also    = ["cubic_discriminant", "quartic_roots", "quadratic_roots_complex"]
+
+[[fn]]
+name        = "quartic_roots"
+category    = "numerical/polynomial"
+kind        = "series"
+sig         = "(a: float, b: float, c: float, d: float, e: float) -> (re: series, im: series)"
+cpp         = "scrub::math::quartic_roots"
+header      = "math/numerical_roots.hpp"
+summary     = "All four roots of a x^4 + b x^3 + c x^2 + d x + e, as real and imaginary parts."
+description = "Closed-form solution through the resolvent cubic with Newton polishing. Sorted by real part then imaginary part; complex roots come in conjugate pairs. A zero leading coefficient lowers the degree; non-finite coefficients give empty series."
+keywords    = ["solve quartic equation", "roots of a quartic polynomial", "fourth degree equation solver", "ferrari method", "biquadratic roots"]
+example     = "quartic_roots(1, -10, 35, -50, 24)"
+result      = "([1, 1.99999999999998, 3.00000000000004, 3.99999999999998], [0, 0, 0, 0])"
+see_also    = ["quartic_discriminant", "cubic_roots"]
+
+[[fn]]
+name        = "cubic_discriminant"
+category    = "numerical/polynomial"
+kind        = "pure"
+sig         = "(a: float, b: float, c: float, d: float) -> float"
+cpp         = "scrub::math::cubic_discriminant"
+header      = "math/numerical_roots.hpp"
+summary     = "Discriminant of a x^3 + b x^2 + c x + d."
+formula     = "18abcd-4b^3d+b^2c^2-4ac^3-27a^2d^2"
+description = "Positive: three distinct real roots; zero: a repeated root; negative: one real root and two complex conjugate roots."
+keywords    = ["does the cubic have three real roots", "cubic root count", "discriminant of cubic polynomial", "nature of cubic roots"]
+example     = "cubic_discriminant(1, -6, 11, -6)"
+result      = "4"
+see_also    = ["cubic_roots", "quadratic_discriminant"]
+
+[[fn]]
+name        = "quartic_discriminant"
+category    = "numerical/polynomial"
+kind        = "pure"
+sig         = "(a: float, b: float, c: float, d: float, e: float) -> float"
+cpp         = "scrub::math::quartic_discriminant"
+header      = "math/numerical_roots.hpp"
+summary     = "Discriminant of a x^4 + b x^3 + c x^2 + d x + e."
+description = "Zero exactly when the polynomial has a repeated root; for 1, 2, 3, 4 it is the product of the squared root differences, 144."
+keywords    = ["does the quartic have repeated roots", "discriminant of quartic polynomial", "nature of quartic roots", "fourth degree discriminant"]
+example     = "quartic_discriminant(1, -10, 35, -50, 24)"
+result      = "144"
+see_also    = ["quartic_roots", "cubic_discriminant"]
+
+[[fn]]
+name        = "cramer_2x2"
+category    = "numerical/polynomial"
+kind        = "series"
+sig         = "(a11: float, a12: float, a21: float, a22: float, b1: float, b2: float) -> series"
+cpp         = "scrub::math::cramer_2x2"
+header      = "math/numerical_roots.hpp"
+summary     = "Solve a 2 x 2 linear system by Cramer's rule; returns [x1, x2]."
+description = "Solves a11 x1 + a12 x2 = b1 and a21 x1 + a22 x2 = b2 using determinants. A (nearly) singular system, where |det| is below 1e-14 of the product of the row norms, gives [nan, nan]."
+keywords    = ["solve two equations", "two unknowns linear system", "simultaneous equations", "cramers rule", "intersection of two lines"]
+example     = "cramer_2x2(2, 1, 1, 3, 3, 5)"
+result      = "[0.8, 1.4]"
+see_also    = ["cramer_3x3"]
+
+[[fn]]
+name        = "cramer_3x3"
+category    = "numerical/polynomial"
+kind        = "series"
+sig         = "(a11: float, a12: float, a13: float, a21: float, a22: float, a23: float, a31: float, a32: float, a33: float, b1: float, b2: float, b3: float) -> series"
+cpp         = "scrub::math::cramer_3x3"
+header      = "math/numerical_roots.hpp"
+summary     = "Solve a 3 x 3 linear system by Cramer's rule; returns [x1, x2, x3]."
+description = "Row-major coefficients followed by the right-hand side. A (nearly) singular system gives [nan, nan, nan]. For larger systems use the matrix solvers."
+keywords    = ["solve three equations", "three unknowns linear system", "3x3 linear solve", "simultaneous equations three variables"]
+example     = "cramer_3x3(2, 1, -1, -3, -1, 2, -2, 1, 2, 8, -11, -3)"
+result      = "[2, 3, -0.999999999999999]"
+see_also    = ["cramer_2x2"]

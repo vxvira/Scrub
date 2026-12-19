@@ -1,0 +1,456 @@
+# tests_parametric. Generated from the authoring scripts; expected example results come from scipy. See docs/CATALOG.md.
+
+[[fn]]
+name        = "ttest_1samp"
+aliases     = ['ttest']
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series, mu: float = 0.0, alternative: text = "two-sided") -> (t: float, p: float, df: float)'
+cpp         = "scrub::math::tests::ttest_1samp"
+header      = "math/tests_parametric.hpp"
+summary     = 'One-sample Student t test of the mean against mu.'
+formula     = 't=\frac{\bar x-\mu_0}{s/\sqrt n}'
+description = 'Tests whether the mean of xs equals mu: t = (mean - mu) / (s / sqrt(n)) with n - 1 degrees of freedom. Returns (t, p, df). alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN. NaN observations are skipped. Needs at least 2 observations.'
+keywords    = ['one sample t test', 'test mean against value', 'student t test', 'is the mean different from', 't statistic p value']
+example     = 'ttest_1samp([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1], 5.0)'
+result      = '(3.5696258853463, 0.00910147300882086, 7)'
+see_also    = ['ttest_ind', 'ttest_welch', 'ttest_paired', 'ttest_1samp_stats', 'ztest_1samp', 'cohens_d_1samp']
+
+[[fn]]
+name        = "ttest_ind"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(a: series, b: series, alternative: text = "two-sided") -> (t: float, p: float, df: float)'
+cpp         = "scrub::math::tests::ttest_ind"
+header      = "math/tests_parametric.hpp"
+summary     = 'Two-sample Student t test with pooled variance (equal variances assumed).'
+formula     = 't=\frac{\bar x_1-\bar x_2}{s_p\sqrt{1/n_1+1/n_2}}'
+description = 'Tests whether two independent samples have equal means, pooling the variances: df = n1 + n2 - 2. Returns (t, p, df) for mean(a) - mean(b). Use ttest_welch when the variances may differ. alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN. NaN observations are skipped.'
+keywords    = ['two sample t test', 'independent samples t test', 'pooled variance t test', 'compare two group means', 'equal variance t test']
+example     = 'ttest_ind([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1], [4.2, 5.0, 4.8, 5.1, 4.4, 4.7, 5.2, 4.5, 4.9])'
+result      = '(4.2764876273568, 0.000662419794857675, 15)'
+see_also    = ['ttest_welch', 'ttest_paired', 'ttest_ind_stats', 'levene', 'cohens_d']
+
+[[fn]]
+name        = "ttest_welch"
+aliases     = ['ttest_unequal']
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(a: series, b: series, alternative: text = "two-sided") -> (t: float, p: float, df: float)'
+cpp         = "scrub::math::tests::ttest_welch"
+header      = "math/tests_parametric.hpp"
+summary     = "Welch's t test for two samples with unequal variances."
+formula     = 't=\frac{\bar x_1-\bar x_2}{\sqrt{s_1^2/n_1+s_2^2/n_2}}'
+description = 'Two-sample t test that does not assume equal variances; the degrees of freedom come from the Welch-Satterthwaite formula (not an integer). Returns (t, p, df). Safe default for comparing two group means. alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN. NaN observations are skipped.'
+keywords    = ['welch t test', 'unequal variance t test', 'satterthwaite', 'two sample t test heteroscedastic', 'compare means different spreads']
+example     = 'ttest_welch([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1], [4.2, 5.0, 4.8, 5.1, 4.4, 4.7, 5.2, 4.5, 4.9])'
+result      = '(4.18281396479554, 0.00120965825568602, 12.2801569474114)'
+see_also    = ['ttest_ind', 'ttest_paired', 'ttest_welch_stats']
+
+[[fn]]
+name        = "ttest_paired"
+aliases     = ['ttest_rel']
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(a: series, b: series, alternative: text = "two-sided") -> (t: float, p: float, df: float)'
+cpp         = "scrub::math::tests::ttest_paired"
+header      = "math/tests_parametric.hpp"
+summary     = 'Paired-samples t test on the differences a - b.'
+formula     = 't=\frac{\bar d}{s_d/\sqrt n}'
+description = 'One-sample t test on the pairwise differences a[i] - b[i] (before and after measurements, matched subjects). Pairs with a NaN are dropped; a and b must have the same length or the result is NaN. Returns (t, p, df = pairs - 1). alternative is "two-sided" (default), "less" or "greater".'
+keywords    = ['paired t test', 'dependent samples t test', 'before after test', 'matched pairs test', 'repeated measures two conditions']
+example     = 'ttest_paired([12.1, 10.4, 11.8, 13.0, 9.7, 12.5, 11.1, 10.9], [11.2, 10.9, 11.5, 12.1, 9.9, 11.8, 10.2, 11.0])'
+result      = '(1.80496149512758, 0.114053127321374, 7)'
+see_also    = ['ttest_1samp', 'ttest_ind', 'wilcoxon_signed_rank', 'cohens_d_paired']
+
+[[fn]]
+name        = "ttest_1samp_stats"
+category    = "statistics/tests"
+kind        = "pure"
+sig         = '(mean: float, sd: float, n: int, mu: float = 0.0, alternative: text = "two-sided") -> (t: float, p: float, df: float)'
+cpp         = "scrub::math::tests::ttest_1samp_stats"
+header      = "math/tests_parametric.hpp"
+summary     = 'One-sample t test from summary statistics (mean, standard deviation, n).'
+description = 'Same as ttest_1samp but starting from the sample mean, sample standard deviation (n - 1 denominator) and size n. Returns (t, p, df = n - 1). alternative is "two-sided" (default), "less" or "greater".'
+keywords    = ['t test from summary statistics', 't test without raw data', 'published mean sd n t test', 'one sample t from mean and sd']
+example     = 'ttest_1samp_stats(5.6, 0.45, 8, 5.0)'
+result      = '(3.77123616632825, 0.00697165494397573, 7)'
+see_also    = ['ttest_1samp', 'ttest_ind_stats']
+
+[[fn]]
+name        = "ttest_ind_stats"
+category    = "statistics/tests"
+kind        = "pure"
+sig         = '(mean1: float, sd1: float, n1: int, mean2: float, sd2: float, n2: int, alternative: text = "two-sided") -> (t: float, p: float, df: float)'
+cpp         = "scrub::math::tests::ttest_ind_stats"
+header      = "math/tests_parametric.hpp"
+summary     = 'Pooled two-sample t test from summary statistics.'
+description = "Pooled-variance two-sample t test given each group's mean, sample standard deviation and size. Returns (t, p, df = n1 + n2 - 2). alternative is \"two-sided\" (default), \"less\" or \"greater\"."
+keywords    = ['two sample t test from summary statistics', 'compare two means from published tables', 't test mean sd n each group', 'pooled t test no raw data']
+example     = 'ttest_ind_stats(5.6, 0.45, 8, 4.8, 0.3, 9)'
+result      = '(4.36138416407284, 0.000558506284002697, 15)'
+see_also    = ['ttest_ind', 'ttest_welch_stats', 'ttest_1samp_stats']
+
+[[fn]]
+name        = "ttest_welch_stats"
+category    = "statistics/tests"
+kind        = "pure"
+sig         = '(mean1: float, sd1: float, n1: int, mean2: float, sd2: float, n2: int, alternative: text = "two-sided") -> (t: float, p: float, df: float)'
+cpp         = "scrub::math::tests::ttest_welch_stats"
+header      = "math/tests_parametric.hpp"
+summary     = 'Welch t test from summary statistics.'
+description = "Unequal-variance two-sample t test from each group's mean, sample standard deviation and size; df from the Welch-Satterthwaite formula. Returns (t, p, df). alternative is \"two-sided\" (default), \"less\" or \"greater\"."
+keywords    = ['welch t test from summary statistics', 'unequal variance t test mean sd n', 'compare means published statistics']
+example     = 'ttest_welch_stats(5.6, 0.45, 8, 4.8, 0.3, 9)'
+result      = '(4.25721667352153, 0.00111575378793732, 11.9864556792276)'
+see_also    = ['ttest_welch', 'ttest_ind_stats']
+
+[[fn]]
+name        = "ztest_1samp"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series, mu: float, sigma: float, alternative: text = "two-sided") -> (z: float, p: float)'
+cpp         = "scrub::math::tests::ztest_1samp"
+header      = "math/tests_parametric.hpp"
+summary     = 'One-sample z test of the mean with known standard deviation sigma.'
+formula     = 'z=\frac{\bar x-\mu_0}{\sigma/\sqrt n}'
+description = 'z = (mean - mu) / (sigma / sqrt(n)) for a population whose standard deviation sigma is known (or n is large). Returns (z, p). Use ttest_1samp when sigma is estimated from the data. alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN. NaN observations are skipped.'
+keywords    = ['z test mean', 'one sample z test known variance', 'z statistic p value', 'test mean known sigma', 'large sample mean test']
+example     = 'ztest_1samp([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1], 5.0, 0.5)'
+result      = '(3.46482322781408, 0.000530580112251055)'
+see_also    = ['ztest_2samp', 'ztest_mean', 'ttest_1samp', 'z_pvalue']
+
+[[fn]]
+name        = "ztest_2samp"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(a: series, b: series, sigma1: float, sigma2: float, alternative: text = "two-sided") -> (z: float, p: float)'
+cpp         = "scrub::math::tests::ztest_2samp"
+header      = "math/tests_parametric.hpp"
+summary     = 'Two-sample z test of equal means with known standard deviations.'
+description = 'z = (mean_a - mean_b) / sqrt(sigma1^2 / n1 + sigma2^2 / n2). Returns (z, p). alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN. NaN observations are skipped.'
+keywords    = ['two sample z test', 'compare means known variances', 'z test two groups', 'difference of means z statistic']
+example     = 'ztest_2samp([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1], [4.2, 5.0, 4.8, 5.1, 4.4, 4.7, 5.2, 4.5, 4.9], 0.5, 0.3)'
+result      = '(4.2193027741249, 2.45058990505931e-05)'
+see_also    = ['ztest_1samp', 'ttest_welch', 'prop_ztest_2samp']
+
+[[fn]]
+name        = "ztest_mean"
+category    = "statistics/tests"
+kind        = "pure"
+sig         = '(mean: float, sigma: float, n: int, mu: float = 0.0, alternative: text = "two-sided") -> (z: float, p: float)'
+cpp         = "scrub::math::tests::ztest_mean"
+header      = "math/tests_parametric.hpp"
+summary     = 'One-sample z test of a mean from summary statistics (mean, sigma, n).'
+description = 'z = (mean - mu) / (sigma / sqrt(n)) with known sigma. Returns (z, p). alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN.'
+keywords    = ['z test from summary statistics', 'z test mean sigma n', 'test sample mean known standard deviation', 'standard error z']
+example     = 'ztest_mean(5.6, 0.5, 8, 5.0)'
+result      = '(3.39411254969543, 0.000688513896645082)'
+see_also    = ['ztest_1samp', 'ttest_1samp_stats', 'z_pvalue']
+
+[[fn]]
+name        = "prop_ztest_1samp"
+category    = "statistics/tests"
+kind        = "pure"
+sig         = '(successes: int, n: int, p0: float, alternative: text = "two-sided") -> (z: float, p: float)'
+cpp         = "scrub::math::tests::prop_ztest_1samp"
+header      = "math/tests_parametric.hpp"
+summary     = 'One-sample z test that a proportion equals p0 (variance under the null).'
+formula     = 'z=\frac{\hat p-p_0}{\sqrt{p_0(1-p_0)/n}}'
+description = 'z = (p_hat - p0) / sqrt(p0 (1 - p0) / n) with p_hat = successes / n; the normal approximation needs n p0 and n (1 - p0) of at least about 10 (use binom_test otherwise). Returns (z, p). alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN.'
+keywords    = ['one sample proportion z test', 'test win rate against value', 'proportion test normal approximation', 'is the proportion different from p0']
+example     = 'prop_ztest_1samp(58, 100, 0.5)'
+result      = '(1.6, 0.109598583399116)'
+see_also    = ['binom_test', 'prop_ztest_2samp', 'prop_ci_wilson']
+
+[[fn]]
+name        = "prop_ztest_2samp"
+category    = "statistics/tests"
+kind        = "pure"
+sig         = '(x1: int, n1: int, x2: int, n2: int, alternative: text = "two-sided", pooled: bool = true) -> (z: float, p: float)'
+cpp         = "scrub::math::tests::prop_ztest_2samp"
+header      = "math/tests_parametric.hpp"
+summary     = 'Two-sample z test that two proportions are equal.'
+formula     = 'z=\frac{\hat p_1-\hat p_2}{\sqrt{\hat p(1-\hat p)(1/n_1+1/n_2)}}'
+description = 'z = (p1 - p2) / se with p1 = x1 / n1 and p2 = x2 / n2. With pooled = true (default, the textbook test of equal proportions) se uses the pooled proportion; with pooled = false it uses the unpooled sample variances (consistent with a Wald interval for the difference). Returns (z, p). alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN.'
+keywords    = ['two sample proportion test', 'compare conversion rates', 'ab test proportions z', 'difference of two proportions', 'compare two win rates']
+example     = 'prop_ztest_2samp(45, 100, 30, 90)'
+result      = '(1.64272661287193, 0.100439509979635)'
+see_also    = ['prop_ztest_1samp', 'fisher_exact', 'chisq_independence']
+
+[[fn]]
+name        = "binom_test"
+category    = "statistics/tests"
+kind        = "pure"
+sig         = '(k: int, n: int, p: float = 0.5, alternative: text = "two-sided") -> (proportion: float, p: float)'
+cpp         = "scrub::math::tests::binom_test"
+header      = "math/tests_parametric.hpp"
+summary     = 'Exact binomial test: is the success probability p given k successes in n trials?'
+description = 'Returns (k / n, p-value) from the exact binomial distribution (no normal approximation). The two-sided p-value adds every outcome at most as likely as the observed one (relative tolerance 1e-7, the same rule as scipy and R). alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN.'
+keywords    = ['exact binomial test', 'test win rate', 'coin fairness test', 'success probability test small sample', 'binomial p value']
+example     = 'binom_test(7, 20, 0.5)'
+result      = '(0.35, 0.263175964355469)'
+see_also    = ['prop_ztest_1samp', 'prop_ci_clopper_pearson', 'binomcdf', 'binompmf']
+
+[[fn]]
+name        = "fisher_exact"
+category    = "statistics/tests"
+kind        = "pure"
+sig         = '(a: int, b: int, c: int, d: int, alternative: text = "two-sided") -> (odds_ratio: float, p: float)'
+cpp         = "scrub::math::tests::fisher_exact"
+header      = "math/tests_parametric.hpp"
+summary     = "Fisher's exact test on the 2x2 table [[a, b], [c, d]]."
+description = 'Exact conditional test of independence in a 2x2 table (hypergeometric distribution). Returns (sample odds ratio a*d / (b*c), p-value); the odds ratio is inf when b*c = 0. The two-sided p-value adds all tables at most as likely as the observed one (tolerance 1e-7, as scipy). Use it instead of chisq_independence when expected counts are below 5. alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN.'
+keywords    = ['fisher exact test', '2x2 contingency exact test', 'small sample independence test', 'odds ratio p value', 'treatment outcome table']
+example     = 'fisher_exact(3, 1, 1, 3)'
+result      = '(9, 0.485714285714286)'
+see_also    = ['fisher_exact_table', 'chisq_independence', 'hypergeompmf', 'relative_risk']
+
+[[fn]]
+name        = "fisher_exact_table"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(table: matrix, alternative: text = "two-sided") -> (odds_ratio: float, p: float)'
+cpp         = "scrub::math::tests::fisher_exact_table"
+header      = "math/tests_parametric.hpp"
+summary     = "Fisher's exact test on a 2x2 matrix."
+description = 'Same as fisher_exact with the table given as a 2x2 matrix of non-negative whole numbers; any other shape or non-integer counts give NaN.'
+keywords    = ['fisher exact matrix', '2x2 table exact test', 'contingency table exact']
+example     = 'fisher_exact_table(mat_from_rows([3.0, 1.0, 1.0, 3.0], 2))'
+result      = '(9, 0.485714285714286)'
+see_also    = ['fisher_exact', 'chisq_independence']
+
+[[fn]]
+name        = "mcnemar_test"
+category    = "statistics/tests"
+kind        = "pure"
+sig         = '(b: int, c: int, exact: bool = false) -> (statistic: float, p: float)'
+cpp         = "scrub::math::tests::mcnemar_test"
+header      = "math/tests_parametric.hpp"
+summary     = 'McNemar test for paired yes/no outcomes from the two discordant counts.'
+formula     = '\chi^2=\frac{(|b-c|-1)^2}{b+c}'
+description = 'b and c count the pairs that changed in one direction and the other (yes-then-no and no-then-yes). With exact = false the statistic is the continuity-corrected chi-square (|b - c| - 1)^2 / (b + c) with 1 degree of freedom; with exact = true the statistic is min(b, c) and p = min(1, 2 P(Bin(b + c, 0.5) <= min(b, c))). Returns (statistic, p).'
+keywords    = ['mcnemar test', 'paired binary outcomes', 'before after yes no', 'matched pairs proportion test', 'discordant pairs']
+example     = 'mcnemar_test(15, 5)'
+result      = '(4.05, 0.0441713449084427)'
+see_also    = ['binom_test', 'chisq_independence', 'fisher_exact']
+
+[[fn]]
+name        = "chisq_gof"
+aliases     = ['chisquare']
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(observed: series, expected: series, ddof: int = 0) -> (chi2: float, p: float, df: float)'
+cpp         = "scrub::math::tests::chisq_gof"
+header      = "math/tests_parametric.hpp"
+summary     = 'Chi-square goodness-of-fit test of observed counts against expected counts.'
+formula     = '\chi^2=\sum\frac{(O_i-E_i)^2}{E_i}'
+description = 'chi2 = sum (O - E)^2 / E with df = categories - 1 - ddof (ddof = number of parameters estimated from the data). observed and expected must have the same length, all expected > 0 and equal totals (relative difference below 1e-8), otherwise NaN. Expected counts below about 5 make the chi-square approximation unreliable. Returns (chi2, p, df).'
+keywords    = ['chi square goodness of fit', 'observed vs expected counts', 'does data fit distribution', 'chisquare test', 'frequency table test']
+example     = 'chisq_gof([18.0, 22.0, 20.0, 25.0, 15.0], [20.0, 20.0, 20.0, 20.0, 20.0])'
+result      = '(2.9, 0.574697205829804, 4)'
+see_also    = ['chisq_gof_uniform', 'chisq_gof_probs', 'chisq_independence', 'chi2sf']
+
+[[fn]]
+name        = "chisq_gof_uniform"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(observed: series, ddof: int = 0) -> (chi2: float, p: float, df: float)'
+cpp         = "scrub::math::tests::chisq_gof_uniform"
+header      = "math/tests_parametric.hpp"
+summary     = 'Chi-square test that all categories are equally likely.'
+description = 'chisq_gof against a uniform expected count (total / categories): die fairness, day-of-week effects, digit frequencies. Returns (chi2, p, df).'
+keywords    = ['uniform chi square test', 'is the die fair', 'equal frequency test', 'categories equally likely']
+example     = 'chisq_gof_uniform([18.0, 22.0, 20.0, 25.0, 15.0])'
+result      = '(2.9, 0.574697205829804, 4)'
+see_also    = ['chisq_gof', 'chisq_gof_probs']
+
+[[fn]]
+name        = "chisq_gof_probs"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(observed: series, probs: series, ddof: int = 0) -> (chi2: float, p: float, df: float)'
+cpp         = "scrub::math::tests::chisq_gof_probs"
+header      = "math/tests_parametric.hpp"
+summary     = 'Chi-square test of observed counts against hypothesised probabilities.'
+description = 'chisq_gof with expected counts = total * probs. probs must sum to 1 (within 1e-9). Returns (chi2, p, df).'
+keywords    = ['chi square given probabilities', 'mendelian ratio test', 'observed counts vs expected proportions', 'multinomial fit test']
+example     = 'chisq_gof_probs([30.0, 50.0, 20.0], [0.25, 0.5, 0.25])'
+result      = '(2, 0.367879441171442, 2)'
+see_also    = ['chisq_gof', 'multinompmf']
+
+[[fn]]
+name        = "chisq_independence"
+aliases     = ['chi2_contingency']
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(table: matrix, correction: bool = true) -> (chi2: float, p: float, df: float)'
+cpp         = "scrub::math::tests::chisq_independence"
+header      = "math/tests_parametric.hpp"
+summary     = 'Chi-square test of independence for a contingency table.'
+formula     = '\chi^2=\sum\frac{(O_{ij}-E_{ij})^2}{E_{ij}},\ E_{ij}=\frac{R_iC_j}{N}'
+description = 'Tests whether the row and column variables of a table of counts are independent: expected counts are row total * column total / grand total, df = (rows - 1)(columns - 1). For a 2x2 table the Yates continuity correction is applied when correction = true (the default, as scipy). A zero row or column total gives NaN. Returns (chi2, p, df).'
+keywords    = ['chi square test of independence', 'contingency table test', 'cross tabulation association', 'chi2 contingency', 'categorical association test']
+example     = 'chisq_independence(mat_from_rows([10.0, 20.0, 30.0, 6.0, 9.0, 17.0], 3))'
+result      = '(0.271574651504035, 0.873028283380073, 2)'
+see_also    = ['chisq_expected', 'fisher_exact', 'cramers_v', 'chisq_gof']
+
+[[fn]]
+name        = "chisq_expected"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(table: matrix) -> matrix'
+cpp         = "scrub::math::tests::chisq_expected"
+header      = "math/tests_parametric.hpp"
+summary     = 'Expected counts of a contingency table under independence.'
+description = 'E[i][j] = row_total[i] * column_total[j] / grand_total, the matrix chisq_independence compares with the observed table. All NaN for negative or non-finite counts.'
+keywords    = ['expected frequencies independence', 'expected counts contingency', 'row total column total over grand total']
+example     = 'chisq_expected(mat_from_rows([10.0, 20.0, 30.0, 6.0, 9.0, 17.0], 3))'
+result      = '[[10.4347826086957, 18.9130434782609, 30.6521739130435], [5.56521739130435, 10.0869565217391, 16.3478260869565]]'
+see_also    = ['chisq_independence']
+
+[[fn]]
+name        = "var_test"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(a: series, b: series, ratio: float = 1.0, alternative: text = "two-sided") -> (f: float, p: float, df1: float, df2: float)'
+cpp         = "scrub::math::tests::var_test"
+header      = "math/tests_parametric.hpp"
+summary     = 'F test that the ratio of two population variances equals ratio (default 1).'
+formula     = 'F=\frac{s_1^2}{s_2^2}'
+description = 'F = (var(a) / var(b)) / ratio with (n1 - 1, n2 - 1) degrees of freedom. The two-sided p-value is min(1, 2 min(P(F <= f), P(F >= f))). Very sensitive to non-normality; prefer levene for robust comparisons. Returns (F, p, df1, df2). alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN. NaN observations are skipped.'
+keywords    = ['f test for equal variances', 'variance ratio test', 'compare two variances', 'var.test', 'homogeneity of variance two samples']
+example     = 'var_test([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1], [4.2, 5.0, 4.8, 5.1, 4.4, 4.7, 5.2, 4.5, 4.9])'
+result      = '(2.08849401829697, 0.323603978469694, 7, 8)'
+see_also    = ['levene', 'bartlett', 'chisq_var_test', 'fsf']
+
+[[fn]]
+name        = "chisq_var_test"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series, sigma2: float, alternative: text = "two-sided") -> (chi2: float, p: float, df: float)'
+cpp         = "scrub::math::tests::chisq_var_test"
+header      = "math/tests_parametric.hpp"
+summary     = 'Chi-square test that the population variance equals sigma2.'
+formula     = '\chi^2=\frac{(n-1)s^2}{\sigma_0^2}'
+description = 'chi2 = (n - 1) s^2 / sigma2 with n - 1 degrees of freedom; two-sided p = min(1, 2 min(cdf, sf)). Assumes normal data. Returns (chi2, p, df). alternative is "two-sided" (default), "less" or "greater"; an unknown value gives NaN. NaN observations are skipped.'
+keywords    = ['variance test', 'one sample variance chi square', 'test standard deviation against value', 'is volatility equal to']
+example     = 'chisq_var_test([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1], 0.2)'
+result      = '(8.24375, 0.62318383062141, 7)'
+see_also    = ['var_test', 'chi_ci_variance', 'chi2sf']
+
+[[fn]]
+name        = "anova_oneway"
+aliases     = ['anova']
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(values: series, groups: ints) -> (f: float, p: float, df_between: float, df_within: float)'
+cpp         = "scrub::math::tests::anova_oneway"
+header      = "math/tests_parametric.hpp"
+summary     = 'One-way ANOVA: do the group means differ? values plus a group label per value.'
+formula     = 'F=\frac{SS_B/(k-1)}{SS_W/(N-k)}'
+description = 'F test of equal means across the groups defined by `groups` (integer labels, one per value; groups are the distinct labels). Returns (F, p, df_between = k - 1, df_within = N - k). Assumes independent, roughly normal groups with similar variances; use kruskal_wallis if that fails. NaN values are skipped; fewer than 2 groups or no residual degrees of freedom gives NaN.'
+keywords    = ['one way anova', 'analysis of variance', 'compare means of several groups', 'f test group means', 'anova f statistic']
+example     = 'anova_oneway([4.1, 5.2, 4.8, 6.0, 5.5, 6.3, 6.8, 5.9, 7.2, 6.5, 7.9, 8.4], [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3])'
+result      = '(9.25845496618014, 0.00654474623671716, 2, 9)'
+see_also    = ['anova_oneway_cols', 'kruskal_wallis', 'levene', 'eta_squared', 'omega_squared']
+
+[[fn]]
+name        = "anova_oneway_cols"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(data: matrix) -> (f: float, p: float, df_between: float, df_within: float)'
+cpp         = "scrub::math::tests::anova_oneway_cols"
+header      = "math/tests_parametric.hpp"
+summary     = 'One-way ANOVA where every matrix column is one group.'
+description = 'Same as anova_oneway with the groups stored as columns (NaN cells are skipped, so groups may have different sizes). Returns (F, p, df_between, df_within).'
+keywords    = ['anova columns', 'compare column means', 'one way anova matrix', 'groups as columns']
+example     = 'anova_oneway_cols(mat_from_rows([4.1, 6.0, 5.9, 5.2, 5.5, 7.2, 4.8, 6.3, 6.5, 5.0, 6.8, 7.9], 3))'
+result      = '(10.7078431372549, 0.00417015312840525, 2, 9)'
+see_also    = ['anova_oneway', 'kruskal_wallis_cols']
+
+[[fn]]
+name        = "levene"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(values: series, groups: ints, center: text = "median") -> (w: float, p: float, df1: float, df2: float)'
+cpp         = "scrub::math::tests::levene"
+header      = "math/tests_parametric.hpp"
+summary     = 'Levene / Brown-Forsythe test that several groups have equal variances.'
+description = "ANOVA on the absolute deviations from each group's center. center = \"median\" (default, the robust Brown-Forsythe form), \"mean\" (original Levene) or \"trimmed\" (5 percent trimmed mean). Returns (W, p, df1, df2). Needs at least 2 values per group. Less sensitive to non-normality than bartlett."
+keywords    = ['levene test', 'brown forsythe test', 'equal variances several groups', 'homogeneity of variance', 'heteroscedasticity test']
+example     = 'levene([4.1, 5.2, 4.8, 6.0, 5.5, 6.3, 6.8, 5.9, 7.2, 6.5, 7.9, 8.4], [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3])'
+result      = '(1.30954409884959, 0.316823272065953, 2, 9)'
+see_also    = ['levene_cols', 'bartlett', 'var_test', 'anova_oneway']
+
+[[fn]]
+name        = "levene_cols"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(data: matrix, center: text = "median") -> (w: float, p: float, df1: float, df2: float)'
+cpp         = "scrub::math::tests::levene_cols"
+header      = "math/tests_parametric.hpp"
+summary     = 'Levene / Brown-Forsythe test with every matrix column as one group.'
+description = 'Same as levene with the groups stored as columns (NaN cells skipped). Returns (W, p, df1, df2).'
+keywords    = ['levene columns', 'equal variance columns test', 'brown forsythe matrix']
+example     = 'levene_cols(mat_from_rows([4.1, 6.0, 5.9, 5.2, 5.5, 7.2, 4.8, 6.3, 6.5, 5.0, 6.8, 7.9], 3))'
+result      = '(1.21641791044776, 0.34072063878479, 2, 9)'
+see_also    = ['levene', 'bartlett_cols']
+
+[[fn]]
+name        = "bartlett"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(values: series, groups: ints) -> (t: float, p: float, df: float)'
+cpp         = "scrub::math::tests::bartlett"
+header      = "math/tests_parametric.hpp"
+summary     = "Bartlett's test that several groups have equal variances (assumes normality)."
+description = 'T = ((N - k) ln s_p^2 - sum (n_i - 1) ln s_i^2) / C, compared with chi-square on k - 1 degrees of freedom. More powerful than levene for normal data but badly misled by heavy tails. Returns (T, p, df). Needs at least 2 values per group.'
+keywords    = ['bartlett test', 'equal variances normal data', 'homoscedasticity test', 'variance homogeneity chi square']
+example     = 'bartlett([4.1, 5.2, 4.8, 6.0, 5.5, 6.3, 6.8, 5.9, 7.2, 6.5, 7.9, 8.4], [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3])'
+result      = '(1.41131208716595, 0.49378452380394, 2)'
+see_also    = ['bartlett_cols', 'levene', 'var_test']
+
+[[fn]]
+name        = "bartlett_cols"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(data: matrix) -> (t: float, p: float, df: float)'
+cpp         = "scrub::math::tests::bartlett_cols"
+header      = "math/tests_parametric.hpp"
+summary     = "Bartlett's test with every matrix column as one group."
+description = 'Same as bartlett with the groups stored as columns (NaN cells skipped). Returns (T, p, df).'
+keywords    = ['bartlett columns', 'equal variance columns normal', 'bartlett matrix']
+example     = 'bartlett_cols(mat_from_rows([4.1, 6.0, 5.9, 5.2, 5.5, 7.2, 4.8, 6.3, 6.5, 5.0, 6.8, 7.9], 3))'
+result      = '(1.07193653055988, 0.585102481360537, 2)'
+see_also    = ['bartlett', 'levene_cols']
+
+[[fn]]
+name        = "ljung_box"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series, lags: int, ddof: int = 0) -> (q: float, p: float)'
+cpp         = "scrub::math::tests::ljung_box"
+header      = "math/tests_parametric.hpp"
+summary     = 'Ljung-Box test for autocorrelation in a series (white-noise test).'
+formula     = 'Q=n(n+2)\sum_{k=1}^h\frac{\hat\rho_k^2}{n-k}'
+description = 'Q = n (n + 2) sum_{k=1..h} r_k^2 / (n - k) over the first h = lags sample autocorrelations, compared with chi-square on h - ddof degrees of freedom (ddof = ARMA parameters fitted, 0 for raw data). A small p-value means the series (or model residuals) is autocorrelated. Returns (Q, p). Needs more than lags observations and a non-constant series.'
+keywords    = ['ljung box test', 'autocorrelation test', 'white noise test', 'residual autocorrelation', 'serial correlation test']
+example     = 'ljung_box([0.0, 0.7658, 1.3645, 0.7517, -0.0682, -0.1807, -0.4358, -0.5888, 0.5133, -0.9973, -0.7398, 0.0999, -0.6871, 0.4154, -0.6522, -1.8184, -2.1078, 0.433, 2.6588, 2.0727, 0.4463, -0.4573, -0.0433, 0.6099, 1.0254, -0.1232, 0.1733, 0.0722, 0.2296, -1.3851, -0.5328, 0.2782, 0.0083, -0.2315, -0.7003, -0.238, -2.5581, -1.1006, -0.5959, 1.219, 1.0314, 1.0688, 3.1096, 0.8539, 1.4549, -0.521, -1.9344, -1.7218, 0.0997, -2.222, 0.1827, -1.3544, -0.7707, 0.3194, 2.5149, 0.9621, -0.7743, 0.2271, -0.1754, 1.2583, 0.9253, 1.6569, 0.6272, -2.2431, -2.2107, -1.8622, 0.0451, 0.5009, 0.6678, -0.2043, 0.3045, 1.1154, 0.133, 0.2778, -2.2001, -0.9841, -1.4973, -0.9072, -0.5569, -0.2085], 10)'
+result      = '(40.5611177980515, 1.34920120212723e-05)'
+see_also    = ['box_pierce', 'runs_test']
+
+[[fn]]
+name        = "box_pierce"
+category    = "statistics/tests"
+kind        = "series"
+sig         = '(xs: series, lags: int, ddof: int = 0) -> (q: float, p: float)'
+cpp         = "scrub::math::tests::box_pierce"
+header      = "math/tests_parametric.hpp"
+summary     = 'Box-Pierce test for autocorrelation (simpler, less accurate cousin of Ljung-Box).'
+formula     = 'Q=n\sum_{k=1}^h\hat\rho_k^2'
+description = 'Q = n sum_{k=1..h} r_k^2, compared with chi-square on h - ddof degrees of freedom. The chi-square approximation is poorer than for ljung_box in small samples. Returns (Q, p).'
+keywords    = ['box pierce test', 'portmanteau test', 'autocorrelation test', 'residual whiteness']
+example     = 'box_pierce([0.0, 0.7658, 1.3645, 0.7517, -0.0682, -0.1807, -0.4358, -0.5888, 0.5133, -0.9973, -0.7398, 0.0999, -0.6871, 0.4154, -0.6522, -1.8184, -2.1078, 0.433, 2.6588, 2.0727, 0.4463, -0.4573, -0.0433, 0.6099, 1.0254, -0.1232, 0.1733, 0.0722, 0.2296, -1.3851, -0.5328, 0.2782, 0.0083, -0.2315, -0.7003, -0.238, -2.5581, -1.1006, -0.5959, 1.219, 1.0314, 1.0688, 3.1096, 0.8539, 1.4549, -0.521, -1.9344, -1.7218, 0.0997, -2.222, 0.1827, -1.3544, -0.7707, 0.3194, 2.5149, 0.9621, -0.7743, 0.2271, -0.1754, 1.2583, 0.9253, 1.6569, 0.6272, -2.2431, -2.2107, -1.8622, 0.0451, 0.5009, 0.6678, -0.2043, 0.3045, 1.1154, 0.133, 0.2778, -2.2001, -0.9841, -1.4973, -0.9072, -0.5569, -0.2085], 10)'
+result      = '(37.68633505062, 4.30308123889884e-05)'
+see_also    = ['ljung_box']

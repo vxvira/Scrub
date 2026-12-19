@@ -1,0 +1,1472 @@
+# Polynomial toolkit (MATH-6). Header: math/polynomial.hpp
+# Ordering: a polynomial is a series of coefficients HIGHEST degree first ({2, 0, -1} is 2x^2 - 1, the numpy.polyfit convention).
+# Coefficients of orthogonal-basis series (Chebyshev, Legendre, Hermite, Laguerre) and Taylor lists are LOWEST order first.
+
+# ------------------------------------------------------------------------------------------------ evaluation
+
+[[fn]]
+name        = "polyval"
+aliases     = ["horner"]
+category    = "polynomial/evaluation"
+kind        = "series"
+sig         = "(p: series, x: float) -> float"
+cpp         = "scrub::math::polyval"
+header      = "math/polynomial.hpp"
+summary     = "Evaluate a polynomial (coefficients highest degree first) at x with Horner's rule."
+formula     = 'p(x) = a_0 x^n + a_1 x^{n-1} + \dots + a_n'
+description = "Evaluates the polynomial whose coefficients are given highest degree first, so {3, 0, -2, 5} is 3x^3 - 2x + 5. Uses Horner's rule: n multiplications and n additions, the most accurate and fastest direct evaluation (backward stable). An empty coefficient series gives NaN, a NaN coefficient or x gives NaN. For roots of high-degree polynomials the result near a root is dominated by rounding error of size about eps times the sum of |a_i| |x|^i."
+keywords    = ["evaluate polynomial", "horner", "polynomial value at x", "compute polynomial", "plug x into polynomial", "numpy polyval"]
+example     = "polyval([2, -6, 2, -1], 3)"
+result      = "5"
+see_also    = ["polyval_many", "polyval_derivs", "polyfit", "polyroots"]
+
+[[fn]]
+name        = "polyval_many"
+category    = "polynomial/evaluation"
+kind        = "series"
+sig         = "(p: series, xs: series) -> series"
+cpp         = "scrub::math::polyval_many"
+header      = "math/polynomial.hpp"
+summary     = "Evaluate one polynomial at every x in a series."
+formula     = 'y_i = p(x_i)'
+description = "Evaluates the polynomial (coefficients highest first) at each element of xs with Horner's rule and returns a series of the same length. Cost is O(len(p) * len(xs)); there is no vectorised shortcut, so for very high degrees on dense grids consider chebyshev_series_eval. An empty coefficient series returns an empty series; a NaN x gives a NaN output element only at that position."
+keywords    = ["evaluate polynomial on a grid", "polynomial values for many points", "vectorised polyval", "apply polynomial to column", "predict with fitted polynomial"]
+example     = "polyval_many([1, 0, -1], [0, 1, 2, 3])"
+result      = "[-1, 0, 3, 8]"
+see_also    = ["polyval", "polyfit", "poly_residuals"]
+
+[[fn]]
+name        = "polyval_complex"
+category    = "polynomial/evaluation"
+kind        = "series"
+sig         = "(p: series, re: float, im: float) -> (re: float, im: float)"
+cpp         = "scrub::math::polyval_complex"
+header      = "math/polynomial.hpp"
+summary     = "Evaluate a real polynomial at a complex point re + i*im."
+formula     = 'p(z),\; z = x + iy'
+description = "Complex Horner evaluation of a polynomial with real coefficients (highest degree first) at z = re + i*im, returning the real and imaginary part of p(z). Costs 4n real multiplications. Useful to check complex roots from polyroots (the value should be ~0) and to evaluate frequency responses. An empty coefficient series returns (NaN, NaN)."
+keywords    = ["complex polynomial value", "evaluate at complex number", "check complex root", "polynomial imaginary argument", "horner complex"]
+example     = "polyval_complex([1, 2, 3], 1, 2)"
+result      = "(2, 8)"
+see_also    = ["polyval", "polyroots"]
+
+[[fn]]
+name        = "polyval_derivs"
+category    = "polynomial/evaluation"
+kind        = "series"
+sig         = "(p: series, x: float, k: int) -> series"
+cpp         = "scrub::math::polyval_derivs"
+header      = "math/polynomial.hpp"
+summary     = "Value and first k derivatives of a polynomial at x."
+formula     = 'p^{(j)}(x),\; j = 0..k'
+description = "Returns [p(x), p'(x), ..., p^(k)(x)] (k + 1 numbers) by repeated synthetic division, which yields the Taylor coefficients of p about x; the j-th derivative is j! times the j-th Taylor coefficient. O(n k) time and no differentiation of coefficients, so it is more accurate than polyder followed by polyval. Derivatives of order above the degree are exactly 0. Negative k or an empty polynomial returns an empty series."
+keywords    = ["derivatives at a point", "taylor coefficients at x", "polynomial value and slope", "higher derivatives of polynomial", "newton step helper"]
+example     = "polyval_derivs([1, -3, 0, 2], 2, 3)"
+result      = "[-2, 0, 6, 6]"
+see_also    = ["polyval", "polyder", "polyshift"]
+
+[[fn]]
+name        = "horner_steps"
+category    = "polynomial/evaluation"
+kind        = "series"
+sig         = "(p: series, x: float) -> series"
+cpp         = "scrub::math::horner_steps"
+header      = "math/polynomial.hpp"
+summary     = "Synthetic division table: quotient of p by (x - r) followed by the remainder p(r)."
+formula     = 'b_0 = a_0,\; b_i = a_i + r\,b_{i-1}'
+description = "Returns the intermediate values b_i of Horner's scheme. The first n entries are the coefficients of the quotient q(x) in p(x) = q(x)(x - r) + remainder and the last entry is the remainder, which equals p(r). Teaching tool and the building block of deflation. O(n). An empty series returns an empty series."
+keywords    = ["synthetic division", "horner table", "ruffini", "divide by x minus r", "remainder theorem"]
+example     = "horner_steps([2, -6, 2, -1], 3)"
+result      = "[2, 0, 2, 5]"
+see_also    = ["poly_deflate", "polyval", "polydiv"]
+
+[[fn]]
+name        = "polyvalm"
+category    = "polynomial/evaluation"
+kind        = "series"
+sig         = "(p: series, a: matrix) -> matrix"
+cpp         = "scrub::math::polyvalm"
+header      = "math/polynomial.hpp"
+summary     = "Evaluate a polynomial at a square matrix, p(A)."
+formula     = 'p(A) = a_0 A^n + \dots + a_{n-1} A + a_n I'
+description = "Matrix polynomial by Horner's rule: R = R*A + a_i*I for each coefficient, n matrix products, O(n m^3) for an m by m matrix. The constant term multiplies the identity (not a matrix of constants). Used for Cayley-Hamilton checks and matrix functions defined by polynomials. A non-square matrix or an empty coefficient series returns an empty matrix."
+keywords    = ["matrix polynomial", "polynomial of a matrix", "p of A", "cayley hamilton", "evaluate polynomial at matrix"]
+example     = "mat_to_list(polyvalm([1, 0, -1], mat_from_rows([1, 2, 3, 4], 2)))"
+result      = "[6, 10, 15, 21]"
+see_also    = ["polyval", "mat_power"]
+
+# ------------------------------------------------------------------------------------------------ fitting
+
+[[fn]]
+name        = "polyfit"
+category    = "polynomial/fitting"
+kind        = "series"
+sig         = "(x: series, y: series, degree: int) -> series"
+cpp         = "scrub::math::polyfit"
+header      = "math/polynomial.hpp"
+summary     = "Least-squares polynomial fit; returns coefficients highest degree first."
+formula     = '\min_{c} \sum_i \big(y_i - \sum_{j=0}^{d} c_j x_i^{d-j}\big)^2'
+description = "Fits a polynomial of the given degree by ordinary least squares: builds the Vandermonde matrix, scales each column to unit norm (as numpy.polyfit does) and solves with a Householder QR factorisation, which is far more accurate than the normal equations. Returns degree + 1 coefficients, highest degree first, ready for polyval. O(n d^2). Accuracy is about eps times the condition number of the scaled Vandermonde matrix; degrees above ~10 on wide ranges become ill-conditioned, so centre/scale x or use polyfit_chebyshev. Returns an empty series if sizes differ, there are fewer points than coefficients, the x values are degenerate (rank deficient, e.g. repeated x with degree 1), or any input is NaN."
+keywords    = ["polynomial regression", "curve fitting polynomial", "least squares polynomial", "fit quadratic", "fit cubic", "numpy polyfit", "trend polynomial"]
+example     = "polyfit([0, 1, 2, 3], [1, 3, 7, 13], 2)"
+result      = "[1, 1, 1]"
+see_also    = ["polyval", "polyfit_weighted", "polyfit_with_stats", "polyfit_chebyshev", "polyfit_best_degree"]
+
+[[fn]]
+name        = "polyfit_weighted"
+category    = "polynomial/fitting"
+kind        = "series"
+sig         = "(x: series, y: series, w: series, degree: int) -> series"
+cpp         = "scrub::math::polyfit_weighted"
+header      = "math/polynomial.hpp"
+summary     = "Weighted least-squares polynomial fit (weights multiply the residuals)."
+formula     = '\min_{c} \sum_i w_i^2 \big(y_i - p(x_i)\big)^2'
+description = "Same algorithm as polyfit but each row of the design matrix and each y value is multiplied by w_i first, exactly like numpy.polyfit(w=...): the weight multiplies the residual, so use w_i = 1/sigma_i for measurement standard deviations (not 1/sigma^2). A zero weight removes a point. Householder QR, O(n d^2). Returns an empty series on size mismatch, too few points with non-zero weight for the degree, rank deficiency or NaN input."
+keywords    = ["weighted regression", "weighted polynomial fit", "ignore outliers with weights", "heteroscedastic fit", "inverse variance weights"]
+example     = "polyfit_weighted([0, 1, 2, 3, 4], [1, 2, 3, 4, 40], [1, 1, 1, 1, 0], 1)"
+result      = "[1, 1]"
+see_also    = ["polyfit", "polyfit_ridge", "poly_residuals"]
+
+[[fn]]
+name        = "polyfit_ridge"
+category    = "polynomial/fitting"
+kind        = "series"
+sig         = "(x: series, y: series, degree: int, penalty: float) -> series"
+cpp         = "scrub::math::polyfit_ridge"
+header      = "math/polynomial.hpp"
+summary     = "Ridge (L2-regularised) polynomial fit that shrinks the non-constant coefficients."
+formula     = '\min_{c} \|Vc - y\|^2 + \lambda \sum_{j<d} \tilde c_j^2'
+description = "Tikhonov-regularised least squares. Columns of the Vandermonde matrix are first scaled to unit norm, then sqrt(penalty)*I rows are appended for every coefficient except the constant term and the stacked system is solved by Householder QR. Larger penalty gives smoother, smaller high-order coefficients; penalty 0 equals polyfit. The penalty acts on the scaled coefficients, so it is comparable across degrees and x ranges. Returns an empty series for negative or NaN penalty, size problems, rank deficiency (only possible at penalty 0) or NaN input."
+keywords    = ["regularized polynomial fit", "ridge regression polynomial", "shrinkage", "avoid overfitting", "tikhonov"]
+example     = "polyfit_ridge([0, 1, 2, 3], [1, 3, 7, 13], 2, 0)"
+result      = "[1, 1, 1]"
+see_also    = ["polyfit", "polyfit_best_degree"]
+
+[[fn]]
+name        = "polyfit_chebyshev"
+category    = "polynomial/fitting"
+kind        = "series"
+sig         = "(x: series, y: series, degree: int) -> series"
+cpp         = "scrub::math::polyfit_chebyshev"
+header      = "math/polynomial.hpp"
+summary     = "Least-squares fit in the Chebyshev basis; returns Chebyshev series coefficients (lowest first)."
+formula     = 'y \approx \sum_{k=0}^{d} c_k T_k(t),\; t = \frac{2x - x_{min} - x_{max}}{x_{max} - x_{min}}'
+description = "Maps x linearly from [min x, max x] to [-1, 1] and fits sum c_k T_k(t) by Householder QR. The Chebyshev basis is nearly orthogonal on the interval, so this stays accurate for degrees where the monomial polyfit breaks down (20 to 100). Returns c_0..c_d lowest order first; evaluate with chebyshev_eval_domain(c, x, min x, max x), or convert with chebyshev_to_poly (valid in the scaled variable t only). Empty result for size mismatch, too few points, all x equal (zero-width domain), or NaN input."
+keywords    = ["chebyshev regression", "stable high degree fit", "orthogonal polynomial fit", "well conditioned polynomial fit", "chebyshev least squares"]
+example     = "polyfit_chebyshev([0, 1, 2, 3, 4], [1, 2, 5, 10, 17], 2)"
+result      = "[7, 8, 2]"
+see_also    = ["chebyshev_eval_domain", "chebyshev_to_poly", "polyfit"]
+
+[[fn]]
+name        = "polyfit_exact"
+category    = "polynomial/fitting"
+kind        = "series"
+sig         = "(x: series, y: series) -> series"
+cpp         = "scrub::math::polyfit_exact"
+header      = "math/polynomial.hpp"
+summary     = "Interpolating polynomial of degree n-1 through n points, in monomial form."
+formula     = 'p(x_i) = y_i,\; \deg p \le n - 1'
+description = "Computes Newton divided differences (O(n^2)) and expands the Newton form to monomial coefficients, highest degree first. The polynomial passes through every point exactly (to rounding). High-degree interpolation of equispaced points is ill-conditioned (Runge phenomenon), so use it for small n or well-chosen nodes; for evaluation without expanding use an interpolation function. Repeated x values give an all-NaN result; an empty or mismatched input gives an empty series."
+keywords    = ["polynomial through points", "lagrange interpolation coefficients", "exact fit", "interpolating polynomial", "fit all points"]
+example     = "polyfit_exact([0, 1, 2], [1, 3, 7])"
+result      = "[1, 1, 1]"
+see_also    = ["polyfit", "newton_form_to_poly", "lagrange_basis_polys"]
+
+[[fn]]
+name        = "polyfit_best_degree"
+category    = "polynomial/fitting"
+kind        = "series"
+sig         = "(x: series, y: series, max_degree: int) -> (degree: int, coeffs: series, aicc: float)"
+cpp         = "scrub::math::polyfit_best_degree"
+header      = "math/polynomial.hpp"
+summary     = "Pick the polynomial degree 0..max_degree with the lowest corrected AIC."
+formula     = 'AICc = n \ln\frac{RSS}{n} + 2k + \frac{2k(k+1)}{n-k-1},\; k = d + 2'
+description = "Fits every degree from 0 to max_degree with polyfit and scores each by the small-sample corrected Akaike criterion (k counts the d + 1 coefficients plus the error variance); returns the winning degree, its coefficients and its AICc. RSS is floored near 1e-12 of the data scale so a perfect fit does not drive the score to minus infinity and higher degrees are not preferred on rounding noise. Needs n >= d + 4 for degree d, so degrees that are too high for the sample are skipped. Returns (-1, empty, NaN) for fewer than 4 points, size mismatch, negative max_degree or NaN input."
+keywords    = ["choose polynomial degree", "model selection", "AIC polynomial", "avoid overfitting degree", "automatic degree", "information criterion"]
+example     = "polyfit_best_degree([0, 1, 2, 3, 4, 5, 6, 7], [3, 1.5, 1, 1.5, 3, 5.5, 9, 13.5], 4)"
+result      = "(2, [0.5, -2, 3], -398.067939937962)"
+see_also    = ["polyfit", "polyfit_with_stats", "poly_regression_stats"]
+
+[[fn]]
+name        = "polyfit_with_stats"
+category    = "polynomial/fitting"
+kind        = "series"
+sig         = "(x: series, y: series, degree: int) -> (coeffs: series, r2: float, rmse: float)"
+cpp         = "scrub::math::polyfit_with_stats"
+header      = "math/polynomial.hpp"
+summary     = "Polynomial fit returning coefficients, R-squared and root-mean-square error."
+formula     = 'R^2 = 1 - \frac{\sum (y_i - \hat y_i)^2}{\sum (y_i - \bar y)^2},\; RMSE = \sqrt{RSS / n}'
+description = "Runs polyfit and reports R^2 (share of variance explained, relative to the mean model) and RMSE (square root of RSS divided by n, not n - d - 1; use poly_regression_stats for the degrees-of-freedom corrected standard error). R^2 is NaN when y is constant. Returns (empty, NaN, NaN) when the fit is impossible (see polyfit)."
+keywords    = ["fit quality", "r squared polynomial", "goodness of fit", "rmse of fit", "polynomial regression summary"]
+example     = "polyfit_with_stats([0, 1, 2, 3, 4], [1, 3, 2, 5, 4], 1)"
+result      = "([0.8, 1.4], 0.64, 0.848528137423857)"
+see_also    = ["polyfit", "poly_regression_stats", "poly_r2"]
+
+# ------------------------------------------------------------------------------------------------ regression diagnostics
+
+[[fn]]
+name        = "poly_regression_stats"
+category    = "polynomial/regression"
+kind        = "series"
+sig         = "(x: series, y: series, degree: int) -> (r2: float, adj_r2: float, residual_se: float, f_stat: float)"
+cpp         = "scrub::math::poly_regression_stats"
+header      = "math/polynomial.hpp"
+summary     = "R-squared, adjusted R-squared, residual standard error and F statistic of a polynomial fit."
+formula     = 'R^2_{adj} = 1 - (1-R^2)\frac{n-1}{n-d-1},\; s = \sqrt{\frac{RSS}{n-d-1}},\; F = \frac{(TSS-RSS)/d}{RSS/(n-d-1)}'
+description = "Fits a degree-d polynomial by Householder QR and returns the usual regression summary with n - d - 1 residual degrees of freedom. The F statistic tests that all non-constant coefficients are zero (compare with an F(d, n-d-1) distribution); it is NaN for degree 0. An exact fit gives F = infinity. Needs n > d + 1 points, otherwise (and for constant y, bad sizes or NaN input) all four values are NaN."
+keywords    = ["adjusted r squared", "residual standard error", "f statistic regression", "regression summary", "polynomial goodness of fit"]
+example     = "poly_regression_stats([0, 1, 2, 3, 4], [1, 3, 2, 5, 4], 1)"
+result      = "(0.64, 0.52, 1.0954451150103321, 5.333333333333333)"
+see_also    = ["polyfit_with_stats", "poly_coeff_errors", "polyfit_best_degree"]
+
+[[fn]]
+name        = "poly_coeff_errors"
+category    = "polynomial/regression"
+kind        = "series"
+sig         = "(x: series, y: series, degree: int) -> series"
+cpp         = "scrub::math::poly_coeff_errors"
+header      = "math/polynomial.hpp"
+summary     = "Standard errors of the fitted polynomial coefficients (highest degree first)."
+formula     = 'se(c_j) = \sqrt{s^2\,[(X^T X)^{-1}]_{jj}},\; s^2 = \frac{RSS}{n-d-1}'
+description = "Computes (X^T X)^-1 from the triangular factor R of the QR decomposition (inverse of R, then R^-1 R^-T), which avoids squaring the condition number, and scales by the residual variance. Entries line up with the coefficients returned by polyfit, so coeff / error gives t statistics. Requires n > d + 1; otherwise returns an empty series. Also empty for size mismatch, rank deficiency or NaN input."
+keywords    = ["coefficient standard error", "confidence interval polynomial", "t statistic coefficients", "parameter uncertainty", "covariance of fit"]
+example     = "poly_coeff_errors([0, 1, 2, 3, 4], [1, 3, 2, 5, 4], 1)"
+result      = "[0.34641016151377546, 0.848528137423857]"
+see_also    = ["polyfit", "poly_regression_stats"]
+
+[[fn]]
+name        = "poly_residuals"
+category    = "polynomial/regression"
+kind        = "series"
+sig         = "(x: series, y: series, p: series) -> series"
+cpp         = "scrub::math::poly_residuals"
+header      = "math/polynomial.hpp"
+summary     = "Residuals y - p(x) of data against a polynomial."
+formula     = 'r_i = y_i - p(x_i)'
+description = "Evaluates the polynomial (coefficients highest first) at every x and subtracts from y, giving a residual series that can be inspected for structure or summed to a sum of squares. O(n * degree). Empty result if x and y differ in length or p is empty; NaN inputs give NaN residuals at those positions."
+keywords    = ["fit residuals", "errors of the fit", "observed minus predicted", "residual plot data", "polynomial detrend"]
+example     = "poly_residuals([0, 1, 2], [1, 3, 7], [1, 1, 1])"
+result      = "[0, 0, 0]"
+see_also    = ["polyval_many", "poly_r2", "polyfit"]
+
+[[fn]]
+name        = "poly_r2"
+category    = "polynomial/regression"
+kind        = "series"
+sig         = "(x: series, y: series, p: series) -> float"
+cpp         = "scrub::math::poly_r2"
+header      = "math/polynomial.hpp"
+summary     = "Coefficient of determination of a given polynomial on data."
+formula     = 'R^2 = 1 - \frac{\sum (y_i - p(x_i))^2}{\sum (y_i - \bar y)^2}'
+description = "R-squared of any polynomial against observations, not only one fitted to them (it can be negative if the polynomial is worse than the mean). NaN if y is constant, sizes differ, p is empty or the data contain NaN. O(n * degree)."
+keywords    = ["r squared", "coefficient of determination", "goodness of fit given polynomial", "explained variance"]
+example     = "poly_r2([0, 1, 2, 3, 4], [1, 3, 2, 5, 4], [0.8, 1.4])"
+result      = "0.64"
+see_also    = ["polyfit_with_stats", "poly_residuals"]
+
+# ------------------------------------------------------------------------------------------------ arithmetic
+
+[[fn]]
+name        = "polyadd"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(a: series, b: series) -> series"
+cpp         = "scrub::math::polyadd"
+header      = "math/polynomial.hpp"
+summary     = "Add two polynomials."
+formula     = '(a + b)(x)'
+description = "Aligns the coefficient series at the constant term and adds them; leading zeros of the result are stripped (the zero polynomial is {0}). O(max length). An empty input gives an empty series."
+keywords    = ["add polynomials", "sum of polynomials", "polynomial addition"]
+example     = "polyadd([1, 2, 3], [4, 5])"
+result      = "[1, 6, 8]"
+see_also    = ["polysub", "polymul"]
+
+[[fn]]
+name        = "polysub"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(a: series, b: series) -> series"
+cpp         = "scrub::math::polysub"
+header      = "math/polynomial.hpp"
+summary     = "Subtract the second polynomial from the first."
+formula     = '(a - b)(x)'
+description = "Aligns coefficients at the constant term and subtracts b from a; leading zeros of the result are stripped, so a polynomial minus itself is {0}. O(max length). An empty input gives an empty series."
+keywords    = ["subtract polynomials", "difference of polynomials", "polynomial subtraction"]
+example     = "polysub([1, 2, 3], [4, 5])"
+result      = "[1, -2, -2]"
+see_also    = ["polyadd", "polydiv"]
+
+[[fn]]
+name        = "polymul"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(a: series, b: series) -> series"
+cpp         = "scrub::math::polymul"
+header      = "math/polynomial.hpp"
+summary     = "Multiply two polynomials (convolution of coefficients)."
+formula     = 'c_k = \sum_{i+j=k} a_i b_j'
+description = "Direct O(n m) convolution of the coefficient series; the result has degree deg(a) + deg(b). Equivalent to numpy.polymul and to a full discrete convolution of the two series. Leading zeros are stripped. Empty input or an absurdly large product (over 4 million coefficients) returns an empty series."
+keywords    = ["multiply polynomials", "polynomial product", "convolution of coefficients", "expand product of factors"]
+example     = "polymul([1, 2], [1, -2])"
+result      = "[1, 0, -4]"
+see_also    = ["polyadd", "polypow", "poly_from_roots"]
+
+[[fn]]
+name        = "polydiv"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(a: series, b: series) -> (quotient: series, remainder: series)"
+cpp         = "scrub::math::polydiv"
+header      = "math/polynomial.hpp"
+summary     = "Polynomial long division giving quotient and remainder."
+formula     = 'a(x) = q(x)\,b(x) + r(x),\; \deg r < \deg b'
+description = "Classic long division in O(deg a * deg b). The eliminated leading terms are set to exactly zero, so the remainder is exact when division is exact (for example dividing by a true factor). If deg a < deg b the quotient is {0} and the remainder is a. Leading zeros of the divisor are ignored. Dividing by the zero polynomial or an empty input returns two empty series. Rounding accumulates for near-parallel high-degree divisors; the identity q*b + r = a holds to ~1e-13 relative."
+keywords    = ["divide polynomials", "polynomial long division", "quotient and remainder", "euclidean division", "numpy polydiv"]
+example     = "polydiv([1, -6, 11, -6], [1, -1])"
+result      = "([1, -5, 6], [0])"
+see_also    = ["polyquot", "polyrem", "poly_deflate", "polygcd"]
+
+[[fn]]
+name        = "polyquot"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(a: series, b: series) -> series"
+cpp         = "scrub::math::polyquot"
+header      = "math/polynomial.hpp"
+summary     = "Quotient of polynomial long division."
+formula     = 'q = \lfloor a / b \rfloor'
+description = "The quotient part of polydiv: a = q*b + r with deg r < deg b. O(deg a * deg b). Returns an empty series if b is the zero polynomial or either input is empty."
+keywords    = ["polynomial quotient", "divide polynomial", "factor out"]
+example     = "polyquot([1, 0, 0, -1], [1, -1])"
+result      = "[1, 1, 1]"
+see_also    = ["polydiv", "polyrem"]
+
+[[fn]]
+name        = "polyrem"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(a: series, b: series) -> series"
+cpp         = "scrub::math::polyrem"
+header      = "math/polynomial.hpp"
+summary     = "Remainder of polynomial long division (a mod b)."
+formula     = 'r = a \bmod b'
+description = "The remainder part of polydiv, with leading zeros stripped ({0} when b divides a). By the remainder theorem polyrem(p, {1, -r}) is the constant p(r). O(deg a * deg b). Returns an empty series if b is the zero polynomial or either input is empty."
+keywords    = ["polynomial remainder", "polynomial modulo", "remainder theorem", "mod polynomial"]
+example     = "polyrem([1, 2, 3, 4], [1, 1])"
+result      = "[2]"
+see_also    = ["polydiv", "polyquot", "polygcd"]
+
+[[fn]]
+name        = "polypow"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(p: series, n: int) -> series"
+cpp         = "scrub::math::polypow"
+header      = "math/polynomial.hpp"
+summary     = "Raise a polynomial to a non-negative integer power."
+formula     = 'p(x)^n'
+description = "Exponentiation by repeated squaring on the coefficient convolution, O(M(deg p * n)) where M is the multiplication cost. polypow(p, 0) is {1}. Negative n, an empty p or a result longer than 4 million coefficients returns an empty series. Binomial expansions such as (x + 1)^n give the binomial coefficients."
+keywords    = ["polynomial power", "expand binomial", "binomial expansion", "p to the n", "raise polynomial to power"]
+example     = "polypow([1, 1], 4)"
+result      = "[1, 4, 6, 4, 1]"
+see_also    = ["polymul", "polycompose"]
+
+[[fn]]
+name        = "polycompose"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(p: series, q: series) -> series"
+cpp         = "scrub::math::polycompose"
+header      = "math/polynomial.hpp"
+summary     = "Composition p(q(x)) of two polynomials."
+formula     = '(p \circ q)(x) = p(q(x))'
+description = "Horner's rule carried out in polynomial arithmetic: r = r*q + a_i for each coefficient of p. The result has degree deg(p) * deg(q). O(deg p * M(deg result)). Empty input or a result over 4 million coefficients returns an empty series. Evaluating the composition at a point equals polyval(p, polyval(q, x)) up to rounding."
+keywords    = ["compose polynomials", "substitute polynomial into polynomial", "function composition", "p of q"]
+example     = "polycompose([1, 0, 1], [1, 1])"
+result      = "[1, 2, 2]"
+see_also    = ["polyshift", "polyscale", "polymul"]
+
+[[fn]]
+name        = "polyshift"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(p: series, c: float) -> series"
+cpp         = "scrub::math::polyshift"
+header      = "math/polynomial.hpp"
+summary     = "Taylor shift: coefficients of p(x + c)."
+formula     = 'q(x) = p(x + c)'
+description = "Computes the coefficients of the polynomial translated by c using repeated synthetic division (the Horner-style Taylor shift), O(n^2) with no binomial coefficients and good accuracy for moderate shifts. The length is unchanged. With c = -x0 it re-expands p around x0. An empty series returns an empty series."
+keywords    = ["shift polynomial", "translate polynomial", "taylor expansion about point", "substitute x plus c", "change of variable"]
+example     = "polyshift([1, 0, 0], 3)"
+result      = "[1, 6, 9]"
+see_also    = ["polyscale", "polycompose", "polyval_derivs"]
+
+[[fn]]
+name        = "polyscale"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(p: series, a: float) -> series"
+cpp         = "scrub::math::polyscale"
+header      = "math/polynomial.hpp"
+summary     = "Coefficients of p(a*x), scaling the variable."
+formula     = 'q(x) = p(a x),\; q_k = a^k p_k'
+description = "Multiplies the coefficient of x^k by a^k. Use it to rescale a polynomial so its roots are O(1) before root finding, or to change units of x. O(n). The length is unchanged (a = 0 leaves only the constant term, other entries become 0). An empty series returns an empty series."
+keywords    = ["scale variable", "rescale polynomial", "substitute a times x", "change units", "stretch polynomial"]
+example     = "polyscale([1, 1, 1], 2)"
+result      = "[4, 2, 1]"
+see_also    = ["polyshift", "polycompose"]
+
+[[fn]]
+name        = "polyreverse"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(p: series) -> series"
+cpp         = "scrub::math::polyreverse"
+header      = "math/polynomial.hpp"
+summary     = "Reverse the coefficient order (reciprocal polynomial / ascending order)."
+formula     = 'x^n p(1/x)'
+description = "Reverses the coefficient series without trimming. Interpreted as a polynomial it is the reciprocal polynomial x^n p(1/x), whose roots are the reciprocals of the roots of p; interpreted as an ordering switch it converts between highest-first (polyval convention) and lowest-first (Chebyshev/Taylor lists). O(n)."
+keywords    = ["reverse coefficients", "reciprocal polynomial", "ascending order", "lowest first to highest first", "flip coefficients"]
+example     = "polyreverse([1, 2, 3])"
+result      = "[3, 2, 1]"
+see_also    = ["polytrim", "poly_to_chebyshev"]
+
+[[fn]]
+name        = "polytrim"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(p: series, tol: float) -> series"
+cpp         = "scrub::math::polytrim"
+header      = "math/polynomial.hpp"
+summary     = "Drop leading coefficients whose magnitude is at most tol."
+formula     = '|a_i| \le tol \Rightarrow \text{drop}'
+description = "Removes leading coefficients (highest degree) with absolute value <= tol, always keeping at least one coefficient. Use after numerical operations that leave tiny spurious leading terms, which would otherwise create huge spurious roots. Negative or NaN tol returns an all-NaN series of the same length; empty input returns empty."
+keywords    = ["strip leading zeros", "remove tiny coefficients", "clean polynomial", "reduce degree", "trim zeros"]
+example     = "polytrim([0, 0, 2, 5], 0.001)"
+result      = "[2, 5]"
+see_also    = ["polydegree", "polymonic"]
+
+[[fn]]
+name        = "polydegree"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(p: series) -> int"
+cpp         = "scrub::math::polydegree"
+header      = "math/polynomial.hpp"
+summary     = "Degree of a polynomial after ignoring leading zeros."
+formula     = '\deg p'
+description = "Number of coefficients after the first non-zero one, minus one. Constants have degree 0. The zero polynomial and an empty series return -1 (an integer cannot be NaN). Only exact zeros are ignored; use polytrim with a tolerance first for numerical data."
+keywords    = ["order of polynomial", "highest power", "degree", "how many roots"]
+example     = "polydegree([0, 0, 3, 1])"
+result      = "1"
+see_also    = ["polytrim", "polymonic"]
+
+[[fn]]
+name        = "polymonic"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(p: series) -> series"
+cpp         = "scrub::math::polymonic"
+header      = "math/polynomial.hpp"
+summary     = "Scale a polynomial so its leading coefficient is 1."
+formula     = 'p / a_n'
+description = "Strips leading zeros and divides every coefficient by the leading one; the leading entry is set to exactly 1. Roots are unchanged. The zero polynomial returns {0}; an empty series returns empty. O(n)."
+keywords    = ["normalise polynomial", "make monic", "divide by leading coefficient", "leading coefficient one"]
+example     = "polymonic([2, 4, 6])"
+result      = "[1, 2, 3]"
+see_also    = ["poly_is_monic", "polytrim"]
+
+[[fn]]
+name        = "poly_is_monic"
+category    = "polynomial/arithmetic"
+kind        = "series"
+sig         = "(p: series, tol: float) -> bool"
+cpp         = "scrub::math::poly_is_monic"
+header      = "math/polynomial.hpp"
+summary     = "True if the leading (non-zero) coefficient equals 1 within tol."
+formula     = '|a_n - 1| \le tol'
+description = "Checks the first non-zero coefficient against 1 with absolute tolerance tol. Returns false for an empty series, a negative or NaN tolerance, or NaN coefficients."
+keywords    = ["is monic", "leading coefficient equals one", "check normalised polynomial"]
+example     = "poly_is_monic([1, 5, 2], 0.000001)"
+result      = "true"
+see_also    = ["polymonic"]
+
+# ------------------------------------------------------------------------------------------------ calculus
+
+[[fn]]
+name        = "polyder"
+category    = "polynomial/calculus"
+kind        = "series"
+sig         = "(p: series, order: int = 1) -> series"
+cpp         = "scrub::math::polyder"
+header      = "math/polynomial.hpp"
+summary     = "Derivative of a polynomial (optionally higher order)."
+formula     = '\frac{d^m}{dx^m} \sum a_i x^i'
+description = "Differentiates coefficient-wise, repeated `order` times (default 1). Differentiating past the degree gives {0}. Exact apart from the integer multiplications. O(n * order). Negative order or an empty series returns an empty series; order 0 returns the trimmed polynomial."
+keywords    = ["differentiate polynomial", "polynomial derivative", "slope function", "second derivative of polynomial", "numpy polyder"]
+example     = "polyder([1, -3, 0, 2, 5], 2)"
+result      = "[12, -18, 0]"
+see_also    = ["polyint", "polyval_derivs", "poly_critical_points"]
+
+[[fn]]
+name        = "polyint"
+category    = "polynomial/calculus"
+kind        = "series"
+sig         = "(p: series, constant: float = 0) -> series"
+cpp         = "scrub::math::polyint"
+header      = "math/polynomial.hpp"
+summary     = "Antiderivative of a polynomial with a chosen integration constant."
+formula     = '\int p(x)\,dx = \sum \frac{a_i}{i+1} x^{i+1} + C'
+description = "Integrates term by term and appends the constant as the new constant term. The result has degree one higher. O(n). An empty series returns an empty series. For definite integrals use polyint_definite."
+keywords    = ["integrate polynomial", "antiderivative", "indefinite integral", "primitive function", "numpy polyint"]
+example     = "polyint([3, 2, 1], 5)"
+result      = "[1, 1, 1, 5]"
+see_also    = ["polyder", "polyint_definite", "polyint_repeated"]
+
+[[fn]]
+name        = "polyint_repeated"
+category    = "polynomial/calculus"
+kind        = "series"
+sig         = "(p: series, order: int) -> series"
+cpp         = "scrub::math::polyint_repeated"
+header      = "math/polynomial.hpp"
+summary     = "Integrate a polynomial several times with zero constants."
+formula     = '\int \dots \int p\,dx^m'
+description = "Applies polyint with constant 0 `order` times. The result has degree deg(p) + order and the lowest `order` coefficients are zero. Order 0 returns the trimmed polynomial. Negative order or an empty series returns an empty series."
+keywords    = ["repeated integration", "double integral of polynomial", "multiple antiderivative", "n-fold integral"]
+example     = "polyint_repeated([6, 0], 2)"
+result      = "[1, 0, 0, 0]"
+see_also    = ["polyint", "polyder"]
+
+[[fn]]
+name        = "polyint_definite"
+category    = "polynomial/calculus"
+kind        = "series"
+sig         = "(p: series, lo: float, hi: float) -> float"
+cpp         = "scrub::math::polyint_definite"
+header      = "math/polynomial.hpp"
+summary     = "Exact definite integral of a polynomial over [lo, hi]."
+formula     = '\int_{lo}^{hi} p(x)\,dx = P(hi) - P(lo)'
+description = "Integrates analytically and evaluates the antiderivative at both ends, so there is no quadrature error (only rounding; for polynomials with huge coefficients and a narrow interval the subtraction can lose digits). hi < lo gives the negated integral. Returns NaN for an empty series or NaN limits."
+keywords    = ["area under polynomial", "definite integral", "exact integral of polynomial", "integrate between bounds"]
+example     = "polyint_definite([3, 0, 0], 0, 2)"
+result      = "8"
+see_also    = ["polyint", "polyval"]
+
+[[fn]]
+name        = "poly_critical_points"
+category    = "polynomial/calculus"
+kind        = "series"
+sig         = "(p: series, tol: float = 0.000000001) -> series"
+cpp         = "scrub::math::poly_critical_points"
+header      = "math/polynomial.hpp"
+summary     = "Real stationary points of a polynomial (real roots of its derivative), ascending."
+formula     = "p'(x) = 0"
+description = "Differentiates p and returns the real roots of p' sorted ascending, using polyroots_real with tolerance tol on the imaginary part. These are the candidate minima, maxima and saddle points. Classify them with polyval_derivs (sign of p''). A polynomial of degree 1 or less has none. Empty result for empty input; roots of multiplicity above one are only found to about sqrt(eps)."
+keywords    = ["stationary points", "local maximum minimum of polynomial", "turning points", "extrema", "where derivative is zero"]
+example     = "poly_critical_points([1, -6, 9, 1], 0.000001)"
+result      = "[1, 3]"
+see_also    = ["polyder", "polyroots_real", "polyval_derivs"]
+
+# ------------------------------------------------------------------------------------------------ roots
+
+[[fn]]
+name        = "polyroots"
+category    = "polynomial/roots"
+kind        = "series"
+sig         = "(p: series) -> (re: series, im: series)"
+cpp         = "scrub::math::polyroots"
+header      = "math/polynomial.hpp"
+summary     = "All roots of a polynomial as real and imaginary parts, sorted."
+formula     = 'p(z_k) = 0,\; k = 1..n'
+description = "Finds all n complex roots. Leading zeros are dropped, roots at zero are split off exactly, degrees 1 and 2 use closed forms (the quadratic uses the cancellation-free formula), and higher degrees use the eigenvalues of the companion matrix with a variable scaling that makes the root magnitudes O(1), followed by Newton polishing on the original polynomial. Complex roots come in exact conjugate pairs. Output is sorted by real part then imaginary part. O(n^3). Accurate to ~1e-10 for well separated roots; a root of multiplicity m is only determined to about eps^(1/m), and clusters (Wilkinson-type) lose digits. Returns empty series for a constant, the zero polynomial, empty input, NaN coefficients or degree above 2000."
+keywords    = ["find roots of polynomial", "solve polynomial equation", "zeros of polynomial", "complex roots", "companion matrix eigenvalues", "numpy roots", "factor polynomial"]
+example     = "polyroots([1, -6, 11, -6])"
+result      = "([1, 2, 3], [0, 0, 0])"
+see_also    = ["polyroots_real", "poly_from_roots", "count_real_roots", "root_bound_cauchy"]
+
+[[fn]]
+name        = "polyroots_real"
+category    = "polynomial/roots"
+kind        = "series"
+sig         = "(p: series, tol: float = 0.000000001) -> series"
+cpp         = "scrub::math::polyroots_real"
+header      = "math/polynomial.hpp"
+summary     = "Real roots of a polynomial, ascending."
+formula     = '\{x \in \mathbb{R}: p(x) = 0\}'
+description = "Runs polyroots and keeps the roots whose imaginary part is within tol * max(1, |re|) of zero, returning the real parts sorted ascending. A real double root that the solver reports as a tiny conjugate pair is kept twice (multiplicity preserved) only if tol is large enough: for multiple roots use tol around 1e-6 or 1e-4. Use count_real_roots (exact, Sturm) to know how many real roots to expect. Returns an empty series when there are none, for negative tol, or when polyroots fails."
+keywords    = ["real roots only", "solve polynomial real solutions", "x intercepts of polynomial", "real zeros", "crossings of polynomial"]
+example     = "polyroots_real([1, 1, -5, 1, -6], 0.000001)"
+result      = "[-3, 2]"
+see_also    = ["polyroots", "count_real_roots", "sturm_count"]
+
+[[fn]]
+name        = "poly_from_roots"
+category    = "polynomial/roots"
+kind        = "series"
+sig         = "(roots: series) -> series"
+cpp         = "scrub::math::poly_from_roots"
+header      = "math/polynomial.hpp"
+summary     = "Monic polynomial with the given real roots."
+formula     = 'p(x) = \prod_i (x - r_i)'
+description = "Expands the product of linear factors by repeated multiplication, O(n^2); the result is monic with n + 1 coefficients. An empty list of roots gives {1}. Expansion is ill-conditioned for many roots of mixed scale (the coefficients of Wilkinson's product of (x - 1)..(x - 20) are exact only to ~1e-3 relative in double precision for some entries), so do not round-trip very high degrees. NaN roots give NaN coefficients."
+keywords    = ["polynomial from roots", "expand factors", "build polynomial from zeros", "characteristic polynomial from roots", "numpy poly"]
+example     = "poly_from_roots([1, 2, 3])"
+result      = "[1, -6, 11, -6]"
+see_also    = ["poly_from_complex_roots", "polyroots", "vieta_symmetric_functions"]
+
+[[fn]]
+name        = "poly_from_complex_roots"
+category    = "polynomial/roots"
+kind        = "series"
+sig         = "(re: series, im: series) -> series"
+cpp         = "scrub::math::poly_from_complex_roots"
+header      = "math/polynomial.hpp"
+summary     = "Real polynomial from roots given as real and imaginary parts (conjugate pairs)."
+formula     = 'p(x) = \prod_k (x - (a_k + i b_k))'
+description = "Multiplies the complex linear factors and returns the real coefficients, highest degree first, monic. The roots must form conjugate pairs (or be real) so the result is real: if the imaginary parts of the coefficients exceed 1e-8 of the largest coefficient the result is an all-NaN series of the right length. Different lengths of re and im return an empty series. O(n^2)."
+keywords    = ["polynomial from complex roots", "conjugate pair roots to coefficients", "build polynomial from poles", "denominator from poles"]
+example     = "poly_from_complex_roots([1, 1], [2, -2])"
+result      = "[1, -2, 5]"
+see_also    = ["poly_from_roots", "polyroots"]
+
+[[fn]]
+name        = "polygcd"
+category    = "polynomial/roots"
+kind        = "series"
+sig         = "(a: series, b: series, tol: float = 0.0000000001) -> series"
+cpp         = "scrub::math::polygcd"
+header      = "math/polynomial.hpp"
+summary     = "Monic greatest common divisor of two polynomials (Euclid with tolerance)."
+formula     = '\gcd(a, b) = \gcd(b,\; a \bmod b)'
+description = "Euclid's algorithm on coefficient series. Each polynomial is normalised to unit maximum coefficient and remainder coefficients with magnitude <= tol are treated as zero, which is what makes the algorithm usable in floating point; the answer is monic. gcd(p, 0) is monic p, gcd(0, 0) is {0}, coprime polynomials give {1}. The common roots of a and b are exactly the roots of the gcd. The numerical gcd is only as reliable as the tolerance: choose tol above the rounding noise of the inputs. Empty input, negative tol or NaN input returns an empty series."
+keywords    = ["common factor", "greatest common divisor polynomial", "common roots", "euclidean algorithm", "cancel common factors"]
+example     = "polygcd([1, -6, 11, -6], [1, -7, 14, -8], 0.0000000001)"
+result      = "[1, -3, 2]"
+see_also    = ["polylcm", "poly_squarefree", "poly_resultant"]
+
+[[fn]]
+name        = "polylcm"
+category    = "polynomial/roots"
+kind        = "series"
+sig         = "(a: series, b: series) -> series"
+cpp         = "scrub::math::polylcm"
+header      = "math/polynomial.hpp"
+summary     = "Monic least common multiple of two polynomials."
+formula     = '\mathrm{lcm}(a,b) = \frac{a\,b}{\gcd(a,b)}'
+description = "Computes a * (b / gcd(a, b)) and makes it monic; its roots are the union of the roots of a and b (shared roots counted once at their larger multiplicity). Uses polygcd with tolerance 1e-10. If either polynomial is zero the answer is {0}. Empty input returns an empty series."
+keywords    = ["least common multiple polynomial", "combined polynomial", "union of roots", "common denominator polynomial"]
+example     = "polylcm([1, -3, 2], [1, -5, 6])"
+result      = "[1, -6, 11, -6]"
+see_also    = ["polygcd", "polymul"]
+
+[[fn]]
+name        = "poly_squarefree"
+category    = "polynomial/roots"
+kind        = "series"
+sig         = "(p: series, tol: float = 0.000000001) -> series"
+cpp         = "scrub::math::poly_squarefree"
+header      = "math/polynomial.hpp"
+summary     = "Square-free part of a polynomial: same distinct roots, all simple."
+formula     = 'p / \gcd(p, p^{\prime})'
+description = "Divides p by gcd(p, p') so every multiple root becomes a simple root while the set of distinct roots is unchanged (the leading coefficient of p is kept). Use before root finding to avoid the accuracy loss at multiple roots. The numerical gcd uses tolerance tol (see polygcd). Returns the trimmed input if p is already square-free, an empty series for empty input or negative tol."
+keywords    = ["remove repeated roots", "multiple roots to simple", "squarefree polynomial", "deflate multiplicity", "distinct roots polynomial"]
+example     = "poly_squarefree([1, -4, 5, -2], 0.000000001)"
+result      = "[1, -3, 2]"
+see_also    = ["polygcd", "polyroots", "sturm_count"]
+
+[[fn]]
+name        = "poly_deflate"
+category    = "polynomial/roots"
+kind        = "series"
+sig         = "(p: series, root: float) -> series"
+cpp         = "scrub::math::poly_deflate"
+header      = "math/polynomial.hpp"
+summary     = "Divide out a known root: quotient of p by (x - root)."
+formula     = 'q(x) = \frac{p(x)}{x - r}'
+description = "Synthetic division by the linear factor, discarding the remainder p(root) (which is ~0 when root is a true root). Forward deflation is stable when the smallest-magnitude roots are removed first. Returns {0} for a constant and an empty series for empty input. O(n)."
+keywords    = ["deflation", "factor out a root", "divide by x minus r", "reduce degree after finding root", "synthetic division quotient"]
+example     = "poly_deflate([1, -6, 11, -6], 1)"
+result      = "[1, -5, 6]"
+see_also    = ["horner_steps", "polydiv", "polyroots"]
+
+[[fn]]
+name        = "poly_resultant"
+category    = "polynomial/roots"
+kind        = "series"
+sig         = "(a: series, b: series) -> float"
+cpp         = "scrub::math::poly_resultant"
+header      = "math/polynomial.hpp"
+summary     = "Resultant of two polynomials (zero iff they share a root)."
+formula     = 'Res(a,b) = a_m^{\,n} \prod_{a(\alpha)=0} b(\alpha)'
+description = "Determinant of the Sylvester matrix of the two polynomials (after dropping leading zeros), computed by LU with partial pivoting, O((m+n)^3). The resultant vanishes exactly when a and b have a common root, and equals a_m^n times the product of b over the roots of a. Sign convention matches sympy: Res(x - 1, x - 2) = -1. Constants: Res(c, b) = c^deg(b); either polynomial zero gives 0; two constants give 1. NaN for empty input, NaN coefficients or total degree above 400. Floating-point determinant: a computed 0 may be tiny but non-zero for nearly common roots."
+keywords    = ["sylvester matrix", "do polynomials share a root", "elimination theory", "resultant", "common root test"]
+example     = "poly_resultant([1, 0, -1], [1, -2])"
+result      = "3"
+see_also    = ["poly_discriminant", "polygcd"]
+
+[[fn]]
+name        = "poly_discriminant"
+category    = "polynomial/roots"
+kind        = "series"
+sig         = "(p: series) -> float"
+cpp         = "scrub::math::poly_discriminant"
+header      = "math/polynomial.hpp"
+summary     = "Discriminant of a polynomial: zero iff it has a repeated root."
+formula     = '\Delta = \frac{(-1)^{n(n-1)/2}}{a_n}\,Res(p, p^{\prime}) = a_n^{2n-2}\prod_{i<j}(r_i - r_j)^2'
+description = "Computed from the resultant of p and p' via the Sylvester determinant. For a quadratic it equals b^2 - 4ac; for x^3 + px + q it equals -4p^3 - 27q^2. Positive and negative signs distinguish the root structure (for a cubic: three real roots when positive, one real plus a conjugate pair when negative). Degree 1 returns 1 by convention. NaN for constants, the zero polynomial, empty input or NaN coefficients. Near-zero results indicate (nearly) repeated roots; use polygcd(p, polyder(p)) to confirm."
+keywords    = ["discriminant", "repeated root test", "nature of roots", "b squared minus 4ac", "cubic discriminant"]
+example     = "poly_discriminant([1, 0, -3, 1])"
+result      = "81"
+see_also    = ["poly_resultant", "count_real_roots", "poly_squarefree"]
+
+[[fn]]
+name        = "vieta_symmetric_functions"
+category    = "polynomial/roots"
+kind        = "series"
+sig         = "(p: series) -> series"
+cpp         = "scrub::math::vieta_symmetric_functions"
+header      = "math/polynomial.hpp"
+summary     = "Elementary symmetric functions e_1..e_n of the roots from the coefficients (Vieta)."
+formula     = 'e_k = (-1)^k \frac{a_{n-k}}{a_n}'
+description = "Vieta's formulas: e_1 is the sum of the roots, e_2 the sum of pairwise products, e_n (up to sign) the product of all roots. Returned as a series [e_1, ..., e_n] without finding the roots at all (exact apart from one division). A constant, the zero polynomial or empty input returns an empty series."
+keywords    = ["vieta formulas", "sum of roots", "product of roots", "elementary symmetric polynomials", "coefficients and roots relation"]
+example     = "vieta_symmetric_functions([1, -6, 11, -6])"
+result      = "[6, 11, 6]"
+see_also    = ["root_power_sums", "poly_from_roots"]
+
+[[fn]]
+name        = "root_power_sums"
+category    = "polynomial/roots"
+kind        = "series"
+sig         = "(p: series, count: int) -> series"
+cpp         = "scrub::math::root_power_sums"
+header      = "math/polynomial.hpp"
+summary     = "Power sums of the roots s_1..s_count via Newton's identities, without root finding."
+formula     = 's_k = \sum_i r_i^k,\; s_k = e_1 s_{k-1} - e_2 s_{k-2} + \dots + (-1)^{k-1} k e_k'
+description = "Newton-Girard identities turn the coefficients into the sums of the k-th powers of all complex roots in O(count * n). s_1 is the sum of roots, s_2 the sum of squares, and so on; useful for bounding root magnitudes and for moment-based checks. Exact up to rounding for modest k; for large k relative to the root spread cancellation can occur. Returns an empty series for negative count, a constant, the zero polynomial or empty input."
+keywords    = ["newton identities", "sum of powers of roots", "newton girard", "moments of roots", "trace of companion matrix powers"]
+example     = "root_power_sums([1, -6, 11, -6], 4)"
+result      = "[6, 14, 36, 98]"
+see_also    = ["vieta_symmetric_functions", "polyroots"]
+
+# ------------------------------------------------------------------------------------------------ root counting and bounds
+
+[[fn]]
+name        = "sturm_count"
+category    = "polynomial/rootcount"
+kind        = "series"
+sig         = "(p: series, lo: float, hi: float) -> int"
+cpp         = "scrub::math::sturm_count"
+header      = "math/polynomial.hpp"
+summary     = "Number of distinct real roots in (lo, hi] by Sturm's theorem."
+formula     = 'N = V(lo) - V(hi)'
+description = "Builds the Sturm chain p, p', -rem(p, p'), ... with Euclid's algorithm and counts sign changes at both ends; the difference is the number of distinct real roots in the half-open interval (lo, hi]. lo or hi may be -inf / +inf. Polynomials with repeated roots count each distinct root once. Coefficients are rescaled by exact powers of two so exact roots at the endpoints evaluate to exact zeros; remainder coefficients below 1e-12 of scale are treated as zero, so very high degrees or badly scaled coefficients can miscount. Returns -1 for lo > hi, NaN limits, the zero polynomial, empty or NaN input."
+keywords    = ["count roots in interval", "how many real roots between", "sturm sequence", "root isolation", "real root counting"]
+example     = "sturm_count([1, -6, 11, -6], 0, 2.5)"
+result      = "2"
+see_also    = ["count_real_roots", "polyroots_real", "descartes_sign_changes"]
+
+[[fn]]
+name        = "count_real_roots"
+category    = "polynomial/rootcount"
+kind        = "series"
+sig         = "(p: series) -> int"
+cpp         = "scrub::math::count_real_roots"
+header      = "math/polynomial.hpp"
+summary     = "Total number of distinct real roots of a polynomial."
+formula     = 'N = V(-\infty) - V(+\infty)'
+description = "Sturm's theorem on the whole real line (signs at infinity come from the leading coefficients), so no root finding and no tolerance on the imaginary part is needed. Multiple roots count once. Subject to the numerical limits described under sturm_count. Returns -1 for the zero polynomial, empty or NaN input; 0 for non-zero constants."
+keywords    = ["number of real roots", "does polynomial have real roots", "count real zeros", "real root count", "complex vs real roots"]
+example     = "count_real_roots([1, 0, -5, 0, 4])"
+result      = "4"
+see_also    = ["sturm_count", "polyroots", "poly_discriminant"]
+
+[[fn]]
+name        = "root_bound_cauchy"
+category    = "polynomial/rootcount"
+kind        = "series"
+sig         = "(p: series) -> float"
+cpp         = "scrub::math::root_bound_cauchy"
+header      = "math/polynomial.hpp"
+summary     = "Cauchy upper bound on the magnitude of all roots."
+formula     = 'R = 1 + \max_{i \ge 1} |a_i / a_0|'
+description = "Every complex root satisfies |z| < R with R = 1 plus the largest ratio of a coefficient to the leading one. Cheap and safe but often loose. Leading zeros are ignored. NaN for constants, the zero polynomial, empty or non-finite input."
+keywords    = ["root magnitude bound", "cauchy bound", "upper bound on roots", "search interval for roots", "radius containing all roots"]
+example     = "root_bound_cauchy([1, -6, 11, -6])"
+result      = "12"
+see_also    = ["root_bound_lagrange", "root_bound_fujiwara", "polyroots"]
+
+[[fn]]
+name        = "root_bound_lagrange"
+category    = "polynomial/rootcount"
+kind        = "series"
+sig         = "(p: series) -> float"
+cpp         = "scrub::math::root_bound_lagrange"
+header      = "math/polynomial.hpp"
+summary     = "Lagrange upper bound on the magnitude of all roots."
+formula     = 'R = \max\big(1, \sum_{i \ge 1} |a_i / a_0|\big)'
+description = "Every complex root satisfies |z| <= R with R the larger of 1 and the sum of the absolute coefficient ratios. Tighter than Cauchy when only one coefficient dominates, looser when many are comparable. NaN for constants, the zero polynomial, empty or non-finite input."
+keywords    = ["lagrange bound", "root radius", "bound on roots", "root localisation"]
+example     = "root_bound_lagrange([1, -6, 11, -6])"
+result      = "23"
+see_also    = ["root_bound_cauchy", "root_bound_fujiwara"]
+
+[[fn]]
+name        = "root_bound_fujiwara"
+category    = "polynomial/rootcount"
+kind        = "series"
+sig         = "(p: series) -> float"
+cpp         = "scrub::math::root_bound_fujiwara"
+header      = "math/polynomial.hpp"
+summary     = "Fujiwara upper bound on the magnitude of all roots (usually the tightest of the three)."
+formula     = 'R = 2\max\Big(\big|\tfrac{a_1}{a_0}\big|, \big|\tfrac{a_2}{a_0}\big|^{1/2}, \dots, \big|\tfrac{a_n}{2a_0}\big|^{1/n}\Big)'
+description = "Fujiwara's bound uses k-th roots of the coefficient ratios, which handles polynomials whose coefficients span many scales far better than Cauchy or Lagrange. Always a valid bound for every complex root. NaN for constants, the zero polynomial, empty or non-finite input."
+keywords    = ["fujiwara bound", "tight root bound", "root magnitude estimate", "initial radius for root search"]
+example     = "root_bound_fujiwara([1, -6, 11, -6])"
+result      = "12"
+see_also    = ["root_bound_cauchy", "root_bound_lagrange"]
+
+[[fn]]
+name        = "descartes_sign_changes"
+category    = "polynomial/rootcount"
+kind        = "series"
+sig         = "(p: series, positive: bool = true) -> int"
+cpp         = "scrub::math::descartes_sign_changes"
+header      = "math/polynomial.hpp"
+summary     = "Descartes' rule of signs: sign changes bounding the number of positive (or negative) real roots."
+formula     = '\#\{\text{positive roots}\} \le V(a_n,\dots,a_0),\; \text{same parity}'
+description = "Counts sign changes in the coefficient sequence, skipping zeros. The number of positive real roots (with multiplicity) equals this count or is smaller by an even number; for negative roots the rule is applied to p(-x) (positive = false). Exact integer arithmetic on signs, O(n). Returns -1 for empty or NaN input."
+keywords    = ["rule of signs", "descartes", "positive negative roots count", "sign changes of coefficients", "root sign estimate"]
+example     = "descartes_sign_changes([1, -6, 11, -6], true)"
+result      = "3"
+see_also    = ["sturm_count", "count_real_roots"]
+
+# ------------------------------------------------------------------------------------------------ orthogonal polynomials: values
+
+[[fn]]
+name        = "chebyshev_t"
+category    = "polynomial/orthogonal"
+kind        = "pure"
+sig         = "(n: int, x: float) -> float"
+cpp         = "scrub::math::chebyshev_t"
+header      = "math/polynomial.hpp"
+summary     = "Chebyshev polynomial of the first kind T_n(x)."
+formula     = 'T_n(\cos\theta) = \cos(n\theta),\; T_{n+1} = 2xT_n - T_{n-1}'
+description = "Evaluated by the three-term recurrence in O(n); stable on [-1, 1] and valid (growing) outside. Orthogonal on [-1, 1] with weight 1/sqrt(1 - x^2); minimises the maximum deviation among monic polynomials, the basis of Chebyshev approximation. Negative n or NaN x gives NaN. Matches scipy.special.eval_chebyt to ~1e-13."
+keywords    = ["chebyshev polynomial", "T_n", "chebyshev first kind", "cos n arccos x", "minimax polynomial basis"]
+example     = "chebyshev_t(5, 0.5)"
+result      = "0.5"
+see_also    = ["chebyshev_u", "chebyshev_series_eval", "chebyshev_t_coeffs"]
+
+[[fn]]
+name        = "chebyshev_u"
+category    = "polynomial/orthogonal"
+kind        = "pure"
+sig         = "(n: int, x: float) -> float"
+cpp         = "scrub::math::chebyshev_u"
+header      = "math/polynomial.hpp"
+summary     = "Chebyshev polynomial of the second kind U_n(x)."
+formula     = 'U_n(\cos\theta) = \frac{\sin((n+1)\theta)}{\sin\theta},\; U_{n+1} = 2xU_n - U_{n-1}'
+description = "Three-term recurrence in O(n). Orthogonal on [-1, 1] with weight sqrt(1 - x^2); U_n is the derivative of T_{n+1} divided by n + 1. Negative n or NaN x gives NaN. Matches scipy.special.eval_chebyu to ~1e-13."
+keywords    = ["chebyshev second kind", "U_n", "chebyshev polynomial sin", "orthogonal polynomial sqrt weight"]
+example     = "chebyshev_u(3, 0.5)"
+result      = "-1"
+see_also    = ["chebyshev_t", "chebyshev_u_coeffs", "gegenbauer_poly"]
+
+[[fn]]
+name        = "legendre_poly"
+category    = "polynomial/orthogonal"
+kind        = "pure"
+sig         = "(n: int, x: float) -> float"
+cpp         = "scrub::math::legendre_poly"
+header      = "math/polynomial.hpp"
+summary     = "Legendre polynomial P_n(x)."
+formula     = '(k+1)P_{k+1} = (2k+1)xP_k - kP_{k-1}'
+description = "Bonnet's recurrence in O(n). Orthogonal on [-1, 1] with unit weight, the basis of Gauss-Legendre quadrature and of spherical-harmonic expansions in the zonal case. P_n(1) = 1. Negative n or NaN x gives NaN. Matches scipy.special.eval_legendre to ~1e-13."
+keywords    = ["legendre polynomial", "P_n", "spherical harmonics zonal", "orthogonal polynomials unit weight", "gauss legendre basis"]
+example     = "legendre_poly(2, 0.5)"
+result      = "-0.125"
+see_also    = ["legendre_series_eval", "legendre_coeffs", "gegenbauer_poly"]
+
+[[fn]]
+name        = "hermite_phys"
+category    = "polynomial/orthogonal"
+kind        = "pure"
+sig         = "(n: int, x: float) -> float"
+cpp         = "scrub::math::hermite_phys"
+header      = "math/polynomial.hpp"
+summary     = "Physicists' Hermite polynomial H_n(x)."
+formula     = 'H_{k+1} = 2xH_k - 2kH_{k-1}'
+description = "Recurrence in O(n). Orthogonal on the real line with weight exp(-x^2); appears in the quantum harmonic oscillator and Gauss-Hermite quadrature. Values grow like 2^n n! style factorials, so large n overflow to infinity quickly (n above ~150). Negative n or NaN x gives NaN. Matches scipy.special.eval_hermite to ~1e-13."
+keywords    = ["hermite polynomial", "physicist hermite", "quantum harmonic oscillator", "H_n", "gauss hermite"]
+example     = "hermite_phys(3, 1)"
+result      = "-4"
+see_also    = ["hermite_prob", "hermite_series_eval", "hermite_phys_coeffs"]
+
+[[fn]]
+name        = "hermite_prob"
+category    = "polynomial/orthogonal"
+kind        = "pure"
+sig         = "(n: int, x: float) -> float"
+cpp         = "scrub::math::hermite_prob"
+header      = "math/polynomial.hpp"
+summary     = "Probabilists' Hermite polynomial He_n(x)."
+formula     = 'He_{k+1} = xHe_k - kHe_{k-1}'
+description = "Recurrence in O(n). Orthogonal with weight exp(-x^2/2), i.e. the standard normal density; used for Gram-Charlier and Edgeworth expansions and polynomial chaos. He_n(x) = 2^(-n/2) H_n(x / sqrt 2). Negative n or NaN x gives NaN. Matches scipy.special.eval_hermitenorm to ~1e-13."
+keywords    = ["probabilist hermite", "hermite normal weight", "He_n", "edgeworth expansion", "polynomial chaos", "gram charlier"]
+example     = "hermite_prob(4, 1)"
+result      = "-2"
+see_also    = ["hermite_phys", "hermite_prob_series_eval", "hermite_prob_coeffs"]
+
+[[fn]]
+name        = "laguerre_poly"
+category    = "polynomial/orthogonal"
+kind        = "pure"
+sig         = "(n: int, x: float) -> float"
+cpp         = "scrub::math::laguerre_poly"
+header      = "math/polynomial.hpp"
+summary     = "Laguerre polynomial L_n(x)."
+formula     = '(k+1)L_{k+1} = (2k+1-x)L_k - kL_{k-1}'
+description = "Recurrence in O(n). Orthogonal on [0, infinity) with weight exp(-x); used for Gauss-Laguerre quadrature and hydrogen-atom radial wave functions. L_n(0) = 1. The recurrence is accurate for moderate x; for x of order n or larger cancellation limits accuracy to ~1e-10. Negative n or NaN x gives NaN. Matches scipy.special.eval_laguerre."
+keywords    = ["laguerre polynomial", "L_n", "gauss laguerre", "hydrogen atom radial", "orthogonal on half line"]
+example     = "laguerre_poly(2, 1)"
+result      = "-0.5"
+see_also    = ["laguerre_series_eval", "laguerre_coeffs"]
+
+[[fn]]
+name        = "jacobi_poly"
+category    = "polynomial/orthogonal"
+kind        = "pure"
+sig         = "(n: int, alpha: float, beta: float, x: float) -> float"
+cpp         = "scrub::math::jacobi_poly"
+header      = "math/polynomial.hpp"
+summary     = "Jacobi polynomial P_n^(alpha,beta)(x)."
+formula     = 'P_n^{(\alpha,\beta)}: \text{orthogonal on } [-1,1] \text{ with weight } (1-x)^\alpha(1+x)^\beta'
+description = "General orthogonal family on [-1, 1] containing Legendre (alpha = beta = 0), Chebyshev and Gegenbauer polynomials as special cases; evaluated by the standard three-term recurrence in O(n). Requires alpha, beta > -1, otherwise NaN; also NaN for negative n. Matches scipy.special.eval_jacobi to ~1e-12 for moderate n."
+keywords    = ["jacobi polynomial", "generalised orthogonal polynomial", "P_n alpha beta", "beta weight polynomial", "zernike radial basis"]
+example     = "jacobi_poly(2, 0, 0, 0.5)"
+result      = "-0.125"
+see_also    = ["legendre_poly", "gegenbauer_poly", "chebyshev_t"]
+
+[[fn]]
+name        = "gegenbauer_poly"
+category    = "polynomial/orthogonal"
+kind        = "pure"
+sig         = "(n: int, alpha: float, x: float) -> float"
+cpp         = "scrub::math::gegenbauer_poly"
+header      = "math/polynomial.hpp"
+summary     = "Gegenbauer (ultraspherical) polynomial C_n^(alpha)(x)."
+formula     = 'nC_n = 2(n+\alpha-1)xC_{n-1} - (n+2\alpha-2)C_{n-2}'
+description = "Orthogonal on [-1, 1] with weight (1 - x^2)^(alpha - 1/2); alpha = 1 gives Chebyshev U, alpha = 1/2 gives Legendre. Recurrence in O(n). Requires alpha > -1/2 and alpha != 0 (alpha = 0 is a limit case, use chebyshev_t), otherwise NaN; also NaN for negative n. Matches scipy.special.eval_gegenbauer to ~1e-12."
+keywords    = ["gegenbauer", "ultraspherical polynomial", "C_n alpha", "orthogonal polynomial family", "spherical harmonics in higher dimensions"]
+example     = "gegenbauer_poly(3, 1, 0.5)"
+result      = "-1"
+see_also    = ["chebyshev_u", "legendre_poly", "jacobi_poly"]
+
+# ------------------------------------------------------------------------------------------------ orthogonal polynomials: monomial coefficients
+
+[[fn]]
+name        = "chebyshev_t_coeffs"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::chebyshev_t_coeffs"
+header      = "math/polynomial.hpp"
+summary     = "Monomial coefficients (highest first) of the Chebyshev polynomial T_n."
+formula     = 'T_n(x) = \sum_k c_k x^k'
+description = "Generates the power-basis coefficients of T_n by running the three-term recurrence on coefficient vectors, O(n^2), exact for the integer coefficients up to n ~ 50. The result has n + 1 entries, highest degree first, ready for polyval. Monomial coefficients grow like (1 + sqrt 2)^n, so evaluating them for large n loses accuracy: use chebyshev_t instead. Returns an empty series for negative n or n above 1000."
+keywords    = ["chebyshev coefficients", "T_n power basis", "expand chebyshev polynomial", "chebyshev to monomial table"]
+example     = "chebyshev_t_coeffs(4)"
+result      = "[8, 0, -8, 0, 1]"
+see_also    = ["chebyshev_t", "chebyshev_to_poly"]
+
+[[fn]]
+name        = "chebyshev_u_coeffs"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::chebyshev_u_coeffs"
+header      = "math/polynomial.hpp"
+summary     = "Monomial coefficients (highest first) of the Chebyshev polynomial U_n."
+formula     = 'U_n(x) = \sum_k c_k x^k'
+description = "Power-basis coefficients of U_n by coefficient-vector recurrence, O(n^2). n + 1 entries, highest degree first. Large n have huge alternating coefficients and are unsuitable for direct evaluation (use chebyshev_u). Empty series for negative n or n above 1000."
+keywords    = ["chebyshev second kind coefficients", "U_n power basis", "expand U_n"]
+example     = "chebyshev_u_coeffs(3)"
+result      = "[8, 0, -4, 0]"
+see_also    = ["chebyshev_u"]
+
+[[fn]]
+name        = "legendre_coeffs"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::legendre_coeffs"
+header      = "math/polynomial.hpp"
+summary     = "Monomial coefficients (highest first) of the Legendre polynomial P_n."
+formula     = 'P_n(x) = \sum_k c_k x^k'
+description = "Power-basis coefficients of P_n by coefficient-vector recurrence, O(n^2); n + 1 entries, highest first, with exact zeros for the missing parity terms. Use for symbolic-style inspection or low degrees; evaluate large n with legendre_poly. Empty series for negative n or n above 1000."
+keywords    = ["legendre coefficients", "P_n power basis", "expand legendre polynomial"]
+example     = "legendre_coeffs(3)"
+result      = "[2.5, 0, -1.5, 0]"
+see_also    = ["legendre_poly", "legendre_to_poly"]
+
+[[fn]]
+name        = "hermite_phys_coeffs"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::hermite_phys_coeffs"
+header      = "math/polynomial.hpp"
+summary     = "Monomial coefficients (highest first) of the physicists' Hermite polynomial H_n."
+formula     = 'H_n(x) = \sum_k c_k x^k'
+description = "Power-basis coefficients of H_n (integers) by coefficient-vector recurrence, O(n^2). n + 1 entries, highest first. Exact in double precision while the coefficients stay below 2^53 (n up to ~18). Empty series for negative n or n above 1000."
+keywords    = ["hermite coefficients", "H_n power basis", "expand hermite polynomial"]
+example     = "hermite_phys_coeffs(3)"
+result      = "[8, 0, -12, 0]"
+see_also    = ["hermite_phys", "hermite_to_poly"]
+
+[[fn]]
+name        = "hermite_prob_coeffs"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::hermite_prob_coeffs"
+header      = "math/polynomial.hpp"
+summary     = "Monomial coefficients (highest first) of the probabilists' Hermite polynomial He_n."
+formula     = 'He_n(x) = \sum_k c_k x^k'
+description = "Power-basis coefficients of He_n (integers) by coefficient-vector recurrence, O(n^2). n + 1 entries, highest first. Empty series for negative n or n above 1000."
+keywords    = ["probabilist hermite coefficients", "He_n power basis", "expand hermite normal"]
+example     = "hermite_prob_coeffs(3)"
+result      = "[1, 0, -3, 0]"
+see_also    = ["hermite_prob", "hermite_prob_to_poly"]
+
+[[fn]]
+name        = "laguerre_coeffs"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(n: int) -> series"
+cpp         = "scrub::math::laguerre_coeffs"
+header      = "math/polynomial.hpp"
+summary     = "Monomial coefficients (highest first) of the Laguerre polynomial L_n."
+formula     = 'L_n(x) = \sum_{k=0}^{n} \frac{(-1)^k}{k!}\binom{n}{k} x^k'
+description = "Power-basis coefficients of L_n by coefficient-vector recurrence, O(n^2); n + 1 entries, highest first. The alternating coefficients span many orders of magnitude, so only low degrees are sensible to evaluate in this form (use laguerre_poly). Empty series for negative n or n above 1000."
+keywords    = ["laguerre coefficients", "L_n power basis", "expand laguerre polynomial"]
+example     = "laguerre_coeffs(3)"
+result      = "[-0.16666666666666666, 1.5, -3, 1]"
+see_also    = ["laguerre_poly", "laguerre_to_poly"]
+
+# ------------------------------------------------------------------------------------------------ orthogonal series evaluation
+
+[[fn]]
+name        = "chebyshev_series_eval"
+category    = "polynomial/chebyshev"
+kind        = "series"
+sig         = "(c: series, x: float) -> float"
+cpp         = "scrub::math::chebyshev_series_eval"
+header      = "math/polynomial.hpp"
+summary     = "Evaluate a Chebyshev series sum c_k T_k(x) (coefficients lowest order first) by Clenshaw."
+formula     = 'f(x) = \sum_{k=0}^{N} c_k T_k(x)'
+description = "Clenshaw's backward recurrence, O(N), numerically stable on [-1, 1] even for degrees of hundreds where the monomial form is hopeless. Coefficients are LOWEST order first (c_0, c_1, ...), the numpy.polynomial convention. Use chebyshev_eval_domain for series defined on another interval. An empty series returns NaN."
+keywords    = ["evaluate chebyshev series", "clenshaw", "chebval", "chebyshev expansion value", "chebyshev approximation evaluate"]
+example     = "chebyshev_series_eval([1, 2, 3], 0.5)"
+result      = "0.5"
+see_also    = ["chebyshev_eval_domain", "polyfit_chebyshev", "chebyshev_coefficients"]
+
+[[fn]]
+name        = "legendre_series_eval"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(c: series, x: float) -> float"
+cpp         = "scrub::math::legendre_series_eval"
+header      = "math/polynomial.hpp"
+summary     = "Evaluate a Legendre series sum c_k P_k(x) (coefficients lowest order first)."
+formula     = 'f(x) = \sum_k c_k P_k(x)'
+description = "Clenshaw recurrence for the Legendre basis, O(N). Coefficients lowest order first (numpy.polynomial.legendre.legval convention). An empty series returns NaN."
+keywords    = ["legendre expansion", "legval", "evaluate legendre series", "legendre coefficients to value"]
+example     = "legendre_series_eval([1, 2, 3], 0.5)"
+result      = "1.625"
+see_also    = ["legendre_poly", "poly_to_legendre"]
+
+[[fn]]
+name        = "hermite_series_eval"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(c: series, x: float) -> float"
+cpp         = "scrub::math::hermite_series_eval"
+header      = "math/polynomial.hpp"
+summary     = "Evaluate a physicists' Hermite series sum c_k H_k(x) (coefficients lowest order first)."
+formula     = 'f(x) = \sum_k c_k H_k(x)'
+description = "Clenshaw recurrence for physicists' Hermite polynomials, O(N). Coefficients lowest order first (numpy.polynomial.hermite.hermval). An empty series returns NaN. Hermite values grow quickly so large degrees at large |x| overflow."
+keywords    = ["hermite expansion", "hermval", "evaluate hermite series", "gauss hermite expansion value"]
+example     = "hermite_series_eval([1, 2, 3], 1)"
+result      = "11"
+see_also    = ["hermite_phys", "poly_to_hermite"]
+
+[[fn]]
+name        = "hermite_prob_series_eval"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(c: series, x: float) -> float"
+cpp         = "scrub::math::hermite_prob_series_eval"
+header      = "math/polynomial.hpp"
+summary     = "Evaluate a probabilists' Hermite series sum c_k He_k(x) (coefficients lowest order first)."
+formula     = 'f(x) = \sum_k c_k He_k(x)'
+description = "Clenshaw recurrence for probabilists' Hermite polynomials, O(N). Coefficients lowest order first (numpy.polynomial.hermite_e.hermeval). Used for Gram-Charlier / Edgeworth densities and polynomial chaos expansions. An empty series returns NaN."
+keywords    = ["hermite_e series", "hermeval", "edgeworth expansion value", "polynomial chaos evaluate"]
+example     = "hermite_prob_series_eval([1, 2, 3], 1)"
+result      = "3"
+see_also    = ["hermite_prob", "poly_to_hermite_prob"]
+
+[[fn]]
+name        = "laguerre_series_eval"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(c: series, x: float) -> float"
+cpp         = "scrub::math::laguerre_series_eval"
+header      = "math/polynomial.hpp"
+summary     = "Evaluate a Laguerre series sum c_k L_k(x) (coefficients lowest order first)."
+formula     = 'f(x) = \sum_k c_k L_k(x)'
+description = "Clenshaw recurrence for Laguerre polynomials, O(N), stable for the moderate degrees and x values where the Laguerre basis is used (the basis values themselves grow quickly for large x). Coefficients lowest order first (numpy.polynomial.laguerre.lagval). An empty series returns NaN."
+keywords    = ["laguerre expansion", "lagval", "evaluate laguerre series"]
+example     = "laguerre_series_eval([1, 2, 3], 1)"
+result      = "-0.5"
+see_also    = ["laguerre_poly", "poly_to_laguerre"]
+
+[[fn]]
+name        = "chebyshev_eval_domain"
+category    = "polynomial/chebyshev"
+kind        = "series"
+sig         = "(c: series, x: float, lo: float, hi: float) -> float"
+cpp         = "scrub::math::chebyshev_eval_domain"
+header      = "math/polynomial.hpp"
+summary     = "Evaluate a Chebyshev series defined on the interval [lo, hi]."
+formula     = 'f(x) = \sum c_k T_k(t),\; t = \frac{2x - lo - hi}{hi - lo}'
+description = "Maps x to the canonical interval [-1, 1] and applies Clenshaw. Pairs with polyfit_chebyshev, whose domain is [min x, max x] of the fitted data. Extrapolation outside [lo, hi] is allowed but Chebyshev series diverge quickly there. NaN if hi <= lo or the series is empty."
+keywords    = ["chebyshev on interval", "evaluate chebyshev fit", "mapped domain chebyshev", "scaled chebyshev evaluation"]
+example     = "chebyshev_eval_domain([1, 2, 3], 4, 2, 6)"
+result      = "-2"
+see_also    = ["chebyshev_series_eval", "polyfit_chebyshev"]
+
+# ------------------------------------------------------------------------------------------------ basis conversions
+
+[[fn]]
+name        = "poly_to_chebyshev"
+category    = "polynomial/chebyshev"
+kind        = "series"
+sig         = "(p: series) -> series"
+cpp         = "scrub::math::poly_to_chebyshev"
+header      = "math/polynomial.hpp"
+summary     = "Convert a monomial polynomial (highest first) to Chebyshev series coefficients (lowest first)."
+formula     = 'p(x) = \sum_k c_k T_k(x)'
+description = "Peels off the top degree repeatedly using the monomial coefficient tables of T_k, O(n^2). Result has deg + 1 coefficients, lowest order first, and the same value at every x. Conversion amplifies rounding for degrees above ~30. NaN coefficients give NaN output; degrees above 1000 or empty input return an empty series."
+keywords    = ["monomial to chebyshev", "power basis to chebyshev", "poly2cheb", "change of basis chebyshev"]
+example     = "poly_to_chebyshev([1, 0, 0])"
+result      = "[0.5, 0, 0.5]"
+see_also    = ["chebyshev_to_poly", "chebyshev_series_eval"]
+
+[[fn]]
+name        = "chebyshev_to_poly"
+category    = "polynomial/chebyshev"
+kind        = "series"
+sig         = "(c: series) -> series"
+cpp         = "scrub::math::chebyshev_to_poly"
+header      = "math/polynomial.hpp"
+summary     = "Convert Chebyshev series coefficients (lowest first) to a monomial polynomial (highest first)."
+formula     = 'p(x) = \sum_k c_k T_k(x)'
+description = "Accumulates the monomial tables of the T_k weighted by the coefficients, O(n^2); leading zeros of the result are stripped. Ill-conditioned for high degrees because monomial coefficients of T_k grow geometrically: keep the Chebyshev form for evaluation. Empty input returns an empty series."
+keywords    = ["chebyshev to monomial", "cheb2poly", "expand chebyshev series", "chebyshev coefficients to power basis"]
+example     = "chebyshev_to_poly([0.5, 0, 0.5])"
+result      = "[1, 0, 0]"
+see_also    = ["poly_to_chebyshev", "chebyshev_t_coeffs"]
+
+[[fn]]
+name        = "poly_to_legendre"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(p: series) -> series"
+cpp         = "scrub::math::poly_to_legendre"
+header      = "math/polynomial.hpp"
+summary     = "Convert a monomial polynomial (highest first) to Legendre series coefficients (lowest first)."
+formula     = 'p(x) = \sum_k c_k P_k(x)'
+description = "Triangular change of basis using the monomial tables of P_k, O(n^2), result length deg + 1, lowest order first. Matches numpy.polynomial.legendre.poly2leg. Empty input returns an empty series."
+keywords    = ["monomial to legendre", "poly2leg", "legendre expansion of polynomial"]
+example     = "poly_to_legendre([1, 0, 0])"
+result      = "[0.3333333333333333, 0, 0.6666666666666666]"
+see_also    = ["legendre_to_poly", "legendre_series_eval"]
+
+[[fn]]
+name        = "legendre_to_poly"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(c: series) -> series"
+cpp         = "scrub::math::legendre_to_poly"
+header      = "math/polynomial.hpp"
+summary     = "Convert Legendre series coefficients (lowest first) to a monomial polynomial (highest first)."
+formula     = 'p(x) = \sum_k c_k P_k(x)'
+description = "Accumulates the monomial tables of P_k weighted by the coefficients, O(n^2); leading zeros are stripped. Matches numpy.polynomial.legendre.leg2poly (reversed to highest first). Empty input returns an empty series."
+keywords    = ["legendre to monomial", "leg2poly", "expand legendre series"]
+example     = "legendre_to_poly([0, 0, 1])"
+result      = "[1.5, 0, -0.5]"
+see_also    = ["poly_to_legendre", "legendre_coeffs"]
+
+[[fn]]
+name        = "poly_to_hermite"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(p: series) -> series"
+cpp         = "scrub::math::poly_to_hermite"
+header      = "math/polynomial.hpp"
+summary     = "Convert a monomial polynomial (highest first) to physicists Hermite series coefficients."
+formula     = 'p(x) = \sum_k c_k H_k(x)'
+description = "Triangular change of basis with the tables of H_k, O(n^2); matches numpy.polynomial.hermite.poly2herm. Empty input returns an empty series; NaN coefficients give NaN."
+keywords    = ["monomial to hermite", "poly2herm", "hermite expansion of polynomial"]
+example     = "poly_to_hermite([1, 0, 0])"
+result      = "[0.5, 0, 0.25]"
+see_also    = ["hermite_to_poly", "hermite_series_eval"]
+
+[[fn]]
+name        = "hermite_to_poly"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(c: series) -> series"
+cpp         = "scrub::math::hermite_to_poly"
+header      = "math/polynomial.hpp"
+summary     = "Convert physicists' Hermite series coefficients (lowest first) to a monomial polynomial."
+formula     = 'p(x) = \sum_k c_k H_k(x)'
+description = "Accumulates the monomial tables of H_k weighted by the coefficients, O(n^2); leading zeros stripped; matches numpy.polynomial.hermite.herm2poly reversed. Empty input returns an empty series."
+keywords    = ["hermite to monomial", "herm2poly", "expand hermite series"]
+example     = "hermite_to_poly([0, 0, 1])"
+result      = "[4, 0, -2]"
+see_also    = ["poly_to_hermite", "hermite_phys_coeffs"]
+
+[[fn]]
+name        = "poly_to_hermite_prob"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(p: series) -> series"
+cpp         = "scrub::math::poly_to_hermite_prob"
+header      = "math/polynomial.hpp"
+summary     = "Convert a monomial polynomial (highest first) to probabilists' Hermite series coefficients."
+formula     = 'p(x) = \sum_k c_k He_k(x)'
+description = "Triangular change of basis with the tables of He_k, O(n^2); matches numpy.polynomial.hermite_e.poly2herme. Moments of a standard normal follow from the coefficient of He_0. Empty input returns an empty series."
+keywords    = ["monomial to hermite_e", "poly2herme", "probabilist hermite expansion", "wiener chaos expansion of polynomial"]
+example     = "poly_to_hermite_prob([1, 0, 0])"
+result      = "[1, 0, 1]"
+see_also    = ["hermite_prob_to_poly", "hermite_prob_series_eval"]
+
+[[fn]]
+name        = "hermite_prob_to_poly"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(c: series) -> series"
+cpp         = "scrub::math::hermite_prob_to_poly"
+header      = "math/polynomial.hpp"
+summary     = "Convert probabilists' Hermite series coefficients (lowest first) to a monomial polynomial."
+formula     = 'p(x) = \sum_k c_k He_k(x)'
+description = "Accumulates the monomial tables of He_k weighted by the coefficients, O(n^2); leading zeros stripped; matches numpy.polynomial.hermite_e.herme2poly reversed. Empty input returns an empty series."
+keywords    = ["hermite_e to monomial", "herme2poly", "expand probabilist hermite series"]
+example     = "hermite_prob_to_poly([0, 0, 1])"
+result      = "[1, 0, -1]"
+see_also    = ["poly_to_hermite_prob", "hermite_prob_coeffs"]
+
+[[fn]]
+name        = "poly_to_laguerre"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(p: series) -> series"
+cpp         = "scrub::math::poly_to_laguerre"
+header      = "math/polynomial.hpp"
+summary     = "Convert a monomial polynomial (highest first) to Laguerre series coefficients (lowest first)."
+formula     = 'p(x) = \sum_k c_k L_k(x)'
+description = "Triangular change of basis with the tables of L_k, O(n^2); matches numpy.polynomial.laguerre.poly2lag. Coefficients grow factorially, so only low degrees are well conditioned. Empty input returns an empty series."
+keywords    = ["monomial to laguerre", "poly2lag", "laguerre expansion of polynomial"]
+example     = "poly_to_laguerre([1, 0, 0])"
+result      = "[2, -4, 2]"
+see_also    = ["laguerre_to_poly", "laguerre_series_eval"]
+
+[[fn]]
+name        = "laguerre_to_poly"
+category    = "polynomial/orthogonal"
+kind        = "series"
+sig         = "(c: series) -> series"
+cpp         = "scrub::math::laguerre_to_poly"
+header      = "math/polynomial.hpp"
+summary     = "Convert Laguerre series coefficients (lowest first) to a monomial polynomial."
+formula     = 'p(x) = \sum_k c_k L_k(x)'
+description = "Accumulates the monomial tables of L_k weighted by the coefficients, O(n^2); leading zeros stripped; matches numpy.polynomial.laguerre.lag2poly reversed. Empty input returns an empty series."
+keywords    = ["laguerre to monomial", "lag2poly", "expand laguerre series"]
+example     = "laguerre_to_poly([0, 0, 1])"
+result      = "[0.5, -2, 1]"
+see_also    = ["poly_to_laguerre", "laguerre_coeffs"]
+
+# ------------------------------------------------------------------------------------------------ Chebyshev coefficient tools
+
+[[fn]]
+name        = "chebyshev_coefficients"
+category    = "polynomial/chebyshev"
+kind        = "series"
+sig         = "(values: series) -> series"
+cpp         = "scrub::math::chebyshev_coefficients"
+header      = "math/polynomial.hpp"
+summary     = "Chebyshev coefficients of the interpolant through values at the N Chebyshev nodes."
+formula     = 'c_j = \frac{2}{N}\sum_{k=0}^{N-1} f(x_k)\cos\frac{\pi j (k + 1/2)}{N},\; x_k = \cos\frac{\pi (k + 1/2)}{N}'
+description = "Discrete cosine transform of function values sampled at the N Chebyshev nodes of the first kind x_k = cos(pi (k + 1/2) / N), k = 0..N-1 (descending from near 1 to near -1). Returns N coefficients (lowest order first, c_0 halved so it is the plain constant term) of the degree N-1 interpolating polynomial, equal to numpy.polynomial.chebyshev.chebinterpolate. O(N^2) direct sums. Decay of the coefficients tells how many terms are needed. Empty input or N above 20000 returns an empty series."
+keywords    = ["chebyshev interpolation", "function approximation", "discrete cosine transform nodes", "chebinterpolate", "spectral coefficients"]
+example     = "chebyshev_coefficients([0.7071067811865476, -0.7071067811865476])"
+result      = "[0, 1]"
+see_also    = ["chebyshev_series_eval", "chebyshev_derivative", "chebyshev_integrate"]
+
+[[fn]]
+name        = "chebyshev_derivative"
+category    = "polynomial/chebyshev"
+kind        = "series"
+sig         = "(c: series) -> series"
+cpp         = "scrub::math::chebyshev_derivative"
+header      = "math/polynomial.hpp"
+summary     = "Derivative of a Chebyshev series in coefficient space."
+formula     = "T_n' = n\\,U_{n-1};\\; \\text{backward recurrence on } c"
+description = "Differentiates a series on [-1, 1] (lowest order first) without leaving the Chebyshev basis, O(N), using numpy.polynomial.chebyshev.chebder's recurrence. The result has one coefficient fewer ({0} for a constant). Divide by the half-width to differentiate on another interval [lo, hi] (the chain rule factor 2/(hi - lo)). Empty input returns an empty series."
+keywords    = ["differentiate chebyshev series", "chebder", "spectral differentiation", "derivative of approximation"]
+example     = "chebyshev_derivative([0, 0, 0, 1])"
+result      = "[3, 0, 6]"
+see_also    = ["chebyshev_integrate", "chebyshev_series_eval"]
+
+[[fn]]
+name        = "chebyshev_integrate"
+category    = "polynomial/chebyshev"
+kind        = "series"
+sig         = "(c: series, lower: float = 0, constant: float = 0) -> series"
+cpp         = "scrub::math::chebyshev_integrate"
+header      = "math/polynomial.hpp"
+summary     = "Antiderivative of a Chebyshev series with a given value at a given point."
+formula     = '\int \sum c_k T_k\,dx,\quad F(lower) = constant'
+description = "Integrates term by term in the Chebyshev basis (numpy.polynomial.chebyshev.chebint) and fixes the integration constant so that the antiderivative equals `constant` at x = lower. O(N). The result has one more coefficient. For a definite integral over [a, b] evaluate the antiderivative difference with chebyshev_series_eval. Empty input returns an empty series."
+keywords    = ["integrate chebyshev series", "chebint", "antiderivative spectral", "clenshaw curtis integral"]
+example     = "chebyshev_integrate([0, 0, 1], -1, 0)"
+result      = "[-0.3333333333333333, -0.5, 0, 0.16666666666666666]"
+see_also    = ["chebyshev_derivative", "chebyshev_series_eval"]
+
+# ------------------------------------------------------------------------------------------------ approximation helpers
+
+[[fn]]
+name        = "pade_approximant"
+category    = "polynomial/approximation"
+kind        = "series"
+sig         = "(taylor: series, m: int, n: int) -> (num: series, den: series)"
+cpp         = "scrub::math::pade_approximant"
+header      = "math/polynomial.hpp"
+summary     = "Pade [m/n] rational approximation from Taylor coefficients."
+formula     = '\frac{P_m(x)}{Q_n(x)} = \sum_k a_k x^k + O(x^{m+n+1})'
+description = "Matches the first m + n + 1 Taylor coefficients (a_0 first) by a rational function with numerator degree m and denominator degree n, Q(0) = 1. Solves the n x n Toeplitz system for the denominator with partial pivoting, then forms the numerator by convolution (as scipy.interpolate.pade does). Returns (numerator, denominator) as highest-first polynomials usable with polyval; evaluate num/den. Pade approximants often converge where the Taylor series does not. A singular system (degenerate/defective approximant) gives NaN-filled outputs; fewer than m + n + 1 coefficients or negative orders return empty series."
+keywords    = ["rational approximation", "pade approximant", "taylor to rational function", "transfer function approximation", "time delay approximation"]
+example     = "pade_approximant([1, 1, 0.5, 0.16666666666666666, 0.041666666666666664], 2, 2)"
+result      = "([0.08333333333333333, 0.5, 1], [0.08333333333333333, -0.5, 1])"
+see_also    = ["taylor_series_coeffs", "polyval"]
+
+[[fn]]
+name        = "taylor_series_coeffs"
+category    = "polynomial/approximation"
+kind        = "series"
+sig         = "(kind: text, n: int) -> series"
+cpp         = "scrub::math::taylor_series_coeffs"
+header      = "math/polynomial.hpp"
+summary     = "First n Maclaurin coefficients (constant term first) of a named function."
+formula     = 'f(x) = \sum_{k \ge 0} c_k x^k'
+description = "Generates exact-recurrence coefficients (no factorial overflow for n up to a few hundred) for: exp, expm1, sin, cos, sinh, cosh, tan, tanh, atan, atanh, asin, log1p (ln(1 + x)), geometric (1/(1 - x)) and sqrt1p (sqrt(1 + x)). Lowest order first, so feed it to pade_approximant, or reverse with polyreverse for polyval. Unknown names, negative n or n above 5000 return an empty series; n = 0 returns an empty series."
+keywords    = ["maclaurin series", "taylor series of exp sin cos", "power series coefficients", "series expansion of function", "series coefficients list"]
+example     = 'taylor_series_coeffs("sin", 6)'
+result      = "[0, 1, 0, -0.16666666666666666, 0, 0.008333333333333333]"
+see_also    = ["pade_approximant", "polyreverse"]
+
+[[fn]]
+name        = "lagrange_basis_polys"
+category    = "polynomial/approximation"
+kind        = "series"
+sig         = "(nodes: series) -> matrix"
+cpp         = "scrub::math::lagrange_basis_polys"
+header      = "math/polynomial.hpp"
+summary     = "Coefficients of the Lagrange basis polynomials for the given nodes, one per row."
+formula     = 'L_i(x) = \prod_{j \ne i}\frac{x - x_j}{x_i - x_j}'
+description = "Row i holds the n coefficients (highest degree first) of L_i, which is 1 at nodes[i] and 0 at every other node; the interpolating polynomial through values y is sum y_i L_i. O(n^3) to build, ill-conditioned for many equispaced nodes. Repeated nodes give an all-NaN n x n matrix; an empty list or n above 500 returns an empty matrix."
+keywords    = ["lagrange interpolation", "cardinal polynomials", "interpolation basis", "lagrange polynomials", "fundamental polynomials"]
+example     = "mat_to_list(lagrange_basis_polys([0, 1, 2]))"
+result      = "[0.5, -1.5, 1, -1, 2, 0, 0.5, -0.5, 0]"
+see_also    = ["polyfit_exact", "newton_form_to_poly"]
+
+[[fn]]
+name        = "newton_form_to_poly"
+category    = "polynomial/approximation"
+kind        = "series"
+sig         = "(nodes: series, c: series) -> series"
+cpp         = "scrub::math::newton_form_to_poly"
+header      = "math/polynomial.hpp"
+summary     = "Expand a Newton-form polynomial (divided-difference coefficients) to monomial coefficients."
+formula     = 'p(x) = c_0 + c_1 (x - x_0) + c_2 (x - x_0)(x - x_1) + \dots'
+description = "Nested multiplication in polynomial arithmetic, O(n^2). Needs at least len(c) - 1 nodes (extra nodes are ignored). Output is highest-degree first with leading zeros stripped. Empty c, too few nodes or more than 5000 coefficients return an empty series."
+keywords    = ["newton interpolation polynomial", "divided differences to monomial", "newton form", "expand newton polynomial"]
+example     = "newton_form_to_poly([0, 1, 2], [1, 2, 3])"
+result      = "[3, -1, 1]"
+see_also    = ["polyfit_exact", "lagrange_basis_polys"]
+
+# ------------------------------------------------------------------------------------------------ Bernstein / Bezier
+
+[[fn]]
+name        = "bernstein_basis"
+category    = "polynomial/bezier"
+kind        = "pure"
+sig         = "(n: int, i: int, t: float) -> float"
+cpp         = "scrub::math::bernstein_basis"
+header      = "math/polynomial.hpp"
+summary     = "Bernstein basis polynomial b_{i,n}(t)."
+formula     = 'b_{i,n}(t) = \binom{n}{i} t^i (1-t)^{n-i}'
+description = "The i-th degree-n Bernstein polynomial: non-negative on [0, 1], summing to 1 over i (partition of unity). It is the probability of exactly i successes in n Bernoulli trials with success probability t. Returns 0 for i outside 0..n and NaN for negative n or NaN t."
+keywords    = ["bernstein polynomial", "binomial basis", "bezier blending function", "probability of i successes", "bernstein basis function"]
+example     = "bernstein_basis(4, 2, 0.3)"
+result      = "0.2646"
+see_also    = ["bezier_eval", "bernstein_to_poly"]
+
+[[fn]]
+name        = "bezier_eval"
+category    = "polynomial/bezier"
+kind        = "series"
+sig         = "(control: series, t: float) -> float"
+cpp         = "scrub::math::bezier_eval"
+header      = "math/polynomial.hpp"
+summary     = "Value of a Bezier curve with given control values at t (de Casteljau)."
+formula     = 'B(t) = \sum_i b_i \binom{n}{i} t^i (1-t)^{n-i}'
+description = "De Casteljau's algorithm: repeated linear interpolation of neighbouring control values, O(n^2), unconditionally stable for t in [0, 1] (all intermediate values are convex combinations). The curve interpolates the first and last control values; shape is controlled by the inner ones. t outside [0, 1] extrapolates (less stable). Empty control series returns NaN. For 2D curves evaluate x and y control series separately."
+keywords    = ["bezier curve", "de casteljau", "smooth curve through control points", "spline control values", "easing curve"]
+example     = "bezier_eval([0, 1, 1, 0], 0.5)"
+result      = "0.75"
+see_also    = ["bernstein_basis", "bernstein_to_poly"]
+
+[[fn]]
+name        = "bernstein_to_poly"
+category    = "polynomial/bezier"
+kind        = "series"
+sig         = "(control: series) -> series"
+cpp         = "scrub::math::bernstein_to_poly"
+header      = "math/polynomial.hpp"
+summary     = "Power-basis polynomial (highest first) of a Bezier/Bernstein form on t in [0, 1]."
+formula     = 'a_j = \binom{n}{j}\sum_{i=0}^{j} (-1)^{j-i}\binom{j}{i} b_i'
+description = "Converts degree n Bernstein coefficients (control values) to monomial coefficients, O(n^2). The result has n + 1 entries, highest degree first, not trimmed. The inverse of poly_to_bernstein. The conversion is poorly conditioned beyond degree ~20, where evaluating with bezier_eval is far more accurate. Empty input or more than 500 values returns an empty series."
+keywords    = ["bezier to polynomial", "bernstein to power basis", "control points to coefficients", "convert bezier"]
+example     = "bernstein_to_poly([0, 1, 1, 0])"
+result      = "[0, -3, 3, 0]"
+see_also    = ["poly_to_bernstein", "bezier_eval"]
+
+[[fn]]
+name        = "poly_to_bernstein"
+category    = "polynomial/bezier"
+kind        = "series"
+sig         = "(p: series) -> series"
+cpp         = "scrub::math::poly_to_bernstein"
+header      = "math/polynomial.hpp"
+summary     = "Bernstein (Bezier control) values on [0, 1] of a monomial polynomial."
+formula     = 'b_i = \sum_{j=0}^{i}\frac{\binom{i}{j}}{\binom{n}{j}} a_j'
+description = "Converts a polynomial of degree n = len(p) - 1 (highest degree first, not trimmed) to its n + 1 Bernstein coefficients on [0, 1], O(n^2). Because Bernstein coefficients bracket the polynomial's range on [0, 1], min and max of the result give guaranteed bounds. Inverse of bernstein_to_poly. Empty input or more than 500 coefficients returns an empty series."
+keywords    = ["polynomial to bezier", "power basis to bernstein", "bernstein coefficients", "polynomial range bounds on interval", "bezier control from polynomial"]
+example     = "poly_to_bernstein([-3, 3, 0])"
+result      = "[0, 1.5, 0]"
+see_also    = ["bernstein_to_poly", "bezier_eval"]

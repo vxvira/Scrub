@@ -1,0 +1,637 @@
+# dist_discrete. Generated from the authoring scripts; expected example results come from scipy. See docs/CATALOG.md.
+
+[[fn]]
+name        = "binompmf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, n: int, p: float) -> float'
+cpp         = "scrub::math::dist::binompmf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Probability mass of the binomial distribution at k.'
+formula     = 'P(X=k)=\binom{n}{k}p^k(1-p)^{n-k}'
+description = "Probability mass P(X = k) of the binomial distribution (n independent trials, success probability p). NaN input or invalid parameters give NaN. Evaluated with Loader's saddle-point algorithm, so it is accurate even for n in the millions. Typical relative error 1e-13 or better."
+keywords    = ['binomial pmf', 'binomial distribution probability mass', 'binompmf', 'probability mass binomial', 'binomial probability of exactly k', 'binomial distribution', 'number of successes in n trials', 'win rate probability', 'coin flips']
+example     = 'binompmf(3, 10, 0.3)'
+result      = '0.266827932'
+see_also    = ['binomlogpmf', 'binomcdf', 'binomsf', 'binomppf', 'binomstats']
+
+[[fn]]
+name        = "binomlogpmf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, n: int, p: float) -> float'
+cpp         = "scrub::math::dist::binomlogpmf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Natural log of the binomial probability mass.'
+description = 'ln of the probability mass of the binomial distribution (n independent trials, success probability p); stays finite where the pmf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['binomial log pmf', 'log likelihood binomial', 'binomlogpmf', 'ln probability binomial', 'log probability mass binomial', 'binomial distribution', 'number of successes in n trials', 'win rate probability', 'coin flips']
+example     = 'binomlogpmf(3, 10, 0.3)'
+result      = '-1.32115127776689'
+see_also    = ['binompmf', 'binomcdf', 'binomsf', 'binomppf', 'binomstats']
+
+[[fn]]
+name        = "binomcdf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, n: int, p: float) -> float'
+cpp         = "scrub::math::dist::binomcdf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Cumulative distribution function P(X <= k) of the binomial distribution.'
+formula     = 'P(X\le k)=I_{1-p}(n-k,k+1)'
+description = 'P(X <= k) for the binomial distribution (n independent trials, success probability p). Non-integer k is floored. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['binomial cdf', 'binomial cumulative probability', 'binomcdf', 'probability less than binomial', 'binomial distribution function', 'binomial distribution', 'number of successes in n trials', 'win rate probability', 'coin flips']
+example     = 'binomcdf(3, 10, 0.3)'
+result      = '0.6496107184'
+see_also    = ['binompmf', 'binomlogpmf', 'binomsf', 'binomppf', 'binomstats']
+
+[[fn]]
+name        = "binomsf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, n: int, p: float) -> float'
+cpp         = "scrub::math::dist::binomsf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Survival function P(X > k) = 1 - cdf of the binomial distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > k) for the binomial distribution (n independent trials, success probability p), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['binomial survival function', 'binomial upper tail probability', 'binomial p value', 'binomsf', 'probability greater than binomial', 'binomial complementary cdf', 'binomial distribution', 'number of successes in n trials', 'win rate probability', 'coin flips']
+example     = 'binomsf(3, 10, 0.3)'
+result      = '0.3503892816'
+see_also    = ['binompmf', 'binomlogpmf', 'binomcdf', 'binomppf', 'binomstats']
+
+[[fn]]
+name        = "binomppf"
+aliases     = ['binominv']
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(p: float, n: int, p: float) -> float'
+cpp         = "scrub::math::dist::binomppf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Quantile function (inverse cdf) of the binomial distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The smallest integer k with cdf(k) >= p for the binomial distribution (n independent trials, success probability p), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. binomppf(0.5, 100, 0.3) = 30. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['binomial quantile', 'binomial inverse cdf', 'binomial percent point function', 'binomppf', 'critical value binomial', 'binomial percentile', 'binomial distribution', 'number of successes in n trials', 'win rate probability', 'coin flips']
+example     = 'binomppf(0.9, 10, 0.3)'
+result      = '5'
+see_also    = ['binompmf', 'binomlogpmf', 'binomcdf', 'binomsf', 'binomstats']
+
+[[fn]]
+name        = "binomstats"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(n: int, p: float) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::binomstats"
+header      = "math/dist_discrete.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the binomial distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the binomial distribution (n independent trials, success probability p). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['binomial mean variance', 'binomial moments', 'binomial skewness kurtosis', 'binomstats', 'binomial summary statistics', 'binomial distribution', 'number of successes in n trials', 'win rate probability', 'coin flips']
+example     = 'binomstats(10, 0.3)'
+result      = '(3, 2.1, 0.276026223736942, -0.123809523809524)'
+see_also    = ['binompmf', 'binomlogpmf', 'binomcdf', 'binomsf', 'binomppf']
+
+[[fn]]
+name        = "poissonpmf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, lam: float) -> float'
+cpp         = "scrub::math::dist::poissonpmf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Probability mass of the Poisson distribution at k.'
+formula     = 'P(X=k)=\frac{\lambda^k e^{-\lambda}}{k!}'
+description = 'Probability mass P(X = k) of the Poisson distribution (rate lambda (mean number of events)). NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['Poisson pmf', 'Poisson distribution probability mass', 'poissonpmf', 'probability mass Poisson', 'Poisson probability of exactly k', 'poisson distribution', 'count of rare events', 'arrivals per interval', 'event rate']
+example     = 'poissonpmf(3, 4)'
+result      = '0.195366814813165'
+see_also    = ['poissonlogpmf', 'poissoncdf', 'poissonsf', 'poissonppf', 'poissonstats']
+
+[[fn]]
+name        = "poissonlogpmf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, lam: float) -> float'
+cpp         = "scrub::math::dist::poissonlogpmf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Natural log of the Poisson probability mass.'
+description = 'ln of the probability mass of the Poisson distribution (rate lambda (mean number of events)); stays finite where the pmf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['Poisson log pmf', 'log likelihood Poisson', 'poissonlogpmf', 'ln probability Poisson', 'log probability mass Poisson', 'poisson distribution', 'count of rare events', 'arrivals per interval', 'event rate']
+example     = 'poissonlogpmf(3, 4)'
+result      = '-1.63287638586838'
+see_also    = ['poissonpmf', 'poissoncdf', 'poissonsf', 'poissonppf', 'poissonstats']
+
+[[fn]]
+name        = "poissoncdf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, lam: float) -> float'
+cpp         = "scrub::math::dist::poissoncdf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Cumulative distribution function P(X <= k) of the Poisson distribution.'
+formula     = 'P(X\le k)=Q(k+1,\lambda)'
+description = 'P(X <= k) for the Poisson distribution (rate lambda (mean number of events)). Non-integer k is floored. NaN input or invalid parameters give NaN. poissoncdf(k, lam) is the probability of at most k events in a window with mean lam. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['Poisson cdf', 'Poisson cumulative probability', 'poissoncdf', 'probability less than Poisson', 'Poisson distribution function', 'poisson distribution', 'count of rare events', 'arrivals per interval', 'event rate']
+example     = 'poissoncdf(3, 4)'
+result      = '0.433470120366709'
+see_also    = ['poissonpmf', 'poissonlogpmf', 'poissonsf', 'poissonppf', 'poissonstats']
+
+[[fn]]
+name        = "poissonsf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, lam: float) -> float'
+cpp         = "scrub::math::dist::poissonsf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Survival function P(X > k) = 1 - cdf of the Poisson distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > k) for the Poisson distribution (rate lambda (mean number of events)), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['Poisson survival function', 'Poisson upper tail probability', 'Poisson p value', 'poissonsf', 'probability greater than Poisson', 'Poisson complementary cdf', 'poisson distribution', 'count of rare events', 'arrivals per interval', 'event rate']
+example     = 'poissonsf(3, 4)'
+result      = '0.566529879633291'
+see_also    = ['poissonpmf', 'poissonlogpmf', 'poissoncdf', 'poissonppf', 'poissonstats']
+
+[[fn]]
+name        = "poissonppf"
+aliases     = ['poissoninv']
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(p: float, lam: float) -> float'
+cpp         = "scrub::math::dist::poissonppf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Quantile function (inverse cdf) of the Poisson distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The smallest integer k with cdf(k) >= p for the Poisson distribution (rate lambda (mean number of events)), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['Poisson quantile', 'Poisson inverse cdf', 'Poisson percent point function', 'poissonppf', 'critical value Poisson', 'Poisson percentile', 'poisson distribution', 'count of rare events', 'arrivals per interval', 'event rate']
+example     = 'poissonppf(0.9, 4)'
+result      = '7'
+see_also    = ['poissonpmf', 'poissonlogpmf', 'poissoncdf', 'poissonsf', 'poissonstats']
+
+[[fn]]
+name        = "poissonstats"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(lam: float) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::poissonstats"
+header      = "math/dist_discrete.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the Poisson distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the Poisson distribution (rate lambda (mean number of events)). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['Poisson mean variance', 'Poisson moments', 'Poisson skewness kurtosis', 'poissonstats', 'Poisson summary statistics', 'poisson distribution', 'count of rare events', 'arrivals per interval', 'event rate']
+example     = 'poissonstats(4)'
+result      = '(4, 4, 0.5, 0.25)'
+see_also    = ['poissonpmf', 'poissonlogpmf', 'poissoncdf', 'poissonsf', 'poissonppf']
+
+[[fn]]
+name        = "geompmf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, p: float) -> float'
+cpp         = "scrub::math::dist::geompmf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Probability mass of the geometric distribution at k.'
+formula     = 'P(X=k)=(1-p)^{k-1}p'
+description = 'Probability mass P(X = k) of the geometric distribution (success probability p; k counts trials including the first success). Support k = 1, 2, 3, ... NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['geometric pmf', 'geometric distribution probability mass', 'geompmf', 'probability mass geometric', 'geometric probability of exactly k', 'geometric distribution', 'trials until first success', 'waiting for first win', 'number of attempts']
+example     = 'geompmf(3, 0.3)'
+result      = '0.147'
+see_also    = ['geomlogpmf', 'geomcdf', 'geomsf', 'geomppf', 'geomstats']
+
+[[fn]]
+name        = "geomlogpmf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, p: float) -> float'
+cpp         = "scrub::math::dist::geomlogpmf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Natural log of the geometric probability mass.'
+description = 'ln of the probability mass of the geometric distribution (success probability p; k counts trials including the first success); stays finite where the pmf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['geometric log pmf', 'log likelihood geometric', 'geomlogpmf', 'ln probability geometric', 'log probability mass geometric', 'geometric distribution', 'trials until first success', 'waiting for first win', 'number of attempts']
+example     = 'geomlogpmf(3, 0.3)'
+result      = '-1.9173226922034'
+see_also    = ['geompmf', 'geomcdf', 'geomsf', 'geomppf', 'geomstats']
+
+[[fn]]
+name        = "geomcdf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, p: float) -> float'
+cpp         = "scrub::math::dist::geomcdf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Cumulative distribution function P(X <= k) of the geometric distribution.'
+formula     = 'P(X\le k)=1-(1-p)^k'
+description = 'P(X <= k) for the geometric distribution (success probability p; k counts trials including the first success). Non-integer k is floored. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['geometric cdf', 'geometric cumulative probability', 'geomcdf', 'probability less than geometric', 'geometric distribution function', 'geometric distribution', 'trials until first success', 'waiting for first win', 'number of attempts']
+example     = 'geomcdf(3, 0.3)'
+result      = '0.657'
+see_also    = ['geompmf', 'geomlogpmf', 'geomsf', 'geomppf', 'geomstats']
+
+[[fn]]
+name        = "geomsf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, p: float) -> float'
+cpp         = "scrub::math::dist::geomsf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Survival function P(X > k) = 1 - cdf of the geometric distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > k) for the geometric distribution (success probability p; k counts trials including the first success), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['geometric survival function', 'geometric upper tail probability', 'geometric p value', 'geomsf', 'probability greater than geometric', 'geometric complementary cdf', 'geometric distribution', 'trials until first success', 'waiting for first win', 'number of attempts']
+example     = 'geomsf(3, 0.3)'
+result      = '0.343'
+see_also    = ['geompmf', 'geomlogpmf', 'geomcdf', 'geomppf', 'geomstats']
+
+[[fn]]
+name        = "geomppf"
+aliases     = ['geominv']
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(p: float, p: float) -> float'
+cpp         = "scrub::math::dist::geomppf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Quantile function (inverse cdf) of the geometric distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The smallest integer k with cdf(k) >= p for the geometric distribution (success probability p; k counts trials including the first success), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['geometric quantile', 'geometric inverse cdf', 'geometric percent point function', 'geomppf', 'critical value geometric', 'geometric percentile', 'geometric distribution', 'trials until first success', 'waiting for first win', 'number of attempts']
+example     = 'geomppf(0.9, 0.3)'
+result      = '7'
+see_also    = ['geompmf', 'geomlogpmf', 'geomcdf', 'geomsf', 'geomstats']
+
+[[fn]]
+name        = "geomstats"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(p: float) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::geomstats"
+header      = "math/dist_discrete.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the geometric distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the geometric distribution (success probability p; k counts trials including the first success). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['geometric mean variance', 'geometric moments', 'geometric skewness kurtosis', 'geomstats', 'geometric summary statistics', 'geometric distribution', 'trials until first success', 'waiting for first win', 'number of attempts']
+example     = 'geomstats(0.3)'
+result      = '(3.33333333333333, 7.77777777777778, 2.03188863586847, 6.12857142857143)'
+see_also    = ['geompmf', 'geomlogpmf', 'geomcdf', 'geomsf', 'geomppf']
+
+[[fn]]
+name        = "nbinompmf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, r: float, p: float) -> float'
+cpp         = "scrub::math::dist::nbinompmf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Probability mass of the negative binomial distribution at k.'
+formula     = 'P(X=k)=\binom{k+r-1}{k}p^r(1-p)^k'
+description = 'Probability mass P(X = k) of the negative binomial distribution (r successes needed, success probability p; k counts the failures). Support k = 0, 1, 2, ...; r may be any positive real number. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['negative binomial pmf', 'negative binomial distribution probability mass', 'nbinompmf', 'probability mass negative binomial', 'negative binomial probability of exactly k', 'negative binomial', 'overdispersed counts', 'failures before r successes', 'gamma poisson mixture']
+example     = 'nbinompmf(3, 5, 0.4)'
+result      = '0.0774144'
+see_also    = ['nbinomlogpmf', 'nbinomcdf', 'nbinomsf', 'nbinomppf', 'nbinomstats']
+
+[[fn]]
+name        = "nbinomlogpmf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, r: float, p: float) -> float'
+cpp         = "scrub::math::dist::nbinomlogpmf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Natural log of the negative binomial probability mass.'
+description = 'ln of the probability mass of the negative binomial distribution (r successes needed, success probability p; k counts the failures); stays finite where the pmf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['negative binomial log pmf', 'log likelihood negative binomial', 'nbinomlogpmf', 'ln probability negative binomial', 'log probability mass negative binomial', 'negative binomial', 'overdispersed counts', 'failures before r successes', 'gamma poisson mixture']
+example     = 'nbinomlogpmf(3, 5, 0.4)'
+result      = '-2.55858246917933'
+see_also    = ['nbinompmf', 'nbinomcdf', 'nbinomsf', 'nbinomppf', 'nbinomstats']
+
+[[fn]]
+name        = "nbinomcdf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, r: float, p: float) -> float'
+cpp         = "scrub::math::dist::nbinomcdf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Cumulative distribution function P(X <= k) of the negative binomial distribution.'
+formula     = 'P(X\le k)=I_p(r,k+1)'
+description = 'P(X <= k) for the negative binomial distribution (r successes needed, success probability p; k counts the failures). Non-integer k is floored. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['negative binomial cdf', 'negative binomial cumulative probability', 'nbinomcdf', 'probability less than negative binomial', 'negative binomial distribution function', 'negative binomial', 'overdispersed counts', 'failures before r successes', 'gamma poisson mixture']
+example     = 'nbinomcdf(3, 5, 0.4)'
+result      = '0.1736704'
+see_also    = ['nbinompmf', 'nbinomlogpmf', 'nbinomsf', 'nbinomppf', 'nbinomstats']
+
+[[fn]]
+name        = "nbinomsf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, r: float, p: float) -> float'
+cpp         = "scrub::math::dist::nbinomsf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Survival function P(X > k) = 1 - cdf of the negative binomial distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > k) for the negative binomial distribution (r successes needed, success probability p; k counts the failures), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['negative binomial survival function', 'negative binomial upper tail probability', 'negative binomial p value', 'nbinomsf', 'probability greater than negative binomial', 'negative binomial complementary cdf', 'negative binomial', 'overdispersed counts', 'failures before r successes', 'gamma poisson mixture']
+example     = 'nbinomsf(3, 5, 0.4)'
+result      = '0.8263296'
+see_also    = ['nbinompmf', 'nbinomlogpmf', 'nbinomcdf', 'nbinomppf', 'nbinomstats']
+
+[[fn]]
+name        = "nbinomppf"
+aliases     = ['nbinominv']
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(p: float, r: float, p: float) -> float'
+cpp         = "scrub::math::dist::nbinomppf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Quantile function (inverse cdf) of the negative binomial distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The smallest integer k with cdf(k) >= p for the negative binomial distribution (r successes needed, success probability p; k counts the failures), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['negative binomial quantile', 'negative binomial inverse cdf', 'negative binomial percent point function', 'nbinomppf', 'critical value negative binomial', 'negative binomial percentile', 'negative binomial', 'overdispersed counts', 'failures before r successes', 'gamma poisson mixture']
+example     = 'nbinomppf(0.9, 5, 0.4)'
+result      = '13'
+see_also    = ['nbinompmf', 'nbinomlogpmf', 'nbinomcdf', 'nbinomsf', 'nbinomstats']
+
+[[fn]]
+name        = "nbinomstats"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(r: float, p: float) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::nbinomstats"
+header      = "math/dist_discrete.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the negative binomial distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the negative binomial distribution (r successes needed, success probability p; k counts the failures). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['negative binomial mean variance', 'negative binomial moments', 'negative binomial skewness kurtosis', 'nbinomstats', 'negative binomial summary statistics', 'negative binomial', 'overdispersed counts', 'failures before r successes', 'gamma poisson mixture']
+example     = 'nbinomstats(5, 0.4)'
+result      = '(7.5, 18.75, 0.923760430703401, 1.25333333333333)'
+see_also    = ['nbinompmf', 'nbinomlogpmf', 'nbinomcdf', 'nbinomsf', 'nbinomppf']
+
+[[fn]]
+name        = "hypergeompmf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, total: int, successes: int, draws: int) -> float'
+cpp         = "scrub::math::dist::hypergeompmf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Probability mass of the hypergeometric distribution at k.'
+formula     = 'P(X=k)=\frac{\binom{K}{k}\binom{N-K}{n-k}}{\binom{N}{n}}'
+description = 'Probability mass P(X = k) of the hypergeometric distribution (population size, number of success items in it, and number of draws without replacement). Support max(0, draws - (total - successes)) <= k <= min(draws, successes). NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['hypergeometric pmf', 'hypergeometric distribution probability mass', 'hypergeompmf', 'probability mass hypergeometric', 'hypergeometric probability of exactly k', 'hypergeometric distribution', 'sampling without replacement', 'fisher exact test distribution', 'lottery odds', 'defective items in sample']
+example     = 'hypergeompmf(3, 50, 10, 12)'
+result      = '0.270286325394555'
+see_also    = ['hypergeomlogpmf', 'hypergeomcdf', 'hypergeomsf', 'hypergeomppf', 'hypergeomstats']
+
+[[fn]]
+name        = "hypergeomlogpmf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, total: int, successes: int, draws: int) -> float'
+cpp         = "scrub::math::dist::hypergeomlogpmf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Natural log of the hypergeometric probability mass.'
+description = 'ln of the probability mass of the hypergeometric distribution (population size, number of success items in it, and number of draws without replacement); stays finite where the pmf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['hypergeometric log pmf', 'log likelihood hypergeometric', 'hypergeomlogpmf', 'ln probability hypergeometric', 'log probability mass hypergeometric', 'hypergeometric distribution', 'sampling without replacement', 'fisher exact test distribution', 'lottery odds', 'defective items in sample']
+example     = 'hypergeomlogpmf(3, 50, 10, 12)'
+result      = '-1.30827341745467'
+see_also    = ['hypergeompmf', 'hypergeomcdf', 'hypergeomsf', 'hypergeomppf', 'hypergeomstats']
+
+[[fn]]
+name        = "hypergeomcdf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, total: int, successes: int, draws: int) -> float'
+cpp         = "scrub::math::dist::hypergeomcdf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Cumulative distribution function P(X <= k) of the hypergeometric distribution.'
+description = 'P(X <= k) for the hypergeometric distribution (population size, number of success items in it, and number of draws without replacement). Non-integer k is floored. NaN input or invalid parameters give NaN. Relative error about 1e-13; both tails are summed from the nearer end so tiny tails keep full relative accuracy.'
+keywords    = ['hypergeometric cdf', 'hypergeometric cumulative probability', 'hypergeomcdf', 'probability less than hypergeometric', 'hypergeometric distribution function', 'hypergeometric distribution', 'sampling without replacement', 'fisher exact test distribution', 'lottery odds', 'defective items in sample']
+example     = 'hypergeomcdf(3, 50, 10, 12)'
+result      = '0.820943522794029'
+see_also    = ['hypergeompmf', 'hypergeomlogpmf', 'hypergeomsf', 'hypergeomppf', 'hypergeomstats']
+
+[[fn]]
+name        = "hypergeomsf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, total: int, successes: int, draws: int) -> float'
+cpp         = "scrub::math::dist::hypergeomsf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Survival function P(X > k) = 1 - cdf of the hypergeometric distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > k) for the hypergeometric distribution (population size, number of success items in it, and number of draws without replacement), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['hypergeometric survival function', 'hypergeometric upper tail probability', 'hypergeometric p value', 'hypergeomsf', 'probability greater than hypergeometric', 'hypergeometric complementary cdf', 'hypergeometric distribution', 'sampling without replacement', 'fisher exact test distribution', 'lottery odds', 'defective items in sample']
+example     = 'hypergeomsf(3, 50, 10, 12)'
+result      = '0.179056477205971'
+see_also    = ['hypergeompmf', 'hypergeomlogpmf', 'hypergeomcdf', 'hypergeomppf', 'hypergeomstats']
+
+[[fn]]
+name        = "hypergeomppf"
+aliases     = ['hypergeominv']
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(p: float, total: int, successes: int, draws: int) -> float'
+cpp         = "scrub::math::dist::hypergeomppf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Quantile function (inverse cdf) of the hypergeometric distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The smallest integer k with cdf(k) >= p for the hypergeometric distribution (population size, number of success items in it, and number of draws without replacement), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['hypergeometric quantile', 'hypergeometric inverse cdf', 'hypergeometric percent point function', 'hypergeomppf', 'critical value hypergeometric', 'hypergeometric percentile', 'hypergeometric distribution', 'sampling without replacement', 'fisher exact test distribution', 'lottery odds', 'defective items in sample']
+example     = 'hypergeomppf(0.9, 50, 10, 12)'
+result      = '4'
+see_also    = ['hypergeompmf', 'hypergeomlogpmf', 'hypergeomcdf', 'hypergeomsf', 'hypergeomstats']
+
+[[fn]]
+name        = "hypergeomstats"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(total: int, successes: int, draws: int) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::hypergeomstats"
+header      = "math/dist_discrete.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the hypergeometric distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the hypergeometric distribution (population size, number of success items in it, and number of draws without replacement). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['hypergeometric mean variance', 'hypergeometric moments', 'hypergeometric skewness kurtosis', 'hypergeomstats', 'hypergeometric summary statistics', 'hypergeometric distribution', 'sampling without replacement', 'fisher exact test distribution', 'lottery odds', 'defective items in sample']
+example     = 'hypergeomstats(50, 10, 12)'
+result      = '(2.4, 1.48897959183673, 0.266341590168544, -0.120904196995147)'
+see_also    = ['hypergeompmf', 'hypergeomlogpmf', 'hypergeomcdf', 'hypergeomsf', 'hypergeomppf']
+
+[[fn]]
+name        = "dunifpmf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, lo: int, hi: int) -> float'
+cpp         = "scrub::math::dist::dunifpmf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Probability mass of the discrete uniform distribution at k.'
+formula     = 'P(X=k)=\frac{1}{hi-lo+1}'
+description = 'Probability mass P(X = k) of the discrete uniform distribution (equally likely integers lo, lo+1, ..., hi (both ends included)). NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['discrete uniform pmf', 'discrete uniform distribution probability mass', 'dunifpmf', 'probability mass discrete uniform', 'discrete uniform probability of exactly k', 'discrete uniform', 'fair die', 'random integer between', 'equally likely outcomes']
+example     = 'dunifpmf(3, 1, 6)'
+result      = '0.166666666666667'
+see_also    = ['dunifcdf', 'dunifsf', 'dunifppf', 'dunifstats']
+
+[[fn]]
+name        = "dunifcdf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, lo: int, hi: int) -> float'
+cpp         = "scrub::math::dist::dunifcdf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Cumulative distribution function P(X <= k) of the discrete uniform distribution.'
+formula     = 'P(X\le k)=\frac{\lfloor k\rfloor-lo+1}{hi-lo+1}'
+description = 'P(X <= k) for the discrete uniform distribution (equally likely integers lo, lo+1, ..., hi (both ends included)). Non-integer k is floored. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['discrete uniform cdf', 'discrete uniform cumulative probability', 'dunifcdf', 'probability less than discrete uniform', 'discrete uniform distribution function', 'discrete uniform', 'fair die', 'random integer between', 'equally likely outcomes']
+example     = 'dunifcdf(3, 1, 6)'
+result      = '0.5'
+see_also    = ['dunifpmf', 'dunifsf', 'dunifppf', 'dunifstats']
+
+[[fn]]
+name        = "dunifsf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, lo: int, hi: int) -> float'
+cpp         = "scrub::math::dist::dunifsf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Survival function P(X > k) = 1 - cdf of the discrete uniform distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > k) for the discrete uniform distribution (equally likely integers lo, lo+1, ..., hi (both ends included)), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['discrete uniform survival function', 'discrete uniform upper tail probability', 'discrete uniform p value', 'dunifsf', 'probability greater than discrete uniform', 'discrete uniform complementary cdf', 'discrete uniform', 'fair die', 'random integer between', 'equally likely outcomes']
+example     = 'dunifsf(3, 1, 6)'
+result      = '0.5'
+see_also    = ['dunifpmf', 'dunifcdf', 'dunifppf', 'dunifstats']
+
+[[fn]]
+name        = "dunifppf"
+aliases     = ['dunifinv']
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(p: float, lo: int, hi: int) -> float'
+cpp         = "scrub::math::dist::dunifppf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Quantile function (inverse cdf) of the discrete uniform distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The smallest integer k with cdf(k) >= p for the discrete uniform distribution (equally likely integers lo, lo+1, ..., hi (both ends included)), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['discrete uniform quantile', 'discrete uniform inverse cdf', 'discrete uniform percent point function', 'dunifppf', 'critical value discrete uniform', 'discrete uniform percentile', 'discrete uniform', 'fair die', 'random integer between', 'equally likely outcomes']
+example     = 'dunifppf(0.5, 1, 6)'
+result      = '3'
+see_also    = ['dunifpmf', 'dunifcdf', 'dunifsf', 'dunifstats']
+
+[[fn]]
+name        = "dunifstats"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(lo: int, hi: int) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::dunifstats"
+header      = "math/dist_discrete.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the discrete uniform distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the discrete uniform distribution (equally likely integers lo, lo+1, ..., hi (both ends included)). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['discrete uniform mean variance', 'discrete uniform moments', 'discrete uniform skewness kurtosis', 'dunifstats', 'discrete uniform summary statistics', 'discrete uniform', 'fair die', 'random integer between', 'equally likely outcomes']
+example     = 'dunifstats(1, 6)'
+result      = '(3.5, 2.91666666666667, 0, -1.26857142857143)'
+see_also    = ['dunifpmf', 'dunifcdf', 'dunifsf', 'dunifppf']
+
+[[fn]]
+name        = "bernoullipmf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, p: float) -> float'
+cpp         = "scrub::math::dist::bernoullipmf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Probability mass of the Bernoulli distribution at k.'
+formula     = 'P(X=1)=p,\ P(X=0)=1-p'
+description = 'Probability mass P(X = k) of the Bernoulli distribution (success probability p). Support k = 0 or 1. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['Bernoulli pmf', 'Bernoulli distribution probability mass', 'bernoullipmf', 'probability mass Bernoulli', 'Bernoulli probability of exactly k', 'bernoulli trial', 'single coin flip', 'yes no outcome probability', 'binary outcome']
+example     = 'bernoullipmf(1, 0.3)'
+result      = '0.3'
+see_also    = ['bernoullicdf', 'bernoullisf', 'bernoullippf', 'bernoullistats']
+
+[[fn]]
+name        = "bernoullicdf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, p: float) -> float'
+cpp         = "scrub::math::dist::bernoullicdf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Cumulative distribution function P(X <= k) of the Bernoulli distribution.'
+description = 'P(X <= k) for the Bernoulli distribution (success probability p). Non-integer k is floored. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['Bernoulli cdf', 'Bernoulli cumulative probability', 'bernoullicdf', 'probability less than Bernoulli', 'Bernoulli distribution function', 'bernoulli trial', 'single coin flip', 'yes no outcome probability', 'binary outcome']
+example     = 'bernoullicdf(0, 0.3)'
+result      = '0.7'
+see_also    = ['bernoullipmf', 'bernoullisf', 'bernoullippf', 'bernoullistats']
+
+[[fn]]
+name        = "bernoullisf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, p: float) -> float'
+cpp         = "scrub::math::dist::bernoullisf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Survival function P(X > k) = 1 - cdf of the Bernoulli distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > k) for the Bernoulli distribution (success probability p), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['Bernoulli survival function', 'Bernoulli upper tail probability', 'Bernoulli p value', 'bernoullisf', 'probability greater than Bernoulli', 'Bernoulli complementary cdf', 'bernoulli trial', 'single coin flip', 'yes no outcome probability', 'binary outcome']
+example     = 'bernoullisf(0, 0.3)'
+result      = '0.3'
+see_also    = ['bernoullipmf', 'bernoullicdf', 'bernoullippf', 'bernoullistats']
+
+[[fn]]
+name        = "bernoullippf"
+aliases     = ['bernoulliinv']
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(p: float, p: float) -> float'
+cpp         = "scrub::math::dist::bernoullippf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Quantile function (inverse cdf) of the Bernoulli distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The smallest integer k with cdf(k) >= p for the Bernoulli distribution (success probability p), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['Bernoulli quantile', 'Bernoulli inverse cdf', 'Bernoulli percent point function', 'bernoullippf', 'critical value Bernoulli', 'Bernoulli percentile', 'bernoulli trial', 'single coin flip', 'yes no outcome probability', 'binary outcome']
+example     = 'bernoullippf(0.9, 0.3)'
+result      = '1'
+see_also    = ['bernoullipmf', 'bernoullicdf', 'bernoullisf', 'bernoullistats']
+
+[[fn]]
+name        = "bernoullistats"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(p: float) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::bernoullistats"
+header      = "math/dist_discrete.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the Bernoulli distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the Bernoulli distribution (success probability p). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['Bernoulli mean variance', 'Bernoulli moments', 'Bernoulli skewness kurtosis', 'bernoullistats', 'Bernoulli summary statistics', 'bernoulli trial', 'single coin flip', 'yes no outcome probability', 'binary outcome']
+example     = 'bernoullistats(0.3)'
+result      = '(0.3, 0.21, 0.872871560943969, -1.23809523809524)'
+see_also    = ['bernoullipmf', 'bernoullicdf', 'bernoullisf', 'bernoullippf']
+
+[[fn]]
+name        = "betabinompmf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, n: int, a: float, b: float) -> float'
+cpp         = "scrub::math::dist::betabinompmf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Probability mass of the beta-binomial distribution at k.'
+formula     = 'P(X=k)=\binom{n}{k}\frac{B(k+a,n-k+b)}{B(a,b)}'
+description = 'Probability mass P(X = k) of the beta-binomial distribution (n trials with success probability drawn from Beta(a, b)). Support k = 0, 1, ..., n. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['beta-binomial pmf', 'beta-binomial distribution probability mass', 'betabinompmf', 'probability mass beta-binomial', 'beta-binomial probability of exactly k', 'beta binomial', 'overdispersed binomial', 'bayesian binomial predictive', 'success count with uncertain rate']
+example     = 'betabinompmf(3, 10, 2, 3)'
+result      = '0.143856143856144'
+see_also    = ['betabinomcdf', 'betabinomstats']
+
+[[fn]]
+name        = "betabinomcdf"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(k: float, n: int, a: float, b: float) -> float'
+cpp         = "scrub::math::dist::betabinomcdf"
+header      = "math/dist_discrete.hpp"
+summary     = 'Cumulative distribution function P(X <= k) of the beta-binomial distribution.'
+description = 'P(X <= k) for the beta-binomial distribution (n trials with success probability drawn from Beta(a, b)). Non-integer k is floored. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['beta-binomial cdf', 'beta-binomial cumulative probability', 'betabinomcdf', 'probability less than beta-binomial', 'beta-binomial distribution function', 'beta binomial', 'overdispersed binomial', 'bayesian binomial predictive', 'success count with uncertain rate']
+example     = 'betabinomcdf(3, 10, 2, 3)'
+result      = '0.454545454545455'
+see_also    = ['betabinompmf', 'betabinomstats']
+
+[[fn]]
+name        = "betabinomstats"
+category    = "probability/discrete"
+kind        = "pure"
+sig         = '(n: int, a: float, b: float) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::betabinomstats"
+header      = "math/dist_discrete.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the beta-binomial distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the beta-binomial distribution (n trials with success probability drawn from Beta(a, b)). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['beta-binomial mean variance', 'beta-binomial moments', 'beta-binomial skewness kurtosis', 'betabinomstats', 'beta-binomial summary statistics', 'beta binomial', 'overdispersed binomial', 'bayesian binomial predictive', 'success count with uncertain rate']
+example     = 'betabinomstats(10, 2, 3)'
+result      = '(4, 6, 0.291605921759902, -0.690476190476191)'
+see_also    = ['betabinompmf', 'betabinomcdf']

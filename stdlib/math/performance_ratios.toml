@@ -1,0 +1,809 @@
+[[fn]]
+name        = "sharpe_ratio"
+aliases     = ["sharpe"]
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, rf: float = 0.0, periods: float = 252.0) -> float'
+cpp         = "scrub::math::sharpe_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Annualized Sharpe ratio of a return series.'
+formula     = 'S = \frac{\bar r - r_f/P}{\sigma_r}\sqrt{P}'
+description = '(mean(r) - rf/periods) / stdev(r) * sqrt(periods), with the sample standard deviation (n-1). `rf` is the ANNUAL risk-free rate (decimal); it is divided by `periods` to get the per-period rate. `periods` is the number of return periods per year (252 daily, 365 crypto, 52 weekly, 12 monthly, or bars_per_year for intraday). The sqrt-time scaling assumes uncorrelated returns; see lo_annualized_sharpe for autocorrelated strategies. Inf if volatility is 0 and the mean is positive.'
+keywords    = ["sharpe", "risk adjusted return", "reward to variability", "excess return per unit of volatility", "sharpe ratio annualized"]
+example     = 'sharpe_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0.02, 252)'
+result      = '4.95935063929658'
+see_also    = ["sharpe_ratio_raw", "sortino_ratio", "probabilistic_sharpe_ratio", "lo_annualized_sharpe"]
+
+[[fn]]
+name        = "sharpe_ratio_raw"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, rf_per_period_rate: float = 0.0) -> float'
+cpp         = "scrub::math::sharpe_ratio_raw"
+header      = "math/perf_ratios.hpp"
+summary     = 'Per-period (not annualized) Sharpe ratio.'
+formula     = 'S_{p} = \frac{\bar r - r_f}{\sigma_r}'
+description = '(mean(r) - rf) / stdev(r) with `rf_per_period_rate` already in the same frequency as the returns. This is the quantity used by the probabilistic and deflated Sharpe ratio formulas.'
+keywords    = ["unannualized sharpe", "period sharpe", "sharpe per bar", "sharpe without scaling"]
+example     = 'sharpe_ratio_raw([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0.0001)'
+result      = '0.311072442814703'
+see_also    = ["sharpe_ratio", "annualize_sharpe"]
+
+[[fn]]
+name        = "sharpe_from_stats"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(mean: float, sd: float, rf: float = 0.0, periods: float = 252.0) -> float'
+cpp         = "scrub::math::sharpe_from_stats"
+header      = "math/perf_ratios.hpp"
+summary     = 'Annualized Sharpe ratio from a mean and standard deviation of period returns.'
+formula     = '\frac{\mu - r_f/P}{\sigma}\sqrt{P}'
+description = '(mean - rf/periods) / sd * sqrt(periods). `rf` is the ANNUAL risk-free rate (decimal); it is divided by `periods` to get the per-period rate.'
+keywords    = ["sharpe from mean and stdev", "sharpe from summary statistics", "sharpe calculator"]
+example     = 'sharpe_from_stats(0.0006, 0.01, 0.0, 252)'
+result      = '0.952470471983253'
+see_also    = ["sharpe_ratio"]
+
+[[fn]]
+name        = "adjusted_sharpe_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, rf: float = 0.0, periods: float = 252.0) -> float'
+cpp         = "scrub::math::adjusted_sharpe_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Pezier-White adjusted Sharpe ratio: Sharpe corrected for skewness and excess kurtosis.'
+formula     = '\mathrm{ASR} = S\Big[1 + \frac{\gamma_3}{6}S - \frac{\gamma_4 - 3}{24}S^2\Big]'
+description = 'ASR = S (1 + (skew/6) S - (exkurt/24) S^2) evaluated on the per-period Sharpe S with population-moment skewness and excess kurtosis, then annualized with sqrt(periods). Negative skew and fat tails reduce the ratio. `rf` is the ANNUAL risk-free rate (decimal); it is divided by `periods` to get the per-period rate.'
+keywords    = ["skew kurtosis adjusted sharpe", "pezier white", "non-normal sharpe", "higher moment sharpe", "modified sharpe"]
+example     = 'adjusted_sharpe_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0, 252)'
+result      = '5.0522451262945'
+see_also    = ["sharpe_ratio", "cornish_fisher_var"]
+
+[[fn]]
+name        = "lo_annualized_sharpe"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, rf: float = 0.0, periods: float = 252.0) -> float'
+cpp         = "scrub::math::lo_annualized_sharpe"
+header      = "math/perf_ratios.hpp"
+summary     = "Sharpe ratio annualized with Lo's (2002) autocorrelation correction instead of sqrt(periods)."
+formula     = 'S_{ann} = S_p\,\frac{q}{\sqrt{q + 2\sum_{k=1}^{q-1}(q-k)\rho_k}}'
+description = 'SR_ann = SR_p * q / sqrt(q + 2 sum_{k=1}^{q-1} (q-k) rho_k) with q = round(periods) and rho_k the sample autocorrelations (limited to the available lags). For positively autocorrelated returns the correction is smaller than sqrt(q), exposing overstated sqrt-time Sharpe ratios. `rf` is the ANNUAL risk-free rate (decimal); it is divided by `periods` to get the per-period rate.'
+keywords    = ["autocorrelation corrected sharpe", "serial correlation sharpe", "lo 2002 sharpe", "smoothed returns sharpe", "honest annualization"]
+example     = 'lo_annualized_sharpe([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0, 5)'
+result      = '1.53334780898836'
+see_also    = ["sharpe_ratio", "annualize_sharpe"]
+
+[[fn]]
+name        = "sharpe_standard_error"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(sharpe: float, n: float, skew: float = 0.0, kurt: float = 3.0) -> float'
+cpp         = "scrub::math::sharpe_standard_error"
+header      = "math/perf_ratios.hpp"
+summary     = 'Standard error of an estimated per-period Sharpe ratio (Mertens / Bailey-Lopez de Prado).'
+formula     = '\hat\sigma_S = \sqrt{\frac{1 - \gamma_3 S + \frac{\gamma_4 - 1}{4}S^2}{n - 1}}'
+description = 'sqrt((1 - skew*S + (kurt-1)/4 * S^2) / (n - 1)) where S is the PER-PERIOD Sharpe, n the number of observations, `kurt` the non-excess kurtosis (3 for a normal distribution). With skew 0 and kurt 3 it reduces to sqrt((1 + S^2/2)/(n-1)).'
+keywords    = ["sharpe standard error", "sharpe estimation error", "sharpe uncertainty", "sharpe sampling error"]
+example     = 'sharpe_standard_error(0.1, 250, -0.5, 5)'
+result      = '0.0652459049477421'
+see_also    = ["sharpe_confidence_interval", "probabilistic_sharpe_ratio_stats"]
+
+[[fn]]
+name        = "sharpe_confidence_interval"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(sharpe: float, n: float, skew: float = 0.0, kurt: float = 3.0, confidence: float = 0.95) -> (lower: float, upper: float)'
+cpp         = "scrub::math::sharpe_confidence_interval"
+header      = "math/perf_ratios.hpp"
+summary     = 'Confidence interval for a per-period Sharpe ratio.'
+description = 'Normal approximation: S +- z * standard_error, z the two-sided quantile of `confidence`. Inputs and outputs are PER-PERIOD Sharpe values; multiply both bounds by sqrt(periods) to annualize.'
+keywords    = ["sharpe confidence band", "sharpe error bars", "sharpe interval"]
+example     = 'sharpe_confidence_interval(0.1, 250, 0, 3, 0.95)'
+result      = '(-0.0245178027109305, 0.224517802710931)'
+see_also    = ["sharpe_standard_error"]
+
+[[fn]]
+name        = "probabilistic_sharpe_ratio_stats"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(sharpe: float, n: float, skew: float, kurt: float, benchmark_sharpe: float = 0.0) -> float'
+cpp         = "scrub::math::probabilistic_sharpe_ratio_stats"
+header      = "math/perf_ratios.hpp"
+summary     = 'Probabilistic Sharpe Ratio from summary statistics.'
+formula     = '\mathrm{PSR} = \Phi\!\Big(\frac{(S - S^*)\sqrt{n-1}}{\sqrt{1 - \gamma_3 S + \frac{\gamma_4-1}{4}S^2}}\Big)'
+description = 'PSR = Phi((S - S*) sqrt(n-1) / sqrt(1 - skew S + (kurt-1)/4 S^2)): the probability that the true Sharpe exceeds the benchmark S*, correcting for sample length, skewness and kurtosis (Bailey and Lopez de Prado, 2012). All Sharpe values are per-period; kurt is non-excess.'
+keywords    = ["PSR", "probability sharpe is real", "sharpe significance", "prob that sharpe exceeds benchmark", "probabilistic sharpe from stats"]
+example     = 'probabilistic_sharpe_ratio_stats(0.1, 250, -0.5, 5, 0.0)'
+result      = '0.937320574390259'
+see_also    = ["probabilistic_sharpe_ratio", "deflated_sharpe_ratio_stats", "min_track_record_length"]
+
+[[fn]]
+name        = "probabilistic_sharpe_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, benchmark_sharpe: float = 0.0) -> float'
+cpp         = "scrub::math::probabilistic_sharpe_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Probabilistic Sharpe Ratio of a return series against a per-period benchmark Sharpe.'
+description = 'Estimates the per-period Sharpe (rf = 0; pass excess returns otherwise), sample skewness and kurtosis from the data and applies the PSR formula. Output is a probability in [0, 1]; values above 0.95 are conventionally significant.'
+keywords    = ["PSR", "probability true sharpe above benchmark", "sharpe p value", "is my sharpe significant"]
+example     = 'probabilistic_sharpe_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0.0)'
+result      = '0.825233073752442'
+see_also    = ["probabilistic_sharpe_ratio_stats", "deflated_sharpe_ratio"]
+
+[[fn]]
+name        = "expected_max_sharpe"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(n_trials: float, sharpe_variance: float) -> float'
+cpp         = "scrub::math::expected_max_sharpe"
+header      = "math/perf_ratios.hpp"
+summary     = 'Expected maximum per-period Sharpe among N independent unskilled trials.'
+formula     = 'E[\max S] \approx \sqrt{V}\Big[(1-\gamma)\Phi^{-1}\!\big(1 - \tfrac{1}{N}\big) + \gamma\Phi^{-1}\!\big(1 - \tfrac{1}{Ne}\big)\Big]'
+description = 'sqrt(V) * ((1-g) Phi^-1(1 - 1/N) + g Phi^-1(1 - 1/(N e))) with g the Euler-Mascheroni constant and V the variance of Sharpe ratios across trials. The selection-bias threshold used by the deflated Sharpe ratio; 0 for a single trial.'
+keywords    = ["sharpe selection bias", "best of N trials sharpe", "multiple testing sharpe hurdle", "SR0 threshold", "overfitting hurdle"]
+example     = 'expected_max_sharpe(100, 0.0004)'
+result      = '0.0506120578640337'
+see_also    = ["deflated_sharpe_ratio"]
+
+[[fn]]
+name        = "deflated_sharpe_ratio_stats"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(sharpe: float, n: float, skew: float, kurt: float, n_trials: float, sharpe_variance: float) -> float'
+cpp         = "scrub::math::deflated_sharpe_ratio_stats"
+header      = "math/perf_ratios.hpp"
+summary     = 'Deflated Sharpe Ratio from summary statistics: PSR against the best-of-N selection hurdle.'
+description = "DSR = PSR evaluated with benchmark expected_max_sharpe(n_trials, sharpe_variance). It answers: after trying n_trials strategy variants, what is the probability that the winner's Sharpe is genuinely positive? All Sharpe values are per-period."
+keywords    = ["DSR", "backtest overfitting probability", "multiple testing adjusted sharpe", "data mining adjusted sharpe", "selection bias sharpe"]
+example     = 'deflated_sharpe_ratio_stats(0.15, 500, -0.3, 4, 100, 0.0004)'
+result      = '0.984399659558118'
+see_also    = ["deflated_sharpe_ratio", "expected_max_sharpe"]
+
+[[fn]]
+name        = "deflated_sharpe_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, n_trials: float, sharpe_variance: float) -> float'
+cpp         = "scrub::math::deflated_sharpe_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Deflated Sharpe Ratio of a return series after n_trials strategy trials.'
+description = 'Estimates Sharpe, skewness and kurtosis from the returns (rf = 0) and deflates by the expected maximum Sharpe of n_trials unskilled trials whose Sharpe ratios have variance `sharpe_variance` (per-period units).'
+keywords    = ["DSR", "overfitting adjusted sharpe", "backtest selection adjusted", "how many trials sharpe"]
+example     = 'deflated_sharpe_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 50, 0.001)'
+result      = '0.765293925811272'
+see_also    = ["deflated_sharpe_ratio_stats", "probabilistic_sharpe_ratio"]
+
+[[fn]]
+name        = "min_track_record_length"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(sharpe: float, benchmark_sharpe: float, skew: float, kurt: float, confidence: float = 0.95) -> float'
+cpp         = "scrub::math::min_track_record_length"
+header      = "math/perf_ratios.hpp"
+summary     = 'Minimum number of observations for the Sharpe ratio to beat a benchmark at a given confidence.'
+formula     = '\mathrm{MinTRL} = 1 + \Big(1 - \gamma_3 S + \tfrac{\gamma_4-1}{4}S^2\Big)\Big(\frac{z_{\alpha}}{S - S^*}\Big)^2'
+description = 'MinTRL = 1 + (1 - skew S + (kurt-1)/4 S^2) (z_conf / (S - S*))^2 (Bailey and Lopez de Prado). Per-period Sharpe values; Inf if S <= S*. Divide by periods per year to get years of track record needed.'
+keywords    = ["MinTRL", "how long a backtest do I need", "required track record", "sample size for sharpe", "track record length"]
+example     = 'min_track_record_length(0.1, 0.0, -0.5, 5, 0.95)'
+result      = '287.787606134114'
+see_also    = ["min_track_record_length_returns", "probabilistic_sharpe_ratio_stats"]
+
+[[fn]]
+name        = "min_track_record_length_returns"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, benchmark_sharpe: float = 0.0, confidence: float = 0.95) -> float'
+cpp         = "scrub::math::min_track_record_length_returns"
+header      = "math/perf_ratios.hpp"
+summary     = 'Minimum track record length computed from a return series.'
+description = "Uses the series' own per-period Sharpe (rf = 0), skewness and kurtosis in min_track_record_length."
+keywords    = ["required sample length returns", "minimum backtest length", "minTRL from data"]
+example     = 'min_track_record_length_returns([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0.0, 0.95)'
+result      = '28.8237172750631'
+see_also    = ["min_track_record_length"]
+
+[[fn]]
+name        = "jobson_korkie_zscore"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns_a: series, returns_b: series) -> float'
+cpp         = "scrub::math::jobson_korkie_zscore"
+header      = "math/perf_ratios.hpp"
+summary     = 'Jobson-Korkie / Memmel z-score for the difference between two Sharpe ratios.'
+description = 'z = (S_a - S_b) / sqrt(theta), theta = (2(1-rho) + 0.5 (S_a^2 + S_b^2 - 2 S_a S_b rho^2)) / n using per-period Sharpe ratios of pairwise-complete observations (pass excess returns if rf matters). |z| > 1.96 is significant at 5%.'
+keywords    = ["compare two sharpe ratios", "sharpe difference test", "memmel correction", "is strategy A better than B"]
+example     = 'jobson_korkie_zscore([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], [0.005, -0.01, 0.02, 0.01, -0.002, 0.012, -0.004, 0.003, 0.008, -0.006])'
+result      = '-1.56666397742329'
+see_also    = ["sharpe_ratio", "information_ratio"]
+
+[[fn]]
+name        = "sortino_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, mar: float = 0.0, periods: float = 252.0) -> float'
+cpp         = "scrub::math::sortino_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Annualized Sortino ratio: excess return over downside deviation.'
+formula     = '\mathrm{Sortino} = \frac{\bar r - \tau}{\sqrt{\frac{1}{n}\sum \min(r_t - \tau, 0)^2}}\sqrt{P}'
+description = '(mean(r) - mar/periods) / sqrt(mean(min(r - mar/periods, 0)^2)) * sqrt(periods); the downside deviation divides by ALL observations (Sortino and van der Meer). `mar` is the annual minimum acceptable return. Inf when there are no returns below the target.'
+keywords    = ["downside risk adjusted return", "sortino", "downside deviation ratio", "MAR ratio sortino", "penalize only losses"]
+example     = 'sortino_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0.0, 252)'
+result      = '10.1353488895919'
+see_also    = ["sharpe_ratio", "downside_deviation", "omega_ratio"]
+
+[[fn]]
+name        = "omega_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, threshold: float = 0.0) -> float'
+cpp         = "scrub::math::omega_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Omega ratio: probability-weighted gains over losses relative to a threshold.'
+formula     = '\Omega(\tau) = \frac{\sum \max(r_t - \tau, 0)}{\sum \max(\tau - r_t, 0)}'
+description = 'sum(max(r - t, 0)) / sum(max(t - r, 0)) using all observations; `threshold` is per-period. Omega at 0 is the gain-to-loss ratio; > 1 means gains dominate. Uses the whole distribution, not just mean and variance.'
+keywords    = ["omega", "gain loss ratio threshold", "keating shadwick", "upside over downside", "distribution gain to loss"]
+example     = 'omega_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0.0)'
+result      = '2.13953488372093'
+see_also    = ["sortino_ratio", "gain_to_pain_ratio"]
+
+[[fn]]
+name        = "upside_potential_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, threshold: float = 0.0) -> float'
+cpp         = "scrub::math::upside_potential_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Upside potential ratio: expected excess gain over a threshold per unit of downside deviation.'
+formula     = '\frac{E[\max(r - \tau, 0)]}{\sqrt{E[\max(\tau - r, 0)^2]}}'
+description = 'mean(max(r - t, 0)) / sqrt(mean(max(t - r, 0)^2)); `threshold` is per-period (Sortino, van der Meer and Plantinga).'
+keywords    = ["UPR", "upside potential", "upside to downside risk", "sortino upside ratio"]
+example     = 'upside_potential_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0.0)'
+result      = '1.1987543053312'
+see_also    = ["sortino_ratio", "upside_potential"]
+
+[[fn]]
+name        = "kappa_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, order: float = 3.0, threshold: float = 0.0) -> float'
+cpp         = "scrub::math::kappa_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Kappa ratio of order n (Kaplan-Knowles): excess return over the n-th lower partial moment.'
+formula     = '\kappa_n = \frac{\bar r - \tau}{\sqrt[n]{\mathrm{LPM}_n(\tau)}}'
+description = '(mean(r) - t) / LPM_n^(1/n); order 1 relates to the Omega ratio, order 2 is the Sortino ratio, order 3 emphasises tail losses. `threshold` is per-period.'
+keywords    = ["kappa 3", "lower partial moment ratio", "generalised sortino", "kaplan knowles"]
+example     = 'kappa_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 3, 0.0)'
+result      = '0.496076659295099'
+see_also    = ["sortino_ratio", "lower_partial_moment"]
+
+[[fn]]
+name        = "treynor_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, benchmark: series, rf: float = 0.0, periods: float = 252.0) -> float'
+cpp         = "scrub::math::treynor_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Treynor ratio: annualized excess return per unit of market beta.'
+formula     = 'T = \frac{R_p - R_f}{\beta_p}'
+description = '(mean(r) - rf/periods) * periods / beta, beta = cov(r, b) / var(b) on pairwise-complete data. `rf` is the ANNUAL risk-free rate (decimal); it is divided by `periods` to get the per-period rate.'
+keywords    = ["return per unit of beta", "systematic risk adjusted return", "treynor"]
+example     = 'treynor_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], [0.005, -0.01, 0.02, 0.01, -0.002, 0.012, -0.004, 0.003, 0.008, -0.006], 0.0, 252)'
+result      = '0.745576237623762'
+see_also    = ["jensen_alpha", "benchmark_beta"]
+
+[[fn]]
+name        = "information_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, benchmark: series, periods: float = 252.0) -> float'
+cpp         = "scrub::math::information_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Information ratio: annualized active return divided by tracking error.'
+formula     = '\mathrm{IR} = \frac{\overline{r - b}}{\sigma_{r - b}}\sqrt{P}'
+description = 'mean(r - b) / stdev(r - b) * sqrt(periods) on pairwise-complete data. The Sharpe ratio of the active return stream.'
+keywords    = ["IR", "active return per unit of active risk", "alpha per tracking error", "benchmark relative sharpe"]
+example     = 'information_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], [0.005, -0.01, 0.02, 0.01, -0.002, 0.012, -0.004, 0.003, 0.008, -0.006], 252)'
+result      = '3.2356758908091'
+see_also    = ["tracking_error", "active_returns"]
+
+[[fn]]
+name        = "m2_ratio"
+aliases     = ["modigliani_ratio"]
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, benchmark: series, rf: float = 0.0, periods: float = 252.0) -> float'
+cpp         = "scrub::math::m2_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = "Modigliani M2: the annual return the strategy would have at the benchmark's volatility."
+formula     = 'M^2 = S_p\,\sigma_b + r_f'
+description = "M2 = Sharpe_ann * sigma_b_ann + rf; compare directly with the benchmark's annualized return. `rf` is the ANNUAL risk-free rate (decimal); it is divided by `periods` to get the per-period rate."
+keywords    = ["modigliani", "risk adjusted performance RAP", "M squared", "volatility matched return"]
+example     = 'm2_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], [0.005, -0.01, 0.02, 0.01, -0.002, 0.012, -0.004, 0.003, 0.008, -0.006], 0.0, 252)'
+result      = '0.739416855671462'
+see_also    = ["sharpe_ratio", "treynor_ratio"]
+
+[[fn]]
+name        = "jensen_alpha"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, benchmark: series, rf: float = 0.0, periods: float = 252.0) -> float'
+cpp         = "scrub::math::jensen_alpha"
+header      = "math/perf_ratios.hpp"
+summary     = "Jensen's alpha: annualized return not explained by market beta."
+formula     = '\alpha = (\bar r - r_f) - \beta(\bar b - r_f)'
+description = '[(mean(r) - rp) - beta (mean(b) - rp)] * periods with rp = rf/periods, beta = cov(r,b)/var(b); equals the OLS intercept of the excess-return regression times periods. `rf` is the ANNUAL risk-free rate (decimal); it is divided by `periods` to get the per-period rate.'
+keywords    = ["alpha", "CAPM alpha", "excess return over capm", "abnormal return", "regression intercept"]
+example     = 'jensen_alpha([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], [0.005, -0.01, 0.02, 0.01, -0.002, 0.012, -0.004, 0.003, 0.008, -0.006], 0.0, 252)'
+result      = '-0.267676210307132'
+see_also    = ["appraisal_ratio", "benchmark_beta"]
+
+[[fn]]
+name        = "appraisal_ratio"
+aliases     = ["treynor_black_ratio"]
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, benchmark: series, rf: float = 0.0, periods: float = 252.0) -> float'
+cpp         = "scrub::math::appraisal_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Appraisal (Treynor-Black) ratio: annualized alpha over annualized residual volatility.'
+description = 'alpha_ann / (residual_sd_p * sqrt(periods)); residual sd uses the OLS standard error of regression (n-2). `rf` is the ANNUAL risk-free rate (decimal); it is divided by `periods` to get the per-period rate.'
+keywords    = ["treynor black", "alpha to idiosyncratic risk", "information ratio of alpha", "residual risk ratio"]
+example     = 'appraisal_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], [0.005, -0.01, 0.02, 0.01, -0.002, 0.012, -0.004, 0.003, 0.008, -0.006], 0.0, 252)'
+result      = '-8.03183575421126'
+see_also    = ["jensen_alpha", "idiosyncratic_risk"]
+
+[[fn]]
+name        = "gain_to_pain_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series) -> float'
+cpp         = "scrub::math::gain_to_pain_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Gain-to-pain ratio (Schwager): total return divided by the sum of absolute losses.'
+formula     = '\mathrm{GPR} = \frac{\sum r_t}{\left|\sum_{r_t<0} r_t\right|}'
+description = 'sum(r) / |sum of negative r|; Inf if there are no losses and the sum is positive. Common in managed-futures reporting.'
+keywords    = ["GPR", "net gain over total losses", "jack schwager ratio", "return over pain"]
+example     = 'gain_to_pain_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008])'
+result      = '1.13953488372093'
+see_also    = ["profit_factor", "omega_ratio"]
+
+[[fn]]
+name        = "profit_factor"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::profit_factor"
+header      = "math/perf_ratios.hpp"
+summary     = 'Profit factor: gross profit divided by gross loss.'
+formula     = '\mathrm{PF} = \frac{\sum_{p>0}p}{\left|\sum_{p<0}p\right|}'
+description = 'sum of winning pnl / |sum of losing pnl| over trades or bars; Inf with no losses, NaN with no trades. Above 1 is profitable; values above ~3 on small samples usually signal overfitting.'
+keywords    = ["gross profit over gross loss", "PF", "profit to loss ratio"]
+example     = 'profit_factor([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '2.28571428571429'
+see_also    = ["payoff_ratio", "expectancy", "gain_to_pain_ratio"]
+
+[[fn]]
+name        = "payoff_ratio"
+aliases     = ["win_loss_ratio", "average_win_loss_ratio"]
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::payoff_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Payoff ratio: average winning trade divided by average losing trade (absolute).'
+formula     = 'b = \frac{\overline{W}}{|\overline{L}|}'
+description = 'mean(pnl | pnl > 0) / |mean(pnl | pnl < 0)|. Together with the win rate it determines expectancy and Kelly size.'
+keywords    = ["win loss ratio", "reward to risk realised", "average win over average loss", "risk reward ratio realised"]
+example     = 'payoff_ratio([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '1.52380952380952'
+see_also    = ["kelly_fraction", "expectancy"]
+
+[[fn]]
+name        = "expectancy"
+aliases     = ["average_trade", "expected_value_per_trade"]
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::expectancy"
+header      = "math/perf_ratios.hpp"
+summary     = 'Expectancy: average profit per trade (or per bar) in currency.'
+formula     = 'E = \bar{p} = P_w \overline{W} - P_l |\overline{L}|'
+description = 'mean(pnl), equal to win_rate * avg_win - loss_rate * |avg_loss|. The most important single number for a trade list: it must exceed costs.'
+keywords    = ["expected value per trade", "average trade", "edge per trade", "mean pnl", "expected profit"]
+example     = 'expectancy([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '36'
+see_also    = ["expectancy_ratio", "expectancy_from_rates", "profit_factor"]
+
+[[fn]]
+name        = "expectancy_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::expectancy_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Expectancy expressed in units of the average loss (an R-multiple expectancy).'
+description = 'mean(pnl) / |average losing trade|. With a fixed 1R stop the average loser is about 1R, so this is the expectancy in R. Inf if there are no losing trades and the mean is positive.'
+keywords    = ["R expectancy", "van tharp expectancy", "expectancy in R", "expectancy per risk unit"]
+example     = 'expectancy_ratio([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '0.514285714285714'
+see_also    = ["expectancy", "r_multiples", "sqn"]
+
+[[fn]]
+name        = "expectancy_from_rates"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(win_rate: float, avg_win_amount: float, avg_loss_amount: float) -> float'
+cpp         = "scrub::math::expectancy_from_rates"
+header      = "math/perf_ratios.hpp"
+summary     = 'Expectancy from a win rate and average win and loss sizes.'
+formula     = 'E = p\,W - (1-p)\,|L|'
+description = 'p * avg_win - (1 - p) * |avg_loss|; the loss may be given as a negative or positive number.'
+keywords    = ["edge calculator", "expected value per trade formula", "win rate times win minus loss"]
+example     = 'expectancy_from_rates(0.45, 300, -200)'
+result      = '25'
+see_also    = ["expectancy", "kelly_fraction"]
+
+[[fn]]
+name        = "tail_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, confidence: float = 0.95) -> float'
+cpp         = "scrub::math::tail_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Tail ratio: size of the right tail over the left tail.'
+formula     = '\frac{|Q_{0.95}|}{|Q_{0.05}|}'
+description = '|quantile(confidence)| / |quantile(1 - confidence)| of the returns; above 1 means the best days are larger than the worst days.'
+keywords    = ["right tail over left tail", "95th over 5th percentile", "gain tail vs loss tail"]
+example     = 'tail_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0.9)'
+result      = '1.90909090909091'
+see_also    = ["common_sense_ratio", "rachev_ratio"]
+
+[[fn]]
+name        = "common_sense_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series) -> float'
+cpp         = "scrub::math::common_sense_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Common sense ratio: profit factor multiplied by the 95/5 tail ratio.'
+description = 'profit_factor(r) * tail_ratio(r, 0.95); rewards strategies with both more gains than losses and fatter right tails (Alpha Architect).'
+keywords    = ["CSR", "profit factor times tail ratio", "tail aware profit factor"]
+example     = 'common_sense_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008])'
+result      = '3.5198799699925'
+see_also    = ["profit_factor", "tail_ratio"]
+
+[[fn]]
+name        = "rachev_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, alpha: float = 0.05, beta: float = 0.05) -> float'
+cpp         = "scrub::math::rachev_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Rachev ratio: expected gain in the best beta tail over expected loss in the worst alpha tail.'
+description = 'mean(r | r >= Q_{1-beta}) / -mean(r | r <= Q_alpha), empirical tails with linear-interpolated quantiles. A tail-risk analogue of the gain/loss ratio.'
+keywords    = ["rachev", "ETL ratio", "tail expected gain over tail expected loss", "cvar gain over cvar loss"]
+example     = 'rachev_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0.2, 0.2)'
+result      = '1.66666666666667'
+see_also    = ["tail_ratio", "historical_cvar"]
+
+[[fn]]
+name        = "starr_ratio"
+aliases     = ["return_over_cvar", "conditional_sharpe_ratio"]
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, rf: float = 0.0, periods: float = 252.0, confidence: float = 0.95) -> float'
+cpp         = "scrub::math::starr_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'STARR ratio: mean excess return per period divided by the CVaR of returns.'
+description = '(mean(r) - rf/periods) / historical CVaR at `confidence` (positive loss, per-period units); the Sharpe ratio with CVaR replacing volatility.'
+keywords    = ["stable tail adjusted return ratio", "return over expected shortfall", "return over cvar", "conditional sharpe"]
+example     = 'starr_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0, 252, 0.8)'
+result      = '0.326666666666667'
+see_also    = ["sharpe_ratio", "historical_cvar"]
+
+[[fn]]
+name        = "serenity_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, rf: float = 0.0, periods: float = 252.0, confidence: float = 0.95) -> float'
+cpp         = "scrub::math::serenity_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = 'Serenity ratio (Pezier): excess return over Ulcer Index times a tail pitfall factor.'
+description = '(annualized return - rf) / (UlcerIndex * pitfall), pitfall = CVaR_conf / stdev of the returns. Combines drawdown depth, duration and tail fatness.'
+keywords    = ["serenity", "ulcer cvar ratio", "drawdown and tail adjusted return", "pitfall indicator"]
+example     = 'serenity_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0, 252, 0.8)'
+result      = '306.662286801085'
+see_also    = ["martin_ratio", "starr_ratio"]
+
+[[fn]]
+name        = "return_tstat"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series) -> float'
+cpp         = "scrub::math::return_tstat"
+header      = "math/perf_ratios.hpp"
+summary     = 't-statistic of the mean return.'
+formula     = 't = \frac{\bar r}{s/\sqrt{n}}'
+description = 'mean / (stdev / sqrt(n)); |t| > 2 suggests the mean differs from zero if returns are roughly independent. Equals sharpe_ratio_raw * sqrt(n).'
+keywords    = ["is the mean significant", "t stat of returns", "edge significance", "mean return z score", "statistical significance of strategy"]
+example     = 'return_tstat([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008])'
+result      = '1.00419113320292'
+see_also    = ["sharpe_ratio_raw", "probabilistic_sharpe_ratio"]
+
+[[fn]]
+name        = "k_ratio"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, version: int = 2003) -> float'
+cpp         = "scrub::math::k_ratio"
+header      = "math/perf_ratios.hpp"
+summary     = "Kestner's K-ratio: consistency of the equity curve growth."
+description = 'Regresses the cumulative log equity (cumsum of ln(1+r)) on 1..n; K = slope / standard error of slope for version 1996, and slope / (standard error * sqrt(n)) for version 2003. Higher means a straighter equity curve. Needs at least 3 observations.'
+keywords    = ["equity curve linearity", "kestner", "smoothness of equity curve", "slope over standard error", "equity curve consistency"]
+example     = 'k_ratio([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 1996)'
+result      = '4.86230675408845'
+see_also    = ["ulcer_index", "sharpe_ratio"]
+
+[[fn]]
+name        = "sqn"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::sqn"
+header      = "math/perf_ratios.hpp"
+summary     = 'System Quality Number (Van Tharp): sqrt(N) * mean / stdev of trade results.'
+formula     = '\mathrm{SQN} = \sqrt{N}\,\frac{\bar R}{s_R}'
+description = "Pass per-trade P&L or, better, R-multiples. Tharp's bands: < 1.6 poor, 2.0-2.5 average, 2.5-3.0 good, 3.0-5.0 excellent, 5-7 superb. Grows with sqrt(trades), so compare systems at equal trade counts or use sqn_capped."
+keywords    = ["system quality number", "tharp sqn", "trading system quality", "t statistic of trades", "trade quality score"]
+example     = 'sqn([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '1.09634783054466'
+see_also    = ["sqn_capped", "expectancy_ratio"]
+
+[[fn]]
+name        = "sqn_capped"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(pnl: series, cap: float = 100.0) -> float'
+cpp         = "scrub::math::sqn_capped"
+header      = "math/perf_ratios.hpp"
+summary     = 'SQN with the trade count capped (Tharp recommends 100).'
+description = 'sqrt(min(N, cap)) * mean / stdev; stops the number from growing without bound on long histories.'
+keywords    = ["capped system quality number", "sqn 100 trades", "normalised sqn"]
+example     = 'sqn_capped([120, -80, 50, 200, -60, -40, 90, -100, 30, 150], 5)'
+result      = '0.775234985517289'
+see_also    = ["sqn"]
+
+[[fn]]
+name        = "runs_test_zscore"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::runs_test_zscore"
+header      = "math/perf_ratios.hpp"
+summary     = 'Wald-Wolfowitz runs test z-score for streaks of wins and losses.'
+formula     = 'z = \frac{R - \mu}{\sigma}'
+description = 'Counts runs of wins (>0) and losses (<0), ignoring breakeven trades. z = (R - mu) / sigma with mu = 2 n1 n2 / N + 1 and sigma^2 = (mu-1)(mu-2)/(N-1). Negative z means fewer runs than random (wins and losses cluster in streaks), positive z means more alternation than random.'
+keywords    = ["win loss streak randomness", "serial dependence of trades", "runs test", "streakiness", "wald wolfowitz"]
+example     = 'runs_test_zscore([5, 4, 3, 2, -1, -2, -3, 6, 7, -4, -5, 8, 9, 3])'
+result      = '-1.48225369737836'
+see_also    = ["runs_test_pvalue", "max_consecutive_losses"]
+
+[[fn]]
+name        = "runs_test_pvalue"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::runs_test_pvalue"
+header      = "math/perf_ratios.hpp"
+summary     = 'Two-sided p-value of the runs test (normal approximation).'
+description = '2 (1 - Phi(|z|)) from runs_test_zscore; small values reject independence of trade outcomes.'
+keywords    = ["runs test p value", "streak significance", "trade outcome independence"]
+example     = 'runs_test_pvalue([5, 4, 3, 2, -1, -2, -3, 6, 7, -4, -5, 8, 9, 3])'
+result      = '0.138272803523349'
+see_also    = ["runs_test_zscore"]
+
+[[fn]]
+name        = "kelly_fraction"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(win_rate: float, payoff: float) -> float'
+cpp         = "scrub::math::kelly_fraction"
+header      = "math/perf_ratios.hpp"
+summary     = 'Kelly criterion fraction of capital to risk for a win/lose bet.'
+formula     = 'f^* = p - \frac{1 - p}{b}'
+description = 'f* = p - (1 - p) / b with p the win probability and b the payoff ratio (average win / average loss). Negative means no edge. Full Kelly is aggressive: most traders use a fraction (fractional_kelly).'
+keywords    = ["kelly criterion", "optimal bet size", "growth optimal fraction", "how much to risk", "kelly bet"]
+example     = 'kelly_fraction(0.55, 1.5)'
+result      = '0.25'
+see_also    = ["fractional_kelly", "kelly_growth_rate", "kelly_fraction_from_pnl"]
+
+[[fn]]
+name        = "kelly_fraction_from_pnl"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::kelly_fraction_from_pnl"
+header      = "math/perf_ratios.hpp"
+summary     = 'Kelly fraction estimated from a list of trade results.'
+description = 'Win rate from decisive trades (zeros ignored) and payoff from average win / |average loss|. Returns the win rate when there are no losses; NaN when there are no winners or no decisive trades.'
+keywords    = ["kelly from trades", "kelly from backtest", "empirical kelly fraction"]
+example     = 'kelly_fraction_from_pnl([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '0.3375'
+see_also    = ["kelly_fraction", "kelly_optimal_leverage"]
+
+[[fn]]
+name        = "kelly_gaussian"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(mean: float, variance: float) -> float'
+cpp         = "scrub::math::kelly_gaussian"
+header      = "math/perf_ratios.hpp"
+summary     = 'Kelly leverage for normally distributed returns: mean over variance.'
+formula     = 'f^* = \frac{\mu}{\sigma^2}'
+description = 'f* = mu / sigma^2 where mu is the mean EXCESS return per period and sigma^2 its variance; the result is a leverage multiple, not a fraction of capital at risk.'
+keywords    = ["continuous kelly", "gaussian kelly leverage", "mean variance kelly", "merton fraction"]
+example     = 'kelly_gaussian(0.0006, 0.0001)'
+result      = '6'
+see_also    = ["kelly_from_returns", "kelly_optimal_leverage"]
+
+[[fn]]
+name        = "kelly_from_returns"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, rf_per_period_rate: float = 0.0) -> float'
+cpp         = "scrub::math::kelly_from_returns"
+header      = "math/perf_ratios.hpp"
+summary     = 'Gaussian Kelly leverage estimated from a return series.'
+description = '(mean(r) - rf) / sample variance. Overestimates the growth-optimal leverage when returns are fat-tailed; kelly_optimal_leverage uses the empirical distribution instead.'
+keywords    = ["kelly leverage from returns", "optimal leverage gaussian", "mu over sigma squared"]
+example     = 'kelly_from_returns([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0.0)'
+result      = '20.5795884082318'
+see_also    = ["kelly_gaussian", "kelly_optimal_leverage"]
+
+[[fn]]
+name        = "kelly_optimal_leverage"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series) -> float'
+cpp         = "scrub::math::kelly_optimal_leverage"
+header      = "math/perf_ratios.hpp"
+summary     = 'Growth-optimal leverage: the multiple f that maximises mean(ln(1 + f r)) on the observed returns.'
+formula     = 'f^* = \arg\max_f \frac{1}{n}\sum_t \ln(1 + f r_t)'
+description = 'Solves the empirical Kelly problem exactly (derivative bisection) on 0 <= f < -1/min(r). 0 if the mean is not positive; Inf if there is no negative return. Uses the real distribution including fat tails, so it is smaller than the Gaussian estimate for peaked, fat-tailed data.'
+keywords    = ["empirical kelly", "numerical kelly", "maximize log growth", "optimal leverage", "growth optimal"]
+example     = 'kelly_optimal_leverage([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008])'
+result      = '22.6512296045088'
+see_also    = ["kelly_from_returns", "optimal_f"]
+
+[[fn]]
+name        = "fractional_kelly"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(kelly: float, fraction: float = 0.5) -> float'
+cpp         = "scrub::math::fractional_kelly"
+header      = "math/perf_ratios.hpp"
+summary     = 'Scale a Kelly size down to a fraction (half Kelly by default).'
+description = 'kelly * fraction. Half Kelly keeps about 75% of the growth rate with roughly half the volatility and a much smaller drawdown.'
+keywords    = ["half kelly", "quarter kelly", "scaled kelly", "safer kelly bet"]
+example     = 'fractional_kelly(0.2, 0.5)'
+result      = '0.1'
+see_also    = ["kelly_fraction"]
+
+[[fn]]
+name        = "kelly_growth_rate"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(win_rate: float, payoff: float, fraction: float) -> float'
+cpp         = "scrub::math::kelly_growth_rate"
+header      = "math/perf_ratios.hpp"
+summary     = 'Expected log growth per bet when risking a fraction of capital.'
+formula     = 'g(f) = p\ln(1 + bf) + (1-p)\ln(1-f)'
+description = 'p ln(1 + b f) + (1 - p) ln(1 - f) for 0 <= f < 1. Peaks at the Kelly fraction and turns negative for over-betting (about twice Kelly).'
+keywords    = ["expected log growth per trade", "geometric growth of bet", "kelly curve", "growth vs bet size"]
+example     = 'kelly_growth_rate(0.55, 1.5, 0.25)'
+result      = '0.0456926195118926'
+see_also    = ["kelly_fraction"]
+
+[[fn]]
+name        = "optimal_f"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::optimal_f"
+header      = "math/perf_ratios.hpp"
+summary     = "Vince's optimal f: fraction of the largest loss to risk per trade for maximum growth."
+description = 'Maximises the terminal wealth relative TWR(f) = prod(1 + f * pnl_i / |worst loss|) over 0 < f < 1 (solved exactly via the derivative). 0 when expectancy is not positive; NaN if there is no losing trade. Highly sensitive to the worst loss: trade a fraction of it.'
+keywords    = ["vince optimal f", "optimal fixed fraction", "TWR maximization", "leverage space optimum", "geometric optimal fraction"]
+example     = 'optimal_f([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '0.41138705963498'
+see_also    = ["terminal_wealth_relative", "kelly_optimal_leverage"]
+
+[[fn]]
+name        = "terminal_wealth_relative"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(pnl: series, f: float) -> float'
+cpp         = "scrub::math::terminal_wealth_relative"
+header      = "math/perf_ratios.hpp"
+summary     = 'Terminal wealth relative: growth multiple of trading the pnl list at fraction f of the worst loss.'
+formula     = '\mathrm{TWR}(f) = \prod_i \Big(1 + f\,\frac{p_i}{|p_{min}|}\Big)'
+description = 'prod(1 + f * pnl_i / |worst loss|); 1 = breakeven. Evaluate it for several f to see the optimal-f curve.'
+keywords    = ["TWR", "wealth multiple at f", "compound growth of trade list", "holding period return product"]
+example     = 'terminal_wealth_relative([120, -80, 50, 200, -60, -40, 90, -100, 30, 150], 0.2)'
+result      = '1.68932575569838'
+see_also    = ["optimal_f"]
+
+[[fn]]
+name        = "risk_of_ruin_classic"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(win_rate: float, units: float) -> float'
+cpp         = "scrub::math::risk_of_ruin_classic"
+header      = "math/perf_ratios.hpp"
+summary     = "Classic gambler's ruin probability for even-money bets."
+formula     = 'P_{ruin} = \Big(\frac{1-e}{1+e}\Big)^{U}'
+description = '((1 - e)/(1 + e))^units with edge e = 2p - 1, `units` = capital / risk per bet; 1 when p <= 0.5. Assumes equal win and loss size.'
+keywords    = ["gamblers ruin", "probability of losing everything", "ruin probability equal payoff", "risk of ruin formula"]
+example     = 'risk_of_ruin_classic(0.55, 20)'
+result      = '0.0180715950213803'
+see_also    = ["risk_of_ruin", "risk_of_ruin_fixed_fraction"]
+
+[[fn]]
+name        = "risk_of_ruin"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(win_rate: float, payoff: float, units: float) -> float'
+cpp         = "scrub::math::risk_of_ruin"
+header      = "math/perf_ratios.hpp"
+summary     = 'Risk of ruin for wins of `payoff` units and losses of 1 unit, with `units` of starting capital.'
+formula     = 'P_{ruin} \approx e^{-RU},\quad p e^{-Rb} + (1-p) e^{R} = 1'
+description = 'exp(-R * units) where R > 0 solves p e^{-R b} + (1-p) e^{R} = 1 (Cramer-Lundberg adjustment coefficient of the +b/-1 random walk); exact for b = 1 and a tight approximation otherwise. 1 when there is no positive edge (p b <= 1 - p).'
+keywords    = ["probability of ruin unequal payoff", "ruin with reward risk ratio", "chance of blowing up", "account blow up probability"]
+example     = 'risk_of_ruin(0.45, 2, 15)'
+result      = '0.00630311216272579'
+see_also    = ["risk_of_ruin_classic", "risk_of_ruin_fixed_fraction"]
+
+[[fn]]
+name        = "risk_of_ruin_brownian"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(mean: float, sd: float, loss_limit: float) -> float'
+cpp         = "scrub::math::risk_of_ruin_brownian"
+header      = "math/perf_ratios.hpp"
+summary     = 'Probability that a drifting random walk ever falls `loss_limit` below its start (continuous-time).'
+formula     = 'P = e^{-2\mu L/\sigma^2}'
+description = 'exp(-2 mu L / sigma^2) for mu > 0 else 1; mu and sigma in the same time unit and currency as L. A fast closed form for strategy-level ruin probabilities with Gaussian pnl.'
+keywords    = ["brownian ruin probability", "probability of hitting drawdown limit", "maximum drawdown probability", "prop firm drawdown limit probability"]
+example     = 'risk_of_ruin_brownian(100, 1000, 5000)'
+result      = '0.367879441171442'
+see_also    = ["risk_of_ruin_returns"]
+
+[[fn]]
+name        = "risk_of_ruin_returns"
+category    = "performance/ratios"
+kind        = "series"
+sig         = '(returns: series, ruin_level: float = 0.5) -> float'
+cpp         = "scrub::math::risk_of_ruin_returns"
+header      = "math/perf_ratios.hpp"
+summary     = 'Risk of ruin estimated from a return series: chance of ever losing `ruin_level` of equity.'
+description = 'Models log growth as Brownian motion with the sample mean and variance of ln(1+r); ruin when equity falls to (1 - ruin_level) of the start. exp(-2 mu L / s^2) with L = -ln(1 - ruin_level). 1 when the mean is not positive.'
+keywords    = ["probability of losing half", "chance of 50 percent drawdown", "ruin from backtest", "drawdown limit breach probability"]
+example     = 'risk_of_ruin_returns([0.01, -0.02, 0.03, 0.015, -0.005, 0.02, -0.01, 0.005, 0.012, -0.008], 0.3)'
+result      = '5.27540688066252e-07'
+see_also    = ["risk_of_ruin_brownian", "risk_of_ruin"]
+
+[[fn]]
+name        = "risk_of_ruin_fixed_fraction"
+category    = "performance/ratios"
+kind        = "pure"
+sig         = '(win_rate: float, payoff: float, risk_fraction: float, ruin_level: float = 0.5) -> float'
+cpp         = "scrub::math::risk_of_ruin_fixed_fraction"
+header      = "math/perf_ratios.hpp"
+summary     = 'Risk of ruin when risking a fixed fraction of equity per trade.'
+description = 'Units of capital = ruin_level / risk_fraction, then risk_of_ruin(win_rate, payoff, units). Example: 1% risk per trade and ruin at a 50% loss gives 50 units.'
+keywords    = ["risk of ruin per trade risk", "fixed fractional ruin", "how much to risk per trade ruin", "prop firm blow up chance"]
+example     = 'risk_of_ruin_fixed_fraction(0.45, 2.0, 0.02, 0.5)'
+result      = '0.000215075888475949'
+see_also    = ["risk_of_ruin", "kelly_fraction"]

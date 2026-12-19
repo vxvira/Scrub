@@ -1,0 +1,16 @@
+2.5 2 1 25
+c = 7.5
+int 4 round 4 floor 3 ceil 4
+float 3.5
+text [42] length 2
+parsed 18
+small 0.1
+tiny 7
+huge 6000000000
+d 2
+xs [1, 2, 3.5] sum 6.5 mean 2.1666666666666665
+ints [3, 1, 2] count 3
+names ["b", "a"]
+empty count 0
+flag true false
+cmp true true true true

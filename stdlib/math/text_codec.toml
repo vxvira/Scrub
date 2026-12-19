@@ -1,0 +1,380 @@
+# Encodings, checksums and hashes over the UTF-8 bytes of a text: base64, hex, percent-encoding, CSV and JSON quoting, CRC-32, Adler-32, FNV-1a, djb2, SHA-1, SHA-256, Caesar/ROT13 and Luhn. See docs/CATALOG.md.
+
+[[fn]]
+name        = "base64_encode"
+aliases     = ["to_base64", "b64encode"]
+category    = "text/encoding"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::base64_encode"
+header      = "math/text_codec.hpp"
+summary     = "Encode the UTF-8 bytes of a text as base64 (with = padding)."
+description = "Uses the standard alphabet A-Z a-z 0-9 + / and pads to a multiple of four characters. Reverse with base64_decode."
+keywords    = ["base64", "encode to base64", "binary to text encoding", "b64encode", "mime encoding"]
+example     = "base64_encode(\"Hello, World!\")"
+result      = "SGVsbG8sIFdvcmxkIQ=="
+see_also    = ["base64_decode", "base64url_encode", "hex_encode"]
+
+[[fn]]
+name        = "base64_decode"
+aliases     = ["from_base64", "b64decode"]
+category    = "text/encoding"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::base64_decode"
+header      = "math/text_codec.hpp"
+summary     = "Decode standard base64 into text (empty text if the input is malformed)."
+description = "Accepts padded input in the standard alphabet. The decoded bytes are returned as text, so decoding binary data gives bytes that are not valid text."
+keywords    = ["decode base64", "from base64", "b64decode", "base64 to text"]
+example     = "base64_decode(\"SGVsbG8sIFdvcmxkIQ==\")"
+result      = "Hello, World!"
+see_also    = ["base64_encode", "base64url_decode"]
+
+[[fn]]
+name        = "base64url_encode"
+aliases     = ["base64_url_encode"]
+category    = "text/encoding"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::base64url_encode"
+header      = "math/text_codec.hpp"
+summary     = "Encode as URL-safe base64 (- and _ instead of + and /, no padding)."
+description = "The variant used in JWTs and URLs. Reverse with base64url_decode."
+keywords    = ["url safe base64", "base64url", "jwt encoding", "web safe base64"]
+example     = "base64url_encode(\"???>>>\")"
+result      = "Pz8_Pj4-"
+see_also    = ["base64url_decode", "base64_encode"]
+
+[[fn]]
+name        = "base64url_decode"
+category    = "text/encoding"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::base64url_decode"
+header      = "math/text_codec.hpp"
+summary     = "Decode URL-safe base64 (padding optional) into text; empty if malformed."
+description = "Reverse of base64url_encode."
+keywords    = ["decode url safe base64", "base64url decode", "jwt decode part"]
+example     = "base64url_decode(\"Pz8_Pj4-\")"
+result      = "???>>>"
+see_also    = ["base64url_encode", "base64_decode"]
+
+[[fn]]
+name        = "hex_encode"
+aliases     = ["text_to_hex"]
+category    = "text/encoding"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::hex_encode"
+header      = "math/text_codec.hpp"
+summary     = "Write the UTF-8 bytes of a text as lower-case hexadecimal digits."
+description = "Two hex digits per byte: Hi! becomes 486921."
+keywords    = ["text to hex", "hexadecimal encoding", "hex dump", "bytes as hex"]
+example     = "hex_encode(\"Hi!\")"
+result      = "486921"
+see_also    = ["hex_decode", "text_to_bytes", "is_hex_text"]
+
+[[fn]]
+name        = "hex_decode"
+aliases     = ["hex_to_text"]
+category    = "text/encoding"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::hex_decode"
+header      = "math/text_codec.hpp"
+summary     = "Decode hexadecimal digits into text (empty if malformed or of odd length)."
+description = "Accepts upper or lower case digits."
+keywords    = ["hex to text", "decode hexadecimal", "from hex"]
+example     = "hex_decode(\"486921\")"
+result      = "Hi!"
+see_also    = ["hex_encode", "is_hex_text"]
+
+[[fn]]
+name        = "url_encode"
+aliases     = ["urlencode", "percent_encode"]
+category    = "text/encoding"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::url_encode"
+header      = "math/text_codec.hpp"
+summary     = "Percent-encode a text for use in a URL (everything but letters, digits and - . _ ~)."
+description = "Non-ASCII characters are encoded as their UTF-8 bytes (e acute becomes %C3%A9) and a space becomes %20."
+keywords    = ["urlencode", "percent encoding", "escape url", "encode query parameter", "uri encode"]
+example     = "url_encode(\"caf\u00e9 & cr\u00e8me\")"
+result      = "caf%C3%A9%20%26%20cr%C3%A8me"
+see_also    = ["url_decode", "url_decode_form", "escape_html"]
+
+[[fn]]
+name        = "url_decode"
+aliases     = ["urldecode", "percent_decode"]
+category    = "text/encoding"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::url_decode"
+header      = "math/text_codec.hpp"
+summary     = "Decode %XX sequences of a URL component (a + stays a plus sign)."
+description = "Malformed sequences are kept as they are. For form data where + means a space use url_decode_form."
+keywords    = ["urldecode", "percent decoding", "unescape url", "decode uri component"]
+example     = "url_decode(\"a%20b%26c%3Dd+e\")"
+result      = "a b&c=d+e"
+see_also    = ["url_encode", "url_decode_form"]
+
+[[fn]]
+name        = "url_decode_form"
+category    = "text/encoding"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::url_decode_form"
+header      = "math/text_codec.hpp"
+summary     = "Decode form-encoded text: %XX sequences and + as a space."
+description = "The decoding used for query strings and application/x-www-form-urlencoded bodies."
+keywords    = ["decode query string", "form urlencoded decode", "plus as space", "decode form data"]
+example     = "url_decode_form(\"a%20b%26c%3Dd+e\")"
+result      = "a b&c=d e"
+see_also    = ["url_decode", "url_encode"]
+
+[[fn]]
+name        = "csv_field"
+aliases     = ["csv_quote"]
+category    = "text/csv_json"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::csv_field"
+header      = "math/text_codec.hpp"
+summary     = "Quote a text as one CSV field when needed (commas, quotes, line breaks, or edge spaces)."
+description = "Fields that need quoting are wrapped in double quotes with inner quotes doubled; plain fields are returned as they are."
+keywords    = ["csv quote", "escape csv field", "quote value for csv", "csv escape"]
+example     = "csv_field(\"say \\\"hi\\\", ok\")"
+result      = "\"say \"\"hi\"\", ok\""
+see_also    = ["csv_line", "csv_parse_line", "json_quote"]
+
+[[fn]]
+name        = "csv_line"
+category    = "text/csv_json"
+kind        = "series"
+sig         = "(fields: texts) -> text"
+cpp         = "scrub::math::csv_line"
+header      = "math/text_codec.hpp"
+summary     = "Join fields into one CSV line, quoting each field when needed."
+description = "No trailing line break is added."
+keywords    = ["make csv row", "join csv fields", "write csv line", "csv row from list"]
+example     = "csv_line([\"a\", \"b,c\", \"say \\\"hi\\\"\"])"
+result      = "a,\"b,c\",\"say \"\"hi\"\"\""
+see_also    = ["csv_field", "csv_parse_line", "join_texts"]
+
+[[fn]]
+name        = "csv_parse_line"
+category    = "text/csv_json"
+kind        = "series"
+sig         = "(line: text) -> texts"
+cpp         = "scrub::math::csv_parse_line"
+header      = "math/text_codec.hpp"
+summary     = "Split one CSV line into its fields, honoring quotes and doubled quotes."
+description = "Handles quoted fields containing commas and escaped quotes (\"\"). The comma is the only separator."
+keywords    = ["parse csv line", "split csv row", "read csv fields", "csv to list", "csv split with quotes"]
+example     = "csv_parse_line(\"a,\\\"b,c\\\",\\\"say \\\"\\\"hi\\\"\\\"\\\"\")"
+result      = "[\"a\", \"b,c\", \"say \"hi\"\"]"
+see_also    = ["csv_line", "split_text", "split_and_trim"]
+
+[[fn]]
+name        = "json_quote"
+aliases     = ["json_escape", "json_string"]
+category    = "text/csv_json"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::json_quote"
+header      = "math/text_codec.hpp"
+summary     = "Make a text into a JSON string literal: quotes, backslashes and control characters escaped."
+description = "The result includes the surrounding double quotes. Non-ASCII characters are left as they are."
+keywords    = ["json escape", "json string", "quote for json", "escape quotes and newlines"]
+example     = "json_quote(\"line1\\nline2 \\\"q\\\"\")"
+result      = "\"line1\\nline2 \\\"q\\\"\""
+see_also    = ["csv_field", "escape_html"]
+
+[[fn]]
+name        = "crc32"
+aliases     = ["crc32_checksum"]
+category    = "text/hash"
+kind        = "pure"
+sig         = "(s: text) -> int"
+cpp         = "scrub::math::crc32"
+header      = "math/text_codec.hpp"
+summary     = "CRC-32 checksum (the zlib/gzip/PNG polynomial) of the UTF-8 bytes."
+description = "A 32-bit value from 0 to 4294967295 that detects accidental changes; same as zlib.crc32. Not for security-sensitive use."
+keywords    = ["crc32 checksum", "cyclic redundancy check", "file checksum", "crc", "error detection code"]
+example     = "crc32(\"hello\")"
+result      = "907060870"
+see_also    = ["adler32", "sha256", "fnv1a"]
+
+[[fn]]
+name        = "adler32"
+category    = "text/hash"
+kind        = "pure"
+sig         = "(s: text) -> int"
+cpp         = "scrub::math::adler32"
+header      = "math/text_codec.hpp"
+summary     = "Adler-32 checksum (as used by zlib) of the UTF-8 bytes."
+description = "A fast 32-bit checksum from 0 to 4294967295; weaker than CRC-32 on short texts. Not for security-sensitive use."
+keywords    = ["adler32 checksum", "zlib checksum", "fast checksum", "adler"]
+example     = "adler32(\"hello\")"
+result      = "103547413"
+see_also    = ["crc32", "fnv1a"]
+
+[[fn]]
+name        = "fnv1a"
+aliases     = ["fnv1a_32"]
+category    = "text/hash"
+kind        = "pure"
+sig         = "(s: text) -> int"
+cpp         = "scrub::math::fnv1a"
+header      = "math/text_codec.hpp"
+summary     = "32-bit FNV-1a hash of the UTF-8 bytes."
+description = "A simple, well-distributed non-cryptographic hash (0 to 4294967295), useful for bucketing and quick fingerprints. Not for security-sensitive use."
+keywords    = ["fnv hash", "fnv-1a 32 bit", "string hash", "hash for bucketing", "fast non cryptographic hash"]
+example     = "fnv1a(\"hello\")"
+result      = "1335831723"
+see_also    = ["fnv1a_64", "djb2", "crc32"]
+
+[[fn]]
+name        = "fnv1a_64"
+category    = "text/hash"
+kind        = "pure"
+sig         = "(s: text) -> int"
+cpp         = "scrub::math::fnv1a_64"
+header      = "math/text_codec.hpp"
+summary     = "64-bit FNV-1a hash of the UTF-8 bytes (returned as a signed 64-bit integer)."
+description = "The unsigned 64-bit hash is reinterpreted as a signed integer, so about half of all hashes are negative. Not for security-sensitive use."
+keywords    = ["fnv 64 bit", "64 bit string hash", "long hash", "fnv1a 64"]
+example     = "fnv1a_64(\"hello\")"
+result      = "-6615550055289275125"
+see_also    = ["fnv1a", "sha256"]
+
+[[fn]]
+name        = "djb2"
+category    = "text/hash"
+kind        = "pure"
+sig         = "(s: text) -> int"
+cpp         = "scrub::math::djb2"
+header      = "math/text_codec.hpp"
+summary     = "djb2 string hash (hash = hash * 33 + byte, starting at 5381), 32 bit."
+description = "A classic quick string hash from 0 to 4294967295. Not for security-sensitive use."
+keywords    = ["djb2 hash", "string hash function", "bernstein hash", "simple hash"]
+example     = "djb2(\"hello\")"
+result      = "261238937"
+see_also    = ["fnv1a", "crc32"]
+
+[[fn]]
+name        = "sha256"
+aliases     = ["sha256_hex"]
+category    = "text/hash"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::sha256"
+header      = "math/text_codec.hpp"
+summary     = "SHA-256 hash of the UTF-8 bytes as 64 lower-case hex digits."
+description = "A cryptographic hash: the same input always gives the same value and it is infeasible to find another input with the same hash. Same as hashlib.sha256."
+keywords    = ["sha-256", "sha2 hash", "cryptographic hash", "digest", "fingerprint of text", "checksum hex"]
+example     = "sha256(\"abc\")"
+result      = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+see_also    = ["sha1", "crc32", "hex_encode"]
+
+[[fn]]
+name        = "sha1"
+aliases     = ["sha1_hex"]
+category    = "text/hash"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::sha1"
+header      = "math/text_codec.hpp"
+summary     = "SHA-1 hash of the UTF-8 bytes as 40 lower-case hex digits."
+description = "Fine for fingerprints and git-style ids but no longer collision resistant: prefer sha256 for anything security related."
+keywords    = ["sha-1", "sha1 digest", "git hash", "legacy hash", "fingerprint"]
+example     = "sha1(\"abc\")"
+result      = "a9993e364706816aba3e25717850c26c9cd0d89d"
+see_also    = ["sha256", "crc32"]
+
+[[fn]]
+name        = "caesar"
+aliases     = ["caesar_cipher"]
+category    = "text/cipher"
+kind        = "pure"
+sig         = "(s: text, shift: int) -> text"
+cpp         = "scrub::math::caesar"
+header      = "math/text_codec.hpp"
+summary     = "Caesar cipher: shift every letter by shift places in the alphabet (digits and symbols stay)."
+description = "Case is preserved; a negative shift decodes. Only A-Z and a-z move. Not secure encryption."
+keywords    = ["caesar cipher", "shift cipher", "rotate letters", "simple encryption", "letter shift"]
+example     = "caesar(\"Hello, World!\", 3)"
+result      = "Khoor, Zruog!"
+see_also    = ["rot13", "atbash"]
+
+[[fn]]
+name        = "rot13"
+category    = "text/cipher"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::rot13"
+header      = "math/text_codec.hpp"
+summary     = "ROT13: shift every letter by 13 places; applying it twice gives back the original."
+description = "A Caesar cipher with shift 13, often used to hide spoilers. Not secure."
+keywords    = ["rot13", "rotate 13", "spoiler cipher", "simple obfuscation"]
+example     = "rot13(\"Hello, World!\")"
+result      = "Uryyb, Jbeyq!"
+see_also    = ["caesar", "atbash"]
+
+[[fn]]
+name        = "atbash"
+category    = "text/cipher"
+kind        = "pure"
+sig         = "(s: text) -> text"
+cpp         = "scrub::math::atbash"
+header      = "math/text_codec.hpp"
+summary     = "Atbash cipher: A becomes Z, B becomes Y and so on (a mirror of the alphabet)."
+description = "Case is preserved; non-letters stay. Applying it twice gives back the original. Not secure."
+keywords    = ["atbash", "mirror alphabet cipher", "reverse alphabet", "simple cipher"]
+example     = "atbash(\"Hello\")"
+result      = "Svool"
+see_also    = ["caesar", "rot13"]
+
+[[fn]]
+name        = "text_to_bytes"
+category    = "text/cipher"
+kind        = "series"
+sig         = "(s: text) -> ints"
+cpp         = "scrub::math::text_to_bytes"
+header      = "math/text_codec.hpp"
+summary     = "The UTF-8 bytes of a text as a list of numbers from 0 to 255."
+description = "Characters outside ASCII give several bytes each."
+keywords    = ["text to byte values", "utf-8 bytes", "string to bytes", "ascii codes list", "encode text"]
+example     = "text_to_bytes(\"Hi!\")"
+result      = "[72, 105, 33]"
+see_also    = ["bytes_to_text", "char_code", "hex_encode"]
+
+[[fn]]
+name        = "bytes_to_text"
+category    = "text/cipher"
+kind        = "series"
+sig         = "(values: ints) -> text"
+cpp         = "scrub::math::bytes_to_text"
+header      = "math/text_codec.hpp"
+summary     = "Build a text from a list of byte values (0 to 255) read as UTF-8."
+description = "An empty text if any value is outside 0 to 255."
+keywords    = ["bytes to string", "decode bytes", "byte values to text", "ascii codes to text"]
+example     = "bytes_to_text([72, 105, 33])"
+result      = "Hi!"
+see_also    = ["text_to_bytes", "char_from_code"]
+
+[[fn]]
+name        = "luhn_valid"
+aliases     = ["luhn_check"]
+category    = "text/cipher"
+kind        = "pure"
+sig         = "(s: text) -> bool"
+cpp         = "scrub::math::luhn_valid"
+header      = "math/text_codec.hpp"
+summary     = "True if a number text passes the Luhn check used for card and ID numbers."
+description = "Spaces and hyphens are ignored; any other non-digit makes it false; at least two digits are needed. It catches typos but proves nothing about whether an account exists."
+keywords    = ["luhn check", "credit card number check", "checksum digit validation", "valid card number", "mod 10 check"]
+example     = "luhn_valid(\"4539 1488 0343 6467\")"
+result      = "true"
+see_also    = ["is_digit", "crc32"]

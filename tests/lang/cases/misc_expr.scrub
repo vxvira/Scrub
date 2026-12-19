@@ -1,0 +1,19 @@
+load "../data/mini.csv" as px
+# membership, counting, rows of a table, text functions, matrix, conversions
+when 4 in [1, 4, 9]
+    say "in list"
+end
+big = px where volume > 50
+say "count where {count(px where close > 105)} of {count(px)}"
+for each r in first 2 of big
+    say "row {r.close} {r.volume} {r.time_ as clock}"
+end
+say "distinct closes {count(unique(px.close))}"
+m = matrix of px.open, px.close
+say "matrix {m}"
+say "abs {abs(-3)} min {min(3, 7)} max {max(2.5, 1)} sqrt {sqrt(16)} floor {floor(-1.5)} ceil {ceil(1.2)}"
+say "sum {sum(px.volume)} mean {mean(px.close)} median {median(px.close)} stdev {stdev(px.close) to 4 places}"
+t = 2024-03-15 09:30
+say "{t.hour}:{t.minute} wk{t.weekday} m{t.month} {t as date}"
+say "is it morning: {t.clock is between 06:00 and 12:00}"
+say "{2024-03-15 is before 2024-04-01} {09:30 is after 08:00}"

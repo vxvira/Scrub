@@ -1,0 +1,291 @@
+# Statistics catalog: statistics_ranking. Generated from the definitions in the authoring script; see docs/CATALOG.md.
+
+[[fn]]
+name        = "rank"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series, method: text = \"average\", descending: bool = false) -> series"
+cpp         = "scrub::math::stats::rank"
+header      = "math/stats_rank.hpp"
+summary     = "Rank of each value (1 = smallest) with a choice of tie rule."
+description = "`method` is one of \"average\" (ties share the mean rank), \"min\" (competition ranking 1224), \"max\", \"dense\" (1223, no gaps) or \"ordinal\" (ties broken by position). `descending = true` ranks the largest value 1. NaN entries are not ranked and stay NaN; an unknown method gives an empty series. Matches scipy.stats.rankdata. Complexity O(n log n)."
+keywords    = ["ranking", "order position", "rank transform", "rankdata", "position in sorted order", "tied ranks"]
+example     = "rank([10, 20, 20, 30, 40, 40, 40, 50])"
+result      = "[1, 2.5, 2.5, 4, 6, 6, 6, 8]"
+see_also    = ["rank_average", "rank_dense", "percent_rank", "rank_gauss"]
+
+[[fn]]
+name        = "rank_average"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::stats::rank_average"
+header      = "math/stats_rank.hpp"
+summary     = "Fractional ranks: tied values share the average rank."
+description = "The standard statistical ranking used by Spearman correlation and rank tests. NaN stays NaN. Complexity O(n log n)."
+keywords    = ["average rank", "mid rank", "fractional rank", "tied average"]
+example     = "rank_average([10, 20, 20, 30, 40, 40, 40, 50])"
+result      = "[1, 2.5, 2.5, 4, 6, 6, 6, 8]"
+see_also    = ["rank", "spearman"]
+
+[[fn]]
+name        = "rank_min"
+aliases     = ["competition_rank"]
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::stats::rank_min"
+header      = "math/stats_rank.hpp"
+summary     = "Competition ranks: ties get the lowest rank (1, 2, 2, 4)."
+description = "Sports-style ranking: tied values receive the smallest rank in their group and the following rank is skipped. NaN stays NaN. Complexity O(n log n)."
+keywords    = ["competition rank", "sports ranking", "standard competition ranking", "min rank", "1224 ranking"]
+example     = "rank_min([10, 20, 20, 30, 40, 40, 40, 50])"
+result      = "[1, 2, 2, 4, 5, 5, 5, 8]"
+see_also    = ["rank", "rank_dense", "percent_rank"]
+
+[[fn]]
+name        = "rank_max"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::stats::rank_max"
+header      = "math/stats_rank.hpp"
+summary     = "Ties get the highest rank of their group (1, 3, 3, 4)."
+description = "Modified competition ranking; the rank equals the number of values less than or equal to it. NaN stays NaN. Complexity O(n log n)."
+keywords    = ["max rank", "modified competition ranking", "1334 ranking", "count less or equal"]
+example     = "rank_max([10, 20, 20, 30, 40, 40, 40, 50])"
+result      = "[1, 3, 3, 4, 7, 7, 7, 8]"
+see_also    = ["rank", "cume_dist"]
+
+[[fn]]
+name        = "rank_dense"
+aliases     = ["dense_rank"]
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::stats::rank_dense"
+header      = "math/stats_rank.hpp"
+summary     = "Dense ranks: ties share a rank and no numbers are skipped (1, 2, 2, 3)."
+description = "The rank is the number of distinct smaller values plus one. NaN stays NaN. Complexity O(n log n)."
+keywords    = ["dense rank", "1223 ranking", "no gaps rank", "distinct rank"]
+example     = "rank_dense([10, 20, 20, 30, 40, 40, 40, 50])"
+result      = "[1, 2, 2, 3, 4, 4, 4, 5]"
+see_also    = ["rank", "rank_min"]
+
+[[fn]]
+name        = "rank_ordinal"
+aliases     = ["row_number", "ordinal_rank"]
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::stats::rank_ordinal"
+header      = "math/stats_rank.hpp"
+summary     = "Ordinal ranks: every value gets a unique rank, ties broken by position."
+description = "Equivalent to SQL ROW_NUMBER over the sorted values; the earlier of two equal values gets the lower rank. NaN stays NaN. Complexity O(n log n)."
+keywords    = ["row number", "unique rank", "ordinal rank", "ordering position"]
+example     = "rank_ordinal([10, 20, 20, 30, 40, 40, 40, 50])"
+result      = "[1, 2, 3, 4, 5, 6, 7, 8]"
+see_also    = ["rank", "ntile"]
+
+[[fn]]
+name        = "percent_rank"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::stats::percent_rank"
+header      = "math/stats_rank.hpp"
+summary     = "SQL percent_rank: (min rank - 1) / (n - 1), in [0, 1]."
+description = "0 for the smallest value and 1 for the largest, with ties sharing the minimum rank. A single value gives 0. NaN stays NaN. Complexity O(n log n)."
+keywords    = ["relative rank", "sql percent rank", "rank fraction", "normalized rank"]
+example     = "percent_rank([10, 20, 20, 30, 40, 40, 40, 50])"
+result      = "[0, 0.142857142857143, 0.142857142857143, 0.428571428571429, 0.571428571428571, 0.571428571428571, 0.571428571428571, 1]"
+see_also    = ["cume_dist", "percentile_rank"]
+
+[[fn]]
+name        = "cume_dist"
+aliases     = ["ecdf_values"]
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::stats::cume_dist"
+header      = "math/stats_rank.hpp"
+summary     = "Cumulative distribution position: share of values <= each value."
+description = "SQL cume_dist: max rank divided by n, so the largest value gets exactly 1. This is the empirical CDF evaluated at every observation. NaN stays NaN. Complexity O(n log n)."
+keywords    = ["empirical cdf values", "cumulative distribution", "ecdf at observations", "share at or below"]
+example     = "cume_dist([10, 20, 20, 30, 40, 40, 40, 50])"
+result      = "[0.125, 0.375, 0.375, 0.5, 0.875, 0.875, 0.875, 1]"
+see_also    = ["ecdf", "percent_rank"]
+
+[[fn]]
+name        = "ecdf"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series, x: float) -> float"
+cpp         = "scrub::math::stats::ecdf"
+header      = "math/stats_rank.hpp"
+summary     = "Empirical CDF: share of values less than or equal to x."
+formula     = "\\hat F_n(x)=\\frac1n\\#\\{i: x_i\\le x\\}"
+description = "Step function F(x) = #{x_i <= x} / n from the non-missing observations; 0 below the minimum, 1 at and above the maximum. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["empirical distribution function", "ecdf", "cumulative frequency", "proportion at or below"]
+example     = "ecdf([10, 20, 20, 30, 40, 40, 40, 50], 35)"
+result      = "0.5"
+see_also    = ["cume_dist", "percentile_rank"]
+
+[[fn]]
+name        = "percentile_rank"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series, x: float, kind: text = \"rank\") -> float"
+cpp         = "scrub::math::stats::percentile_rank"
+header      = "math/stats_rank.hpp"
+summary     = "Percentage of values below a score (0 to 100)."
+description = "Matches scipy.stats.percentileofscore. kind: \"rank\" (default; average percentage rank when ties exist), \"weak\" (values <= x), \"strict\" (values < x), \"mean\" (average of weak and strict). Other kinds give NaN. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["percentile of score", "what percentile is", "standing in distribution", "rank percent", "percent below"]
+example     = "percentile_rank([10, 20, 20, 30, 40, 40, 40, 50], 30)"
+result      = "50"
+see_also    = ["percentile", "percentile_ranks", "ecdf"]
+
+[[fn]]
+name        = "percentile_ranks"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series, kind: text = \"rank\") -> series"
+cpp         = "scrub::math::stats::percentile_ranks"
+header      = "math/stats_rank.hpp"
+summary     = "Percentile rank of every value within its own series."
+description = "Like `percentile_rank` evaluated at each element, computed with one sort. NaN stays NaN. Complexity O(n log n)."
+keywords    = ["percentile of each value", "rank percent", "standing of each observation", "relative standing"]
+example     = "percentile_ranks([10, 20, 20, 30, 40, 40, 40, 50])"
+result      = "[12.5, 31.25, 31.25, 50, 75, 75, 75, 100]"
+see_also    = ["percentile_rank", "rank_uniform"]
+
+[[fn]]
+name        = "count_duplicates"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series) -> int"
+cpp         = "scrub::math::stats::count_duplicates"
+header      = "math/stats_rank.hpp"
+summary     = "Number of repeated observations (n minus distinct values)."
+description = "Counts how many non-missing values duplicate an earlier one; 0 when all values are distinct. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["number of ties", "repeated values", "tie count", "duplicates"]
+example     = "count_duplicates([10, 20, 20, 30, 40, 40, 40, 50])"
+result      = "3"
+see_also    = ["count_unique", "rank"]
+
+[[fn]]
+name        = "rank_uniform"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::stats::rank_uniform"
+header      = "math/stats_rank.hpp"
+summary     = "Rank transform to uniform scores (r - 0.5) / n in (0, 1)."
+formula     = "u_i = \\frac{r_i-1/2}{n}"
+description = "Average ranks mapped to mid-probability plotting positions; the result has a uniform marginal distribution and is invariant to monotone transforms of the data. NaN stays NaN. Complexity O(n log n)."
+keywords    = ["uniform scores", "probability integral transform empirical", "copula pseudo observations", "rank to uniform", "quantile transform uniform"]
+example     = "rank_uniform([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "[0.3125, 0.4375, 0.1875, 0.9375, 0.5625, 0.6875, 0.0625, 0.8125]"
+see_also    = ["rank_gauss", "percentile_ranks"]
+
+[[fn]]
+name        = "rank_gauss"
+aliases     = ["inverse_normal_transform", "rank_inverse_normal"]
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::stats::rank_gauss"
+header      = "math/stats_rank.hpp"
+summary     = "Rank-based inverse normal transform (Blom scores)."
+formula     = "z_i=\\Phi^{-1}\\!\\left(\\frac{r_i-3/8}{n+1/4}\\right)"
+description = "Replaces each value by the normal quantile of its plotting position (r - 3/8) / (n + 1/4), producing approximately standard normal data while keeping the order. Standard preprocessing for skewed or heavy-tailed variables. NaN stays NaN. Complexity O(n log n)."
+keywords    = ["inverse normal transform", "rank to normal", "gaussianize", "blom transform", "normal quantile transform", "int"]
+example     = "rank_gauss([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "[-0.472789120992267, -0.152505974246244, -0.852495034274694, 1.43420015968638, 0.152505974246244, 0.472789120992267, -1.43420015968638, 0.852495034274694]"
+see_also    = ["van_der_waerden_scores", "boxcox", "yeo_johnson"]
+
+[[fn]]
+name        = "van_der_waerden_scores"
+aliases     = ["normal_scores"]
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::stats::van_der_waerden_scores"
+header      = "math/stats_rank.hpp"
+summary     = "Van der Waerden normal scores Phi^-1(r / (n + 1))."
+formula     = "\\Phi^{-1}\\!\\left(\\frac{r_i}{n+1}\\right)"
+description = "Expected normal order statistics approximated by rank / (n + 1); used in the van der Waerden rank test and in `gaussian_rank_correlation`. NaN stays NaN. Complexity O(n log n)."
+keywords    = ["normal scores", "vdw scores", "van der waerden", "expected normal order statistics"]
+example     = "van_der_waerden_scores([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "[-0.430727299295458, -0.139710298881862, -0.764709673786387, 1.22064034884735, 0.139710298881862, 0.430727299295457, -1.22064034884735, 0.764709673786387]"
+see_also    = ["rank_gauss", "gaussian_rank_correlation"]
+
+[[fn]]
+name        = "ntile"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series, tiles: int) -> ints"
+cpp         = "scrub::math::stats::ntile"
+header      = "math/stats_rank.hpp"
+summary     = "SQL NTILE: split the sorted data into equal-count tiles numbered 1..tiles."
+description = "Orders values (ties by position) and cuts them into `tiles` groups whose sizes differ by at most one, the larger groups first. Returns the 1-based tile of each input value; missing values get 0. Use for deciles (tiles = 10), quartiles and similar buckets. Complexity O(n log n)."
+keywords    = ["quantile buckets", "equal count bins", "deciles of values", "bucket by rank", "quartile group", "tile number"]
+example     = "ntile([12, 15, 18, 22, 30, 41, 55, 80, 120, 300], 4)"
+result      = "[1, 1, 1, 2, 2, 2, 3, 3, 4, 4]"
+see_also    = ["quantile_bins", "equal_width_bins", "rank_ordinal"]
+
+[[fn]]
+name        = "quantile_bins"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series, bins: int = 4) -> ints"
+cpp         = "scrub::math::stats::quantile_bins"
+header      = "math/stats_rank.hpp"
+summary     = "Bin index 0..bins-1 from empirical quantile edges."
+description = "Cuts at the type-7 quantiles i/bins; a value goes to the bin equal to the number of cut points that are <= it (left-closed bins). Equal values always share a bin, so bins can be uneven with ties (unlike `ntile`). Missing values get -1. Complexity O(n log n)."
+keywords    = ["qcut", "quantile cut", "bucket by quantile", "equal frequency binning", "discretize quantile"]
+example     = "quantile_bins([12, 15, 18, 22, 30, 41, 55, 80, 120, 300], 4)"
+result      = "[0, 0, 0, 1, 1, 2, 2, 3, 3, 3]"
+see_also    = ["ntile", "equal_width_bins", "quantiles"]
+
+[[fn]]
+name        = "equal_width_bins"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series, bins: int = 10) -> ints"
+cpp         = "scrub::math::stats::equal_width_bins"
+header      = "math/stats_rank.hpp"
+summary     = "Bin index 0..bins-1 from equal-width intervals over [min, max]."
+description = "numpy.histogram conventions: left-closed bins, the last bin includes the maximum; a constant series is centred in a unit-wide range. Missing values get -1. Pair with `bin_edges` to label the bins. Complexity O(n log bins)."
+keywords    = ["cut", "histogram bin index", "equal interval binning", "discretize", "bucketize"]
+example     = "equal_width_bins([12, 15, 18, 22, 30, 41, 55, 80, 120, 300], 4)"
+result      = "[0, 0, 0, 0, 0, 0, 0, 0, 1, 3]"
+see_also    = ["bin_counts", "bin_edges", "quantile_bins"]
+
+[[fn]]
+name        = "bin_counts"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series, bins: int = 10) -> ints"
+cpp         = "scrub::math::stats::bin_counts"
+header      = "math/stats_rank.hpp"
+summary     = "Histogram counts for equal-width bins between min and max."
+description = "Same as numpy.histogram(xs, bins).counts. The counts always sum to the number of non-missing values. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["histogram", "frequency table", "bin frequencies", "count per bin"]
+example     = "bin_counts([12, 15, 18, 22, 30, 41, 55, 80, 120, 300], 4)"
+result      = "[8, 1, 0, 1]"
+see_also    = ["bin_edges", "equal_width_bins", "entropy_samples"]
+
+[[fn]]
+name        = "bin_edges"
+category    = "statistics/ranking"
+kind        = "series"
+sig         = "(xs: series, bins: int = 10) -> series"
+cpp         = "scrub::math::stats::bin_edges"
+header      = "math/stats_rank.hpp"
+summary     = "The bins + 1 edges of the equal-width histogram over [min, max]."
+description = "Same as numpy.histogram_bin_edges(xs, bins). A constant series gives edges over value -0.5 .. value + 0.5. Missing values (NaN) are skipped. Complexity O(bins)."
+keywords    = ["histogram edges", "bin boundaries", "bin limits", "cut points equal width"]
+example     = "bin_edges([12, 15, 18, 22, 30, 41, 55, 80, 120, 300], 4)"
+result      = "[12, 84, 156, 228, 300]"
+see_also    = ["bin_counts", "equal_width_bins"]

@@ -1,0 +1,1065 @@
+# fin_options. Option pricing, Greeks, implied volatility and exotic closed forms; example results come from the independent Python reference. See docs/CATALOG.md.
+
+[[fn]]
+name        = "bs_d1"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bs_d1"
+header      = "math/fin_options.hpp"
+summary     = "Black-Scholes d1 = (ln(S/K) + (r - q + sigma^2/2) t) / (sigma sqrt t)."
+formula     = 'd_1=\frac{\ln(S/K)+(r-q+\sigma^2/2)t}{\sigma\sqrt t}'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Returns NaN when t = 0 or sigma = 0 (d1 is then undefined)."
+keywords    = ["d1", "black scholes d1", "option moneyness measure", "risk neutral probability argument"]
+example     = "bs_d1(100, 100, 1, 0.05, 0.2)"
+result      = "0.35"
+see_also    = ["bs_d2", "bs_price"]
+
+[[fn]]
+name        = "bs_d2"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bs_d2"
+header      = "math/fin_options.hpp"
+summary     = "Black-Scholes d2 = d1 - sigma sqrt t, the argument of the exercise probability."
+formula     = 'd_2=d_1-\sigma\sqrt t'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. N(d2) is the risk-neutral probability of finishing in the money for a call. NaN when t = 0 or sigma = 0."
+keywords    = ["d2", "black scholes d2", "exercise probability argument", "risk neutral itm probability"]
+example     = "bs_d2(100, 100, 1, 0.05, 0.2)"
+result      = "0.15"
+see_also    = ["bs_d1", "digital_cash_price"]
+
+[[fn]]
+name        = "bs_price"
+aliases     = ["black_scholes", "black_scholes_price"]
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::bs_price"
+header      = "math/fin_options.hpp"
+summary     = "Black-Scholes-Merton European option price with continuous dividend yield q."
+formula     = 'C=Se^{-qt}N(d_1)-Ke^{-rt}N(d_2)'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. is_call = true for a call (default), false for a put."
+keywords    = ["black scholes", "option price", "european option", "bsm", "call put value"]
+example     = "bs_price(100, 100, 1, 0.05, 0.2)"
+result      = "10.4505835721856"
+see_also    = ["bs_call", "bs_put", "bs_implied_vol", "bs_greeks"]
+
+[[fn]]
+name        = "bs_call"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bs_call"
+header      = "math/fin_options.hpp"
+summary     = "Black-Scholes-Merton price of a European call."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. "
+keywords    = ["call option price", "black scholes call", "european call", "bsm call"]
+example     = "bs_call(42, 40, 0.5, 0.1, 0.2)"
+result      = "4.75942239287153"
+see_also    = ["bs_put", "bs_price"]
+
+[[fn]]
+name        = "bs_put"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bs_put"
+header      = "math/fin_options.hpp"
+summary     = "Black-Scholes-Merton price of a European put."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. "
+keywords    = ["put option price", "black scholes put", "european put", "bsm put"]
+example     = "bs_put(42, 40, 0.5, 0.1, 0.2)"
+result      = "0.808599372900092"
+see_also    = ["bs_call", "bs_price", "put_call_parity_put"]
+
+[[fn]]
+name        = "bs_delta"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::bs_delta"
+header      = "math/fin_options.hpp"
+summary     = "Delta: sensitivity of the option price to the spot, dV/dS."
+formula     = '\Delta_{call}=e^{-qt}N(d_1)'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Call delta e^{-qt} N(d1), put delta -e^{-qt} N(-d1). Degenerate t = 0 or sigma = 0: step function (half of e^{-qt} exactly at the money forward)."
+keywords    = ["delta", "hedge ratio", "option sensitivity to spot", "greeks", "dv ds"]
+example     = "bs_delta(100, 100, 1, 0.05, 0.2)"
+result      = "0.636830651175619"
+see_also    = ["bs_gamma", "bs_greeks"]
+
+[[fn]]
+name        = "bs_gamma"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bs_gamma"
+header      = "math/fin_options.hpp"
+summary     = "Gamma: second derivative of the option price with respect to spot (same for calls and puts)."
+formula     = '\Gamma=\frac{e^{-qt}n(d_1)}{S\sigma\sqrt t}'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Degenerate t = 0 or sigma = 0 returns 0 for the second-order and volatility Greeks. Per unit of spot: the change in delta for a 1.00 move of the underlying."
+keywords    = ["gamma", "convexity of option", "second derivative spot", "greeks", "delta change"]
+example     = "bs_gamma(100, 100, 1, 0.05, 0.2)"
+result      = "0.0187620173458469"
+see_also    = ["bs_delta", "bs_speed"]
+
+[[fn]]
+name        = "bs_vega"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bs_vega"
+header      = "math/fin_options.hpp"
+summary     = "Vega: option price change per 1.00 change of sigma; identical for calls and puts."
+formula     = '\mathcal V=Se^{-qt}n(d_1)\sqrt t'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Degenerate t = 0 or sigma = 0 returns 0 for the second-order and volatility Greeks. Per 1.00 of volatility: divide by 100 for the change per volatility point."
+keywords    = ["vega", "volatility sensitivity", "greeks", "dv dsigma", "kappa"]
+example     = "bs_vega(100, 100, 1, 0.05, 0.2)"
+result      = "37.5240346916938"
+see_also    = ["bs_volga", "bs_vanna", "bs_implied_vol"]
+
+[[fn]]
+name        = "bs_theta"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::bs_theta"
+header      = "math/fin_options.hpp"
+summary     = "Theta per YEAR: dV/dt for calendar time (usually negative)."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Per year of calendar time (divide by 365 or use bs_theta_per_day for the per-day figure). Degenerate t = 0 or sigma = 0: the sigma -> 0 limit of the derivative of the intrinsic value (q S e^{-qt} - r K e^{-rt} for an in-the-money call)."
+keywords    = ["theta", "time decay", "greeks", "option decay per year", "dv dt"]
+example     = "bs_theta(100, 100, 1, 0.05, 0.2)"
+result      = "-6.4140275464382"
+see_also    = ["bs_theta_per_day", "bs_charm"]
+
+[[fn]]
+name        = "bs_theta_per_day"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::bs_theta_per_day"
+header      = "math/fin_options.hpp"
+summary     = "Theta per calendar day (annual theta / 365)."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. bs_theta divided by 365."
+keywords    = ["theta per day", "daily time decay", "greeks", "carry per day"]
+example     = "bs_theta_per_day(100, 100, 1, 0.05, 0.2)"
+result      = "-0.0175726782094197"
+see_also    = ["bs_theta"]
+
+[[fn]]
+name        = "bs_rho"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::bs_rho"
+header      = "math/fin_options.hpp"
+summary     = "Rho: option price change per 1.00 change of the risk-free rate, dV/dr."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Per 1.00 of rate: divide by 100 for the change per 1 % rate move. Call rho K t e^{-rt} N(d2), put rho -K t e^{-rt} N(-d2)."
+keywords    = ["rho", "interest rate sensitivity", "greeks", "dv dr", "rate risk"]
+example     = "bs_rho(100, 100, 1, 0.05, 0.2)"
+result      = "53.2324815453763"
+see_also    = ["bs_dividend_rho"]
+
+[[fn]]
+name        = "bs_dividend_rho"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::bs_dividend_rho"
+header      = "math/fin_options.hpp"
+summary     = "Dividend rho (epsilon): option price change per 1.00 change of the dividend yield, dV/dq."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Per 1.00 of yield (divide by 100 for 1 %). Negative for calls, positive for puts."
+keywords    = ["dividend rho", "epsilon", "dividend yield sensitivity", "greeks", "dv dq"]
+example     = "bs_dividend_rho(100, 100, 1, 0.05, 0.2)"
+result      = "-63.6830651175619"
+see_also    = ["bs_rho"]
+
+[[fn]]
+name        = "bs_vanna"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bs_vanna"
+header      = "math/fin_options.hpp"
+summary     = "Vanna: d2V/(dS dsigma) = d delta / d sigma = d vega / dS."
+formula     = '\frac{\partial^2V}{\partial S\partial\sigma}=-e^{-qt}n(d_1)\frac{d_2}{\sigma}'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Degenerate t = 0 or sigma = 0 returns 0 for the second-order and volatility Greeks. Same for calls and puts. Per unit spot per 1.00 volatility."
+keywords    = ["vanna", "cross greek", "delta vol sensitivity", "skew risk", "greeks"]
+example     = "bs_vanna(100, 100, 1, 0.05, 0.2)"
+result      = "-0.281430260187703"
+see_also    = ["bs_volga", "bs_vega"]
+
+[[fn]]
+name        = "bs_volga"
+aliases     = ["bs_vomma"]
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bs_volga"
+header      = "math/fin_options.hpp"
+summary     = "Volga (vomma): d2V/dsigma^2, the convexity of the price in volatility."
+formula     = '\frac{\partial^2V}{\partial\sigma^2}=\mathcal V\frac{d_1d_2}{\sigma}'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Degenerate t = 0 or sigma = 0 returns 0 for the second-order and volatility Greeks. Same for calls and puts. Per 1.00 volatility squared."
+keywords    = ["volga", "vomma", "vega convexity", "vol of vol sensitivity", "greeks"]
+example     = "bs_volga(100, 100, 1, 0.05, 0.2)"
+result      = "9.85005910656962"
+see_also    = ["bs_vanna", "bs_ultima"]
+
+[[fn]]
+name        = "bs_charm"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::bs_charm"
+header      = "math/fin_options.hpp"
+summary     = "Charm: rate of change of delta as calendar time passes, d delta / dt, per year."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Per YEAR of calendar time (delta decay): equals -d delta / d(time to expiry). Degenerate inputs return 0."
+keywords    = ["charm", "delta decay", "delta bleed", "greeks", "ddelta dtime"]
+example     = "bs_charm(100, 100, 1, 0.05, 0.2)"
+result      = "-0.0656670607104641"
+see_also    = ["bs_delta", "bs_color", "bs_theta"]
+
+[[fn]]
+name        = "bs_speed"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bs_speed"
+header      = "math/fin_options.hpp"
+summary     = "Speed: third derivative of the price in spot, d gamma / dS."
+formula     = '\frac{\partial^3V}{\partial S^3}=-\frac{\Gamma}{S}\left(\frac{d_1}{\sigma\sqrt t}+1\right)'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Degenerate t = 0 or sigma = 0 returns 0 for the second-order and volatility Greeks. Same for calls and puts."
+keywords    = ["speed", "gamma of gamma", "third order greek", "dgamma ds", "greeks"]
+example     = "bs_speed(100, 100, 1, 0.05, 0.2)"
+result      = "-0.00051595547701079"
+see_also    = ["bs_gamma", "bs_zomma"]
+
+[[fn]]
+name        = "bs_zomma"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bs_zomma"
+header      = "math/fin_options.hpp"
+summary     = "Zomma: d gamma / d sigma, the sensitivity of gamma to volatility."
+formula     = '\frac{\partial\Gamma}{\partial\sigma}=\Gamma\frac{d_1d_2-1}{\sigma}'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Degenerate t = 0 or sigma = 0 returns 0 for the second-order and volatility Greeks. Same for calls and puts."
+keywords    = ["zomma", "gamma vol sensitivity", "dgamma dvol", "third order greek", "greeks"]
+example     = "bs_zomma(100, 100, 1, 0.05, 0.2)"
+result      = "-0.0888850571759497"
+see_also    = ["bs_gamma", "bs_vanna"]
+
+[[fn]]
+name        = "bs_color"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bs_color"
+header      = "math/fin_options.hpp"
+summary     = "Color: rate of change of gamma as calendar time passes, d gamma / dt, per year."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Per YEAR of calendar time (= -d gamma / d(time to expiry)). Degenerate inputs return 0."
+keywords    = ["color", "gamma decay", "dgamma dtime", "third order greek", "greeks"]
+example     = "bs_color(100, 100, 1, 0.05, 0.2)"
+result      = "0.0105301822353566"
+see_also    = ["bs_gamma", "bs_charm"]
+
+[[fn]]
+name        = "bs_ultima"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bs_ultima"
+header      = "math/fin_options.hpp"
+summary     = "Ultima: third derivative of the price in volatility, d3V/dsigma^3."
+formula     = '\frac{\partial^3V}{\partial\sigma^3}=-\frac{\mathcal V}{\sigma^2}[d_1d_2(1-d_1d_2)+d_1^2+d_2^2]'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Degenerate t = 0 or sigma = 0 returns 0 for the second-order and volatility Greeks. Same for calls and puts."
+keywords    = ["ultima", "volga sensitivity", "third order vol greek", "greeks"]
+example     = "bs_ultima(100, 100, 1, 0.05, 0.2)"
+result      = "-182.689280774764"
+see_also    = ["bs_volga"]
+
+[[fn]]
+name        = "bs_dual_delta"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::bs_dual_delta"
+header      = "math/fin_options.hpp"
+summary     = "Dual delta: sensitivity of the price to the strike, dV/dK."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Call -e^{-rt} N(d2), put e^{-rt} N(-d2); the risk-neutral exercise probability discounted. Degenerate: step function."
+keywords    = ["dual delta", "strike sensitivity", "dv dk", "digital replication", "greeks"]
+example     = "bs_dual_delta(100, 100, 1, 0.05, 0.2)"
+result      = "-0.532324815453763"
+see_also    = ["bs_dual_gamma", "digital_cash_price"]
+
+[[fn]]
+name        = "bs_dual_gamma"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bs_dual_gamma"
+header      = "math/fin_options.hpp"
+summary     = "Dual gamma: d2V/dK2, the risk-neutral density of the terminal price (discounted)."
+formula     = '\frac{\partial^2V}{\partial K^2}=\frac{e^{-rt}n(d_2)}{K\sigma\sqrt t}'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Degenerate t = 0 or sigma = 0 returns 0 for the second-order and volatility Greeks. Same for calls and puts (Breeden-Litzenberger)."
+keywords    = ["dual gamma", "breeden litzenberger", "risk neutral density", "strike convexity", "greeks"]
+example     = "bs_dual_gamma(100, 100, 1, 0.05, 0.2)"
+result      = "0.0187620173458469"
+see_also    = ["bs_dual_delta"]
+
+[[fn]]
+name        = "bs_greeks"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true) -> (price: float, delta: float, gamma: float, vega: float, theta: float, rho: float)"
+cpp         = "scrub::math::fin::bs_greeks"
+header      = "math/fin_options.hpp"
+summary     = "Price, delta, gamma, vega, theta and rho in one call."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Vega per 1.00 vol, theta per year, rho per 1.00 rate (see the individual functions)."
+keywords    = ["greeks", "all greeks", "price and sensitivities", "delta gamma vega theta rho"]
+example     = "bs_greeks(100, 100, 1, 0.05, 0.2)"
+result      = "(10.4505835721856, 0.636830651175619, 0.0187620173458469, 37.5240346916938, -6.4140275464382, 53.2324815453763)"
+see_also    = ["bs_delta", "bs_gamma", "bs_vega", "bs_theta", "bs_rho"]
+
+[[fn]]
+name        = "bs_implied_vol"
+aliases     = ["implied_volatility"]
+category    = "finance/volatility"
+kind        = "pure"
+sig         = "(price: float, spot: float, strike: float, t: float, r: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::bs_implied_vol"
+header      = "math/fin_options.hpp"
+summary     = "Black-Scholes implied volatility from an option price (Brent solver)."
+description = "Solves bs_price(spot, strike, t, r, sigma, q, is_call) = price for sigma in (1e-12, 1e4). NaN when no solution exists: price not strictly inside the no-arbitrage bounds (intrinsic value of the discounted forward, S e^{-qt} for a call or K e^{-rt} for a put), t <= 0 or invalid input. The result is annualised (0.2 = 20 %)."
+keywords    = ["implied volatility", "implied vol", "iv from price", "black scholes inversion", "volatility smile"]
+example     = "bs_implied_vol(10.450583572185565, 100, 100, 1, 0.05)"
+result      = "0.2"
+see_also    = ["bs_price", "bs_vega", "black76_implied_vol", "bachelier_implied_vol"]
+
+[[fn]]
+name        = "bs_implied_vol_series"
+category    = "finance/volatility"
+kind        = "series"
+sig         = "(prices: series, strikes: series, spot: float, t: float, r: float, q: float = 0.0, is_call: bool = true) -> series"
+cpp         = "scrub::math::fin::bs_implied_vol_series"
+header      = "math/fin_options.hpp"
+summary     = "Implied volatility of several option prices at different strikes (a smile slice)."
+description = "Element i is bs_implied_vol(prices[i], spot, strikes[i], t, r, q, is_call); NaN where there is no solution. Empty result when the lists differ in length."
+keywords    = ["implied volatility smile", "iv curve", "vol skew from prices", "strike slice implied vol"]
+example     = "bs_implied_vol_series([4.3, 9.7, 3, 12], [100, 90, 110, 90], 100, 0.5, 0.03)"
+result      = "[0.125238351359827, nan, 0.215391915670301, 0.151509739599744]"
+see_also    = ["bs_implied_vol"]
+
+[[fn]]
+name        = "iv_brenner_subrahmanyam"
+category    = "finance/volatility"
+kind        = "pure"
+sig         = "(price: float, spot: float, t: float) -> float"
+cpp         = "scrub::math::fin::iv_brenner_subrahmanyam"
+header      = "math/fin_options.hpp"
+summary     = "Brenner-Subrahmanyam ATM implied volatility approximation: sqrt(2 pi / t) price / spot."
+formula     = '\sigma\approx\sqrt{\frac{2\pi}{t}}\frac{C}{S}'
+description = "Valid for an at-the-money-forward call with small r and q; a starting value for solvers. NaN for non-positive spot or t or a negative price."
+keywords    = ["brenner subrahmanyam", "atm implied volatility approximation", "iv initial guess", "quick implied vol"]
+example     = "iv_brenner_subrahmanyam(4, 100, 0.25)"
+result      = "0.20053026197048"
+see_also    = ["iv_corrado_miller", "bs_implied_vol"]
+
+[[fn]]
+name        = "iv_corrado_miller"
+category    = "finance/volatility"
+kind        = "pure"
+sig         = "(price: float, spot: float, strike: float, t: float, r: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::iv_corrado_miller"
+header      = "math/fin_options.hpp"
+summary     = "Corrado-Miller closed-form approximation of the implied volatility."
+description = "Uses the discounted spot and strike (S e^{-qt}, K e^{-rt}); puts are converted to calls by parity. Accurate for options near the money; NaN when the radicand is negative (far from the money or inconsistent price)."
+keywords    = ["corrado miller", "implied volatility approximation", "closed form implied vol", "iv guess"]
+example     = "iv_corrado_miller(10.450583572185565, 100, 100, 1, 0.05)"
+result      = "0.199592029382975"
+see_also    = ["iv_brenner_subrahmanyam", "bs_implied_vol"]
+
+[[fn]]
+name        = "black76_price"
+aliases     = ["black_price"]
+category    = "finance/options"
+kind        = "pure"
+sig         = "(forward: float, strike: float, t: float, r: float, sigma: float, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::black76_price"
+header      = "math/fin_options.hpp"
+summary     = "Black-76 price of a European option on a forward or futures price."
+formula     = 'C=e^{-rt}[FN(d_1)-KN(d_2)]'
+description = "Black-76 model: lognormal forward (futures) price with volatility sigma, discounted at r. t in years. NaN for invalid input. "
+keywords    = ["black 76", "futures option", "forward option", "black model", "swaption caplet black"]
+example     = "black76_price(100, 100, 1, 0.05, 0.2)"
+result      = "7.57708214642727"
+see_also    = ["black76_implied_vol", "bs_price"]
+
+[[fn]]
+name        = "black76_delta"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(forward: float, strike: float, t: float, r: float, sigma: float, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::black76_delta"
+header      = "math/fin_options.hpp"
+summary     = "Black-76 delta with respect to the forward: e^{-rt} N(d1) for a call."
+description = "Black-76 model: lognormal forward (futures) price with volatility sigma, discounted at r. t in years. NaN for invalid input. Discounted (forward) delta."
+keywords    = ["black 76 delta", "futures option delta", "forward delta"]
+example     = "black76_delta(100, 100, 1, 0.05, 0.2)"
+result      = "0.513500122982493"
+see_also    = ["black76_price"]
+
+[[fn]]
+name        = "black76_gamma"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(forward: float, strike: float, t: float, r: float, sigma: float) -> float"
+cpp         = "scrub::math::fin::black76_gamma"
+header      = "math/fin_options.hpp"
+summary     = "Black-76 gamma with respect to the forward."
+description = "Black-76 model: lognormal forward (futures) price with volatility sigma, discounted at r. t in years. NaN for invalid input. Same for calls and puts."
+keywords    = ["black 76 gamma", "futures option gamma", "forward gamma"]
+example     = "black76_gamma(100, 100, 1, 0.05, 0.2)"
+result      = "0.0188796471645325"
+see_also    = ["black76_price"]
+
+[[fn]]
+name        = "black76_vega"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(forward: float, strike: float, t: float, r: float, sigma: float) -> float"
+cpp         = "scrub::math::fin::black76_vega"
+header      = "math/fin_options.hpp"
+summary     = "Black-76 vega per 1.00 of volatility."
+description = "Black-76 model: lognormal forward (futures) price with volatility sigma, discounted at r. t in years. NaN for invalid input. Same for calls and puts; per 1.00 of volatility."
+keywords    = ["black 76 vega", "futures option vega", "forward vega"]
+example     = "black76_vega(100, 100, 1, 0.05, 0.2)"
+result      = "37.759294329065"
+see_also    = ["black76_price"]
+
+[[fn]]
+name        = "black76_theta"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(forward: float, strike: float, t: float, r: float, sigma: float, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::black76_theta"
+header      = "math/fin_options.hpp"
+summary     = "Black-76 theta per year (calendar time, forward held fixed)."
+description = "Black-76 model: lognormal forward (futures) price with volatility sigma, discounted at r. t in years. NaN for invalid input. Per YEAR, holding the forward and r fixed."
+keywords    = ["black 76 theta", "futures option decay", "forward theta"]
+example     = "black76_theta(100, 100, 1, 0.05, 0.2)"
+result      = "-3.39707532558514"
+see_also    = ["black76_price"]
+
+[[fn]]
+name        = "black76_rho"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(forward: float, strike: float, t: float, r: float, sigma: float, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::black76_rho"
+header      = "math/fin_options.hpp"
+summary     = "Black-76 rho per 1.00 of rate: -t times the price (the forward is held fixed)."
+description = "Black-76 model: lognormal forward (futures) price with volatility sigma, discounted at r. t in years. NaN for invalid input. Pure discounting effect: -t * price."
+keywords    = ["black 76 rho", "futures option rate sensitivity", "forward rho"]
+example     = "black76_rho(100, 100, 1, 0.05, 0.2)"
+result      = "-7.57708214642727"
+see_also    = ["black76_price"]
+
+[[fn]]
+name        = "black76_implied_vol"
+category    = "finance/volatility"
+kind        = "pure"
+sig         = "(price: float, forward: float, strike: float, t: float, r: float, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::black76_implied_vol"
+header      = "math/fin_options.hpp"
+summary     = "Black-76 implied volatility of an option on a forward."
+description = "Brent solve of black76_price = price; NaN when the price is outside the no-arbitrage bounds (intrinsic value, discounted forward / strike) or t <= 0."
+keywords    = ["black 76 implied vol", "futures option implied volatility", "caplet implied vol", "forward iv"]
+example     = "black76_implied_vol(4.917415478514236, 100, 105, 0.5, 0.03)"
+result      = "0.249999999999999"
+see_also    = ["black76_price", "bs_implied_vol"]
+
+[[fn]]
+name        = "bachelier_price"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(forward: float, strike: float, t: float, sigma: float, r: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::bachelier_price"
+header      = "math/fin_options.hpp"
+summary     = "Bachelier (normal-model) European option price on a forward."
+formula     = 'C=e^{-rt}[(F-K)N(d)+\sigma\sqrt t\,n(d)],\ d=\frac{F-K}{\sigma\sqrt t}'
+description = "Bachelier (normal) model: the forward is Gaussian with absolute (price-unit) volatility sigma per sqrt(year), discounted at r. t in years. NaN for invalid input. Valid for negative forwards and strikes (rates, spreads)."
+keywords    = ["bachelier", "normal model", "normal vol", "negative rates option", "arithmetic brownian motion"]
+example     = "bachelier_price(100, 110, 0.5, 12, 0.03)"
+result      = "0.490004844463351"
+see_also    = ["bachelier_implied_vol", "black76_price"]
+
+[[fn]]
+name        = "bachelier_delta"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(forward: float, strike: float, t: float, sigma: float, r: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::bachelier_delta"
+header      = "math/fin_options.hpp"
+summary     = "Bachelier delta with respect to the forward."
+description = "Bachelier (normal) model: the forward is Gaussian with absolute (price-unit) volatility sigma per sqrt(year), discounted at r. t in years. NaN for invalid input. Call e^{-rt} N(d), put -e^{-rt} N(-d)."
+keywords    = ["bachelier delta", "normal model delta", "normal vol greeks"]
+example     = "bachelier_delta(100, 100, 1, 10)"
+result      = "0.5"
+see_also    = ["bachelier_price"]
+
+[[fn]]
+name        = "bachelier_gamma"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(forward: float, strike: float, t: float, sigma: float, r: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bachelier_gamma"
+header      = "math/fin_options.hpp"
+summary     = "Bachelier gamma with respect to the forward."
+description = "Bachelier (normal) model: the forward is Gaussian with absolute (price-unit) volatility sigma per sqrt(year), discounted at r. t in years. NaN for invalid input. Same for calls and puts."
+keywords    = ["bachelier gamma", "normal model gamma", "normal vol greeks"]
+example     = "bachelier_gamma(100, 100, 1, 10)"
+result      = "0.0398942280401433"
+see_also    = ["bachelier_price"]
+
+[[fn]]
+name        = "bachelier_vega"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(forward: float, strike: float, t: float, sigma: float, r: float = 0.0) -> float"
+cpp         = "scrub::math::fin::bachelier_vega"
+header      = "math/fin_options.hpp"
+summary     = "Bachelier vega: price change per unit of normal volatility."
+description = "Bachelier (normal) model: the forward is Gaussian with absolute (price-unit) volatility sigma per sqrt(year), discounted at r. t in years. NaN for invalid input. Same for calls and puts; per 1.00 of normal volatility (price units per sqrt year)."
+keywords    = ["bachelier vega", "normal model vega", "normal vol greeks"]
+example     = "bachelier_vega(100, 100, 1, 10)"
+result      = "0.398942280401433"
+see_also    = ["bachelier_price"]
+
+[[fn]]
+name        = "bachelier_implied_vol"
+aliases     = ["normal_implied_vol"]
+category    = "finance/volatility"
+kind        = "pure"
+sig         = "(price: float, forward: float, strike: float, t: float, r: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::bachelier_implied_vol"
+header      = "math/fin_options.hpp"
+summary     = "Normal (Bachelier) implied volatility in price units per sqrt(year)."
+description = "Brent solve of bachelier_price = price. NaN when the price is not above the discounted intrinsic value (no solution) or t <= 0. Works for negative forwards and strikes."
+keywords    = ["normal implied volatility", "bachelier implied vol", "basis point vol", "swaption normal vol", "bp vol"]
+example     = "bachelier_implied_vol(0.5792794220126081, 100, 105, 0.5, 0.02)"
+result      = "8"
+see_also    = ["bachelier_price", "black76_implied_vol"]
+
+[[fn]]
+name        = "gk_price"
+aliases     = ["garman_kohlhagen"]
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r_domestic: float, r_foreign: float, sigma: float, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::gk_price"
+header      = "math/fin_options.hpp"
+summary     = "Garman-Kohlhagen price of a European FX option (domestic currency per unit of foreign currency)."
+description = "Black-Scholes with the foreign rate as dividend yield: spot is the domestic price of one foreign unit, r_domestic discounts the strike, r_foreign plays the role of q. Price in domestic currency per unit of foreign currency. NaN for invalid input."
+keywords    = ["garman kohlhagen", "fx option", "currency option", "foreign exchange option pricing"]
+example     = "gk_price(1.2, 1.25, 0.5, 0.03, 0.01, 0.1)"
+result      = "0.0187122000349026"
+see_also    = ["gk_delta", "bs_price"]
+
+[[fn]]
+name        = "gk_delta"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r_domestic: float, r_foreign: float, sigma: float, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::gk_delta"
+header      = "math/fin_options.hpp"
+summary     = "Garman-Kohlhagen spot delta (premium in domestic currency, not premium-adjusted)."
+description = "e^{-r_foreign t} N(d1) for a call, -e^{-r_foreign t} N(-d1) for a put. See strike_from_delta to convert."
+keywords    = ["fx delta", "garman kohlhagen delta", "currency option delta", "spot delta"]
+example     = "gk_delta(1.2, 1.25, 0.5, 0.03, 0.01, 0.1)"
+result      = "0.342664200340094"
+see_also    = ["gk_price", "strike_from_delta"]
+
+[[fn]]
+name        = "forward_price"
+aliases     = ["fx_forward"]
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, t: float, r: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::forward_price"
+header      = "math/fin_options.hpp"
+summary     = "Cost-of-carry forward price S exp((r - q) t); for FX use the foreign rate as q."
+formula     = 'F=Se^{(r-q)t}'
+description = "Continuous compounding. NaN for non-positive spot or negative t."
+keywords    = ["forward price", "cost of carry", "fx forward", "covered interest parity", "futures fair value"]
+example     = "forward_price(100, 1, 0.05)"
+result      = "105.127109637602"
+see_also    = ["log_moneyness"]
+
+[[fn]]
+name        = "crr_price"
+aliases     = ["binomial_price"]
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, steps: int = 200, is_call: bool = true, american: bool = false) -> float"
+cpp         = "scrub::math::fin::crr_price"
+header      = "math/fin_options.hpp"
+summary     = "Cox-Ross-Rubinstein binomial tree price, European or American."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. steps = number of time steps (1 to 10000); american = true allows early exercise at every node. t = 0 returns the payoff; sigma = 0, a tree whose probabilities leave [0, 1] (too few steps for the drift) and invalid input return NaN. Convergence is O(1/steps) with odd-even oscillation for European CRR. u = exp(sigma sqrt(dt)), d = 1/u, p = (e^{(r-q)dt} - d)/(u - d)."
+keywords    = ["binomial tree", "crr", "cox ross rubinstein", "american option", "lattice"]
+example     = "crr_price(50, 50, 0.4166666666666667, 0.1, 0.4, 0, 60)"
+result      = "6.09533000519551"
+see_also    = ["leisen_reimer_price", "trinomial_price", "bs_price"]
+
+[[fn]]
+name        = "jarrow_rudd_price"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, steps: int = 200, is_call: bool = true, american: bool = false) -> float"
+cpp         = "scrub::math::fin::jarrow_rudd_price"
+header      = "math/fin_options.hpp"
+summary     = "Jarrow-Rudd (equal probability) binomial tree price, European or American."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. steps = number of time steps (1 to 10000); american = true allows early exercise at every node. t = 0 returns the payoff; sigma = 0, a tree whose probabilities leave [0, 1] (too few steps for the drift) and invalid input return NaN. Convergence is O(1/steps) with odd-even oscillation for European CRR. u = exp((r-q-sigma^2/2)dt + sigma sqrt(dt)), d = exp((r-q-sigma^2/2)dt - sigma sqrt(dt)), p = 1/2."
+keywords    = ["jarrow rudd tree", "equal probability binomial", "american option", "lattice"]
+example     = "jarrow_rudd_price(50, 50, 0.4166666666666667, 0.1, 0.4, 0, 70)"
+result      = "6.11468421018242"
+see_also    = ["crr_price", "leisen_reimer_price"]
+
+[[fn]]
+name        = "leisen_reimer_price"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, steps: int = 201, is_call: bool = true, american: bool = false) -> float"
+cpp         = "scrub::math::fin::leisen_reimer_price"
+header      = "math/fin_options.hpp"
+summary     = "Leisen-Reimer binomial tree price (smooth convergence), European or American."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. steps = number of time steps (1 to 10000); american = true allows early exercise at every node. t = 0 returns the payoff; sigma = 0, a tree whose probabilities leave [0, 1] (too few steps for the drift) and invalid input return NaN. Convergence is O(1/steps) with odd-even oscillation for European CRR. The number of steps is rounded up to an odd number; probabilities use the Peizer-Pratt inversion so that the tree is centred on the strike and converges as O(1/steps^2) for European options."
+keywords    = ["leisen reimer", "peizer pratt", "binomial tree", "fast converging lattice", "american option"]
+example     = "leisen_reimer_price(50, 50, 0.4166666666666667, 0.1, 0.4, 0, 61)"
+result      = "6.11644421164753"
+see_also    = ["crr_price", "trinomial_price"]
+
+[[fn]]
+name        = "trinomial_price"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, steps: int = 100, is_call: bool = true, american: bool = false) -> float"
+cpp         = "scrub::math::fin::trinomial_price"
+header      = "math/fin_options.hpp"
+summary     = "Trinomial (Boyle, stretch sqrt 3) tree price, European or American."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. steps = number of time steps (1 to 5000); american = true allows early exercise at every node. t = 0 returns the payoff; sigma = 0, a tree whose probabilities leave [0, 1] (too few steps for the drift) and invalid input return NaN. Convergence is O(1/steps) with odd-even oscillation for European CRR. Kamrad-Ritchken parametrisation with stretch lambda = sqrt(3): u = exp(lambda sigma sqrt(dt)), middle probability 2/3."
+keywords    = ["trinomial tree", "boyle trinomial", "kamrad ritchken", "american option lattice"]
+example     = "trinomial_price(50, 50, 0.4166666666666667, 0.1, 0.4, 0, 40)"
+result      = "6.08536330274742"
+see_also    = ["crr_price", "leisen_reimer_price"]
+
+[[fn]]
+name        = "barone_adesi_whaley_price"
+aliases     = ["baw_price"]
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::barone_adesi_whaley_price"
+header      = "math/fin_options.hpp"
+summary     = "Barone-Adesi-Whaley (1987) quadratic approximation to the American option price."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. American-style (early exercise) option. Returns the European price when early exercise is never optimal (call with q <= 0 and r >= 0, put with r <= 0 and q >= 0). t = 0 gives the payoff; sigma = 0 or r <= 0 where the approximation is undefined gives NaN. Accuracy: typically within a few tenths of a percent of a converged tree near the money; errors grow for deep out-of-the-money puts and long maturities (see tests)."
+keywords    = ["baw", "barone adesi whaley", "american option approximation", "quadratic approximation", "early exercise premium"]
+example     = "barone_adesi_whaley_price(100, 100, 1, 0.08, 0.3)"
+result      = "15.711312547893"
+see_also    = ["bjerksund_stensland_price", "crr_price"]
+
+[[fn]]
+name        = "bjerksund_stensland_price"
+aliases     = ["bs2002_price"]
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::bjerksund_stensland_price"
+header      = "math/fin_options.hpp"
+summary     = "Bjerksund-Stensland two-step flat-boundary approximation to the American option price."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. American-style (early exercise) option. Returns the European price when early exercise is never optimal (call with q <= 0 and r >= 0, put with r <= 0 and q >= 0). t = 0 gives the payoff; sigma = 0 or r <= 0 where the approximation is undefined gives NaN. Implements the two-step exercise boundary form of the Bjerksund-Stensland 2002 formula (golden-ratio time split, flat trigger prices from B0/B-infinity; puts via the McDonald-Schroder symmetry). It values a two-step exercise strategy, hence is a lower-bound style approximation: within about 2 % of a converged tree in the tests (largest for out-of-the-money puts), less accurate than the headline figures quoted in the literature. Use trees for accuracy."
+keywords    = ["bjerksund stensland", "american option approximation", "flat exercise boundary", "bs2002"]
+example     = "bjerksund_stensland_price(100, 100, 1, 0.08, 0.3)"
+result      = "15.711312547893"
+see_also    = ["barone_adesi_whaley_price", "crr_price"]
+
+[[fn]]
+name        = "put_call_parity_put"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(call: float, spot: float, strike: float, t: float, r: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::put_call_parity_put"
+header      = "math/fin_options.hpp"
+summary     = "European put price implied by a call through put-call parity: P = C - S e^{-qt} + K e^{-rt}."
+formula     = 'P=C-Se^{-qt}+Ke^{-rt}'
+description = "Same strike and expiry; continuous compounding. NaN for t < 0 or non-finite input."
+keywords    = ["put call parity", "synthetic put", "parity put from call", "arbitrage relation"]
+example     = "put_call_parity_put(10, 100, 100, 1, 0.05)"
+result      = "5.12294245007141"
+see_also    = ["put_call_parity_call", "put_call_parity_gap"]
+
+[[fn]]
+name        = "put_call_parity_call"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(put: float, spot: float, strike: float, t: float, r: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::put_call_parity_call"
+header      = "math/fin_options.hpp"
+summary     = "European call price implied by a put through put-call parity: C = P + S e^{-qt} - K e^{-rt}."
+formula     = 'C=P+Se^{-qt}-Ke^{-rt}'
+description = "Same strike and expiry; continuous compounding. NaN for t < 0 or non-finite input."
+keywords    = ["put call parity", "synthetic call", "parity call from put", "arbitrage relation"]
+example     = "put_call_parity_call(10, 100, 100, 1, 0.05)"
+result      = "14.8770575499286"
+see_also    = ["put_call_parity_put", "put_call_parity_gap"]
+
+[[fn]]
+name        = "put_call_parity_gap"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(call: float, put: float, spot: float, strike: float, t: float, r: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::put_call_parity_gap"
+header      = "math/fin_options.hpp"
+summary     = "Parity violation C - P - (S e^{-qt} - K e^{-rt}); zero for consistent European prices."
+description = "Positive: the call is rich relative to the put (conversion arbitrage); negative: reversal. Same strike and expiry."
+keywords    = ["parity gap", "put call parity violation", "conversion reversal arbitrage", "synthetic forward mismatch"]
+example     = "put_call_parity_gap(10, 5, 100, 100, 1, 0.05)"
+result      = "0.122942450071406"
+see_also    = ["put_call_parity_put"]
+
+[[fn]]
+name        = "implied_forward_from_parity"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(call: float, put: float, strike: float, t: float, r: float) -> float"
+cpp         = "scrub::math::fin::implied_forward_from_parity"
+header      = "math/fin_options.hpp"
+summary     = "Forward price implied by a call-put pair: K + e^{rt}(C - P)."
+formula     = 'F=K+e^{rt}(C-P)'
+description = "Same strike and expiry; r continuous. Use the pair nearest the money to read the market-implied forward."
+keywords    = ["implied forward", "forward from options", "synthetic forward", "parity forward"]
+example     = "implied_forward_from_parity(10, 5, 100, 1, 0.05)"
+result      = "105.25635548188"
+see_also    = ["forward_price", "put_call_parity_gap"]
+
+[[fn]]
+name        = "option_price_bounds"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, q: float = 0.0, is_call: bool = true) -> (lower: float, upper: float)"
+cpp         = "scrub::math::fin::option_price_bounds"
+header      = "math/fin_options.hpp"
+summary     = "No-arbitrage bounds of a European option price (lower, upper)."
+description = "Call: max(S e^{-qt} - K e^{-rt}, 0) and S e^{-qt}; put: max(K e^{-rt} - S e^{-qt}, 0) and K e^{-rt}. Prices outside the bounds have no implied volatility."
+keywords    = ["option bounds", "arbitrage bounds", "intrinsic value", "price limits"]
+example     = "option_price_bounds(100, 100, 1, 0.05)"
+result      = "(4.87705754992859, 100)"
+see_also    = ["bs_implied_vol"]
+
+[[fn]]
+name        = "moneyness"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float) -> float"
+cpp         = "scrub::math::fin::moneyness"
+header      = "math/fin_options.hpp"
+summary     = "Simple moneyness S / K."
+description = "Above 1 means a call is in the money. NaN for non-positive input."
+keywords    = ["moneyness", "spot over strike", "itm otm measure"]
+example     = "moneyness(100, 100)"
+result      = "1"
+see_also    = ["log_moneyness", "standardized_moneyness"]
+
+[[fn]]
+name        = "log_moneyness"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float = 0.0, r: float = 0.0, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::log_moneyness"
+header      = "math/fin_options.hpp"
+summary     = "Log forward moneyness ln(F/K) with F = S e^{(r-q) t}."
+formula     = 'k=\ln(F/K)'
+description = "Zero at the money forward; with t = 0 it is ln(S/K). NaN for non-positive spot or strike."
+keywords    = ["log moneyness", "forward moneyness", "smile axis", "ln f over k"]
+example     = "log_moneyness(100, 100)"
+result      = "0"
+see_also    = ["moneyness", "standardized_moneyness"]
+
+[[fn]]
+name        = "standardized_moneyness"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::standardized_moneyness"
+header      = "math/fin_options.hpp"
+summary     = "Standardised moneyness ln(F/K) / (sigma sqrt t): the number of standard deviations to the strike."
+description = "Zero at the money forward. NaN for t <= 0 or sigma <= 0."
+keywords    = ["standardized moneyness", "z score of strike", "normalised log moneyness", "smile axis"]
+example     = "standardized_moneyness(100, 100, 1, 0.05, 0.2)"
+result      = "0.25"
+see_also    = ["log_moneyness", "bs_d1"]
+
+[[fn]]
+name        = "atm_dns_strike"
+category    = "finance/volatility"
+kind        = "pure"
+sig         = "(forward: float, sigma: float, t: float) -> float"
+cpp         = "scrub::math::fin::atm_dns_strike"
+header      = "math/fin_options.hpp"
+summary     = "Delta-neutral at-the-money straddle strike F exp(sigma^2 t / 2) (FX ATM convention)."
+formula     = 'K=Fe^{\sigma^2t/2}'
+description = "The strike at which call and put deltas cancel (forward delta convention, no premium adjustment). NaN for non-positive forward."
+keywords    = ["atm delta neutral strike", "dns", "fx atm convention", "straddle strike"]
+example     = "atm_dns_strike(100, 0.2, 1)"
+result      = "102.020134002676"
+see_also    = ["strike_from_delta", "strike_from_forward_delta"]
+
+[[fn]]
+name        = "strike_from_delta"
+category    = "finance/volatility"
+kind        = "pure"
+sig         = "(target_delta: float, spot: float, t: float, r: float, sigma: float, q: float = 0.0) -> float"
+cpp         = "scrub::math::fin::strike_from_delta"
+header      = "math/fin_options.hpp"
+summary     = "Strike with a given Black-Scholes spot delta (positive delta = call, negative = put)."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Spot delta without premium adjustment: call delta in (0, e^{-qt}), put delta in (-e^{-qt}, 0). K = S exp(-d1 sigma sqrt t + (r - q + sigma^2/2) t) with d1 = N^{-1}(delta e^{qt}). NaN when the delta is out of range or t <= 0, sigma <= 0."
+keywords    = ["strike from delta", "delta to strike", "25 delta strike", "fx smile strikes", "delta convention"]
+example     = "strike_from_delta(0.25, 100, 1, 0.05, 0.2)"
+result      = "122.739980247006"
+see_also    = ["strike_from_forward_delta", "bs_delta"]
+
+[[fn]]
+name        = "strike_from_forward_delta"
+category    = "finance/volatility"
+kind        = "pure"
+sig         = "(target_delta: float, forward: float, t: float, sigma: float) -> float"
+cpp         = "scrub::math::fin::strike_from_forward_delta"
+header      = "math/fin_options.hpp"
+summary     = "Strike with a given forward delta (undiscounted; positive = call, negative = put)."
+description = "Forward delta N(d1) for calls and -N(-d1) for puts with d1 = (ln(F/K) + sigma^2 t / 2) / (sigma sqrt t). K = F exp(-d1 sigma sqrt t + sigma^2 t / 2). NaN for |delta| >= 1, delta = 0 or invalid input."
+keywords    = ["strike from forward delta", "forward delta convention", "fx 25 delta strike", "delta to strike"]
+example     = "strike_from_forward_delta(0.25, 100, 1, 0.2)"
+result      = "116.753880773589"
+see_also    = ["strike_from_delta", "atm_dns_strike"]
+
+[[fn]]
+name        = "risk_reversal"
+category    = "finance/volatility"
+kind        = "pure"
+sig         = "(call_vol: float, put_vol: float) -> float"
+cpp         = "scrub::math::fin::risk_reversal"
+header      = "math/fin_options.hpp"
+summary     = "Risk reversal: call volatility minus put volatility at the same delta (e.g. 25-delta)."
+formula     = 'RR=\sigma_{call}-\sigma_{put}'
+description = "Positive means calls are richer than puts (upside skew)."
+keywords    = ["risk reversal", "skew", "fx smile quote", "25 delta rr"]
+example     = "risk_reversal(0.22, 0.2)"
+result      = "0.02"
+see_also    = ["butterfly_strangle", "vols_from_rr_bf"]
+
+[[fn]]
+name        = "butterfly_strangle"
+category    = "finance/volatility"
+kind        = "pure"
+sig         = "(call_vol: float, put_vol: float, atm_vol: float) -> float"
+cpp         = "scrub::math::fin::butterfly_strangle"
+header      = "math/fin_options.hpp"
+summary     = "Butterfly (smile convexity): average of the wing volatilities minus the ATM volatility."
+formula     = 'BF=\tfrac12(\sigma_{call}+\sigma_{put})-\sigma_{ATM}'
+description = "The market-strangle style quote (0.5 (sigma_call + sigma_put) - sigma_atm)."
+keywords    = ["butterfly", "smile convexity", "strangle", "fx smile quote", "25 delta fly"]
+example     = "butterfly_strangle(0.22, 0.2, 0.18)"
+result      = "0.03"
+see_also    = ["risk_reversal", "vols_from_rr_bf"]
+
+[[fn]]
+name        = "vols_from_rr_bf"
+category    = "finance/volatility"
+kind        = "pure"
+sig         = "(atm_vol: float, risk_reversal: float, butterfly: float) -> (call_vol: float, put_vol: float)"
+cpp         = "scrub::math::fin::vols_from_rr_bf"
+header      = "math/fin_options.hpp"
+summary     = "Call and put wing volatilities from ATM volatility, risk reversal and butterfly."
+description = "call = atm + bf + rr/2 and put = atm + bf - rr/2; inverse of risk_reversal and butterfly_strangle. Returns (call vol, put vol) at the quoted delta."
+keywords    = ["wing volatilities", "smile from rr and bf", "fx smile construction", "25 delta vols"]
+example     = "vols_from_rr_bf(0.2, 0.02, 0.005)"
+result      = "(0.215, 0.195)"
+see_also    = ["risk_reversal", "butterfly_strangle"]
+
+[[fn]]
+name        = "digital_cash_price"
+aliases     = ["binary_cash_price"]
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true, payout: float = 1.0) -> float"
+cpp         = "scrub::math::fin::digital_cash_price"
+header      = "math/fin_options.hpp"
+summary     = "Cash-or-nothing digital option: pays `payout` if the option finishes in the money."
+formula     = 'V=Qe^{-rt}N(d_2)'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Value payout e^{-rt} N(d2) (call) or payout e^{-rt} N(-d2) (put). Degenerate inputs: step function."
+keywords    = ["digital option", "binary option", "cash or nothing", "one touch alternative", "bet option"]
+example     = "digital_cash_price(100, 100, 1, 0.05, 0.2)"
+result      = "0.532324815453763"
+see_also    = ["digital_asset_price", "bs_dual_delta"]
+
+[[fn]]
+name        = "digital_asset_price"
+aliases     = ["binary_asset_price"]
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::digital_asset_price"
+header      = "math/fin_options.hpp"
+summary     = "Asset-or-nothing digital option: pays the asset if the option finishes in the money."
+formula     = 'V=Se^{-qt}N(d_1)'
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Value S e^{-qt} N(d1) (call) or S e^{-qt} N(-d1) (put). Degenerate inputs: step function."
+keywords    = ["asset or nothing", "digital option", "binary asset option", "supershare"]
+example     = "digital_asset_price(100, 100, 1, 0.05, 0.2)"
+result      = "63.6830651175619"
+see_also    = ["digital_cash_price"]
+
+[[fn]]
+name        = "barrier_price"
+aliases     = ["knock_out_price"]
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, barrier: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true, is_up: bool = false, is_in: bool = false) -> float"
+cpp         = "scrub::math::fin::barrier_price"
+header      = "math/fin_options.hpp"
+summary     = "European barrier option (Reiner-Rubinstein, continuous monitoring, no rebate), all 8 types."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. Eight types from the flags is_call, is_up (barrier above spot) and is_in (knock-in; false = knock-out). Continuously monitored barrier, no rebate, so knock-in + knock-out = vanilla. If the spot is already at or through the barrier the option is knocked in (price = vanilla) or out (price 0). sigma must be > 0; t = 0 returns the vanilla payoff (out) or 0 (in)."
+keywords    = ["barrier option", "knock out", "knock in", "down and out", "up and out", "reiner rubinstein"]
+example     = "barrier_price(100, 90, 95, 0.5, 0.08, 0.25, 0.04)"
+result      = "6.74472972776534"
+see_also    = ["bs_price", "digital_cash_price"]
+
+[[fn]]
+name        = "asian_geometric_price"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, sigma: float, q: float = 0.0, fixings: int = 0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::asian_geometric_price"
+header      = "math/fin_options.hpp"
+summary     = "Geometric-average Asian option (closed form): continuous monitoring or n equally spaced fixings."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). Degenerate inputs (t = 0 or sigma = 0) use the intrinsic value of the discounted forward. NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. fixings = 0: continuous average over [0, t] (Kemna-Vorst). fixings = n >= 1: n fixings at t/n, 2t/n, ..., t (the average excludes the start date). Payoff max(G - K, 0) with G the geometric mean of the observed prices. Arithmetic Asians have no closed form; the geometric price is a lower-variance proxy / control variate. NaN for negative fixings or invalid input."
+keywords    = ["asian option", "geometric average", "kemna vorst", "average price option", "discrete geometric asian"]
+example     = "asian_geometric_price(100, 105, 0.5, 0.03, 0.3, 0.02, 12)"
+result      = "3.10020448909851"
+see_also    = ["bs_price"]
+
+[[fn]]
+name        = "lookback_floating_price"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, extremum: float, t: float, r: float, sigma: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::lookback_floating_price"
+header      = "math/fin_options.hpp"
+summary     = "Floating-strike lookback option (Goldman-Sosin-Gatto): call pays S_T - min, put pays max - S_T."
+description = "Conventions: t in years, r continuously compounded rate, q continuous dividend yield, sigma annual volatility (0.2 = 20 %). NaN for non-finite input, spot <= 0, strike <= 0, t < 0 or sigma < 0. `extremum` is the running minimum observed so far for a call (must be <= spot) or the running maximum for a put (must be >= spot); use the spot at inception. Continuous monitoring. t = 0 returns the payoff spot - extremum (call) or extremum - spot (put). NaN for sigma <= 0 or an extremum on the wrong side of the spot. The b = r - q -> 0 singularity is removed by interpolation."
+keywords    = ["lookback option", "floating strike lookback", "goldman sosin gatto", "running minimum payoff", "hindsight option"]
+example     = "lookback_floating_price(100, 95, 1, 0.05, 0.2)"
+result      = "17.778390749136"
+see_also    = ["bs_price", "barrier_price"]
+
+[[fn]]
+name        = "margrabe_price"
+aliases     = ["exchange_option_price"]
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot1: float, spot2: float, t: float, sigma1: float, sigma2: float, rho: float, q1: float = 0.0, q2: float = 0.0) -> float"
+cpp         = "scrub::math::fin::margrabe_price"
+header      = "math/fin_options.hpp"
+summary     = "Margrabe exchange option: right to receive asset 1 in exchange for asset 2, max(S1 - S2, 0)."
+formula     = 'V=S_1e^{-q_1t}N(d_1)-S_2e^{-q_2t}N(d_2)'
+description = "Independent of the interest rate. sigma1, sigma2 lognormal volatilities, rho their correlation (in [-1, 1]), q1, q2 dividend yields. The effective volatility is sqrt(sigma1^2 + sigma2^2 - 2 rho sigma1 sigma2); with zero effective volatility the value is the intrinsic max(S1 e^{-q1 t} - S2 e^{-q2 t}, 0). NaN for invalid input."
+keywords    = ["margrabe", "exchange option", "outperformance option", "spread option zero strike", "swap one asset for another"]
+example     = "margrabe_price(100, 100, 1, 0.2, 0.3, 0.5)"
+result      = "10.5243157811253"
+see_also    = ["kirk_spread_price", "bs_price"]
+
+[[fn]]
+name        = "kirk_spread_price"
+aliases     = ["spread_option_price"]
+category    = "finance/options"
+kind        = "pure"
+sig         = "(forward1: float, forward2: float, strike: float, t: float, r: float, sigma1: float, sigma2: float, rho: float, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::kirk_spread_price"
+header      = "math/fin_options.hpp"
+summary     = "Kirk's approximation for a spread option on two forwards: max(F1 - F2 - K, 0)."
+description = "Both forwards lognormal with volatilities sigma1, sigma2 and correlation rho, discounted at r. K >= 0 is the spread strike. Kirk treats F2 + K as lognormal; it is exact for K = 0 (Margrabe) and typically accurate to a fraction of a percent for K small relative to F2, with larger errors for big K or high correlation. Put via put-call parity. NaN for invalid input."
+keywords    = ["kirk approximation", "spread option", "crack spread", "spark spread", "two asset spread option"]
+example     = "kirk_spread_price(100, 100, 5, 1, 0.05, 0.3, 0.2, 0.5)"
+result      = "7.9942704627865"
+see_also    = ["margrabe_price", "black76_price"]
+
+[[fn]]
+name        = "sabr_vol"
+category    = "finance/volatility"
+kind        = "pure"
+sig         = "(forward: float, strike: float, t: float, alpha: float, beta: float, rho: float, nu: float) -> float"
+cpp         = "scrub::math::fin::sabr_vol"
+header      = "math/fin_options.hpp"
+summary     = "SABR implied Black (lognormal) volatility from Hagan et al.'s (2002) asymptotic formula."
+description = "Parameters: alpha (initial volatility level), beta in [0, 1] (CEV exponent), rho in (-1, 1) (spot-vol correlation), nu >= 0 (vol of vol). forward, strike > 0, t in years. The first-order expansion in t is accurate for moderate t, nu and strikes not too far from the forward and can produce arbitrage (negative densities) in the wings. Use the result with black76_price or bs_price. NaN for invalid parameters."
+keywords    = ["sabr", "hagan formula", "smile model", "stochastic alpha beta rho", "implied volatility surface", "swaption smile"]
+example     = "sabr_vol(100, 90, 1, 0.2, 1, -0.3, 0.4)"
+result      = "0.208640455155006"
+see_also    = ["sabr_alpha_from_atm_vol", "black76_price"]
+
+[[fn]]
+name        = "sabr_alpha_from_atm_vol"
+category    = "finance/volatility"
+kind        = "pure"
+sig         = "(atm_vol: float, forward: float, t: float, beta: float, rho: float, nu: float) -> float"
+cpp         = "scrub::math::fin::sabr_alpha_from_atm_vol"
+header      = "math/fin_options.hpp"
+summary     = "SABR alpha that reproduces a given ATM Black volatility (smallest positive root)."
+description = "Solves the Hagan at-the-money expansion for alpha given beta, rho, nu (a cubic in alpha); returns the smallest positive root, the standard calibration choice. NaN when no positive root exists or the input is invalid."
+keywords    = ["sabr calibration", "alpha from atm vol", "sabr atm", "calibrate alpha"]
+example     = "sabr_alpha_from_atm_vol(0.2, 100, 1, 1, -0.3, 0.4)"
+result      = "0.198892853438143"
+see_also    = ["sabr_vol"]
+
+[[fn]]
+name        = "variance_swap_fair_variance"
+category    = "finance/volatility"
+kind        = "series"
+sig         = "(strikes: series, otm_prices: series, forward: float, t: float, r: float) -> float"
+cpp         = "scrub::math::fin::variance_swap_fair_variance"
+header      = "math/fin_options.hpp"
+summary     = "Fair variance (annualised sigma^2) of a variance swap from a strip of OTM options."
+formula     = '\sigma^2=\frac{2}{T}e^{rT}\sum_i\frac{\Delta K_i}{K_i^2}Q(K_i)-\frac1T\left(\frac{F}{K_0}-1\right)^2'
+description = "CBOE VIX-style strip: strikes ascending, otm_prices[i] the out-of-the-money option price at strikes[i] (put below K0, call above K0, average of put and call at K0, where K0 is the largest strike not above the forward). Variance = (2/t) e^{rt} sum (dK_i / K_i^2) Q(K_i) - (F/K0 - 1)^2 / t, with dK_i = (K_{i+1} - K_{i-1})/2 (one-sided at the ends). Truncating the strip underestimates the fair variance. t in years, r continuous. NaN for fewer than 3 strikes, unsorted strikes or invalid input. "
+keywords    = ["variance swap", "fair variance", "vix methodology", "model free implied variance", "option strip"]
+example     = "variance_swap_fair_variance([80, 90, 100, 110, 120], [0.68616082600367, 2.576038708445104, 7.019338061371258, 3.7416717106945043, 1.6797520938388715], 101.00501670841679, 0.5, 0.02)"
+result      = "0.0625445034745426"
+see_also    = ["variance_swap_fair_strike"]
+
+[[fn]]
+name        = "variance_swap_fair_strike"
+category    = "finance/volatility"
+kind        = "series"
+sig         = "(strikes: series, otm_prices: series, forward: float, t: float, r: float) -> float"
+cpp         = "scrub::math::fin::variance_swap_fair_strike"
+header      = "math/fin_options.hpp"
+summary     = "Fair volatility strike of a variance swap (square root of the fair variance)."
+description = "CBOE VIX-style strip: strikes ascending, otm_prices[i] the out-of-the-money option price at strikes[i] (put below K0, call above K0, average of put and call at K0, where K0 is the largest strike not above the forward). Variance = (2/t) e^{rt} sum (dK_i / K_i^2) Q(K_i) - (F/K0 - 1)^2 / t, with dK_i = (K_{i+1} - K_{i-1})/2 (one-sided at the ends). Truncating the strip underestimates the fair variance. t in years, r continuous. NaN for fewer than 3 strikes, unsorted strikes or invalid input. Returns sqrt of the fair variance (volatility points in decimals); NaN if it is negative."
+keywords    = ["variance swap strike", "volatility strike", "vix", "model free implied volatility", "option strip"]
+example     = "variance_swap_fair_strike([80, 90, 100, 110, 120], [0.68616082600367, 2.576038708445104, 7.019338061371258, 3.7416717106945043, 1.6797520938388715], 101.00501670841679, 0.5, 0.02)"
+result      = "0.25008899111025"
+see_also    = ["variance_swap_fair_variance"]
+
+[[fn]]
+name        = "heston_price"
+category    = "finance/options"
+kind        = "pure"
+sig         = "(spot: float, strike: float, t: float, r: float, v0: float, kappa: float, theta: float, xi: float, rho: float, q: float = 0.0, is_call: bool = true) -> float"
+cpp         = "scrub::math::fin::heston_price"
+header      = "math/fin_options.hpp"
+summary     = "Heston stochastic-volatility price of a European option (semi-analytic Fourier integral)."
+description = "Variance dynamics dv = kappa (theta - v) dt + xi sqrt(v) dW with correlation rho to the spot; v0 and theta are VARIANCES (0.04 = 20 % vol), kappa > 0 the mean-reversion speed, xi >= 0 the vol of vol, |rho| <= 1. Evaluated with the Lewis single-integral formula and the numerically stable ('little trap') characteristic function; the Feller condition is not required. xi < 1e-8 falls back to Black-Scholes with the integrated mean variance. t in years, r and q continuous. NaN for invalid parameters; t = 0 returns the payoff."
+keywords    = ["heston", "stochastic volatility", "semi analytic option pricing", "characteristic function", "vol of vol", "smile model"]
+example     = "heston_price(100, 100, 1, 0.03, 0.04, 2, 0.04, 0.3, -0.7)"
+result      = "9.24252107395779"
+see_also    = ["bs_price", "sabr_vol"]

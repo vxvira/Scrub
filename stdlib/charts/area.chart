@@ -1,0 +1,10 @@
+# Area: a line with the region down to zero filled.
+title "Area"
+takes x, y
+option fade = 0.25                 # fill opacity
+option width = 1.5
+
+draw all
+    area at x to y opacity fade
+    line at x to y width width
+end

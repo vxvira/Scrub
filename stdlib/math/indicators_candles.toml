@@ -1,0 +1,368 @@
+# Generated catalog for indicators_candles (candlestick patterns). See docs/CATALOG.md.
+
+[[fn]]
+name = "doji"
+category = "patterns/candles"
+kind = "pure"
+sig = "(open: float, high: float, low: float, close: float, body_pct: float = 0.1) -> float"
+cpp = "scrub::math::doji"
+header = "math/indicators_candles.hpp"
+summary = "Doji: body no larger than body_pct (default 10%) of the bar range. Returns 1 or 0."
+description = "1 when |close - open| <= body_pct * (high - low) for a bar with a positive range, else 0 (indecision candle). Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN."
+keywords = ["doji", "indecision candle", "small body candle", "open equals close", "reversal candle"]
+example = "doji(10, 12, 8, 10.2)"
+result = "1"
+see_also = ["spinning_top", "hammer", "marubozu"]
+
+[[fn]]
+name = "hammer"
+category = "patterns/candles"
+kind = "pure"
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::hammer"
+header = "math/indicators_candles.hpp"
+summary = "Hammer shape: long lower shadow, almost no upper shadow. Returns +1 or 0."
+description = "+1 when the lower shadow is at least 2 bodies and at least 60% of the range and the upper shadow is at most 10% of the range, else 0. Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN."
+keywords = ["hammer", "hammer candle", "bullish reversal candle", "long lower shadow", "rejection of lows"]
+example = "hammer(9.5, 10, 6, 10)"
+result = "1"
+see_also = ["hanging_man", "inverted_hammer", "pin_bar"]
+
+[[fn]]
+name = "hanging_man"
+category = "patterns/candles"
+kind = "pure"
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::hanging_man"
+header = "math/indicators_candles.hpp"
+summary = "Hanging man: the hammer shape read as a bearish signal. Returns -1 or 0."
+description = "-1 when the bar has the hammer shape, else 0; use it after an advance (the shape itself is the same as a hammer). Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN."
+keywords = ["hanging man", "bearish hammer", "top reversal candle", "long lower shadow after rally"]
+example = "hanging_man(9.5, 10, 6, 10)"
+result = "-1"
+see_also = ["hammer", "shooting_star"]
+
+[[fn]]
+name = "inverted_hammer"
+category = "patterns/candles"
+kind = "pure"
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::inverted_hammer"
+header = "math/indicators_candles.hpp"
+summary = "Inverted hammer shape: long upper shadow, almost no lower shadow. Returns +1 or 0."
+description = "+1 when the upper shadow is at least 2 bodies and at least 60% of the range and the lower shadow is at most 10% of the range, else 0. Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN."
+keywords = ["inverted hammer", "bullish inverted hammer", "long upper shadow", "bottom reversal candle"]
+example = "inverted_hammer(6.5, 10, 6, 6)"
+result = "1"
+see_also = ["shooting_star", "hammer"]
+
+[[fn]]
+name = "shooting_star"
+category = "patterns/candles"
+kind = "pure"
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::shooting_star"
+header = "math/indicators_candles.hpp"
+summary = "Shooting star: the inverted-hammer shape read as a bearish signal. Returns -1 or 0."
+description = "-1 when the bar has the inverted-hammer shape, else 0; use it after an advance. Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN."
+keywords = ["shooting star", "bearish pin", "rejection of highs", "top reversal candle"]
+example = "shooting_star(6.5, 10, 6, 6)"
+result = "-1"
+see_also = ["inverted_hammer", "hanging_man", "pin_bar"]
+
+[[fn]]
+name = "marubozu"
+category = "patterns/candles"
+kind = "pure"
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::marubozu"
+header = "math/indicators_candles.hpp"
+summary = "Marubozu: both shadows at most 5% of the range. +1 up bar, -1 down bar, 0 otherwise."
+description = "A full-bodied candle that opens at one extreme and closes at the other (within 5% of the range): +1 when close > open, -1 when close < open, else 0. Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN."
+keywords = ["marubozu", "full body candle", "no shadow candle", "strong momentum candle", "bald candle"]
+example = "marubozu(10, 14, 10, 14)"
+result = "1"
+see_also = ["doji", "spinning_top", "real_body"]
+
+[[fn]]
+name = "spinning_top"
+category = "patterns/candles"
+kind = "pure"
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::spinning_top"
+header = "math/indicators_candles.hpp"
+summary = "Spinning top: small body (<= 30% of range) with both shadows at least as long as the body."
+description = "+1 for an up bar, -1 for a down bar, 0 otherwise; the body must be non-zero (a zero body is a doji). Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN."
+keywords = ["spinning top", "small body long shadows", "indecision candle", "balanced candle"]
+example = "spinning_top(10, 14, 6, 11)"
+result = "1"
+see_also = ["doji", "marubozu"]
+
+[[fn]]
+name = "pin_bar"
+category = "patterns/candles"
+kind = "pure"
+sig = "(open: float, high: float, low: float, close: float, tail_pct: float = 0.66) -> float"
+cpp = "scrub::math::pin_bar"
+header = "math/indicators_candles.hpp"
+summary = "Pin bar: a shadow of at least tail_pct (default 66%) of the range. +1 lower tail, -1 upper tail."
+description = "+1 when the lower shadow is at least tail_pct of the range (rejection of lows), -1 when the upper shadow is (rejection of highs), else 0; the lower tail wins if both qualify. Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN."
+keywords = ["pin bar", "rejection candle", "long tail candle", "price action reversal", "tail bar"]
+example = "pin_bar(9, 10, 2, 10)"
+result = "1"
+see_also = ["hammer", "shooting_star"]
+
+[[fn]]
+name = "real_body"
+category = "patterns/candles"
+kind = "pure"
+sig = "(open: float, close: float) -> float"
+cpp = "scrub::math::real_body"
+header = "math/indicators_candles.hpp"
+summary = "Size of the real body: |close - open|."
+description = "Absolute distance between the open and the close; NaN input gives NaN."
+keywords = ["real body", "candle body size", "body length", "open close distance"]
+example = "real_body(10, 7.5)"
+result = "2.5"
+see_also = ["upper_shadow", "lower_shadow", "qstick"]
+
+[[fn]]
+name = "upper_shadow"
+aliases = ["upper_wick"]
+category = "patterns/candles"
+kind = "pure"
+sig = "(open: float, high: float, close: float) -> float"
+cpp = "scrub::math::upper_shadow"
+header = "math/indicators_candles.hpp"
+summary = "Upper shadow (wick): high - max(open, close)."
+description = "Length of the wick above the body; NaN input gives NaN."
+keywords = ["upper shadow", "upper wick", "top wick length", "candle upper tail"]
+example = "upper_shadow(10, 13, 11)"
+result = "2"
+see_also = ["lower_shadow", "real_body"]
+
+[[fn]]
+name = "lower_shadow"
+aliases = ["lower_wick"]
+category = "patterns/candles"
+kind = "pure"
+sig = "(open: float, low: float, close: float) -> float"
+cpp = "scrub::math::lower_shadow"
+header = "math/indicators_candles.hpp"
+summary = "Lower shadow (wick): min(open, close) - low."
+description = "Length of the wick below the body; NaN input gives NaN."
+keywords = ["lower shadow", "lower wick", "bottom wick length", "candle lower tail"]
+example = "lower_shadow(10, 6, 11)"
+result = "4"
+see_also = ["upper_shadow", "real_body"]
+
+[[fn]]
+name = "engulfing"
+category = "patterns/candles"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::Engulfing"
+header = "math/indicators_candles.hpp"
+summary = "Engulfing pattern: the body covers the previous opposite-colour body. +1 bullish, -1 bearish."
+description = "TA-Lib rules on two bars: bullish (+1) when a down bar is followed by an up bar with close >= previous open and open < previous close (or close > previous open and open <= previous close); bearish (-1) is the mirror image; else 0. First valid row is 1. Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN. NaN until the needed bars exist, then 0 or the signal; a NaN in any bar involved gives NaN."
+keywords = ["engulfing", "bullish engulfing", "bearish engulfing", "reversal candle pair", "two candle pattern"]
+example_text = """
+over nq
+  p = engulfing(open, high, low, close)
+  when p != 0
+    say "{idx}: engulfing signal {p}"
+  end
+end
+"""
+see_also = ["harami", "piercing_line", "dark_cloud_cover"]
+
+[[fn]]
+name = "harami"
+category = "patterns/candles"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::Harami"
+header = "math/indicators_candles.hpp"
+summary = "Harami: the body lies strictly inside the previous opposite-colour body. +1 bullish, -1 bearish."
+description = "+1 when a down bar is followed by an up bar whose open and close are both inside the previous body, -1 for the mirror image, else 0. First valid row is 1. Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN. NaN until the needed bars exist, then 0 or the signal; a NaN in any bar involved gives NaN."
+keywords = ["harami", "inside body candle", "bullish harami", "bearish harami", "pregnant candle"]
+example_text = """
+over nq
+  p = harami(open, high, low, close)
+  when p != 0
+    say "{idx}: harami signal {p}"
+  end
+end
+"""
+see_also = ["engulfing", "inside_bar"]
+
+[[fn]]
+name = "inside_bar"
+category = "patterns/candles"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float) -> float"
+cpp = "scrub::math::InsideBar"
+header = "math/indicators_candles.hpp"
+summary = "Inside bar: high below the previous high and low above the previous low. Returns 1 or 0."
+description = "1 when the bar's range lies strictly inside the previous bar's range, else 0 (volatility contraction; the break of the mother bar is the trade). First valid row is 1. NaN until the needed bars exist, then 0 or the signal; a NaN in any bar involved gives NaN."
+keywords = ["inside bar", "mother bar", "range contraction", "price action setup", "nr bar"]
+example_text = """
+over nq
+  p = inside_bar(high, low)
+  when p == 1
+    say "{idx}: inside bar"
+  end
+end
+"""
+see_also = ["outside_bar", "harami"]
+
+[[fn]]
+name = "outside_bar"
+category = "patterns/candles"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float) -> float"
+cpp = "scrub::math::OutsideBar"
+header = "math/indicators_candles.hpp"
+summary = "Outside bar: high above the previous high and low below the previous low. Returns 1 or 0."
+description = "1 when the bar's range strictly contains the previous bar's range, else 0 (range expansion). First valid row is 1. NaN until the needed bars exist, then 0 or the signal; a NaN in any bar involved gives NaN."
+keywords = ["outside bar", "engulfing range", "range expansion bar", "key reversal range"]
+example_text = """
+over nq
+  p = outside_bar(high, low)
+  when p == 1
+    say "{idx}: outside bar"
+  end
+end
+"""
+see_also = ["inside_bar", "engulfing"]
+
+[[fn]]
+name = "piercing_line"
+category = "patterns/candles"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::PiercingLine"
+header = "math/indicators_candles.hpp"
+summary = "Piercing line (+1): up bar opens below the prior low, closes above the prior body midpoint."
+description = "After a down bar, an up bar that opens below the previous low and closes above the midpoint of the previous body but below its open gives +1, else 0. First valid row is 1. Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN. NaN until the needed bars exist, then 0 or the signal; a NaN in any bar involved gives NaN."
+keywords = ["piercing line", "bullish reversal pair", "two candle bullish pattern", "midpoint recovery"]
+example_text = """
+over nq
+  p = piercing_line(open, high, low, close)
+  when p == 1
+    say "{idx}: piercing line"
+  end
+end
+"""
+see_also = ["dark_cloud_cover", "engulfing"]
+
+[[fn]]
+name = "dark_cloud_cover"
+category = "patterns/candles"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::DarkCloudCover"
+header = "math/indicators_candles.hpp"
+summary = "Dark cloud cover (-1): down bar opens above the prior high, closes below the prior body midpoint."
+description = "After an up bar, a down bar that opens above the previous high and closes below the midpoint of the previous body but above its open gives -1, else 0. First valid row is 1. Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN. NaN until the needed bars exist, then 0 or the signal; a NaN in any bar involved gives NaN."
+keywords = ["dark cloud cover", "bearish reversal pair", "two candle bearish pattern", "midpoint rejection"]
+example_text = """
+over nq
+  p = dark_cloud_cover(open, high, low, close)
+  when p == -1
+    say "{idx}: dark cloud cover"
+  end
+end
+"""
+see_also = ["piercing_line", "engulfing"]
+
+[[fn]]
+name = "morning_star"
+category = "patterns/candles"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::MorningStar"
+header = "math/indicators_candles.hpp"
+summary = "Morning star (+1): long down bar, small gapped-down body, then an up bar above the first midpoint."
+description = "Three bars: a down bar with body >= 60% of its range, a small body (<= 30% of the first body) whose top is below the first close, then an up bar closing above the midpoint of the first body gives +1, else 0. First valid row is 2. Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN. NaN until the needed bars exist, then 0 or the signal; a NaN in any bar involved gives NaN."
+keywords = ["morning star", "three candle reversal", "bullish star pattern", "bottom reversal"]
+example_text = """
+over nq
+  p = morning_star(open, high, low, close)
+  when p == 1
+    say "{idx}: morning star"
+  end
+end
+"""
+see_also = ["evening_star", "three_white_soldiers"]
+
+[[fn]]
+name = "evening_star"
+category = "patterns/candles"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::EveningStar"
+header = "math/indicators_candles.hpp"
+summary = "Evening star (-1): long up bar, small gapped-up body, then a down bar below the first midpoint."
+description = "Three bars: an up bar with body >= 60% of its range, a small body (<= 30% of the first body) whose bottom is above the first close, then a down bar closing below the midpoint of the first body gives -1, else 0. First valid row is 2. Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN. NaN until the needed bars exist, then 0 or the signal; a NaN in any bar involved gives NaN."
+keywords = ["evening star", "three candle reversal", "bearish star pattern", "top reversal"]
+example_text = """
+over nq
+  p = evening_star(open, high, low, close)
+  when p == -1
+    say "{idx}: evening star"
+  end
+end
+"""
+see_also = ["morning_star", "three_black_crows"]
+
+[[fn]]
+name = "three_white_soldiers"
+category = "patterns/candles"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::ThreeWhiteSoldiers"
+header = "math/indicators_candles.hpp"
+summary = "Three white soldiers (+1): three strong up bars, each opening inside and closing above the last."
+description = "Three up bars with bodies >= 60% of their ranges, each opening inside the previous body and closing above the previous close gives +1, else 0. First valid row is 2. Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN. NaN until the needed bars exist, then 0 or the signal; a NaN in any bar involved gives NaN."
+keywords = ["three white soldiers", "three advancing soldiers", "bullish continuation reversal", "strong up trend candles"]
+example_text = """
+over nq
+  p = three_white_soldiers(open, high, low, close)
+  when p == 1
+    say "{idx}: three white soldiers"
+  end
+end
+"""
+see_also = ["three_black_crows", "morning_star"]
+
+[[fn]]
+name = "three_black_crows"
+category = "patterns/candles"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::ThreeBlackCrows"
+header = "math/indicators_candles.hpp"
+summary = "Three black crows (-1): three strong down bars, each opening inside and closing below the last."
+description = "Mirror image of three_white_soldiers: three down bars with bodies >= 60% of their ranges, each opening inside the previous body and closing below the previous close gives -1, else 0. First valid row is 2. Shape-only: it carries no trend context, so a hammer is any hammer-shaped bar. A zero-range bar is never a pattern; NaN input gives NaN. NaN until the needed bars exist, then 0 or the signal; a NaN in any bar involved gives NaN."
+keywords = ["three black crows", "three falling crows", "bearish continuation reversal", "strong down trend candles"]
+example_text = """
+over nq
+  p = three_black_crows(open, high, low, close)
+  when p == -1
+    say "{idx}: three black crows"
+  end
+end
+"""
+see_also = ["three_white_soldiers", "evening_star"]
+

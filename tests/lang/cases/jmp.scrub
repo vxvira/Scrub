@@ -1,0 +1,49 @@
+load "../data/mini.csv" as px
+# absolute, relative, to next / to prev, skip, stop
+over px
+    say "visit {idx}"
+    when idx == 1
+        jmp 5
+    end
+    when idx == 6
+        jmp +2
+    end
+    when idx == 9
+        stop
+    end
+end
+say "---"
+over px
+    when idx == 0
+        jmp to next close > 104
+    end
+    say "found {idx} {close}"
+    stop
+end
+say "---"
+over px
+    when idx == 0
+        jmp 10
+    end
+    when idx == 10
+        jmp to prev close < 103
+    end
+    say "prev {idx} {close}"
+    stop
+end
+say "---"
+count_skip = 0
+over px
+    when volume < 50
+        skip
+    end
+    count_skip += 1
+end
+say "kept {count_skip}"
+over px
+    when idx == 2
+        jmp 99
+    end
+    say "tail {idx}"
+end
+say "end"

@@ -1,0 +1,16 @@
+# OHLC bars: a vertical bar from low to high, a tick to the left at the open and a tick to the right at the close.
+title "OHLC bars"
+takes time, open, high, low, close
+option up = theme.up
+option down = theme.down
+option tick = 0.35                 # tick length as a fraction of the spacing between bars
+derive gap = median(time - prev(time))
+
+axis x is time
+axis y is price from low to high
+
+draw each row
+    line at time from low to high                       color (close >= open then up otherwise down) width 1.5
+    line at open  from time - gap * tick to time        color (close >= open then up otherwise down) width 1.5 sideways
+    line at close from time to time + gap * tick        color (close >= open then up otherwise down) width 1.5 sideways
+end

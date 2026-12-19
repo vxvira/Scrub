@@ -1,0 +1,21 @@
+load "../data/mini.csv" as px
+# stream values depend on the data, not the path
+over px
+    a = sma(close, 3)
+    e = ema(close, 3)
+    r = rolling_max(high, 4)
+    say "{idx} sma {a} ema {e} max {r}"
+end
+say "--- jumping"
+over px
+    when idx == 2
+        jmp 8
+    end
+    when idx >= 8
+        say "{idx} sma {sma(close, 3)}"
+    end
+end
+say "--- lookback"
+over px from 5 to 7
+    say "{idx} prev sma {sma(close, 3) 1 ago} now {sma(close, 3)}"
+end

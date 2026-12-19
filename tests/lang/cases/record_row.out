@@ -1,0 +1,9 @@
+kept (3 rows, 6 columns)
+time_               | open |  high | low | close | volume
+--------------------+------+-------+-----+-------+-------
+2024-03-15 09:30:00 | 99.5 |   101 |  99 |   100 |     10
+2024-03-15 09:35:00 |  104 |   109 | 103 |   108 |     60
+2024-03-15 09:40:00 |  110 | 110.5 | 108 |   109 |    110
+(3 rows, 6 columns: time_ (time), open (float), high (float), low (float), close (int), volume (int))
+
+kept 3 rows, last close 109

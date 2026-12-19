@@ -3,7 +3,11 @@ target/
 dist/
 out/
 build/
+release/
 node_modules/
+*.exe
+*.obj
+*.pdb
 
 # Scrub caches and notebook outputs
 .scrub-cache/
@@ -16,5 +20,29 @@ node_modules/
 Thumbs.db
 .DS_Store
 
-# local Claude settings
-.claude/settings.local.json
+# AI agent / assistant files (never committed)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+AGENTS.md
+AGENT.md
+GEMINI.md
+.gemini/
+.codex/
+.agents/
+.cursor/
+.cursorrules
+.cursorignore
+.windsurf/
+.windsurfrules
+.aider*
+.continue/
+.clinerules
+.roo/
+.roorules
+.github/copilot-instructions.md
+.github/instructions/
+.copilot/
+.junie/
+.kiro/
+.trae/

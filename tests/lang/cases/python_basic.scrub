@@ -1,0 +1,16 @@
+load "../data/mini.csv" as px
+use python "../data/helpers.py" as helpers
+say "score {helpers.score(px.close, 3)}"
+z = helpers.zscores(px.close)
+say "z0 {z at 0} count {count(z)}"
+lo, hi = helpers.spread(px.close)
+say "spread {lo} {hi}"
+say helpers.label(111)
+say helpers.label(100)
+r = helpers.combine(3, 4)
+say "combined {r}"
+sq = helpers.square_all([1, 2, 3])
+say "sq {sq} total {sum(sq)}"
+over px from 0 to 3
+    say "{idx} {helpers.label(close + 4)}"
+end

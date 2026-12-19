@@ -1,0 +1,446 @@
+# Random numbers catalog (xoshiro256** generator, one process-wide stream). See docs/CATALOG.md.
+
+[[fn]]
+name        = "seed"
+aliases     = ["set_seed", "random_seed"]
+category    = "random/basic"
+kind        = "pure"
+sig         = "(n: int) -> int"
+cpp         = "scrub::math::seed"
+header      = "math/random.hpp"
+summary     = "Reseed the random generator so later draws repeat exactly."
+description = "Sets the process-wide xoshiro256** generator (seeded through splitmix64) from the whole number n and returns n. Call it once at the top of a script: every later random call then gives the same numbers on every run and every machine. Without seed the generator starts from a fixed built-in seed, so runs are repeatable anyway but not independent of each other."
+keywords    = ["reproducible random numbers", "random seed", "set seed", "same random numbers every time", "initialize generator", "srand"]
+example     = "seed(42)"
+result      = "42"
+see_also    = ["random", "random_normal", "random_int"]
+
+[[fn]]
+name        = "random"
+aliases     = ["rand", "random_float"]
+category    = "random/basic"
+kind        = "pure"
+sig         = "() -> float"
+cpp         = "scrub::math::random"
+header      = "math/random.hpp"
+summary     = "A uniform random number in [0, 1)."
+description = "53 random bits mapped to [0, 1): never exactly 1. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["random number", "rand", "uniform random", "random between 0 and 1", "dice roll fraction", "coin flip number"]
+example     = "random() < 1"
+result      = "true"
+see_also    = ["random_uniform", "random_int", "seed"]
+
+[[fn]]
+name        = "random_int"
+aliases     = ["randint", "random_integer"]
+category    = "random/basic"
+kind        = "pure"
+sig         = "(lo: int, hi: int) -> int"
+cpp         = "scrub::math::random_int"
+header      = "math/random.hpp"
+summary     = "A random whole number from lo to hi, both included."
+description = "Unbiased (rejection sampled), so random_int(1, 6) is a fair die. Returns 0 when hi < lo; when hi equals lo it returns lo. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["random integer", "dice", "roll a die", "random whole number", "randint", "pick a number between"]
+example     = "random_int(1, 6) <= 6"
+result      = "true"
+see_also    = ["random_ints", "random", "permutation"]
+
+[[fn]]
+name        = "random_normal"
+aliases     = ["randn", "random_gaussian", "standard_normal_draw"]
+category    = "random/basic"
+kind        = "pure"
+sig         = "() -> float"
+cpp         = "scrub::math::random_normal"
+header      = "math/random.hpp"
+summary     = "A random draw from the standard normal distribution (mean 0, sd 1)."
+description = "Marsaglia-Tsang ziggurat sampler. Use mu + sigma * random_normal() for another mean and spread, or random_normals for many draws at once. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["gaussian random", "random normal", "bell curve sample", "standard normal draw", "randn", "normal noise"]
+example     = "is_finite(random_normal())"
+result      = "true"
+see_also    = ["random_normals", "random_uniform"]
+
+[[fn]]
+name        = "random_uniform"
+aliases     = ["runif"]
+category    = "random/basic"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::random_uniform"
+header      = "math/random.hpp"
+summary     = "A uniform random number between a and b."
+description = "a + (b - a) * random(). Works for a > b as well (the range is simply reversed). All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["random float in range", "random between two numbers", "uniform sample", "runif", "random in interval"]
+example     = "random_uniform(2, 3) >= 2"
+result      = "true"
+see_also    = ["random", "random_uniforms", "random_int"]
+
+[[fn]]
+name        = "random_exponential"
+aliases     = ["rexp"]
+category    = "random/basic"
+kind        = "pure"
+sig         = "(rate: float) -> float"
+cpp         = "scrub::math::random_exponential"
+header      = "math/random.hpp"
+summary     = "A random waiting time from the exponential distribution with the given rate."
+formula     = "X=-\\ln(U)/\\lambda"
+description = "Mean 1/rate; models the time between independent events such as Poisson arrivals. NaN unless rate > 0. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["exponential random", "random waiting time", "rexp", "time between arrivals", "exponential draw"]
+example     = "random_exponential(2) >= 0"
+result      = "true"
+see_also    = ["poisson_process", "random"]
+
+[[fn]]
+name        = "random_bool"
+aliases     = ["coin_flip", "bernoulli_draw"]
+category    = "random/basic"
+kind        = "pure"
+sig         = "(p: float) -> bool"
+cpp         = "scrub::math::random_bool"
+header      = "math/random.hpp"
+summary     = "True with probability p, otherwise false."
+description = "A Bernoulli trial: random() < p. p at or below 0 is always false and p at or above 1 is always true. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["coin flip", "random true false", "bernoulli trial", "weighted coin", "random boolean", "probability p event"]
+example     = "random_bool(1)"
+result      = "true"
+see_also    = ["random", "random_pick_weighted"]
+
+[[fn]]
+name        = "random_pick"
+aliases     = ["random_choice", "choice"]
+category    = "random/sampling"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::random_pick"
+header      = "math/random.hpp"
+summary     = "A random element of the list, all equally likely."
+description = "Returns NaN for an empty list. NaN elements are not skipped, so clean the list first if it has gaps. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["random choice", "pick at random", "choose one", "random element", "draw one value"]
+example     = "random_pick([4, 4, 4])"
+result      = "4"
+see_also    = ["random_pick_weighted", "sample", "shuffle"]
+
+[[fn]]
+name        = "random_pick_weighted"
+aliases     = ["weighted_choice"]
+category    = "random/sampling"
+kind        = "series"
+sig         = "(xs: series, weights: series) -> float"
+cpp         = "scrub::math::random_pick_weighted"
+header      = "math/random.hpp"
+summary     = "A random element of xs, chosen with the given weights."
+description = "Element i is returned with probability weights[i] / sum(weights). The weights need not sum to 1 but must be non-negative with a positive total and the same length as xs; otherwise NaN. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["weighted random choice", "pick with probabilities", "roulette wheel selection", "biased pick", "weighted sample one"]
+example     = "random_pick_weighted([1, 2, 3], [0, 0, 1])"
+result      = "3"
+see_also    = ["random_pick", "random_bool"]
+
+[[fn]]
+name        = "random_uniforms"
+aliases     = ["runif_n"]
+category    = "random/series"
+kind        = "series"
+sig         = "(n: int, a: float, b: float) -> series"
+cpp         = "scrub::math::random_uniforms"
+header      = "math/random.hpp"
+summary     = "A list of n uniform random numbers between a and b."
+description = "Vector form of random_uniform: n independent draws. Returns an empty list for negative n or n above 100 million. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["many random numbers", "random array", "uniform samples", "generate random column", "random vector", "simulate uniform data"]
+example     = "min(random_uniforms(1000, 2, 3)) >= 2"
+result      = "true"
+see_also    = ["random_uniform", "random_normals"]
+
+[[fn]]
+name        = "random_normals"
+aliases     = ["rnorm", "normal_sample"]
+category    = "random/series"
+kind        = "series"
+sig         = "(n: int, mu: float, sigma: float) -> series"
+cpp         = "scrub::math::random_normals"
+header      = "math/random.hpp"
+summary     = "A list of n normal random numbers with mean mu and standard deviation sigma."
+description = "n independent normal draws (ziggurat). The sample mean of n draws is within about 3 sigma / sqrt(n) of mu. Returns an empty list for negative n or n above 100 million. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["random normal numbers", "gaussian sample", "simulate returns", "generate normal data", "rnorm", "random normal array"]
+example     = "abs(mean(random_normals(20000, 5, 2)) - 5) < 0.1"
+result      = "true"
+see_also    = ["random_normal", "random_uniforms", "random_matrix_normal"]
+
+[[fn]]
+name        = "random_ints"
+aliases     = ["randints"]
+category    = "random/series"
+kind        = "series"
+sig         = "(n: int, lo: int, hi: int) -> ints"
+cpp         = "scrub::math::random_ints"
+header      = "math/random.hpp"
+summary     = "A list of n random whole numbers from lo to hi, both included."
+description = "Vector form of random_int. Returns an empty list when hi < lo, n < 0 or n above 100 million. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["many dice rolls", "random integers list", "random whole numbers", "simulate dice", "lottery numbers"]
+example     = "max(random_ints(1000, 1, 6)) <= 6"
+result      = "true"
+see_also    = ["random_int", "permutation", "sample"]
+
+[[fn]]
+name        = "permutation"
+aliases     = ["random_permutation"]
+category    = "random/sampling"
+kind        = "series"
+sig         = "(n: int) -> ints"
+cpp         = "scrub::math::permutation"
+header      = "math/random.hpp"
+summary     = "A random ordering of the whole numbers 0 to n - 1."
+description = "Fisher-Yates shuffle of 0 .. n-1. Use it to shuffle row indices. Returns an empty list for negative n. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["random permutation", "shuffle indices", "random order", "random ordering of rows", "random arrangement"]
+example     = "sum(permutation(10))"
+result      = "45"
+see_also    = ["shuffle", "sample"]
+
+[[fn]]
+name        = "shuffle"
+aliases     = ["random_shuffle"]
+category    = "random/sampling"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::shuffle"
+header      = "math/random.hpp"
+summary     = "The values of a list in random order."
+description = "Fisher-Yates shuffle; the input is not changed and NaNs are shuffled like any value. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["randomize order", "mix up list", "random reorder", "shuffle values", "randomly rearrange"]
+example     = "sum(shuffle([1, 2, 3, 4]))"
+result      = "10"
+see_also    = ["permutation", "sample"]
+
+[[fn]]
+name        = "sample"
+aliases     = ["sample_without_replacement"]
+category    = "random/sampling"
+kind        = "series"
+sig         = "(xs: series, k: int) -> series"
+cpp         = "scrub::math::sample"
+header      = "math/random.hpp"
+summary     = "k distinct elements picked at random from a list, without replacement."
+description = "Partial Fisher-Yates: each element can appear at most once, in random order. Returns an empty list when k is negative or larger than the list. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["random subset", "draw without replacement", "random sample of rows", "pick k at random", "subsample"]
+example     = "length(sample([5, 6, 7, 8], 2))"
+result      = "2"
+see_also    = ["sample_with_replacement", "shuffle", "random_pick"]
+
+[[fn]]
+name        = "sample_with_replacement"
+category    = "random/sampling"
+kind        = "series"
+sig         = "(xs: series, k: int) -> series"
+cpp         = "scrub::math::sample_with_replacement"
+header      = "math/random.hpp"
+summary     = "k random elements drawn from a list, each draw independent."
+description = "An element may appear several times. k may exceed the list length. Returns an empty list for an empty list, negative k or k above 100 million. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["resample", "draw with replacement", "bootstrap draw", "random sample with repeats", "sample with repetition"]
+example     = "max(sample_with_replacement([1, 2, 3], 100)) <= 3"
+result      = "true"
+see_also    = ["sample", "bootstrap_sample"]
+
+[[fn]]
+name        = "bootstrap_sample"
+category    = "random/bootstrap"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::bootstrap_sample"
+header      = "math/random.hpp"
+summary     = "One bootstrap resample: len(xs) values drawn with replacement."
+description = "NaN values are dropped first, so the result has one value per non-NaN input. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["bootstrap resample", "resample data", "resampling with replacement", "bootstrap replicate"]
+example     = "length(bootstrap_sample([1, 2, 3, nan]))"
+result      = "3"
+see_also    = ["bootstrap_means", "bootstrap_ci"]
+
+[[fn]]
+name        = "bootstrap_means"
+category    = "random/bootstrap"
+kind        = "series"
+sig         = "(xs: series, n_resamples: int) -> series"
+cpp         = "scrub::math::bootstrap_means"
+header      = "math/random.hpp"
+summary     = "Means of n_resamples bootstrap resamples of the data."
+description = "Each resample draws len(xs) values with replacement; the spread of the returned means estimates the standard error of the mean. NaN values are skipped; an empty list is returned for no data. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["bootstrap distribution of the mean", "bootstrap standard error", "resampled means", "sampling distribution of the mean"]
+example     = "bootstrap_means([2, 2, 2], 3)"
+result      = "[2, 2, 2]"
+see_also    = ["bootstrap_ci", "bootstrap_sample"]
+
+[[fn]]
+name        = "bootstrap_ci"
+category    = "random/bootstrap"
+kind        = "series"
+sig         = "(xs: series, stat: text, n_resamples: int, level: float) -> (lo: float, hi: float)"
+cpp         = "scrub::math::bootstrap_ci"
+header      = "math/random.hpp"
+summary     = "Percentile bootstrap confidence interval for a statistic of the data."
+description = "Resamples the data n_resamples times, computes `stat` on each resample and returns the (1-level)/2 and 1-(1-level)/2 percentiles. `stat` is one of mean, median, stdev, variance, min, max, sum (aliases avg, std, sd, var). NaN values are skipped. Gives (nan, nan) for an unknown stat, fewer than 2 resamples or level outside (0, 1). Use 1000 or more resamples for stable intervals. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["confidence interval by resampling", "bootstrap confidence interval", "percentile bootstrap", "uncertainty of the mean", "resampled interval of median"]
+example     = "bootstrap_ci([5, 5, 5, 5], \"mean\", 100, 0.95)"
+result      = "(5, 5)"
+see_also    = ["bootstrap_means", "bootstrap_sample"]
+
+[[fn]]
+name        = "random_walk"
+category    = "random/process"
+kind        = "series"
+sig         = "(n: int, step: float) -> series"
+cpp         = "scrub::math::random_walk"
+header      = "math/random.hpp"
+summary     = "A symmetric random walk of n values: each step is +step or -step, starting at 0."
+description = "The first value is 0. After k steps the standard deviation is step * sqrt(k). All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["drunkard walk", "coin flip walk", "simulate random walk", "random price path", "plus minus one walk"]
+example     = "head(random_walk(10, 1), 1)"
+result      = "[0]"
+see_also    = ["brownian_motion", "gbm_path"]
+
+[[fn]]
+name        = "brownian_motion"
+aliases     = ["wiener_process"]
+category    = "random/process"
+kind        = "series"
+sig         = "(n: int, dt: float) -> series"
+cpp         = "scrub::math::brownian_motion"
+header      = "math/random.hpp"
+summary     = "Standard Brownian motion (Wiener process) sampled every dt."
+formula     = "W_{t+\\Delta t}=W_t+\\sqrt{\\Delta t}\\,Z"
+description = "n values, the first is 0; each step adds a normal draw with variance dt. Returns an empty list for negative n or dt. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["wiener process", "brownian path", "simulate brownian motion", "random continuous path", "gaussian random walk"]
+example     = "head(brownian_motion(10, 0.01), 1)"
+result      = "[0]"
+see_also    = ["gbm_path", "random_walk", "ou_process"]
+
+[[fn]]
+name        = "gbm_path"
+aliases     = ["geometric_brownian_motion"]
+category    = "random/process"
+kind        = "series"
+sig         = "(s0: float, mu: float, sigma: float, dt: float, n: int) -> series"
+cpp         = "scrub::math::gbm_path"
+header      = "math/random.hpp"
+summary     = "Geometric Brownian motion price path with exact log-normal steps."
+formula     = "S_{t+\\Delta t}=S_t\\exp\\!\\left((\\mu-\\tfrac12\\sigma^2)\\Delta t+\\sigma\\sqrt{\\Delta t}\\,Z\\right)"
+description = "n values starting at s0; each step multiplies by exp((mu - sigma^2/2) dt + sigma sqrt(dt) Z). With sigma = 0 the path is the deterministic growth s0 * exp(mu * t). s0 must be positive and dt, sigma non-negative, otherwise the result is empty. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["simulate stock price", "gbm simulation", "black scholes price path", "log normal price path", "monte carlo price path", "geometric random walk"]
+example     = "gbm_path(100, 0.1, 0, 1, 3)"
+result      = "[100, 110.517091807565, 122.140275816017]"
+see_also    = ["jump_diffusion", "brownian_motion", "ou_process"]
+
+[[fn]]
+name        = "ou_process"
+aliases     = ["ornstein_uhlenbeck"]
+category    = "random/process"
+kind        = "series"
+sig         = "(n: int, x0: float, theta: float, mu: float, sigma: float, dt: float) -> series"
+cpp         = "scrub::math::ou_process"
+header      = "math/random.hpp"
+summary     = "Ornstein-Uhlenbeck mean-reverting process using the exact transition."
+formula     = "dX_t=\\theta(\\mu-X_t)\\,dt+\\sigma\\,dW_t"
+description = "dX = theta (mu - X) dt + sigma dW, sampled every dt; n values starting at x0. Models spreads and rates that revert to mu at speed theta (theta > 0 required). With sigma = 0 the path decays deterministically towards mu. Returns an empty list for invalid parameters. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["mean reverting simulation", "vasicek", "ornstein uhlenbeck", "spread simulation", "pairs trading simulation", "reverting random process"]
+example     = "ou_process(4, 10, 0.5, 0, 0, 1)"
+result      = "[10, 6.06530659712633, 3.67879441171442, 2.2313016014843]"
+see_also    = ["brownian_motion", "gbm_path"]
+
+[[fn]]
+name        = "jump_diffusion"
+aliases     = ["merton_jump_diffusion"]
+category    = "random/process"
+kind        = "series"
+sig         = "(s0: float, mu: float, sigma: float, intensity: float, jump_mean: float, jump_sigma: float, dt: float, n: int) -> series"
+cpp         = "scrub::math::jump_diffusion"
+header      = "math/random.hpp"
+summary     = "Merton jump-diffusion price path: GBM plus random log-normal jumps."
+description = "Jumps arrive as a Poisson process with intensity lambda per unit time; each jump multiplies the price by exp(N(jump_mean, jump_sigma^2)). The drift is compensated so the expected growth rate stays mu. With sigma = 0 and lambda = 0 it is deterministic growth. Empty result for invalid parameters. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["merton model", "price with jumps", "crash simulation", "fat tail price path", "poisson jumps"]
+example     = "jump_diffusion(100, 0.1, 0, 0, 0, 0, 1, 3)"
+result      = "[100, 110.517091807565, 122.140275816017]"
+see_also    = ["gbm_path", "poisson_process"]
+
+[[fn]]
+name        = "poisson_process"
+category    = "random/process"
+kind        = "series"
+sig         = "(rate: float, t_max: float) -> series"
+cpp         = "scrub::math::poisson_process"
+header      = "math/random.hpp"
+summary     = "Arrival times of a Poisson process with the given rate on [0, t_max]."
+description = "Successive exponential waiting times with mean 1/rate are added until t_max is passed. The expected number of arrivals is rate * t_max. Returns an empty list for rate <= 0 or more than 10 million expected arrivals. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["random event times", "poisson arrivals", "simulate arrivals", "trade arrival simulation", "random timestamps"]
+example     = "max(poisson_process(5, 10)) <= 10"
+result      = "true"
+see_also    = ["random_exponential", "jump_diffusion"]
+
+[[fn]]
+name        = "monte_carlo_pi"
+category    = "random/process"
+kind        = "pure"
+sig         = "(n: int) -> float"
+cpp         = "scrub::math::monte_carlo_pi"
+header      = "math/random.hpp"
+summary     = "Monte Carlo estimate of pi from n random points in the unit square."
+formula     = "\\hat\\pi=4\\,\\frac{\\#\\{x^2+y^2\\le1\\}}{n}"
+description = "Counts the share of points with x^2 + y^2 <= 1 and multiplies by 4. The error shrinks like 1/sqrt(n): about 0.004 for n = 200000. NaN for n <= 0. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["estimate pi by random points", "monte carlo demo", "dart throwing pi", "random pi estimate"]
+example     = "abs(monte_carlo_pi(200000) - pi) < 0.05"
+result      = "true"
+see_also    = ["random_uniforms"]
+
+[[fn]]
+name        = "random_matrix_normal"
+category    = "random/quasi"
+kind        = "series"
+sig         = "(rows: int, cols: int, mu: float, sigma: float) -> matrix"
+cpp         = "scrub::math::random_matrix_normal"
+header      = "math/random.hpp"
+summary     = "A rows x cols matrix of normal random numbers."
+description = "Every entry is an independent draw with mean mu and standard deviation sigma. Returns an empty matrix for negative sizes, more than 100 million entries or negative sigma. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["random matrix", "gaussian matrix", "randn matrix", "simulate data matrix", "random covariance input"]
+example     = "mat_rows(random_matrix_normal(3, 2, 0, 1))"
+result      = "3"
+see_also    = ["random_normals", "latin_hypercube"]
+
+[[fn]]
+name        = "latin_hypercube"
+aliases     = ["lhs"]
+category    = "random/quasi"
+kind        = "series"
+sig         = "(n: int, d: int) -> matrix"
+cpp         = "scrub::math::latin_hypercube"
+header      = "math/random.hpp"
+summary     = "Latin hypercube sample: n points in d dimensions on [0, 1)^d."
+description = "Each column is stratified: the n points fall one in each of the n equal slices [i/n, (i+1)/n) of that axis, in random order. Covers the space more evenly than plain random points; used for experiment design and Monte Carlo. Empty matrix for n < 1 or d < 1. All draws come from one process-wide generator: call seed(n) first and the whole run is reproducible, with the same numbers on every machine."
+keywords    = ["lhs sampling", "stratified sampling", "experimental design points", "space filling design", "sensitivity analysis sample"]
+example     = "mat_max(latin_hypercube(10, 3)) < 1"
+result      = "true"
+see_also    = ["halton", "sobol"]
+
+[[fn]]
+name        = "halton"
+category    = "random/quasi"
+kind        = "series"
+sig         = "(n: int, d: int) -> matrix"
+cpp         = "scrub::math::halton"
+header      = "math/random.hpp"
+summary     = "Halton low-discrepancy sequence: n points in d dimensions on [0, 1)."
+description = "Row i is the radical inverse of i in the first d prime bases (2, 3, 5, ...), starting with the origin at i = 0. Deterministic. Fills the unit cube more evenly than random points, so Monte Carlo integrals converge faster. d up to 20."
+keywords    = ["quasi random numbers", "low discrepancy sequence", "van der corput", "quasi monte carlo", "evenly spread points"]
+example     = "halton(5, 2)"
+result      = "[[0, 0], [0.5, 0.333333333333333], [0.25, 0.666666666666667], [0.75, 0.111111111111111], [0.125, 0.444444444444444]]"
+see_also    = ["sobol", "latin_hypercube"]
+
+[[fn]]
+name        = "sobol"
+category    = "random/quasi"
+kind        = "series"
+sig         = "(n: int, d: int) -> matrix"
+cpp         = "scrub::math::sobol"
+header      = "math/random.hpp"
+summary     = "Sobol low-discrepancy sequence: n points in d dimensions on [0, 1)."
+description = "Unscrambled Sobol points with Joe-Kuo direction numbers, starting at the origin. Deterministic and well balanced when n is a power of two. d up to 10, n up to 2^30."
+keywords    = ["quasi random sobol", "low discrepancy", "joe kuo", "quasi monte carlo points", "space filling sequence"]
+example     = "sobol(8, 3)"
+result      = "[[0, 0, 0], [0.5, 0.5, 0.5], [0.75, 0.25, 0.25], [0.25, 0.75, 0.75], [0.375, 0.375, 0.625], [0.875, 0.875, 0.125], [0.625, 0.125, 0.875], [0.125, 0.625, 0.375]]"
+see_also    = ["halton", "latin_hypercube"]

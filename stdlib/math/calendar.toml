@@ -1,0 +1,1407 @@
+# Calendar catalog: business days, holidays, trading calendars, expiries, day counts, ISO weeks, Julian and Excel dates, fiscal years, DST. Dates are `time` values on the UTC calendar. See docs/CATALOG.md.
+
+[[fn]]
+name        = "is_business_day"
+aliases     = ["is_workday"]
+category    = "calendar/business"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::is_business_day"
+header      = "math/calendar.hpp"
+summary     = "True when the date is Monday to Friday (weekends-only calendar)."
+description = "Ignores holidays: see is_trading_day for exchange calendars. Same test as is_weekday. False for an invalid time."
+keywords    = ["is it a working day", "weekday or weekend", "business day check", "workday", "not saturday or sunday"]
+example     = "is_business_day(parse_iso(\"2024-03-16\"))"
+result      = "false"
+see_also    = ["is_trading_day", "add_business_days", "is_weekday"]
+
+[[fn]]
+name        = "add_business_days"
+aliases     = ["add_workdays", "workday"]
+category    = "calendar/business"
+kind        = "pure"
+sig         = "(t: time, n: int) -> time"
+cpp         = "scrub::math::add_business_days"
+header      = "math/calendar.hpp"
+summary     = "Move a date by n business days (Monday to Friday), forward or backward."
+description = "Weekends are skipped, holidays are not (use add_trading_days for those). Starting on a weekend, a forward step counts from the previous Friday and a backward step from the next Monday. The time of day is kept. n = 0 returns t unchanged; very large |n| (over 400000) gives an invalid time."
+keywords    = ["add working days", "workday offset", "n days later skipping weekends", "date plus business days", "workday function", "settlement date t+2"]
+example     = "format_date(add_business_days(parse_iso(\"2024-03-15\"), 3))"
+result      = "2024-03-20"
+see_also    = ["add_trading_days", "next_business_day", "business_days_between"]
+
+[[fn]]
+name        = "business_days_between"
+aliases     = ["networkdays", "workdays_between"]
+category    = "calendar/business"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> int"
+cpp         = "scrub::math::business_days_between"
+header      = "math/calendar.hpp"
+summary     = "Number of business days from t1 up to but not including t2."
+description = "Counts Monday to Friday dates in [t1, t2) by calendar date; negative when t2 is before t1. Like numpy busday_count without holidays. Use trading_days_between to exclude holidays."
+keywords    = ["count working days between dates", "networkdays", "number of weekdays between", "business days difference", "days excluding weekends"]
+example     = "business_days_between(parse_iso(\"2024-03-01\"), parse_iso(\"2024-03-31\"))"
+result      = "21"
+see_also    = ["trading_days_between", "days_between", "add_business_days"]
+
+[[fn]]
+name        = "next_business_day"
+aliases     = ["next_workday"]
+category    = "calendar/business"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::next_business_day"
+header      = "math/calendar.hpp"
+summary     = "The next Monday-to-Friday date after t."
+description = "From a Friday, Saturday or Sunday the answer is the following Monday. Keeps the time of day. Holidays are not skipped (see next_trading_day)."
+keywords    = ["following business day", "next working day", "next weekday", "tomorrow skipping weekends"]
+example     = "format_date(next_business_day(parse_iso(\"2024-03-15\")))"
+result      = "2024-03-18"
+see_also    = ["prev_business_day", "next_trading_day"]
+
+[[fn]]
+name        = "prev_business_day"
+aliases     = ["prev_workday"]
+category    = "calendar/business"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::prev_business_day"
+header      = "math/calendar.hpp"
+summary     = "The previous Monday-to-Friday date before t."
+description = "From a Monday, Sunday or Saturday the answer is the preceding Friday. Keeps the time of day. Holidays are not skipped (see prev_trading_day)."
+keywords    = ["preceding business day", "previous working day", "last weekday", "yesterday skipping weekends"]
+example     = "format_date(prev_business_day(parse_iso(\"2024-03-18\")))"
+result      = "2024-03-15"
+see_also    = ["next_business_day", "prev_trading_day"]
+
+[[fn]]
+name        = "business_days_in_month"
+aliases     = ["workdays_in_month"]
+category    = "calendar/business"
+kind        = "pure"
+sig         = "(y: int, m: int) -> int"
+cpp         = "scrub::math::business_days_in_month"
+header      = "math/calendar.hpp"
+summary     = "Number of Monday-to-Friday days in a month."
+description = "Weekends only, no holidays (see trading_days_in_month). Returns -1 for a month outside 1-12 or a year outside 1-9999."
+keywords    = ["working days in month", "weekdays in a month", "how many business days this month", "month length excluding weekends"]
+example     = "business_days_in_month(2024, 3)"
+result      = "21"
+see_also    = ["trading_days_in_month", "days_in_month"]
+
+[[fn]]
+name        = "first_business_day_of_month"
+category    = "calendar/business"
+kind        = "pure"
+sig         = "(y: int, m: int) -> time"
+cpp         = "scrub::math::first_business_day_of_month"
+header      = "math/calendar.hpp"
+summary     = "First Monday-to-Friday date of a month."
+description = "Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date. Invalid time for a bad year or month."
+keywords    = ["first workday of the month", "month start weekday", "first weekday of month", "payroll date start of month"]
+example     = "format_date(first_business_day_of_month(2024, 6))"
+result      = "2024-06-03"
+see_also    = ["last_business_day_of_month", "first_trading_day_of_month"]
+
+[[fn]]
+name        = "last_business_day_of_month"
+category    = "calendar/business"
+kind        = "pure"
+sig         = "(y: int, m: int) -> time"
+cpp         = "scrub::math::last_business_day_of_month"
+header      = "math/calendar.hpp"
+summary     = "Last Monday-to-Friday date of a month."
+description = "Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date. Invalid time for a bad year or month. Handy for month-end rebalancing dates."
+keywords    = ["last workday of the month", "month end weekday", "end of month trading day", "month end rebalance date"]
+example     = "format_date(last_business_day_of_month(2024, 3))"
+result      = "2024-03-29"
+see_also    = ["first_business_day_of_month", "last_trading_day_of_month", "end_of_month"]
+
+[[fn]]
+name        = "is_last_day_of_month"
+aliases     = ["is_month_end"]
+category    = "calendar/business"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::is_last_day_of_month"
+header      = "math/calendar.hpp"
+summary     = "True when the date is the last calendar day of its month."
+description = "Compares the day number with the length of the month (leap years respected)."
+keywords    = ["month end check", "is it the last day of the month", "end of month flag", "eom"]
+example     = "is_last_day_of_month(parse_iso(\"2024-02-29\"))"
+result      = "true"
+see_also    = ["is_last_business_day_of_month", "end_of_month"]
+
+[[fn]]
+name        = "is_last_business_day_of_month"
+category    = "calendar/business"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::is_last_business_day_of_month"
+header      = "math/calendar.hpp"
+summary     = "True when the date is the last Monday-to-Friday date of its month."
+description = "A month ending on a weekend has its last business day on the Friday before. Holidays are ignored."
+keywords    = ["last workday flag", "month end rebalance day flag", "last weekday of the month check"]
+example     = "is_last_business_day_of_month(parse_iso(\"2024-03-29\"))"
+result      = "true"
+see_also    = ["is_first_business_day_of_month", "last_business_day_of_month"]
+
+[[fn]]
+name        = "is_first_business_day_of_month"
+category    = "calendar/business"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::is_first_business_day_of_month"
+header      = "math/calendar.hpp"
+summary     = "True when the date is the first Monday-to-Friday date of its month."
+description = "A month starting on a weekend has its first business day on the following Monday. Holidays are ignored."
+keywords    = ["first workday flag", "turn of the month day", "first weekday of the month check"]
+example     = "is_first_business_day_of_month(parse_iso(\"2024-06-03\"))"
+result      = "true"
+see_also    = ["is_last_business_day_of_month", "first_business_day_of_month"]
+
+[[fn]]
+name        = "nth_weekday_of_month"
+category    = "calendar/weekday"
+kind        = "pure"
+sig         = "(y: int, m: int, wd: int, n: int) -> time"
+cpp         = "scrub::math::nth_weekday_of_month"
+header      = "math/calendar.hpp"
+summary     = "The n-th given weekday of a month, for example the third Friday."
+description = "wd is 0 = Monday ... 6 = Sunday; n is 1 to 5, or -1 for the last. A fifth weekday that does not exist gives an invalid time. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["third friday of month", "second tuesday", "nth monday", "last friday of month", "which date is the 4th thursday"]
+example     = "format_date(nth_weekday_of_month(2024, 11, 3, 4))"
+result      = "2024-11-28"
+see_also    = ["first_weekday_of_month", "last_weekday_of_month", "third_friday"]
+
+[[fn]]
+name        = "first_weekday_of_month"
+category    = "calendar/weekday"
+kind        = "pure"
+sig         = "(y: int, m: int, wd: int) -> time"
+cpp         = "scrub::math::first_weekday_of_month"
+header      = "math/calendar.hpp"
+summary     = "The first occurrence of a weekday (0 = Monday ... 6 = Sunday) in a month."
+description = "Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date. Same as nth_weekday_of_month with n = 1."
+keywords    = ["first monday of month", "first friday", "first sunday of the month", "month start on weekday"]
+example     = "format_date(first_weekday_of_month(2024, 9, 0))"
+result      = "2024-09-02"
+see_also    = ["nth_weekday_of_month", "last_weekday_of_month"]
+
+[[fn]]
+name        = "last_weekday_of_month"
+category    = "calendar/weekday"
+kind        = "pure"
+sig         = "(y: int, m: int, wd: int) -> time"
+cpp         = "scrub::math::last_weekday_of_month"
+header      = "math/calendar.hpp"
+summary     = "The last occurrence of a weekday (0 = Monday ... 6 = Sunday) in a month."
+description = "Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date. Same as nth_weekday_of_month with n = -1."
+keywords    = ["last monday of month", "last friday of month", "last thursday", "month end weekday occurrence"]
+example     = "format_date(last_weekday_of_month(2024, 5, 0))"
+result      = "2024-05-27"
+see_also    = ["nth_weekday_of_month", "first_weekday_of_month"]
+
+[[fn]]
+name        = "week_of_month"
+category    = "calendar/weekday"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::week_of_month"
+header      = "math/calendar.hpp"
+summary     = "Week number inside the month (1 to 6), weeks starting on Monday."
+description = "Week 1 is the partial week that contains the 1st of the month. -1 for an invalid time."
+keywords    = ["which week of the month", "week number in month", "week of the month", "nth week"]
+example     = "week_of_month(parse_iso(\"2024-03-15\"))"
+result      = "3"
+see_also    = ["week_of_year", "nth_weekday_of_month"]
+
+[[fn]]
+name        = "easter"
+category    = "calendar/easter"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::easter"
+header      = "math/calendar.hpp"
+summary     = "Easter Sunday (Western, Gregorian) of a year."
+description = "Anonymous Gregorian algorithm (Meeus/Jones/Butcher), valid for years 1 to 9999. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["easter date", "easter sunday", "when is easter", "movable feast", "computus", "christian holiday date"]
+example     = "format_date(easter(2024))"
+result      = "2024-03-31"
+see_also    = ["good_friday", "orthodox_easter", "easter_monday", "pentecost"]
+
+[[fn]]
+name        = "orthodox_easter"
+category    = "calendar/easter"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::orthodox_easter"
+header      = "math/calendar.hpp"
+summary     = "Orthodox Easter Sunday (Julian computus, shown in the Gregorian calendar)."
+description = "Eastern churches compute Easter with the Julian calendar; the result is converted to the Gregorian date. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["eastern orthodox easter", "greek easter", "russian easter", "julian easter", "orthodox pascha"]
+example     = "format_date(orthodox_easter(2024))"
+result      = "2024-05-05"
+see_also    = ["easter"]
+
+[[fn]]
+name        = "good_friday"
+category    = "calendar/easter"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::good_friday"
+header      = "math/calendar.hpp"
+summary     = "Good Friday: two days before Easter Sunday."
+description = "Computed from the Western Easter date (see easter) with a fixed offset. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["good friday date", "friday before easter", "nyse closed good friday", "easter weekend market holiday"]
+example     = "format_date(good_friday(2024))"
+result      = "2024-03-29"
+see_also    = ["easter"]
+
+[[fn]]
+name        = "easter_monday"
+category    = "calendar/easter"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::easter_monday"
+header      = "math/calendar.hpp"
+summary     = "Easter Monday: the day after Easter Sunday."
+description = "Computed from the Western Easter date (see easter) with a fixed offset. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["easter monday date", "monday after easter", "uk bank holiday easter", "european market holiday easter"]
+example     = "format_date(easter_monday(2024))"
+result      = "2024-04-01"
+see_also    = ["easter"]
+
+[[fn]]
+name        = "ash_wednesday"
+category    = "calendar/easter"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::ash_wednesday"
+header      = "math/calendar.hpp"
+summary     = "Ash Wednesday: 46 days before Easter Sunday, the start of Lent."
+description = "Computed from the Western Easter date (see easter) with a fixed offset. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["ash wednesday date", "start of lent", "carnival end", "46 days before easter"]
+example     = "format_date(ash_wednesday(2024))"
+result      = "2024-02-14"
+see_also    = ["easter"]
+
+[[fn]]
+name        = "palm_sunday"
+category    = "calendar/easter"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::palm_sunday"
+header      = "math/calendar.hpp"
+summary     = "Palm Sunday: the Sunday before Easter."
+description = "Computed from the Western Easter date (see easter) with a fixed offset. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["palm sunday date", "start of holy week", "sunday before easter"]
+example     = "format_date(palm_sunday(2024))"
+result      = "2024-03-24"
+see_also    = ["easter"]
+
+[[fn]]
+name        = "ascension_day"
+category    = "calendar/easter"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::ascension_day"
+header      = "math/calendar.hpp"
+summary     = "Ascension Day: 39 days after Easter Sunday (a Thursday)."
+description = "Computed from the Western Easter date (see easter) with a fixed offset. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["ascension thursday", "ascension day date", "39 days after easter"]
+example     = "format_date(ascension_day(2024))"
+result      = "2024-05-09"
+see_also    = ["easter"]
+
+[[fn]]
+name        = "pentecost"
+aliases     = ["whit_sunday"]
+category    = "calendar/easter"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::pentecost"
+header      = "math/calendar.hpp"
+summary     = "Pentecost (Whit Sunday): 49 days after Easter Sunday."
+description = "Computed from the Western Easter date (see easter) with a fixed offset. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["whit sunday", "pentecost date", "49 days after easter", "whitsun"]
+example     = "format_date(pentecost(2024))"
+result      = "2024-05-19"
+see_also    = ["easter"]
+
+[[fn]]
+name        = "mlk_day"
+aliases     = ["martin_luther_king_day"]
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::mlk_day"
+header      = "math/calendar.hpp"
+summary     = "Martin Luther King Jr. Day: third Monday of January."
+description = "Rule-based US federal holiday date for the given year (no table lookup, so it works far into the future). Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["mlk day", "martin luther king day date", "third monday of january", "us holiday january"]
+example     = "format_date(mlk_day(2024))"
+result      = "2024-01-15"
+see_also    = ["is_us_federal_holiday", "is_us_market_holiday", "holiday_name"]
+
+[[fn]]
+name        = "presidents_day"
+aliases     = ["washingtons_birthday"]
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::presidents_day"
+header      = "math/calendar.hpp"
+summary     = "Presidents' Day (Washington's Birthday): third Monday of February."
+description = "Rule-based US federal holiday date for the given year (no table lookup, so it works far into the future). Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["presidents day date", "washingtons birthday", "third monday of february", "us holiday february"]
+example     = "format_date(presidents_day(2024))"
+result      = "2024-02-19"
+see_also    = ["is_us_federal_holiday", "is_us_market_holiday", "holiday_name"]
+
+[[fn]]
+name        = "memorial_day"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::memorial_day"
+header      = "math/calendar.hpp"
+summary     = "Memorial Day: last Monday of May."
+description = "Rule-based US federal holiday date for the given year (no table lookup, so it works far into the future). Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["memorial day date", "last monday of may", "us holiday may", "start of summer holiday"]
+example     = "format_date(memorial_day(2024))"
+result      = "2024-05-27"
+see_also    = ["is_us_federal_holiday", "is_us_market_holiday", "holiday_name"]
+
+[[fn]]
+name        = "labor_day"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::labor_day"
+header      = "math/calendar.hpp"
+summary     = "Labor Day: first Monday of September."
+description = "Rule-based US federal holiday date for the given year (no table lookup, so it works far into the future). Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["labor day date", "labour day usa", "first monday of september", "us holiday september"]
+example     = "format_date(labor_day(2024))"
+result      = "2024-09-02"
+see_also    = ["is_us_federal_holiday", "is_us_market_holiday", "holiday_name"]
+
+[[fn]]
+name        = "columbus_day"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::columbus_day"
+header      = "math/calendar.hpp"
+summary     = "Columbus Day (Indigenous Peoples' Day): second Monday of October."
+description = "Rule-based US federal holiday date for the given year (no table lookup, so it works far into the future). Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["columbus day date", "second monday of october", "indigenous peoples day", "us holiday october"]
+example     = "format_date(columbus_day(2024))"
+result      = "2024-10-14"
+see_also    = ["is_us_federal_holiday", "is_us_market_holiday", "holiday_name"]
+
+[[fn]]
+name        = "thanksgiving"
+aliases     = ["thanksgiving_day"]
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::thanksgiving"
+header      = "math/calendar.hpp"
+summary     = "US Thanksgiving: fourth Thursday of November."
+description = "Rule-based US federal holiday date for the given year (no table lookup, so it works far into the future). Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["thanksgiving date", "us thanksgiving day", "fourth thursday of november", "turkey day", "black friday eve"]
+example     = "format_date(thanksgiving(2024))"
+result      = "2024-11-28"
+see_also    = ["is_us_federal_holiday", "is_us_market_holiday", "holiday_name"]
+
+[[fn]]
+name        = "day_after_thanksgiving"
+aliases     = ["black_friday"]
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::day_after_thanksgiving"
+header      = "math/calendar.hpp"
+summary     = "The Friday after US Thanksgiving (Black Friday, early close for US stocks)."
+description = "Rule-based US federal holiday date for the given year (no table lookup, so it works far into the future). Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["black friday date", "day after thanksgiving", "friday after thanksgiving", "half day us market"]
+example     = "format_date(day_after_thanksgiving(2024))"
+result      = "2024-11-29"
+see_also    = ["is_us_federal_holiday", "is_us_market_holiday", "holiday_name"]
+
+[[fn]]
+name        = "juneteenth_observed"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::juneteenth_observed"
+header      = "math/calendar.hpp"
+summary     = "Juneteenth holiday date: June 19, moved to Friday or Monday when it falls on a weekend."
+description = "Rule-based US federal holiday date for the given year (no table lookup, so it works far into the future). The weekend rule moves a Saturday date to the Friday before and a Sunday date to the Monday after (federal observance); a Saturday 1 January therefore gives 31 December of the previous year. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["juneteenth date", "juneteenth observed", "june 19 holiday", "us holiday june"]
+example     = "format_date(juneteenth_observed(2021))"
+result      = "2021-06-18"
+see_also    = ["is_us_federal_holiday", "is_us_market_holiday", "holiday_name"]
+
+[[fn]]
+name        = "independence_day_observed"
+aliases     = ["july_4_observed"]
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::independence_day_observed"
+header      = "math/calendar.hpp"
+summary     = "US Independence Day holiday date: July 4, moved to Friday or Monday when it falls on a weekend."
+description = "Rule-based US federal holiday date for the given year (no table lookup, so it works far into the future). The weekend rule moves a Saturday date to the Friday before and a Sunday date to the Monday after (federal observance); a Saturday 1 January therefore gives 31 December of the previous year. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["fourth of july date", "independence day observed", "july 4 holiday", "us holiday july"]
+example     = "format_date(independence_day_observed(2020))"
+result      = "2020-07-03"
+see_also    = ["is_us_federal_holiday", "is_us_market_holiday", "holiday_name"]
+
+[[fn]]
+name        = "veterans_day_observed"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::veterans_day_observed"
+header      = "math/calendar.hpp"
+summary     = "US Veterans Day holiday date: November 11, moved to Friday or Monday when it falls on a weekend."
+description = "Rule-based US federal holiday date for the given year (no table lookup, so it works far into the future). The weekend rule moves a Saturday date to the Friday before and a Sunday date to the Monday after (federal observance); a Saturday 1 January therefore gives 31 December of the previous year. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["veterans day date", "november 11 holiday", "veterans day observed", "us holiday november"]
+example     = "format_date(veterans_day_observed(2023))"
+result      = "2023-11-10"
+see_also    = ["is_us_federal_holiday", "is_us_market_holiday", "holiday_name"]
+
+[[fn]]
+name        = "christmas_observed"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::christmas_observed"
+header      = "math/calendar.hpp"
+summary     = "Christmas holiday date: December 25, moved to Friday or Monday when it falls on a weekend."
+description = "Rule-based US federal holiday date for the given year (no table lookup, so it works far into the future). The weekend rule moves a Saturday date to the Friday before and a Sunday date to the Monday after (federal observance); a Saturday 1 January therefore gives 31 December of the previous year. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["christmas observed", "december 25 holiday", "christmas day off", "us holiday december"]
+example     = "format_date(christmas_observed(2021))"
+result      = "2021-12-24"
+see_also    = ["is_us_federal_holiday", "is_us_market_holiday", "holiday_name"]
+
+[[fn]]
+name        = "new_year_observed"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(y: int) -> time"
+cpp         = "scrub::math::new_year_observed"
+header      = "math/calendar.hpp"
+summary     = "New Year's Day holiday date: January 1, moved to Friday or Monday when it falls on a weekend."
+description = "Rule-based US federal holiday date for the given year (no table lookup, so it works far into the future). The weekend rule moves a Saturday date to the Friday before and a Sunday date to the Monday after (federal observance); a Saturday 1 January therefore gives 31 December of the previous year. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["new years day observed", "january 1 holiday", "new year holiday date", "us holiday january 1"]
+example     = "format_date(new_year_observed(2022))"
+result      = "2021-12-31"
+see_also    = ["is_us_federal_holiday", "is_us_market_holiday", "holiday_name"]
+
+[[fn]]
+name        = "is_us_federal_holiday"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::is_us_federal_holiday"
+header      = "math/calendar.hpp"
+summary     = "True when the date is a US federal holiday (observed date)."
+description = "Rule-based list: New Year, MLK Day (from 1986), Washington's Birthday, Memorial Day, Juneteenth (from 2021), Independence Day, Labor Day, Columbus Day, Veterans Day (from 1978), Thanksgiving, Christmas; weekend holidays use the observed Friday or Monday. UTC calendar date."
+keywords    = ["federal holiday check", "is it a bank holiday us", "us government holiday", "federal reserve holiday", "public holiday usa"]
+example     = "is_us_federal_holiday(parse_iso(\"2024-07-04\"))"
+result      = "true"
+see_also    = ["us_federal_holiday_name", "is_us_market_holiday", "is_holiday"]
+
+[[fn]]
+name        = "us_federal_holiday_name"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(t: time) -> text"
+cpp         = "scrub::math::us_federal_holiday_name"
+header      = "math/calendar.hpp"
+summary     = "Name of the US federal holiday on that date, or empty text."
+description = "Companion of is_us_federal_holiday; returns an empty text on ordinary days."
+keywords    = ["which holiday is it", "federal holiday name", "name of the us holiday", "holiday label"]
+example     = "us_federal_holiday_name(parse_iso(\"2024-07-04\"))"
+result      = "Independence Day"
+see_also    = ["is_us_federal_holiday", "holiday_name"]
+
+[[fn]]
+name        = "is_us_market_holiday"
+aliases     = ["is_nyse_holiday"]
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::is_us_market_holiday"
+header      = "math/calendar.hpp"
+summary     = "True when the NYSE/Nasdaq are closed all day on that date (weekdays only count)."
+description = "Regular NYSE holidays (New Year, MLK Day from 1998, Presidents' Day, Good Friday, Memorial Day, Juneteenth from 2022, Independence Day, Labor Day, Thanksgiving, Christmas) plus unscheduled closures such as 9/11 2001, Hurricane Sandy 2012 and national days of mourning. Weekend rules follow NYSE (a Saturday 1 January is not moved). Weekends themselves are not holidays here."
+keywords    = ["stock market closed", "nyse holiday", "is the market open today", "exchange holiday", "us equities holiday", "nasdaq closed"]
+example     = "is_us_market_holiday(parse_iso(\"2024-03-29\"))"
+result      = "true"
+see_also    = ["us_market_holiday_name", "is_trading_day", "is_early_close"]
+
+[[fn]]
+name        = "us_market_holiday_name"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(t: time) -> text"
+cpp         = "scrub::math::us_market_holiday_name"
+header      = "math/calendar.hpp"
+summary     = "Name of the NYSE holiday on that date, or empty text."
+description = "For example Good Friday, Thanksgiving Day or September 11 attacks. Empty text on days that are not exchange holidays."
+keywords    = ["nyse holiday name", "why is the market closed", "stock market holiday label", "market closure reason"]
+example     = "us_market_holiday_name(parse_iso(\"2024-03-29\"))"
+result      = "Good Friday"
+see_also    = ["is_us_market_holiday", "holiday_name"]
+
+[[fn]]
+name        = "is_early_close"
+aliases     = ["is_half_day"]
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::is_early_close"
+header      = "math/calendar.hpp"
+summary     = "True when US stock exchanges close early (13:00 New York) that day."
+description = "Day after Thanksgiving, July 3 and December 24 when they are weekdays Monday to Thursday and the market is open. Used by is_us_rth and us_market_close."
+keywords    = ["half day", "shortened trading session", "market closes at 1pm", "early close day", "black friday session"]
+example     = "is_early_close(parse_iso(\"2024-11-29\"))"
+result      = "true"
+see_also    = ["us_market_close", "is_us_rth", "day_after_thanksgiving"]
+
+[[fn]]
+name        = "is_cme_equity_holiday"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::is_cme_equity_holiday"
+header      = "math/calendar.hpp"
+summary     = "True on the main CME equity-index (ES/NQ) full-day holidays."
+description = "Uses the regular NYSE holiday list without the unscheduled closures (the 'lite' CME equity calendar). Globex trades partial sessions on some of these days; check the exchange notices for exact hours."
+keywords    = ["globex holiday", "es futures holiday", "cme closed", "nq futures holiday", "index futures holiday"]
+example     = "is_cme_equity_holiday(parse_iso(\"2024-03-29\"))"
+result      = "true"
+see_also    = ["is_holiday", "is_us_market_holiday"]
+
+[[fn]]
+name        = "is_uk_bank_holiday"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::is_uk_bank_holiday"
+header      = "math/calendar.hpp"
+summary     = "True when the date is a bank holiday in England and Wales."
+description = "Rule-based: New Year, Good Friday, Easter Monday, Early May, Spring and Summer bank holidays, Christmas, Boxing Day, with substitute days for weekends and the special one-off holidays (royal events, VE Day 1995 and 2020, funeral of Queen Elizabeth II, coronation)."
+keywords    = ["uk bank holiday", "lse closed", "london holiday", "england bank holiday", "british public holiday"]
+example     = "is_uk_bank_holiday(parse_iso(\"2024-05-06\"))"
+result      = "true"
+see_also    = ["uk_bank_holiday_name", "is_holiday"]
+
+[[fn]]
+name        = "uk_bank_holiday_name"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(t: time) -> text"
+cpp         = "scrub::math::uk_bank_holiday_name"
+header      = "math/calendar.hpp"
+summary     = "Name of the UK bank holiday on that date, or empty text."
+description = "For example Early May bank holiday, Boxing Day. Empty text on other days."
+keywords    = ["uk holiday name", "which uk bank holiday", "british holiday label"]
+example     = "uk_bank_holiday_name(parse_iso(\"2024-05-06\"))"
+result      = "Early May bank holiday"
+see_also    = ["is_uk_bank_holiday", "holiday_name"]
+
+[[fn]]
+name        = "is_holiday"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(t: time, cal: text = \"nyse\") -> bool"
+cpp         = "scrub::math::is_holiday"
+header      = "math/calendar.hpp"
+summary     = "True when the date is a holiday in the named calendar."
+description = "Weekends are not counted as holidays (test them with is_weekend). Calendar names (case-insensitive, spaces/underscores/dashes ignored): none or weekends, us (federal), nyse (also nasdaq, us_market, equities), cme (cme_equity, globex), uk (uk_bank, lse). An unknown name gives false / invalid."
+keywords    = ["holiday in calendar", "is the exchange closed", "public holiday check", "market holiday for exchange", "bank holiday by country"]
+example     = "is_holiday(parse_iso(\"2024-12-25\"), \"uk\")"
+result      = "true"
+see_also    = ["holiday_name", "is_trading_day"]
+
+[[fn]]
+name        = "holiday_name"
+category    = "calendar/holidays"
+kind        = "pure"
+sig         = "(t: time, cal: text = \"nyse\") -> text"
+cpp         = "scrub::math::holiday_name"
+header      = "math/calendar.hpp"
+summary     = "Name of the holiday on the date in the named calendar, or empty text."
+description = "Empty text for an ordinary day or an unknown calendar. Calendar names (case-insensitive, spaces/underscores/dashes ignored): none or weekends, us (federal), nyse (also nasdaq, us_market, equities), cme (cme_equity, globex), uk (uk_bank, lse). An unknown name gives false / invalid."
+keywords    = ["what holiday is this", "holiday label for date", "name of the market holiday", "which bank holiday"]
+example     = "holiday_name(parse_iso(\"2024-12-26\"), \"uk\")"
+result      = "Boxing Day"
+see_also    = ["is_holiday", "us_market_holiday_name"]
+
+[[fn]]
+name        = "is_trading_day"
+category    = "calendar/trading"
+kind        = "pure"
+sig         = "(t: time, cal: text = \"nyse\") -> bool"
+cpp         = "scrub::math::is_trading_day"
+header      = "math/calendar.hpp"
+summary     = "True when the date is a trading day: Monday to Friday and not a holiday of the calendar."
+description = "Default calendar is NYSE (also fits Nasdaq). Calendar names (case-insensitive, spaces/underscores/dashes ignored): none or weekends, us (federal), nyse (also nasdaq, us_market, equities), cme (cme_equity, globex), uk (uk_bank, lse). An unknown name gives false / invalid."
+keywords    = ["is the market open", "trading day check", "exchange open today", "session day", "business day with holidays"]
+example     = "is_trading_day(parse_iso(\"2024-03-29\"), \"nyse\")"
+result      = "false"
+see_also    = ["is_holiday", "add_trading_days", "is_business_day"]
+
+[[fn]]
+name        = "add_trading_days"
+category    = "calendar/trading"
+kind        = "pure"
+sig         = "(t: time, n: int, cal: text = \"nyse\") -> time"
+cpp         = "scrub::math::add_trading_days"
+header      = "math/calendar.hpp"
+summary     = "Move a date by n trading days (weekends and holidays skipped), forward or backward."
+description = "The time of day is kept. Starting on a non-trading day, n = 1 gives the first trading day after it and n = -1 the first before it. n = 0 returns t; |n| above 400000 or an unknown calendar gives an invalid time. Default calendar NYSE. Calendar names (case-insensitive, spaces/underscores/dashes ignored): none or weekends, us (federal), nyse (also nasdaq, us_market, equities), cme (cme_equity, globex), uk (uk_bank, lse). An unknown name gives false / invalid."
+keywords    = ["trading days later", "n sessions ahead", "t plus n trading days", "date offset skipping holidays", "settlement date trading days", "workday with holidays"]
+example     = "format_date(add_trading_days(parse_iso(\"2024-03-28\"), 1, \"nyse\"))"
+result      = "2024-04-01"
+see_also    = ["next_trading_day", "prev_trading_day", "add_business_days"]
+
+[[fn]]
+name        = "next_trading_day"
+category    = "calendar/trading"
+kind        = "pure"
+sig         = "(t: time, cal: text = \"nyse\") -> time"
+cpp         = "scrub::math::next_trading_day"
+header      = "math/calendar.hpp"
+summary     = "The next trading day after t."
+description = "Skips weekends and holidays of the calendar; keeps the time of day. Calendar names (case-insensitive, spaces/underscores/dashes ignored): none or weekends, us (federal), nyse (also nasdaq, us_market, equities), cme (cme_equity, globex), uk (uk_bank, lse). An unknown name gives false / invalid."
+keywords    = ["following session", "next market day", "next open day", "next exchange day"]
+example     = "format_date(next_trading_day(parse_iso(\"2024-03-28\"), \"nyse\"))"
+result      = "2024-04-01"
+see_also    = ["prev_trading_day", "add_trading_days"]
+
+[[fn]]
+name        = "prev_trading_day"
+category    = "calendar/trading"
+kind        = "pure"
+sig         = "(t: time, cal: text = \"nyse\") -> time"
+cpp         = "scrub::math::prev_trading_day"
+header      = "math/calendar.hpp"
+summary     = "The previous trading day before t."
+description = "Skips weekends and holidays of the calendar; keeps the time of day. Calendar names (case-insensitive, spaces/underscores/dashes ignored): none or weekends, us (federal), nyse (also nasdaq, us_market, equities), cme (cme_equity, globex), uk (uk_bank, lse). An unknown name gives false / invalid."
+keywords    = ["previous session", "last market day", "last open day", "previous exchange day"]
+example     = "format_date(prev_trading_day(parse_iso(\"2024-04-01\"), \"nyse\"))"
+result      = "2024-03-28"
+see_also    = ["next_trading_day", "add_trading_days"]
+
+[[fn]]
+name        = "trading_days_between"
+category    = "calendar/trading"
+kind        = "pure"
+sig         = "(t1: time, t2: time, cal: text = \"nyse\") -> int"
+cpp         = "scrub::math::trading_days_between"
+header      = "math/calendar.hpp"
+summary     = "Number of trading days from t1 up to but not including t2."
+description = "Counts dates in [t1, t2) that are weekdays and not holidays; negative when t2 is before t1. Gives an invalid value for an unknown calendar or ranges over about 11000 years. Calendar names (case-insensitive, spaces/underscores/dashes ignored): none or weekends, us (federal), nyse (also nasdaq, us_market, equities), cme (cme_equity, globex), uk (uk_bank, lse). An unknown name gives false / invalid."
+keywords    = ["sessions between dates", "number of trading days", "count market days", "days between excluding holidays", "bars between dates daily"]
+example     = "trading_days_between(parse_iso(\"2024-03-25\"), parse_iso(\"2024-04-02\"), \"nyse\")"
+result      = "5"
+see_also    = ["business_days_between", "trading_days_to_expiry"]
+
+[[fn]]
+name        = "trading_days_in_month"
+category    = "calendar/trading"
+kind        = "pure"
+sig         = "(y: int, m: int, cal: text = \"nyse\") -> int"
+cpp         = "scrub::math::trading_days_in_month"
+header      = "math/calendar.hpp"
+summary     = "Number of trading days in a month."
+description = "Weekdays minus holidays of the calendar; -1 for a bad month, year or calendar. Calendar names (case-insensitive, spaces/underscores/dashes ignored): none or weekends, us (federal), nyse (also nasdaq, us_market, equities), cme (cme_equity, globex), uk (uk_bank, lse). An unknown name gives false / invalid."
+keywords    = ["sessions in the month", "trading days this month", "number of market days in month", "month trading calendar length"]
+example     = "trading_days_in_month(2024, 3, \"nyse\")"
+result      = "20"
+see_also    = ["business_days_in_month", "first_trading_day_of_month"]
+
+[[fn]]
+name        = "first_trading_day_of_month"
+category    = "calendar/trading"
+kind        = "pure"
+sig         = "(y: int, m: int, cal: text = \"nyse\") -> time"
+cpp         = "scrub::math::first_trading_day_of_month"
+header      = "math/calendar.hpp"
+summary     = "First trading day of a month."
+description = "Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date. Calendar names (case-insensitive, spaces/underscores/dashes ignored): none or weekends, us (federal), nyse (also nasdaq, us_market, equities), cme (cme_equity, globex), uk (uk_bank, lse). An unknown name gives false / invalid."
+keywords    = ["first session of month", "first market day of the month", "month start trading date"]
+example     = "format_date(first_trading_day_of_month(2024, 1, \"nyse\"))"
+result      = "2024-01-02"
+see_also    = ["last_trading_day_of_month", "first_business_day_of_month"]
+
+[[fn]]
+name        = "last_trading_day_of_month"
+category    = "calendar/trading"
+kind        = "pure"
+sig         = "(y: int, m: int, cal: text = \"nyse\") -> time"
+cpp         = "scrub::math::last_trading_day_of_month"
+header      = "math/calendar.hpp"
+summary     = "Last trading day of a month."
+description = "Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date. Calendar names (case-insensitive, spaces/underscores/dashes ignored): none or weekends, us (federal), nyse (also nasdaq, us_market, equities), cme (cme_equity, globex), uk (uk_bank, lse). An unknown name gives false / invalid."
+keywords    = ["last session of month", "month end trading date", "last market day of the month", "rebalance date month end"]
+example     = "format_date(last_trading_day_of_month(2024, 3, \"nyse\"))"
+result      = "2024-03-28"
+see_also    = ["first_trading_day_of_month", "last_business_day_of_month"]
+
+[[fn]]
+name        = "is_us_rth"
+aliases     = ["is_market_open"]
+category    = "calendar/trading"
+kind        = "pure"
+sig         = "(t: time) -> bool"
+cpp         = "scrub::math::is_us_rth"
+header      = "math/calendar.hpp"
+summary     = "True when the UTC instant falls inside US regular trading hours."
+description = "Converts to New York time (with daylight saving) and tests 09:30 up to but not including 16:00 on an NYSE trading day (13:00 on early-close days). Weekends and holidays are false."
+keywords    = ["regular trading hours", "rth", "is the us market open now", "market hours check", "cash session", "9:30 to 16:00 new york"]
+example     = "is_us_rth(parse_iso(\"2024-03-15T14:30:00Z\"))"
+result      = "true"
+see_also    = ["us_market_open", "us_market_close", "in_us_rth_hours"]
+
+[[fn]]
+name        = "us_market_open"
+category    = "calendar/trading"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::us_market_open"
+header      = "math/calendar.hpp"
+summary     = "The UTC instant of the 09:30 New York open on the trading day of t."
+description = "Uses the New York calendar date of t. Invalid time when that date is a weekend or NYSE holiday. Result includes the daylight saving offset (13:30 UTC in summer, 14:30 UTC in winter)."
+keywords    = ["market open time in utc", "09:30 new york as utc", "opening bell time", "rth start"]
+example     = "format_iso(us_market_open(parse_iso(\"2024-03-15T18:00:00Z\")))"
+result      = "2024-03-15T13:30:00Z"
+see_also    = ["us_market_close", "is_us_rth"]
+
+[[fn]]
+name        = "us_market_close"
+category    = "calendar/trading"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::us_market_close"
+header      = "math/calendar.hpp"
+summary     = "The UTC instant of the New York close (16:00, or 13:00 on early-close days) on the trading day of t."
+description = "Uses the New York calendar date of t. Invalid time when that date is a weekend or NYSE holiday."
+keywords    = ["market close time in utc", "closing bell time", "16:00 new york as utc", "rth end"]
+example     = "format_iso(us_market_close(parse_iso(\"2024-11-29T15:00:00Z\")))"
+result      = "2024-11-29T18:00:00Z"
+see_also    = ["us_market_open", "is_early_close"]
+
+[[fn]]
+name        = "third_friday"
+category    = "calendar/expiry"
+kind        = "pure"
+sig         = "(y: int, m: int) -> time"
+cpp         = "scrub::math::third_friday"
+header      = "math/calendar.hpp"
+summary     = "Third Friday of a month, the standard monthly option expiry date."
+description = "Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date. It is not moved for holidays (see monthly_options_expiry)."
+keywords    = ["opex", "monthly expiration friday", "third friday of the month", "options expiration date", "triple witching day"]
+example     = "format_date(third_friday(2024, 3))"
+result      = "2024-03-15"
+see_also    = ["monthly_options_expiry", "quarterly_expiry"]
+
+[[fn]]
+name        = "monthly_options_expiry"
+aliases     = ["opex_date"]
+category    = "calendar/expiry"
+kind        = "pure"
+sig         = "(y: int, m: int) -> time"
+cpp         = "scrub::math::monthly_options_expiry"
+header      = "math/calendar.hpp"
+summary     = "Monthly equity option expiry: third Friday, or the Thursday before if the exchange is closed."
+description = "Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date. The NYSE calendar decides whether the Friday is a holiday (for example Good Friday 2019)."
+keywords    = ["monthly opex date", "options expiration with holiday adjustment", "equity option expiry", "standard monthly expiry"]
+example     = "format_date(monthly_options_expiry(2019, 4))"
+result      = "2019-04-18"
+see_also    = ["third_friday", "quarterly_expiry"]
+
+[[fn]]
+name        = "quarterly_expiry"
+category    = "calendar/expiry"
+kind        = "pure"
+sig         = "(y: int, q: int) -> time"
+cpp         = "scrub::math::quarterly_expiry"
+header      = "math/calendar.hpp"
+summary     = "Quarterly index futures/options expiry (March, June, September, December) for quarter q = 1 to 4."
+description = "Third Friday of the last month of the quarter, moved to the previous trading day if the exchange is closed. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["triple witching", "quad witching", "es futures expiration", "quarterly futures expiry", "index future last trading day"]
+example     = "format_date(quarterly_expiry(2024, 1))"
+result      = "2024-03-15"
+see_also    = ["next_quarterly_expiry", "futures_roll_date", "third_friday"]
+
+[[fn]]
+name        = "next_quarterly_expiry"
+category    = "calendar/expiry"
+kind        = "pure"
+sig         = "(t: time) -> time"
+cpp         = "scrub::math::next_quarterly_expiry"
+header      = "math/calendar.hpp"
+summary     = "The next quarterly expiry on or after the date of t."
+description = "Looks at the four expiries of the current year and the next year; returns the first one that is not before the date of t. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["next triple witching", "upcoming quarterly expiration", "next futures expiry date", "next es expiry"]
+example     = "format_date(next_quarterly_expiry(parse_iso(\"2024-03-20\")))"
+result      = "2024-06-21"
+see_also    = ["quarterly_expiry", "days_to_expiry"]
+
+[[fn]]
+name        = "futures_roll_date"
+aliases     = ["roll_date"]
+category    = "calendar/expiry"
+kind        = "pure"
+sig         = "(y: int, q: int) -> time"
+cpp         = "scrub::math::futures_roll_date"
+header      = "math/calendar.hpp"
+summary     = "Typical ES/NQ roll date: the Thursday eight days before the quarterly expiry Friday."
+description = "Most participants roll equity-index futures to the next quarter about one week before expiry. Returned for quarter q = 1 to 4 (March, June, September, December contracts). Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["es roll date", "nq roll", "when to roll futures", "contract rollover date", "front month change date"]
+example     = "format_date(futures_roll_date(2024, 1))"
+result      = "2024-03-07"
+see_also    = ["quarterly_expiry"]
+
+[[fn]]
+name        = "vix_expiry"
+category    = "calendar/expiry"
+kind        = "pure"
+sig         = "(y: int, m: int) -> time"
+cpp         = "scrub::math::vix_expiry"
+header      = "math/calendar.hpp"
+summary     = "Cboe VIX expiry of month m: the Wednesday 30 days before next month third Friday."
+description = "Moved to the previous trading day when that Wednesday is a holiday. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["vix expiration date", "vix futures settlement", "vix options expiry", "wednesday before opex"]
+example     = "format_date(vix_expiry(2024, 3))"
+result      = "2024-03-20"
+see_also    = ["monthly_options_expiry"]
+
+[[fn]]
+name        = "days_to_expiry"
+aliases     = ["dte"]
+category    = "calendar/expiry"
+kind        = "pure"
+sig         = "(t: time, expiry: time) -> float"
+cpp         = "scrub::math::days_to_expiry"
+header      = "math/calendar.hpp"
+summary     = "Calendar days from t to the expiry (fractional, negative once expired)."
+description = "(expiry - t) / 86400 seconds, including the time of day. NaN for an invalid time."
+keywords    = ["time to expiration in days", "dte", "days until expiry", "option days remaining", "calendar days left"]
+example     = "days_to_expiry(parse_iso(\"2024-03-01\"), parse_iso(\"2024-03-15\"))"
+result      = "14"
+see_also    = ["years_to_expiry", "trading_days_to_expiry"]
+
+[[fn]]
+name        = "years_to_expiry"
+aliases     = ["time_to_maturity"]
+category    = "calendar/expiry"
+kind        = "pure"
+sig         = "(t: time, expiry: time) -> float"
+cpp         = "scrub::math::years_to_expiry"
+header      = "math/calendar.hpp"
+summary     = "Years from t to the expiry on an Act/365 basis: days_to_expiry / 365."
+formula     = "T=\\frac{\\text{days}}{365}"
+description = "The T in Black-Scholes style formulas. NaN for an invalid time."
+keywords    = ["time to maturity in years", "option tenor", "t in black scholes", "year fraction to expiry", "tau"]
+example     = "years_to_expiry(parse_iso(\"2024-03-01\"), parse_iso(\"2024-03-15\"))"
+result      = "0.0383561643835616"
+see_also    = ["days_to_expiry", "year_fraction"]
+
+[[fn]]
+name        = "trading_days_to_expiry"
+category    = "calendar/expiry"
+kind        = "pure"
+sig         = "(t: time, expiry: time, cal: text = \"nyse\") -> int"
+cpp         = "scrub::math::trading_days_to_expiry"
+header      = "math/calendar.hpp"
+summary     = "Trading days from t up to but not including the expiry date."
+description = "Same as trading_days_between: counts dates in [t, expiry) that are weekdays and not holidays. Useful for per-session decay and volatility scaling. Calendar names (case-insensitive, spaces/underscores/dashes ignored): none or weekends, us (federal), nyse (also nasdaq, us_market, equities), cme (cme_equity, globex), uk (uk_bank, lse). An unknown name gives false / invalid."
+keywords    = ["sessions to expiration", "trading days left on option", "market days until expiry", "business days to expiry"]
+example     = "trading_days_to_expiry(parse_iso(\"2024-03-01\"), parse_iso(\"2024-03-15\"), \"nyse\")"
+result      = "10"
+see_also    = ["trading_days_between", "days_to_expiry"]
+
+[[fn]]
+name        = "days_30_360_us"
+category    = "calendar/daycount"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> int"
+cpp         = "scrub::math::days_30_360_us"
+header      = "math/calendar.hpp"
+summary     = "Day count between two dates under the US (NASD) 30/360 rule."
+description = "Every month has 30 days. End-of-February dates are treated as day 30, and day 31 of the end date becomes 30 when the start day is 30 or 31. Common for US corporate and agency bonds."
+keywords    = ["30/360 us", "30u/360", "bond basis days", "nasd 30/360", "thirty three sixty days"]
+example     = "days_30_360_us(parse_iso(\"2024-02-29\"), parse_iso(\"2024-03-31\"))"
+result      = "30"
+see_also    = ["days_30_360_bond", "days_30_360_eu", "thirty_360_us"]
+
+[[fn]]
+name        = "days_30_360_bond"
+category    = "calendar/daycount"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> int"
+cpp         = "scrub::math::days_30_360_bond"
+header      = "math/calendar.hpp"
+summary     = "Day count between two dates under the 30/360 Bond Basis (ISDA) rule."
+description = "Start day above 30 becomes 30; the end day 31 becomes 30 only when the start day is 30. Differs from the US rule in how end-of-February is treated."
+keywords    = ["30/360 bond basis", "30/360 isda days", "bond basis day count", "30/360 isda"]
+example     = "days_30_360_bond(parse_iso(\"2024-02-29\"), parse_iso(\"2024-03-31\"))"
+result      = "32"
+see_also    = ["days_30_360_us", "days_30_360_eu", "thirty_360_bond"]
+
+[[fn]]
+name        = "days_30_360_eu"
+category    = "calendar/daycount"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> int"
+cpp         = "scrub::math::days_30_360_eu"
+header      = "math/calendar.hpp"
+summary     = "Day count between two dates under the European 30E/360 (Eurobond basis) rule."
+description = "Both start and end day 31 become 30, with no special end-of-February rule."
+keywords    = ["30e/360", "eurobond basis days", "european 30/360", "30/360 icma days"]
+example     = "days_30_360_eu(parse_iso(\"2024-02-29\"), parse_iso(\"2024-03-31\"))"
+result      = "31"
+see_also    = ["days_30_360_us", "days_30_360_bond", "thirty_360_eu"]
+
+[[fn]]
+name        = "act_365"
+category    = "calendar/daycount"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> float"
+cpp         = "scrub::math::act_365"
+header      = "math/calendar.hpp"
+summary     = "Year fraction Actual/365 Fixed: calendar days divided by 365."
+formula     = "\\frac{\\text{days}}{365}"
+description = "Common for money-market instruments in sterling and for Black-Scholes time. Negative when t2 is before t1."
+keywords    = ["act/365 fixed", "actual over 365", "day count fraction 365", "year fraction act365"]
+example     = "act_365(parse_iso(\"2024-01-01\"), parse_iso(\"2024-07-01\"))"
+result      = "0.498630136986301"
+see_also    = ["act_360", "act_act_isda", "year_fraction"]
+
+[[fn]]
+name        = "act_360"
+category    = "calendar/daycount"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> float"
+cpp         = "scrub::math::act_360"
+header      = "math/calendar.hpp"
+summary     = "Year fraction Actual/360: calendar days divided by 360."
+formula     = "\\frac{\\text{days}}{360}"
+description = "Money-market convention for USD and EUR deposits, SOFR and most loans."
+keywords    = ["actual over 360", "act/360 money market", "day count fraction 360", "year fraction act360", "libor day count"]
+example     = "act_360(parse_iso(\"2024-01-01\"), parse_iso(\"2024-07-01\"))"
+result      = "0.505555555555556"
+see_also    = ["act_365", "year_fraction"]
+
+[[fn]]
+name        = "thirty_360_us"
+category    = "calendar/daycount"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> float"
+cpp         = "scrub::math::thirty_360_us"
+header      = "math/calendar.hpp"
+summary     = "Year fraction under the US (NASD) 30/360 convention: 30/360 day count divided by 360."
+description = "days_30_360_us / 360, for bond accrued interest and coupon periods. NaN for an invalid time."
+keywords    = ["30/360 us year fraction", "bond basis year fraction", "30u/360 fraction"]
+example     = "thirty_360_us(parse_iso(\"2024-02-29\"), parse_iso(\"2024-03-31\"))"
+result      = "0.0833333333333333"
+see_also    = ["days_30_360_us", "year_fraction"]
+
+[[fn]]
+name        = "thirty_360_bond"
+category    = "calendar/daycount"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> float"
+cpp         = "scrub::math::thirty_360_bond"
+header      = "math/calendar.hpp"
+summary     = "Year fraction under the Bond Basis 30/360 convention: 30/360 day count divided by 360."
+description = "days_30_360_bond / 360, for bond accrued interest and coupon periods. NaN for an invalid time."
+keywords    = ["30/360 bond basis fraction", "isda 30/360 year fraction", "bond basis accrual"]
+example     = "thirty_360_bond(parse_iso(\"2024-02-29\"), parse_iso(\"2024-03-31\"))"
+result      = "0.0888888888888889"
+see_also    = ["days_30_360_bond", "year_fraction"]
+
+[[fn]]
+name        = "thirty_360_eu"
+category    = "calendar/daycount"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> float"
+cpp         = "scrub::math::thirty_360_eu"
+header      = "math/calendar.hpp"
+summary     = "Year fraction under the European 30E/360 convention: 30/360 day count divided by 360."
+description = "days_30_360_eu / 360, for bond accrued interest and coupon periods. NaN for an invalid time."
+keywords    = ["30e/360 year fraction", "eurobond basis fraction", "european accrual fraction"]
+example     = "thirty_360_eu(parse_iso(\"2024-02-29\"), parse_iso(\"2024-03-31\"))"
+result      = "0.0861111111111111"
+see_also    = ["days_30_360_eu", "year_fraction"]
+
+[[fn]]
+name        = "act_act_isda"
+category    = "calendar/daycount"
+kind        = "pure"
+sig         = "(t1: time, t2: time) -> float"
+cpp         = "scrub::math::act_act_isda"
+header      = "math/calendar.hpp"
+summary     = "Year fraction Actual/Actual (ISDA): days in each calendar year over that year's length."
+description = "Days falling in a leap year are divided by 366 and the others by 365, whole years in between count as 1 each. The convention for government bonds and swaps. Negative when t2 is before t1."
+keywords    = ["actual actual isda", "act/act", "leap year aware year fraction", "treasury day count", "day count fraction actual actual"]
+example     = "act_act_isda(parse_iso(\"2023-07-01\"), parse_iso(\"2024-07-01\"))"
+result      = "1.00137734860394"
+see_also    = ["act_365", "year_fraction"]
+
+[[fn]]
+name        = "year_fraction"
+aliases     = ["yearfrac", "day_count_fraction"]
+category    = "calendar/daycount"
+kind        = "pure"
+sig         = "(t1: time, t2: time, convention: text = \"act/365\") -> float"
+cpp         = "scrub::math::year_fraction"
+header      = "math/calendar.hpp"
+summary     = "Year fraction between two dates for a named day-count convention."
+description = "Conventions (case-insensitive, spaces, underscores and dashes ignored): act/365 (also act/365f), act/360, act/365.25, 30/360 (us, 30u/360, bond), 30/360 bond (isda), 30e/360 (eurobond), act/act (isda). NaN for an unknown name or an invalid time."
+keywords    = ["day count fraction", "dcf", "accrual fraction", "time between dates in years", "year frac", "convention year fraction"]
+example     = "year_fraction(parse_iso(\"2024-01-01\"), parse_iso(\"2024-07-01\"), \"act/360\")"
+result      = "0.505555555555556"
+see_also    = ["act_365", "act_360", "act_act_isda", "years_to_expiry"]
+
+[[fn]]
+name        = "iso_weeks_in_year"
+category    = "calendar/conversion"
+kind        = "pure"
+sig         = "(y: int) -> int"
+cpp         = "scrub::math::iso_weeks_in_year"
+header      = "math/calendar.hpp"
+summary     = "Number of ISO weeks in a year: 52 or 53."
+description = "A year has 53 ISO weeks when 1 January is a Thursday, or a Wednesday in a leap year. -1 for a year outside 1-9999."
+keywords    = ["weeks in year", "does the year have 53 weeks", "iso week count", "long year", "number of iso weeks"]
+example     = "iso_weeks_in_year(2020)"
+result      = "53"
+see_also    = ["iso_year", "week_of_year", "from_iso_week"]
+
+[[fn]]
+name        = "from_iso_week"
+aliases     = ["date_from_iso_week"]
+category    = "calendar/conversion"
+kind        = "pure"
+sig         = "(iso_year: int, week: int, iso_weekday: int) -> time"
+cpp         = "scrub::math::from_iso_week"
+header      = "math/calendar.hpp"
+summary     = "Date of an ISO week date: year, week 1-53 and weekday 1 (Monday) to 7 (Sunday)."
+description = "Inverse of the iso_year / week_of_year / iso_weekday triple. Invalid time when the week does not exist in that year. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["date from week number", "week to date", "iso week to date", "year week weekday to date", "monday of week n"]
+example     = "format_date(from_iso_week(2024, 11, 5))"
+result      = "2024-03-15"
+see_also    = ["iso_week_text", "week_of_year", "iso_year"]
+
+[[fn]]
+name        = "iso_week_text"
+category    = "calendar/conversion"
+kind        = "pure"
+sig         = "(t: time) -> text"
+cpp         = "scrub::math::iso_week_text"
+header      = "math/calendar.hpp"
+summary     = "ISO 8601 week date as text, for example 2024-W11-5."
+description = "Format YYYY-Www-D with the ISO year (which differs from the calendar year around New Year), the two-digit week and the weekday 1-7. Empty text for an invalid time."
+keywords    = ["week date string", "iso week label", "year week format", "w11 label", "iso 8601 week notation"]
+example     = "iso_week_text(parse_iso(\"2024-03-15\"))"
+result      = "2024-W11-5"
+see_also    = ["from_iso_week", "week_of_year"]
+
+[[fn]]
+name        = "julian_day"
+aliases     = ["jd"]
+category    = "calendar/conversion"
+kind        = "pure"
+sig         = "(t: time) -> float"
+cpp         = "scrub::math::julian_day"
+header      = "math/calendar.hpp"
+summary     = "Julian Day Number with fraction: days since noon UTC on 1 January 4713 BC (Julian calendar)."
+formula     = "JD=\\frac{t_{unix}}{86400}+2440587.5"
+description = "JD of 2000-01-01 12:00 UTC is 2451545.0. Used in astronomy and as a continuous day count. NaN for an invalid time."
+keywords    = ["julian date", "jd", "astronomical day number", "julian day number", "days since 4713 bc"]
+example     = "julian_day(parse_iso(\"2000-01-01T12:00:00Z\"))"
+result      = "2451545"
+see_also    = ["modified_julian_day", "from_julian_day"]
+
+[[fn]]
+name        = "modified_julian_day"
+aliases     = ["mjd"]
+category    = "calendar/conversion"
+kind        = "pure"
+sig         = "(t: time) -> float"
+cpp         = "scrub::math::modified_julian_day"
+header      = "math/calendar.hpp"
+summary     = "Modified Julian Day: Julian Day minus 2400000.5 (days since 1858-11-17 00:00 UTC)."
+formula     = "MJD=JD-2400000.5"
+description = "MJD of 2000-01-01 00:00 UTC is 51544. NaN for an invalid time."
+keywords    = ["mjd", "modified julian date", "days since 1858", "space science date"]
+example     = "modified_julian_day(parse_iso(\"2000-01-01\"))"
+result      = "51544"
+see_also    = ["julian_day", "from_modified_julian_day"]
+
+[[fn]]
+name        = "from_julian_day"
+aliases     = ["from_jd"]
+category    = "calendar/conversion"
+kind        = "pure"
+sig         = "(jd: float) -> time"
+cpp         = "scrub::math::from_julian_day"
+header      = "math/calendar.hpp"
+summary     = "Time from a Julian Day number."
+description = "Inverse of julian_day, rounded to the nanosecond. Invalid time for |jd| above 1e8 or NaN."
+keywords    = ["julian day to date", "jd to timestamp", "convert julian date", "astronomical date to calendar"]
+example     = "format_iso(from_julian_day(2451545.0))"
+result      = "2000-01-01T12:00:00Z"
+see_also    = ["julian_day", "from_modified_julian_day"]
+
+[[fn]]
+name        = "from_modified_julian_day"
+aliases     = ["from_mjd"]
+category    = "calendar/conversion"
+kind        = "pure"
+sig         = "(mjd: float) -> time"
+cpp         = "scrub::math::from_modified_julian_day"
+header      = "math/calendar.hpp"
+summary     = "Time from a Modified Julian Day number."
+description = "Inverse of modified_julian_day. Invalid time outside the supported range."
+keywords    = ["mjd to date", "modified julian date to calendar", "convert mjd"]
+example     = "format_iso(from_modified_julian_day(51544.0))"
+result      = "2000-01-01T00:00:00Z"
+see_also    = ["modified_julian_day", "from_julian_day"]
+
+[[fn]]
+name        = "to_excel_serial"
+aliases     = ["excel_serial"]
+category    = "calendar/conversion"
+kind        = "pure"
+sig         = "(t: time) -> float"
+cpp         = "scrub::math::to_excel_serial"
+header      = "math/calendar.hpp"
+summary     = "Excel serial date number (1900 date system) for a time."
+description = "Serial 1 is 1900-01-01; the fictitious 1900-02-29 is reproduced so dates from 1900-03-01 match Excel exactly (2024-03-15 is 45366). The fraction is the time of day. NaN before 1900-01-01."
+keywords    = ["excel date number", "convert date to excel", "xl serial", "spreadsheet date value", "datevalue"]
+example     = "to_excel_serial(parse_iso(\"2024-03-15\"))"
+result      = "45366"
+see_also    = ["from_excel_serial", "julian_day"]
+
+[[fn]]
+name        = "from_excel_serial"
+aliases     = ["from_xl_serial"]
+category    = "calendar/conversion"
+kind        = "pure"
+sig         = "(serial: float) -> time"
+cpp         = "scrub::math::from_excel_serial"
+header      = "math/calendar.hpp"
+summary     = "Time from an Excel serial date number (1900 date system)."
+description = "Inverse of to_excel_serial; the fraction is the time of day. Serial 60 (the non-existent 1900-02-29) and values below 1 give an invalid time."
+keywords    = ["excel number to date", "convert excel date", "xl serial to date", "spreadsheet number to timestamp"]
+example     = "format_iso(from_excel_serial(45366.5))"
+result      = "2024-03-15T12:00:00Z"
+see_also    = ["to_excel_serial"]
+
+[[fn]]
+name        = "day_of_year_to_date"
+aliases     = ["ordinal_to_date"]
+category    = "calendar/conversion"
+kind        = "pure"
+sig         = "(y: int, doy: int) -> time"
+cpp         = "scrub::math::day_of_year_to_date"
+header      = "math/calendar.hpp"
+summary     = "Date of the n-th day of a year (1 to 365 or 366)."
+description = "Inverse of day_of_year. Invalid time when doy is outside the length of the year. Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["ordinal date to date", "julian day of year to date", "doy to calendar date", "day number to date"]
+example     = "format_date(day_of_year_to_date(2024, 60))"
+result      = "2024-02-29"
+see_also    = ["day_of_year", "days_remaining_in_year"]
+
+[[fn]]
+name        = "days_remaining_in_year"
+category    = "calendar/conversion"
+kind        = "pure"
+sig         = "(t: time) -> int"
+cpp         = "scrub::math::days_remaining_in_year"
+header      = "math/calendar.hpp"
+summary     = "Calendar days left in the year after the date of t."
+description = "days_in_year - day_of_year: 0 on 31 December. -1 for an invalid time."
+keywords    = ["days left in year", "days until year end", "remaining days of the year"]
+example     = "days_remaining_in_year(parse_iso(\"2024-03-15\"))"
+result      = "291"
+see_also    = ["day_of_year", "days_in_year"]
+
+[[fn]]
+name        = "leap_years_between"
+category    = "calendar/conversion"
+kind        = "pure"
+sig         = "(y1: int, y2: int) -> int"
+cpp         = "scrub::math::leap_years_between"
+header      = "math/calendar.hpp"
+summary     = "Number of leap years from y1 to y2, both included."
+description = "Gregorian rule (divisible by 4, except centuries not divisible by 400). The years may be given in either order; -1 outside 1-9999."
+keywords    = ["count leap years", "how many leap years", "leap years in range", "number of february 29ths"]
+example     = "leap_years_between(2000, 2024)"
+result      = "7"
+see_also    = ["is_leap_year", "days_in_year"]
+
+[[fn]]
+name        = "age_in_years"
+category    = "calendar/fiscal"
+kind        = "pure"
+sig         = "(birth: time, t: time) -> int"
+cpp         = "scrub::math::age_in_years"
+header      = "math/calendar.hpp"
+summary     = "Completed years between a birth date and t."
+description = "Counts whole years (the birthday must have been reached). -1 when t is before birth."
+keywords    = ["age calculator", "how old", "years since date of birth", "completed years", "anniversary years"]
+example     = "age_in_years(parse_iso(\"1990-06-15\"), parse_iso(\"2024-03-15\"))"
+result      = "33"
+see_also    = ["age_in_months", "years_between"]
+
+[[fn]]
+name        = "age_in_months"
+category    = "calendar/fiscal"
+kind        = "pure"
+sig         = "(birth: time, t: time) -> int"
+cpp         = "scrub::math::age_in_months"
+header      = "math/calendar.hpp"
+summary     = "Completed months between a birth date and t."
+description = "Counts whole months (the day of the month must have been reached). -1 when t is before birth."
+keywords    = ["age in months", "months since date", "completed months", "month age of a position"]
+example     = "age_in_months(parse_iso(\"1990-06-15\"), parse_iso(\"2024-03-15\"))"
+result      = "405"
+see_also    = ["age_in_years", "months_between"]
+
+[[fn]]
+name        = "quarter_start"
+category    = "calendar/fiscal"
+kind        = "pure"
+sig         = "(y: int, q: int) -> time"
+cpp         = "scrub::math::quarter_start"
+header      = "math/calendar.hpp"
+summary     = "First day of quarter q (1 to 4) of a year."
+description = "Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["first day of quarter", "quarter begin date", "q2 start", "quarter start date"]
+example     = "format_date(quarter_start(2024, 2))"
+result      = "2024-04-01"
+see_also    = ["quarter_end", "start_of_quarter"]
+
+[[fn]]
+name        = "quarter_end"
+category    = "calendar/fiscal"
+kind        = "pure"
+sig         = "(y: int, q: int) -> time"
+cpp         = "scrub::math::quarter_end"
+header      = "math/calendar.hpp"
+summary     = "Last day of quarter q (1 to 4) of a year."
+description = "Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date."
+keywords    = ["last day of quarter", "quarter end date", "q2 end", "quarter close date", "reporting period end"]
+example     = "format_date(quarter_end(2024, 2))"
+result      = "2024-06-30"
+see_also    = ["quarter_start", "end_of_quarter"]
+
+[[fn]]
+name        = "fiscal_year"
+category    = "calendar/fiscal"
+kind        = "pure"
+sig         = "(t: time, start_month: int) -> int"
+cpp         = "scrub::math::fiscal_year"
+header      = "math/calendar.hpp"
+summary     = "Fiscal year of a date, named by the calendar year in which it ends."
+description = "With start_month = 10, 2023-11-15 belongs to FY2024. The fiscal year starts in `start_month` (1 = calendar year, 10 = US federal, 4 = UK/India, 7 = Australia) and is named after the calendar year in which it ends. -1 for a bad month."
+keywords    = ["fiscal year number", "financial year of date", "fy label", "which fiscal year"]
+example     = "fiscal_year(parse_iso(\"2023-11-15\"), 10)"
+result      = "2024"
+see_also    = ["fiscal_quarter", "fiscal_year_start"]
+
+[[fn]]
+name        = "fiscal_month"
+category    = "calendar/fiscal"
+kind        = "pure"
+sig         = "(t: time, start_month: int) -> int"
+cpp         = "scrub::math::fiscal_month"
+header      = "math/calendar.hpp"
+summary     = "Month number inside the fiscal year, 1 to 12."
+description = "With start_month = 10, October is fiscal month 1 and November fiscal month 2. The fiscal year starts in `start_month` (1 = calendar year, 10 = US federal, 4 = UK/India, 7 = Australia) and is named after the calendar year in which it ends."
+keywords    = ["fiscal period", "month of the financial year", "fiscal month number"]
+example     = "fiscal_month(parse_iso(\"2023-11-15\"), 10)"
+result      = "2"
+see_also    = ["fiscal_quarter", "fiscal_year"]
+
+[[fn]]
+name        = "fiscal_quarter"
+category    = "calendar/fiscal"
+kind        = "pure"
+sig         = "(t: time, start_month: int) -> int"
+cpp         = "scrub::math::fiscal_quarter"
+header      = "math/calendar.hpp"
+summary     = "Fiscal quarter 1 to 4 of a date."
+description = "Quarters are blocks of three fiscal months. The fiscal year starts in `start_month` (1 = calendar year, 10 = US federal, 4 = UK/India, 7 = Australia) and is named after the calendar year in which it ends."
+keywords    = ["fiscal q1 q2", "financial quarter", "quarter of fiscal year", "fq"]
+example     = "fiscal_quarter(parse_iso(\"2023-11-15\"), 10)"
+result      = "1"
+see_also    = ["fiscal_year", "fiscal_month", "quarter"]
+
+[[fn]]
+name        = "fiscal_year_start"
+category    = "calendar/fiscal"
+kind        = "pure"
+sig         = "(t: time, start_month: int) -> time"
+cpp         = "scrub::math::fiscal_year_start"
+header      = "math/calendar.hpp"
+summary     = "First day of the fiscal year that contains the date."
+description = "Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date. The fiscal year starts in `start_month` (1 = calendar year, 10 = US federal, 4 = UK/India, 7 = Australia) and is named after the calendar year in which it ends."
+keywords    = ["fiscal year begins", "start of financial year", "fy start date"]
+example     = "format_date(fiscal_year_start(parse_iso(\"2023-11-15\"), 10))"
+result      = "2023-10-01"
+see_also    = ["fiscal_year_end", "fiscal_year"]
+
+[[fn]]
+name        = "fiscal_year_end"
+category    = "calendar/fiscal"
+kind        = "pure"
+sig         = "(t: time, start_month: int) -> time"
+cpp         = "scrub::math::fiscal_year_end"
+header      = "math/calendar.hpp"
+summary     = "Last day of the fiscal year that contains the date."
+description = "Dates are taken on the UTC calendar and results come back at 00:00 UTC; use to_zone first for a local date. The fiscal year starts in `start_month` (1 = calendar year, 10 = US federal, 4 = UK/India, 7 = Australia) and is named after the calendar year in which it ends."
+keywords    = ["fiscal year ends", "end of financial year", "fy end date", "year end close date"]
+example     = "format_date(fiscal_year_end(parse_iso(\"2023-11-15\"), 10))"
+result      = "2024-09-30"
+see_also    = ["fiscal_year_start", "fiscal_year"]
+
+[[fn]]
+name        = "dst_start"
+category    = "calendar/fiscal"
+kind        = "pure"
+sig         = "(y: int, zone: text) -> time"
+cpp         = "scrub::math::dst_start"
+header      = "math/calendar.hpp"
+summary     = "UTC instant at which daylight saving time starts in a time zone in a given year."
+description = "Zone names are IANA names (America/New_York) or the short forms known to to_zone. Invalid time for zones or years without daylight saving. Example: New York 2024 starts at 07:00 UTC on 10 March."
+keywords    = ["when does dst start", "spring forward date", "clocks go forward", "daylight saving begins", "summer time start"]
+example     = "format_iso(dst_start(2024, \"America/New_York\"))"
+result      = "2024-03-10T07:00:00Z"
+see_also    = ["dst_end", "is_dst", "to_zone"]
+
+[[fn]]
+name        = "dst_end"
+category    = "calendar/fiscal"
+kind        = "pure"
+sig         = "(y: int, zone: text) -> time"
+cpp         = "scrub::math::dst_end"
+header      = "math/calendar.hpp"
+summary     = "UTC instant at which daylight saving time ends in a time zone in a given year."
+description = "Invalid time for zones or years without daylight saving. Example: New York 2024 ends at 06:00 UTC on 3 November. Southern-hemisphere zones end DST in March or April of that year."
+keywords    = ["when does dst end", "fall back date", "clocks go back", "daylight saving ends", "summer time end"]
+example     = "format_iso(dst_end(2024, \"America/New_York\"))"
+result      = "2024-11-03T06:00:00Z"
+see_also    = ["dst_start", "is_dst", "to_zone"]

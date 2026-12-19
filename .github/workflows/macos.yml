@@ -1,0 +1,67 @@
+# macOS build. Manual only, and meant to run ONCE, after the Windows build is fully tested and the
+# owner has approved the run in chat (macOS minutes are billed at 10x). See CLAUDE.md "CI rules".
+name: macOS build
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved:
+        description: 'Type "approved" only after the owner approved this run'
+        required: true
+        default: "no"
+
+concurrency:
+  group: macos-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ inputs.approved == 'approved' }}
+    runs-on: macos-14            # Apple silicon (arm64), one job, no matrix
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Cache cargo registry and build output
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: macos-arm64-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: macos-arm64-cargo-
+
+      - name: Build the engine (release)
+        run: cargo build --release -p scrub-driver --features data
+
+      - name: Engine tests (language corpus, runtime, data, python worker)
+        env:
+          SCRUB_BIN: ${{ github.workspace }}/target/release/scrub
+        run: |
+          python3 -m pip install --quiet numpy
+          "$SCRUB_BIN" toolchain install
+          "$SCRUB_BIN" run examples/hello.scrub
+          python3 tools/lang_tests.py
+
+      - name: Build the app and the dmg
+        working-directory: app
+        run: |
+          npm ci
+          npm run build
+          npx electron-builder --mac dmg --arm64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"   # unsigned build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Scrub-macos-arm64
+          path: app/release/*.dmg
+          if-no-files-found: error
+          retention-days: 7

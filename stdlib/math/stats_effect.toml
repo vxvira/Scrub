@@ -1,0 +1,702 @@
+# stats_effect. Generated from the authoring scripts; expected example results come from scipy. See docs/CATALOG.md.
+
+[[fn]]
+name        = "cohens_d"
+aliases     = ['cohen_d']
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(a: series, b: series) -> float'
+cpp         = "scrub::math::effect::cohens_d"
+header      = "math/stats_effect.hpp"
+summary     = "Cohen's d: standardised difference between two group means (pooled standard deviation)."
+formula     = 'd=\frac{\bar x_a-\bar x_b}{s_p}'
+description = 'd = (mean_a - mean_b) / s_p with the pooled standard deviation s_p = sqrt(((n_a - 1) s_a^2 + (n_b - 1) s_b^2) / (n_a + n_b - 2)). Rules of thumb: 0.2 small, 0.5 medium, 0.8 large. Biased upwards in small samples; hedges_g removes that bias. Values that are NaN are skipped; fewer than 2 values in a group or zero spread gives NaN.'
+keywords    = ['cohens d', 'standardized mean difference', 'effect size two groups', 'smd', 'pooled standard deviation effect']
+example     = 'cohens_d([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1], [4.2, 5.0, 4.8, 5.1, 4.4, 4.7, 5.2, 4.5, 4.9])'
+result      = '2.07799946950155'
+see_also    = ['hedges_g', 'glass_delta', 'cohens_d_ci', 'cohens_d_1samp', 'cohens_d_paired', 'ttest_ind']
+
+[[fn]]
+name        = "cohens_d_stats"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(mean1: float, sd1: float, n1: int, mean2: float, sd2: float, n2: int) -> float'
+cpp         = "scrub::math::effect::cohens_d_stats"
+header      = "math/stats_effect.hpp"
+summary     = "Cohen's d from summary statistics (means, standard deviations, sizes)."
+description = 'Pooled-standard-deviation effect size computed from published summary numbers instead of raw data. Needs n >= 2 in both groups and non-negative standard deviations; zero pooled spread gives NaN.'
+keywords    = ['cohens d summary statistics', 'effect size from means and sds', 'meta analysis effect size', 'standardized difference published']
+example     = 'cohens_d_stats(5.6, 0.45, 8, 4.76, 0.34, 9)'
+result      = '2.12570824178219'
+see_also    = ['cohens_d', 'ttest_ind_stats', 'hedges_g']
+
+[[fn]]
+name        = "cohens_d_1samp"
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(xs: series, mu: float = 0.0) -> float'
+cpp         = "scrub::math::effect::cohens_d_1samp"
+header      = "math/stats_effect.hpp"
+summary     = "Cohen's d for one sample: (mean - mu) / sample standard deviation."
+description = 'Standardised distance of the sample mean from a reference value mu, in units of the sample standard deviation (equals t / sqrt(n)). NaN values are skipped; needs 2 or more values and non-zero spread.'
+keywords    = ['cohens d one sample', 'effect size against reference', 'standardized mean shift', 'one sample effect size']
+example     = 'cohens_d_1samp([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1], 5.0)'
+result      = '1.2620533349137'
+see_also    = ['cohens_d', 'cohens_d_paired', 'ttest_1samp']
+
+[[fn]]
+name        = "cohens_d_paired"
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(a: series, b: series) -> float'
+cpp         = "scrub::math::effect::cohens_d_paired"
+header      = "math/stats_effect.hpp"
+summary     = "Cohen's d for paired data (d_z): mean difference over the standard deviation of the differences."
+description = 'd_z = mean(a - b) / sd(a - b), equal to the paired t statistic over sqrt(n). Pairs with a NaN are dropped; unequal lengths, fewer than 2 pairs or identical differences give NaN.'
+keywords    = ['cohens d paired', 'd z', 'repeated measures effect size', 'before after effect size', 'matched pairs effect size']
+example     = 'cohens_d_paired([10.883, 11.597, 12.17, 12.185, 11.365, 13.952, 11.349, 13.121, 11.52, 8.97, 11.037, 11.66, 15.761, 11.712, 12.656, 10.631, 11.046, 13.462, 13.51, 11.661, 9.592, 9.392, 12.136, 9.908, 12.194], [10.787, 9.795, 9.875, 11.305, 9.876, 12.277, 8.892, 12.144, 12.03, 7.442, 11.34, 12.231, 17.739, 7.896, 10.875, 10.302, 11.472, 13.903, 11.668, 13.135, 9.287, 7.799, 14.222, 10.244, 12.959])'
+result      = '0.380171664886072'
+see_also    = ['cohens_d', 'cohens_d_1samp', 'ttest_paired']
+
+[[fn]]
+name        = "hedges_g"
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(a: series, b: series) -> float'
+cpp         = "scrub::math::effect::hedges_g"
+header      = "math/stats_effect.hpp"
+summary     = "Hedges' g: Cohen's d with the exact small-sample bias correction."
+formula     = 'g=d\,\frac{\Gamma(df/2)}{\sqrt{df/2}\,\Gamma((df-1)/2)}'
+description = 'g = J(df) d with df = n_a + n_b - 2 and the exact factor J = Gamma(df/2) / (sqrt(df/2) Gamma((df - 1)/2)) (about 1 - 3 / (4 df - 1)). Prefer it over cohens_d when groups have fewer than about 20 values. Values that are NaN are skipped; fewer than 2 values in a group or zero spread gives NaN.'
+keywords    = ['hedges g', 'bias corrected effect size', 'small sample standardized difference', 'unbiased cohens d']
+example     = 'hedges_g([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1], [4.2, 5.0, 4.8, 5.1, 4.4, 4.7, 5.2, 4.5, 4.9])'
+result      = '1.97203726263548'
+see_also    = ['cohens_d', 'glass_delta']
+
+[[fn]]
+name        = "glass_delta"
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(treatment: series, control: series) -> float'
+cpp         = "scrub::math::effect::glass_delta"
+header      = "math/stats_effect.hpp"
+summary     = "Glass's delta: mean difference in units of the control group's standard deviation."
+description = "delta = (mean_treatment - mean_control) / s_control. Use it when the treatment may change the spread, so only the control group's standard deviation is a fair yardstick. NaN values are skipped; the control needs 2 or more values and non-zero spread."
+keywords    = ['glass delta', 'effect size control sd', 'standardized difference control group', 'treatment effect control spread']
+example     = 'glass_delta([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1], [4.2, 5.0, 4.8, 5.1, 4.4, 4.7, 5.2, 4.5, 4.9])'
+result      = '2.5517663210836'
+see_also    = ['cohens_d', 'hedges_g']
+
+[[fn]]
+name        = "cohens_d_ci"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(d: float, n1: int, n2: int, confidence: float = 0.95) -> (lower: float, upper: float)'
+cpp         = "scrub::math::effect::cohens_d_ci"
+header      = "math/stats_effect.hpp"
+summary     = "Exact confidence interval for Cohen's d (noncentral t inversion)."
+description = 'Finds the noncentrality parameters at which the observed t = d / sqrt(1/n1 + 1/n2) sits at the upper and lower tail probabilities of the noncentral t distribution, then rescales: the standard exact interval for a standardised mean difference. Returns (lower, upper). Needs n1, n2 >= 2 and 0 < confidence < 1.'
+keywords    = ['cohens d confidence interval', 'effect size interval', 'noncentral t interval', 'standardized mean difference ci']
+example     = 'cohens_d_ci(0.8, 10, 12)'
+result      = '(-0.0837737607711921, 1.66544677916345)'
+see_also    = ['cohens_d', 'hedges_g', 'nctcdf']
+
+[[fn]]
+name        = "eta_squared"
+aliases     = ['eta_sq']
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(f: float, df_between: float, df_within: float) -> float'
+cpp         = "scrub::math::effect::eta_squared"
+header      = "math/stats_effect.hpp"
+summary     = 'Eta squared: share of the total variance explained by the factor in a one-way ANOVA.'
+formula     = '\eta^2=\frac{df_bF}{df_bF+df_w}'
+description = 'eta^2 = SS_between / SS_total = df_b F / (df_b F + df_w). Descriptive and biased upwards in small samples; omega_squared is the less biased estimate. Rules of thumb: 0.01 small, 0.06 medium, 0.14 large. Takes the F statistic and its numerator and denominator degrees of freedom (as returned by anova_oneway), so no raw data is needed.'
+keywords    = ['eta squared', 'anova effect size', 'variance explained', 'proportion of variance', 'partial eta squared one way']
+example     = 'eta_squared(4.5, 3.0, 40.0)'
+result      = '0.252336448598131'
+see_also    = ['omega_squared', 'epsilon_squared', 'cohens_f', 'anova_oneway']
+
+[[fn]]
+name        = "omega_squared"
+aliases     = ['omega_sq']
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(f: float, df_between: float, df_within: float) -> float'
+cpp         = "scrub::math::effect::omega_squared"
+header      = "math/stats_effect.hpp"
+summary     = 'Omega squared: less biased estimate of the variance share explained by the factor.'
+formula     = '\omega^2=\frac{df_b(F-1)}{df_b(F-1)+N+1}'
+description = 'omega^2 = (SS_between - df_b MS_within) / (SS_total + MS_within) = df_b (F - 1) / (df_b (F - 1) + N + 1) with N = df_b + df_w + 1. Can be slightly negative when F < 1. Takes the F statistic and its numerator and denominator degrees of freedom (as returned by anova_oneway), so no raw data is needed.'
+keywords    = ['omega squared', 'unbiased anova effect size', 'population variance explained', 'anova effect size small sample']
+example     = 'omega_squared(4.5, 3.0, 40.0)'
+result      = '0.192660550458716'
+see_also    = ['eta_squared', 'epsilon_squared', 'anova_oneway']
+
+[[fn]]
+name        = "epsilon_squared"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(f: float, df_between: float, df_within: float) -> float'
+cpp         = "scrub::math::effect::epsilon_squared"
+header      = "math/stats_effect.hpp"
+summary     = 'Epsilon squared (adjusted R squared) effect size for a one-way ANOVA.'
+description = 'epsilon^2 = (SS_between - df_b MS_within) / SS_total = df_b (F - 1) / (df_b F + df_w): the adjusted R^2 of the model. Between eta_squared and omega_squared in size. Takes the F statistic and its numerator and denominator degrees of freedom (as returned by anova_oneway), so no raw data is needed.'
+keywords    = ['epsilon squared', 'adjusted r squared anova', 'anova effect size', 'variance explained adjusted']
+example     = 'epsilon_squared(4.5, 3.0, 40.0)'
+result      = '0.196261682242991'
+see_also    = ['eta_squared', 'omega_squared']
+
+[[fn]]
+name        = "cohens_f"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(eta_squared: float) -> float'
+cpp         = "scrub::math::effect::cohens_f"
+header      = "math/stats_effect.hpp"
+summary     = "Cohen's f effect size from eta squared (input of anova_power)."
+formula     = 'f=\sqrt{\frac{\eta^2}{1-\eta^2}}'
+description = 'f = sqrt(eta^2 / (1 - eta^2)). Rules of thumb: 0.10 small, 0.25 medium, 0.40 large. NaN unless 0 <= eta^2 < 1.'
+keywords    = ['cohens f', 'anova effect size f', 'power analysis effect size', 'eta squared to f']
+example     = 'cohens_f(0.06)'
+result      = '0.252645576319956'
+see_also    = ['eta_squared', 'anova_power']
+
+[[fn]]
+name        = "cohens_h"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(p1: float, p2: float) -> float'
+cpp         = "scrub::math::effect::cohens_h"
+header      = "math/stats_effect.hpp"
+summary     = "Cohen's h: effect size for the difference of two proportions (arcsine transform)."
+formula     = 'h=2\arcsin\sqrt{p_1}-2\arcsin\sqrt{p_2}'
+description = 'h = 2 asin(sqrt(p1)) - 2 asin(sqrt(p2)). The variance-stabilised distance between proportions, used by the proportion power functions. Rules of thumb: 0.2 small, 0.5 medium, 0.8 large. NaN unless both are in [0, 1].'
+keywords    = ['cohens h', 'proportion effect size', 'arcsine transformation', 'difference of proportions effect']
+example     = 'cohens_h(0.5, 0.3)'
+result      = '0.411516846067488'
+see_also    = ['prop_power_2samp', 'prop_ztest_2samp']
+
+[[fn]]
+name        = "relative_risk"
+aliases     = ['risk_ratio']
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(a: int, b: int, c: int, d: int) -> float'
+cpp         = "scrub::math::effect::relative_risk"
+header      = "math/stats_effect.hpp"
+summary     = 'Relative risk (risk ratio) of a 2x2 table [[a, b], [c, d]].'
+formula     = 'RR=\frac{a/(a+b)}{c/(c+d)}'
+description = 'RR = (a / (a + b)) / (c / (c + d)): rows are exposed and control groups, a and c count the cases (events), b and d the non-cases. 1 means no association. Zero control cases give inf, a zero denominator group gives NaN.'
+keywords    = ['relative risk', 'risk ratio', 'cohort study ratio', '2x2 table risk', 'rr epidemiology']
+example     = 'relative_risk(27, 95, 44, 443)'
+result      = '2.44951564828614'
+see_also    = ['relative_risk_ci', 'odds_ratio_ci', 'fisher_exact']
+
+[[fn]]
+name        = "relative_risk_ci"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(a: int, b: int, c: int, d: int, confidence: float = 0.95) -> (rr: float, lower: float, upper: float)'
+cpp         = "scrub::math::effect::relative_risk_ci"
+header      = "math/stats_effect.hpp"
+summary     = 'Relative risk with its Katz log confidence interval.'
+description = 'Returns (RR, lower, upper) with the interval exp(ln RR +- z se), se^2 = 1/a - 1/(a+b) + 1/c - 1/(c+d) (Katz et al. 1978). Zero-cell conventions follow scipy and R epitools: (0, NaN) when a = 0, (NaN, inf) when c = 0, all NaN when both are 0.'
+keywords    = ['relative risk confidence interval', 'risk ratio ci', 'katz interval', 'epidemiology risk interval']
+example     = 'relative_risk_ci(27, 95, 44, 443)'
+result      = '(2.44951564828614, 1.58369909267001, 3.78867863154664)'
+see_also    = ['relative_risk', 'odds_ratio_ci']
+
+[[fn]]
+name        = "odds_ratio_ci"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(a: int, b: int, c: int, d: int, confidence: float = 0.95) -> (odds_ratio: float, lower: float, upper: float)'
+cpp         = "scrub::math::effect::odds_ratio_ci"
+header      = "math/stats_effect.hpp"
+summary     = 'Odds ratio of a 2x2 table with its Woolf (log-normal) confidence interval.'
+formula     = 'OR=\frac{ad}{bc}'
+description = "Returns (OR, lower, upper) for the table [[a, b], [c, d]]: OR = a d / (b c), interval exp(ln OR +- z sqrt(1/a + 1/b + 1/c + 1/d)). All four counts must be positive (add 0.5 to every cell yourself for the Haldane correction); otherwise NaN. For small counts see fisher_exact's exact odds ratio."
+keywords    = ['odds ratio confidence interval', 'woolf interval', '2x2 table odds ratio ci', 'case control odds ci']
+example     = 'odds_ratio_ci(27, 95, 44, 443)'
+result      = '(2.86148325358852, 1.68780543425893, 4.85132127457732)'
+see_also    = ['relative_risk_ci', 'fisher_exact', 'odds_ratio']
+
+[[fn]]
+name        = "mean_ci_t"
+aliases     = ['ci_mean']
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(xs: series, confidence: float = 0.95) -> (mean: float, lower: float, upper: float)'
+cpp         = "scrub::math::effect::mean_ci_t"
+header      = "math/stats_effect.hpp"
+summary     = 'Student t confidence interval for a mean (mean, lower, upper).'
+formula     = '\bar x\pm t_{1-\alpha/2,n-1}\frac{s}{\sqrt n}'
+description = 'mean +- t(1 - alpha/2, n - 1) s / sqrt(n): the standard interval when the standard deviation is estimated from the sample. NaN values are skipped; needs 2 or more values and 0 < confidence < 1.'
+keywords    = ['confidence interval mean', 't interval', 'mean ci', 'interval for the average', 'student t confidence']
+example     = 'mean_ci_t([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1])'
+result      = '(5.6125, 5.20676214381565, 6.01823785618435)'
+see_also    = ['mean_ci_z', 'mean_ci_stats', 'mean_diff_ci', 'ttest_1samp']
+
+[[fn]]
+name        = "mean_ci_z"
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(xs: series, sigma: float, confidence: float = 0.95) -> (mean: float, lower: float, upper: float)'
+cpp         = "scrub::math::effect::mean_ci_z"
+header      = "math/stats_effect.hpp"
+summary     = 'z confidence interval for a mean when the population standard deviation is known.'
+description = 'mean +- z(1 - alpha/2) sigma / sqrt(n) with the known sigma. NaN values are skipped; sigma must be positive.'
+keywords    = ['z confidence interval', 'known standard deviation interval', 'normal ci mean', 'mean interval known sigma']
+example     = 'mean_ci_z([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1], 0.5)'
+result      = '(5.6125, 5.26602404391258, 5.95897595608742)'
+see_also    = ['mean_ci_t', 'ztest_mean']
+
+[[fn]]
+name        = "mean_ci_stats"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(mean: float, sd: float, n: int, confidence: float = 0.95) -> (mean: float, lower: float, upper: float)'
+cpp         = "scrub::math::effect::mean_ci_stats"
+header      = "math/stats_effect.hpp"
+summary     = 't confidence interval for a mean from summary statistics.'
+description = 'Same interval as mean_ci_t from a published mean, sample standard deviation and size n >= 2.'
+keywords    = ['mean confidence interval summary', 'ci from mean sd n', 'published statistics interval', 't interval from summary']
+example     = 'mean_ci_stats(5.6, 0.45, 8)'
+result      = '(5.6, 5.22379058526663, 5.97620941473337)'
+see_also    = ['mean_ci_t', 'cohens_d_stats']
+
+[[fn]]
+name        = "mean_diff_ci"
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(a: series, b: series, confidence: float = 0.95, equal_var: bool = false) -> (diff: float, lower: float, upper: float)'
+cpp         = "scrub::math::effect::mean_diff_ci"
+header      = "math/stats_effect.hpp"
+summary     = 'Confidence interval for the difference of two means a - b (Welch or pooled).'
+description = 'Returns (mean_a - mean_b, lower, upper) with t quantiles: Welch-Satterthwaite degrees of freedom by default, pooled variance with equal_var = true. NaN values are skipped; each group needs 2 or more values.'
+keywords    = ['difference of means interval', 'two sample confidence interval', 'welch interval', 'mean difference ci']
+example     = 'mean_diff_ci([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1], [4.2, 5.0, 4.8, 5.1, 4.4, 4.7, 5.2, 4.5, 4.9])'
+result      = '(0.856944444444444, 0.41169199379523, 1.30219689509366)'
+see_also    = ['mean_ci_t', 'ttest_welch', 'ttest_ind', 'cohens_d']
+
+[[fn]]
+name        = "variance_ci"
+aliases     = ['chi_ci_variance']
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(xs: series, confidence: float = 0.95) -> (variance: float, lower: float, upper: float)'
+cpp         = "scrub::math::effect::variance_ci"
+header      = "math/stats_effect.hpp"
+summary     = 'Chi-square confidence interval for a variance (variance, lower, upper).'
+formula     = '\left[\frac{(n-1)s^2}{\chi^2_{1-\alpha/2}},\frac{(n-1)s^2}{\chi^2_{\alpha/2}}\right]'
+description = '(n - 1) s^2 / chi2(1 - alpha/2, n - 1) to (n - 1) s^2 / chi2(alpha/2, n - 1). Assumes normal data and is not robust to departures from normality.'
+keywords    = ['variance confidence interval', 'chi square interval', 'interval for variance', 'population variance ci']
+example     = 'variance_ci([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1])'
+result      = '(0.235535714285714, 0.102964733116835, 0.975667240312133)'
+see_also    = ['sd_ci', 'chisq_var_test', 'mean_ci_t']
+
+[[fn]]
+name        = "sd_ci"
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(xs: series, confidence: float = 0.95) -> (sd: float, lower: float, upper: float)'
+cpp         = "scrub::math::effect::sd_ci"
+header      = "math/stats_effect.hpp"
+summary     = 'Chi-square confidence interval for a standard deviation.'
+description = 'Square roots of the variance_ci limits: (s, lower, upper). Assumes normal data.'
+keywords    = ['standard deviation confidence interval', 'sd interval', 'volatility confidence interval', 'chi square interval sd']
+example     = 'sd_ci([5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1])'
+result      = '(0.485320218294802, 0.320881182241706, 0.987758695386749)'
+see_also    = ['variance_ci']
+
+[[fn]]
+name        = "corr_ci"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(r: float, n: int, confidence: float = 0.95) -> (lower: float, upper: float)'
+cpp         = "scrub::math::effect::corr_ci"
+header      = "math/stats_effect.hpp"
+summary     = 'Fisher z confidence interval for a correlation coefficient.'
+formula     = '\tanh\left(\operatorname{atanh}r\pm\frac{z_{1-\alpha/2}}{\sqrt{n-3}}\right)'
+description = 'tanh(atanh(r) +- z(1 - alpha/2) / sqrt(n - 3)) for a Pearson correlation r measured on n pairs. Returns (lower, upper); needs n >= 4 and -1 <= r <= 1.'
+keywords    = ['correlation confidence interval', 'fisher z interval', 'pearson r ci', 'interval for correlation']
+example     = 'corr_ci(0.5, 20)'
+result      = '(0.0738105744074099, 0.771760706429919)'
+see_also    = ['fisher_z', 'inverse_fisher_z', 'pearson']
+
+[[fn]]
+name        = "prop_ci_wilson"
+aliases     = ['wilson_ci']
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(k: int, n: int, confidence: float = 0.95) -> (lower: float, upper: float)'
+cpp         = "scrub::math::effect::prop_ci_wilson"
+header      = "math/stats_effect.hpp"
+summary     = 'Wilson score confidence interval for a proportion.'
+description = 'Inverts the score test: centred at (p + z^2/2n) / (1 + z^2/n) with half-width z sqrt(p(1-p)/n + z^2/4n^2) / (1 + z^2/n). Good coverage even for small n and p near 0 or 1; the recommended default. Returns (lower, upper); k successes out of n trials (0 <= k <= n), 0 < confidence < 1.'
+keywords    = ['wilson interval', 'proportion confidence interval', 'binomial ci', 'score interval', 'success rate interval']
+example     = 'prop_ci_wilson(7, 20)'
+result      = '(0.181191824101082, 0.567145723314764)'
+see_also    = ['prop_ci_clopper_pearson', 'prop_ci_wald', 'prop_ci_agresti_coull', 'prop_ci_jeffreys', 'binom_test']
+
+[[fn]]
+name        = "prop_ci_clopper_pearson"
+aliases     = ['exact_binom_ci']
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(k: int, n: int, confidence: float = 0.95) -> (lower: float, upper: float)'
+cpp         = "scrub::math::effect::prop_ci_clopper_pearson"
+header      = "math/stats_effect.hpp"
+summary     = 'Clopper-Pearson (exact) confidence interval for a proportion.'
+description = 'Inverts the exact binomial test with beta quantiles: lower = Beta(alpha/2; k, n - k + 1), upper = Beta(1 - alpha/2; k + 1, n - k). Guaranteed coverage of at least the nominal level, hence conservative. Returns (lower, upper); k successes out of n trials (0 <= k <= n), 0 < confidence < 1.'
+keywords    = ['clopper pearson', 'exact binomial interval', 'conservative proportion interval', 'beta interval']
+example     = 'prop_ci_clopper_pearson(7, 20)'
+result      = '(0.153909204784541, 0.592188534532828)'
+see_also    = ['prop_ci_wilson', 'prop_ci_jeffreys', 'binom_test']
+
+[[fn]]
+name        = "prop_ci_wald"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(k: int, n: int, confidence: float = 0.95) -> (lower: float, upper: float)'
+cpp         = "scrub::math::effect::prop_ci_wald"
+header      = "math/stats_effect.hpp"
+summary     = 'Wald (normal approximation) confidence interval for a proportion.'
+description = 'p +- z sqrt(p(1 - p) / n), clipped to [0, 1]. Simple but poor for small n or extreme p (zero width at k = 0 or n): prefer prop_ci_wilson. Returns (lower, upper); k successes out of n trials (0 <= k <= n), 0 < confidence < 1.'
+keywords    = ['wald interval', 'normal approximation proportion', 'simple proportion interval', 'textbook proportion ci']
+example     = 'prop_ci_wald(7, 20)'
+result      = '(0.140962696904606, 0.559037303095394)'
+see_also    = ['prop_ci_wilson', 'prop_ci_clopper_pearson']
+
+[[fn]]
+name        = "prop_ci_agresti_coull"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(k: int, n: int, confidence: float = 0.95) -> (lower: float, upper: float)'
+cpp         = "scrub::math::effect::prop_ci_agresti_coull"
+header      = "math/stats_effect.hpp"
+summary     = 'Agresti-Coull confidence interval for a proportion (add z^2/2 successes).'
+description = 'Wald interval after adding z^2 / 2 successes and z^2 / 2 failures: n~ = n + z^2, p~ = (k + z^2/2) / n~, interval p~ +- z sqrt(p~(1 - p~) / n~). Returns (lower, upper); k successes out of n trials (0 <= k <= n), 0 < confidence < 1.'
+keywords    = ['agresti coull', 'adjusted wald interval', 'plus four interval', 'proportion ci small sample']
+example     = 'prop_ci_agresti_coull(7, 20)'
+result      = '(0.179926361438228, 0.568411185977618)'
+see_also    = ['prop_ci_wilson', 'prop_ci_wald']
+
+[[fn]]
+name        = "prop_ci_jeffreys"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(k: int, n: int, confidence: float = 0.95) -> (lower: float, upper: float)'
+cpp         = "scrub::math::effect::prop_ci_jeffreys"
+header      = "math/stats_effect.hpp"
+summary     = 'Jeffreys (Bayesian beta) confidence interval for a proportion.'
+description = "Equal-tailed credible interval from the Beta(k + 1/2, n - k + 1/2) posterior under Jeffreys' prior (limits pinned to 0 at k = 0 and 1 at k = n). Close to Wilson in coverage. Returns (lower, upper); k successes out of n trials (0 <= k <= n), 0 < confidence < 1."
+keywords    = ['jeffreys interval', 'bayesian proportion interval', 'beta posterior interval', 'credible interval proportion']
+example     = 'prop_ci_jeffreys(7, 20)'
+result      = '(0.172276213631912, 0.567766093841496)'
+see_also    = ['prop_ci_wilson', 'prop_ci_clopper_pearson']
+
+[[fn]]
+name        = "prop_diff_ci"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(x1: int, n1: int, x2: int, n2: int, confidence: float = 0.95, method: text = "newcombe") -> (diff: float, lower: float, upper: float)'
+cpp         = "scrub::math::effect::prop_diff_ci"
+header      = "math/stats_effect.hpp"
+summary     = 'Confidence interval for the difference of two proportions p1 - p2.'
+description = "Returns (p1 - p2, lower, upper). method \"newcombe\" (default) is Newcombe's hybrid score interval built from the two Wilson intervals, with much better coverage than \"wald\" (the plain normal approximation). Counts must satisfy 0 <= x <= n."
+keywords    = ['difference of proportions interval', 'two proportion confidence interval', 'newcombe interval', 'risk difference ci', 'ab test lift interval']
+example     = 'prop_diff_ci(30, 100, 20, 120)'
+result      = '(0.133333333333333, 0.0216847737806959, 0.244395955102721)'
+see_also    = ['prop_ci_wilson', 'prop_ztest_2samp', 'relative_risk_ci']
+
+[[fn]]
+name        = "poisson_ci"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(k: int, confidence: float = 0.95) -> (lower: float, upper: float)'
+cpp         = "scrub::math::effect::poisson_ci"
+header      = "math/stats_effect.hpp"
+summary     = 'Exact (Garwood) confidence interval for a Poisson mean given k observed events.'
+description = '(chi2(alpha/2; 2k) / 2, chi2(1 - alpha/2; 2k + 2) / 2): guaranteed coverage, lower limit 0 when k = 0. Divide by the exposure (time or area) to get a rate interval.'
+keywords    = ['poisson confidence interval', 'garwood interval', 'event rate interval', 'count rate ci', 'exact poisson interval']
+example     = 'poisson_ci(5)'
+result      = '(1.62348639011842, 11.6683320793227)'
+see_also    = ['poissoncdf', 'prop_ci_wilson']
+
+[[fn]]
+name        = "ttest_power_1samp"
+aliases     = ['power_ttest_1samp']
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(d: float, n: float, alpha: float = 0.05, alternative: text = "two-sided") -> float'
+cpp         = "scrub::math::effect::ttest_power_1samp"
+header      = "math/stats_effect.hpp"
+summary     = 'Power of a one-sample (or paired) t test with effect size d and n observations.'
+description = 'Exact power from the noncentral t distribution with noncentrality d sqrt(n) and n - 1 degrees of freedom, for effect size d = (mu - mu0) / sd. Paired designs use the standard deviation of the differences. alternative is "two-sided" (default), "less" or "greater"; n > 1.'
+keywords    = ['t test power', 'statistical power', 'one sample power', 'power analysis', 'paired t test power']
+example     = 'ttest_power_1samp(0.5, 30)'
+result      = '0.75396471574379'
+see_also    = ['ttest_samplesize_1samp', 'ttest_power_2samp', 'ttest_1samp', 'nctsf']
+
+[[fn]]
+name        = "ttest_power_2samp"
+aliases     = ['power_ttest_2samp']
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(d: float, n1: float, alpha: float = 0.05, alternative: text = "two-sided", ratio: float = 1.0) -> float'
+cpp         = "scrub::math::effect::ttest_power_2samp"
+header      = "math/stats_effect.hpp"
+summary     = 'Power of a two-sample (pooled) t test with effect size d and n1 observations in group 1.'
+description = 'Exact power from the noncentral t distribution: noncentrality d sqrt(n1 n2 / (n1 + n2)) with n2 = ratio n1 and n1 + n2 - 2 degrees of freedom. d = (mean1 - mean2) / pooled sd. alternative is "two-sided" (default), "less" or "greater".'
+keywords    = ['two sample t test power', 'independent groups power', 'power analysis two groups', 'ab test power']
+example     = 'ttest_power_2samp(0.5, 30)'
+result      = '0.477896520760164'
+see_also    = ['ttest_samplesize_2samp', 'ttest_power_1samp', 'cohens_d', 'ttest_ind']
+
+[[fn]]
+name        = "ttest_samplesize_1samp"
+aliases     = ['samplesize_ttest_1samp']
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(d: float, power: float = 0.8, alpha: float = 0.05, alternative: text = "two-sided") -> float'
+cpp         = "scrub::math::effect::ttest_samplesize_1samp"
+header      = "math/stats_effect.hpp"
+summary     = 'Sample size (fractional) for a one-sample or paired t test to reach a target power.'
+description = 'Smallest n at which ttest_power_1samp(d, n, alpha, alternative) reaches `power` (default 0.8), found by exact root finding on the noncentral t power curve. Round up for a whole number of observations. NaN if d is zero or points away from a one-sided alternative.'
+keywords    = ['sample size t test', 'required sample size', 'n for target power', 'power analysis sample size', 'paired design sample size']
+example     = 'ttest_samplesize_1samp(0.5)'
+result      = '33.3671289533308'
+see_also    = ['ttest_power_1samp', 'ttest_samplesize_2samp', 'prop_samplesize_1samp']
+
+[[fn]]
+name        = "ttest_samplesize_2samp"
+aliases     = ['samplesize_ttest_2samp']
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(d: float, power: float = 0.8, alpha: float = 0.05, alternative: text = "two-sided", ratio: float = 1.0) -> float'
+cpp         = "scrub::math::effect::ttest_samplesize_2samp"
+header      = "math/stats_effect.hpp"
+summary     = 'Per-group sample size (fractional) for a two-sample t test to reach a target power.'
+description = 'Smallest n1 (the first group; the second has ratio * n1) at which ttest_power_2samp reaches `power` (default 0.8), by exact root finding on the noncentral t power curve. Round up. NaN if d is zero or points away from a one-sided alternative.'
+keywords    = ['sample size two sample t test', 'per group sample size', 'ab test sample size', 'required n per group']
+example     = 'ttest_samplesize_2samp(0.5)'
+result      = '63.7656101909523'
+see_also    = ['ttest_power_2samp', 'ttest_samplesize_1samp', 'prop_samplesize_2samp']
+
+[[fn]]
+name        = "anova_power"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(f: float, n_total: float, groups: int, alpha: float = 0.05) -> float'
+cpp         = "scrub::math::effect::anova_power"
+header      = "math/stats_effect.hpp"
+summary     = "Power of a one-way ANOVA F test with Cohen's f, total sample size and group count."
+description = 'Exact power from the noncentral F distribution: noncentrality f^2 N with (k - 1, N - k) degrees of freedom (equal group sizes assumed). Get f from eta squared with cohens_f.'
+keywords    = ['anova power', 'f test power', 'power analysis anova', 'number of groups power']
+example     = 'anova_power(0.25, 60.0, 3)'
+result      = '0.374431076256355'
+see_also    = ['cohens_f', 'ncfsf', 'anova_oneway', 'chisq_power']
+
+[[fn]]
+name        = "chisq_power"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(w: float, n: float, df: int, alpha: float = 0.05) -> float'
+cpp         = "scrub::math::effect::chisq_power"
+header      = "math/stats_effect.hpp"
+summary     = "Power of a chi-square test (goodness of fit or independence) with Cohen's w."
+description = "Power = P(noncentral chi-square(df, w^2 n) > chi-square critical value). w = sqrt(sum (p_obs - p_exp)^2 / p_exp) is Cohen's effect size; use df = (rows - 1)(cols - 1) for a contingency table, bins - 1 for goodness of fit."
+keywords    = ['chi square power', 'goodness of fit power', 'contingency table power', 'cohens w power']
+example     = 'chisq_power(0.3, 100.0, 3)'
+result      = '0.711253599795042'
+see_also    = ['anova_power', 'ncx2sf', 'chisq_gof', 'chisq_independence']
+
+[[fn]]
+name        = "prop_power_1samp"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(p0: float, p1: float, n: float, alpha: float = 0.05, alternative: text = "two-sided") -> float'
+cpp         = "scrub::math::effect::prop_power_1samp"
+header      = "math/stats_effect.hpp"
+summary     = "Power of a one-sample proportion test (arcsine / Cohen's h approximation)."
+description = 'Normal-approximation power of testing p = p0 when the truth is p1, with n observations: noncentrality h sqrt(n), h = 2 asin(sqrt(p1)) - 2 asin(sqrt(p0)).'
+keywords    = ['proportion test power', 'one sample proportion power', 'binomial power', 'cohens h power']
+example     = 'prop_power_1samp(0.5, 0.6, 100.0)'
+result      = '0.52141454192117'
+see_also    = ['prop_samplesize_1samp', 'prop_power_2samp', 'cohens_h', 'prop_ztest_1samp']
+
+[[fn]]
+name        = "prop_power_2samp"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(p1: float, p2: float, n1: float, alpha: float = 0.05, alternative: text = "two-sided", ratio: float = 1.0) -> float'
+cpp         = "scrub::math::effect::prop_power_2samp"
+header      = "math/stats_effect.hpp"
+summary     = "Power of a two-sample proportion test (Cohen's h approximation)."
+description = 'Normal-approximation power for comparing proportions p1 and p2 with n1 and n2 = ratio n1 observations: noncentrality h sqrt(n1 n2 / (n1 + n2)) with h = cohens_h(p1, p2).'
+keywords    = ['two proportion power', 'ab test conversion power', 'proportion power analysis', 'comparison of rates power']
+example     = 'prop_power_2samp(0.5, 0.6, 100.0)'
+result      = '0.296285448079648'
+see_also    = ['prop_samplesize_2samp', 'prop_power_1samp', 'cohens_h', 'prop_ztest_2samp']
+
+[[fn]]
+name        = "prop_samplesize_1samp"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(p0: float, p1: float, power: float = 0.8, alpha: float = 0.05, alternative: text = "two-sided") -> float'
+cpp         = "scrub::math::effect::prop_samplesize_1samp"
+header      = "math/stats_effect.hpp"
+summary     = 'Sample size (fractional) for a one-sample proportion test to reach a target power.'
+description = 'Smallest n at which prop_power_1samp(p0, p1, n, alpha, alternative) reaches `power` (default 0.8). Round up. NaN if p0 = p1 or the effect points away from a one-sided alternative.'
+keywords    = ['sample size proportion test', 'required n proportion', 'binomial sample size', 'power analysis proportions']
+example     = 'prop_samplesize_1samp(0.5, 0.6)'
+result      = '193.583873104428'
+see_also    = ['prop_power_1samp', 'prop_samplesize_2samp', 'samplesize_prop_ci']
+
+[[fn]]
+name        = "prop_samplesize_2samp"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(p1: float, p2: float, power: float = 0.8, alpha: float = 0.05, alternative: text = "two-sided", ratio: float = 1.0) -> float'
+cpp         = "scrub::math::effect::prop_samplesize_2samp"
+header      = "math/stats_effect.hpp"
+summary     = 'Per-group sample size (fractional) for a two-proportion test to reach a target power.'
+description = 'Smallest n1 (group 1; group 2 has ratio * n1) at which prop_power_2samp reaches `power` (default 0.8). Round up. NaN if p1 = p2 or the effect points away from a one-sided alternative.'
+keywords    = ['ab test sample size', 'conversion rate sample size', 'two proportion sample size', 'per group n proportions']
+example     = 'prop_samplesize_2samp(0.5, 0.6)'
+result      = '387.167746208855'
+see_also    = ['prop_power_2samp', 'prop_samplesize_1samp', 'ttest_samplesize_2samp']
+
+[[fn]]
+name        = "samplesize_mean_ci"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(sigma: float, margin: float, confidence: float = 0.95) -> float'
+cpp         = "scrub::math::effect::samplesize_mean_ci"
+header      = "math/stats_effect.hpp"
+summary     = 'Observations needed to estimate a mean to within +- margin (known standard deviation).'
+formula     = 'n=\left(\frac{z\sigma}{m}\right)^2'
+description = 'n = (z(1 - alpha/2) sigma / margin)^2. Fractional: round up.'
+keywords    = ['sample size confidence interval', 'margin of error sample size', 'survey sample size mean', 'precision planning']
+example     = 'samplesize_mean_ci(2.0, 0.5)'
+result      = '61.463341131106'
+see_also    = ['samplesize_prop_ci', 'mean_ci_z']
+
+[[fn]]
+name        = "samplesize_prop_ci"
+category    = "statistics/effect"
+kind        = "pure"
+sig         = '(p: float, margin: float, confidence: float = 0.95) -> float'
+cpp         = "scrub::math::effect::samplesize_prop_ci"
+header      = "math/stats_effect.hpp"
+summary     = 'Observations needed to estimate a proportion to within +- margin (survey sample size).'
+formula     = 'n=\frac{z^2p(1-p)}{m^2}'
+description = 'n = z(1 - alpha/2)^2 p (1 - p) / margin^2; use p = 0.5 when nothing is known (the worst case). Fractional: round up.'
+keywords    = ['survey sample size', 'margin of error proportion', 'poll sample size', 'precision planning proportion']
+example     = 'samplesize_prop_ci(0.5, 0.05)'
+result      = '384.145882069412'
+see_also    = ['samplesize_mean_ci', 'prop_ci_wald']
+
+[[fn]]
+name        = "bonferroni"
+aliases     = ['p_adjust_bonferroni']
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(ps: series) -> series'
+cpp         = "scrub::math::effect::bonferroni"
+header      = "math/stats_effect.hpp"
+summary     = 'Bonferroni-adjusted p-values (multiply by the number of tests).'
+description = 'p_adj = min(1, m p) for m tests; controls the family-wise error rate (FWER) under any dependence, but is the most conservative method. NaN or out-of-range entries stay NaN and are not counted in the number of tests. Input order is preserved; adjusted values are capped at 1.'
+keywords    = ['bonferroni correction', 'multiple comparisons', 'family wise error rate', 'adjusted p values', 'multiple testing correction']
+example     = 'bonferroni([0.01, 0.04, 0.03, 0.005, 0.2, 0.5])'
+result      = '[0.06, 0.24, 0.18, 0.03, 1, 1]'
+see_also    = ['holm', 'sidak', 'benjamini_hochberg']
+
+[[fn]]
+name        = "sidak"
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(ps: series) -> series'
+cpp         = "scrub::math::effect::sidak"
+header      = "math/stats_effect.hpp"
+summary     = 'Sidak-adjusted p-values: 1 - (1 - p)^m.'
+description = 'p_adj = 1 - (1 - p)^m, exact FWER control for independent tests; marginally less conservative than Bonferroni. NaN or out-of-range entries stay NaN and are not counted in the number of tests. Input order is preserved; adjusted values are capped at 1.'
+keywords    = ['sidak correction', 'multiple comparisons independent tests', 'family wise error', 'adjusted p values']
+example     = 'sidak([0.01, 0.04, 0.03, 0.005, 0.2, 0.5])'
+result      = '[0.058519850599, 0.217242210304, 0.167027995071, 0.0296274906437344, 0.737856, 0.984375]'
+see_also    = ['bonferroni', 'holm_sidak']
+
+[[fn]]
+name        = "holm"
+aliases     = ['holm_bonferroni']
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(ps: series) -> series'
+cpp         = "scrub::math::effect::holm"
+header      = "math/stats_effect.hpp"
+summary     = 'Holm step-down adjusted p-values (uniformly more powerful than Bonferroni).'
+description = 'Sort the p-values ascending; the i-th smallest becomes max over j <= i of (m - j + 1) p_(j), capped at 1. Controls the FWER under any dependence and never rejects less than Bonferroni. NaN or out-of-range entries stay NaN and are not counted in the number of tests. Input order is preserved; adjusted values are capped at 1.'
+keywords    = ['holm correction', 'step down procedure', 'holm bonferroni', 'multiple comparisons fwer', 'adjusted p values']
+example     = 'holm([0.01, 0.04, 0.03, 0.005, 0.2, 0.5])'
+result      = '[0.05, 0.12, 0.12, 0.03, 0.4, 0.5]'
+see_also    = ['bonferroni', 'holm_sidak', 'hochberg']
+
+[[fn]]
+name        = "holm_sidak"
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(ps: series) -> series'
+cpp         = "scrub::math::effect::holm_sidak"
+header      = "math/stats_effect.hpp"
+summary     = 'Holm step-down adjusted p-values with Sidak weights.'
+description = 'Like holm but with 1 - (1 - p_(j))^(m - j + 1) in place of (m - j + 1) p_(j): slightly more powerful when the tests are independent. NaN or out-of-range entries stay NaN and are not counted in the number of tests. Input order is preserved; adjusted values are capped at 1.'
+keywords    = ['holm sidak', 'step down sidak', 'multiple comparisons independent', 'adjusted p values']
+example     = 'holm_sidak([0.01, 0.04, 0.03, 0.005, 0.2, 0.5])'
+result      = '[0.0490099501, 0.115264, 0.11470719, 0.0296274906437344, 0.36, 0.5]'
+see_also    = ['holm', 'sidak']
+
+[[fn]]
+name        = "hochberg"
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(ps: series) -> series'
+cpp         = "scrub::math::effect::hochberg"
+header      = "math/stats_effect.hpp"
+summary     = 'Hochberg step-up adjusted p-values (FWER control for independent or positively dependent tests).'
+description = 'Sort ascending; the i-th smallest becomes min over j >= i of (m - j + 1) p_(j). More powerful than holm but needs independence or positive dependence. NaN or out-of-range entries stay NaN and are not counted in the number of tests. Input order is preserved; adjusted values are capped at 1.'
+keywords    = ['hochberg correction', 'step up procedure', 'simes hochberg', 'multiple comparisons fwer']
+example     = 'hochberg([0.01, 0.04, 0.03, 0.005, 0.2, 0.5])'
+result      = '[0.05, 0.12, 0.12, 0.03, 0.4, 0.5]'
+see_also    = ['holm', 'benjamini_hochberg']
+
+[[fn]]
+name        = "benjamini_hochberg"
+aliases     = ['fdr_bh', 'bh_adjust']
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(ps: series) -> series'
+cpp         = "scrub::math::effect::benjamini_hochberg"
+header      = "math/stats_effect.hpp"
+summary     = 'Benjamini-Hochberg adjusted p-values (false discovery rate).'
+description = 'Sort ascending; the i-th smallest becomes min over j >= i of m p_(j) / j. Rejecting adjusted values below q controls the expected share of false discoveries at q for independent or positively dependent tests. The usual choice for screening many hypotheses. NaN or out-of-range entries stay NaN and are not counted in the number of tests. Input order is preserved; adjusted values are capped at 1.'
+keywords    = ['benjamini hochberg', 'false discovery rate', 'fdr correction', 'q values', 'multiple testing many hypotheses']
+example     = 'benjamini_hochberg([0.01, 0.04, 0.03, 0.005, 0.2, 0.5])'
+result      = '[0.03, 0.06, 0.06, 0.03, 0.24, 0.5]'
+see_also    = ['benjamini_yekutieli', 'holm', 'bonferroni']
+
+[[fn]]
+name        = "benjamini_yekutieli"
+aliases     = ['fdr_by']
+category    = "statistics/effect"
+kind        = "series"
+sig         = '(ps: series) -> series'
+cpp         = "scrub::math::effect::benjamini_yekutieli"
+header      = "math/stats_effect.hpp"
+summary     = 'Benjamini-Yekutieli adjusted p-values (FDR under arbitrary dependence).'
+description = 'Benjamini-Hochberg multiplied by c(m) = sum of 1 / j for j = 1..m: controls the false discovery rate under any dependence structure, at the price of power. NaN or out-of-range entries stay NaN and are not counted in the number of tests. Input order is preserved; adjusted values are capped at 1.'
+keywords    = ['benjamini yekutieli', 'fdr arbitrary dependence', 'false discovery rate conservative', 'adjusted p values']
+example     = 'benjamini_yekutieli([0.01, 0.04, 0.03, 0.005, 0.2, 0.5])'
+result      = '[0.0735, 0.147, 0.147, 0.0735, 0.588, 1]'
+see_also    = ['benjamini_hochberg', 'bonferroni']

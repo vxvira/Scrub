@@ -1,0 +1,11 @@
+# Line: one series. x can be time, a number or categories.
+#   plot line px using time_, close
+#   plot line px using time_, close with width: 2, style: "dashed"
+title "Line"
+takes x, y
+option width = 1.5
+option style = "solid"             # "solid", "dashed", "dotted" or "dashdot"
+
+draw all
+    line at x to y width width dash style
+end

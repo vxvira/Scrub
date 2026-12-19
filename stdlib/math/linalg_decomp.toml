@@ -1,0 +1,528 @@
+# Linear algebra catalog: decompositions, eigenvalues, SVD, least squares and matrix functions. Generated together with tests/math/linalg_test.cpp; expected values come from numpy/scipy. See docs/CATALOG.md.
+
+[[fn]]
+name        = "lu"
+category    = "linear_algebra/decompositions"
+kind        = "series"
+sig         = "(m: matrix) -> (l: matrix, u: matrix, p: matrix)"
+cpp         = "scrub::math::lu"
+header      = "math/linalg_decomp.hpp"
+summary     = "LU decomposition with partial pivoting, A = P L U."
+formula     = "A = P L U"
+description = "L is unit lower triangular (m x k), U upper triangular (k x n), P a permutation matrix (m x m), k = min(m, n); same convention as scipy.linalg.lu, so p * l * u reproduces the input. Works for rectangular and singular matrices (a zero pivot column is skipped). Non-finite input gives all-NaN factors, an empty matrix empty factors. O(m n min(m, n))."
+keywords    = ["lu factorization", "lu decomposition", "gaussian elimination factors", "pivoted lu", "lower upper"]
+example     = "lu(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "([[1, 0, 0], [0, 1, 0], [0.5, 0.7, 1]], [[2, -1, 0], [0, 5, -2], [0, 0, 5.4]], [[1, 0, 0], [0, 0, 1], [0, 1, 0]])"
+see_also    = ["qr", "cholesky", "mat_det", "mat_solve"]
+
+[[fn]]
+name        = "qr"
+category    = "linear_algebra/decompositions"
+kind        = "series"
+sig         = "(m: matrix) -> (q: matrix, r: matrix)"
+cpp         = "scrub::math::qr"
+header      = "math/linalg_decomp.hpp"
+summary     = "Reduced QR decomposition by Householder reflections, A = Q R."
+formula     = "A = QR,\\; Q^TQ = I"
+description = "For an m x n matrix Q is m x k with orthonormal columns and R is k x n upper triangular (k = min(m, n)), numpy.linalg.qr 'reduced' mode with LAPACK sign conventions, so R usually has negative diagonal entries. Backward stable (unlike Gram-Schmidt). Non-finite input gives all-NaN factors, an empty matrix empty factors. O(m n min(m, n))."
+keywords    = ["qr factorization", "qr decomposition", "householder", "orthogonal triangular", "orthonormal basis"]
+example     = "qr(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3))"
+result      = "([[-0.872871560943969, 0.120385853085769, -0.47286624374346], [-0.218217890235992, -0.963086824686153, 0.15762208124782], [-0.436435780471985, 0.240771706171538, 0.866921446863011]], [[-4.58257569495584, -1.52752523165195, -3.92792202424786], [0, -2.76887462097269, 1.44463023702923], [0, 0, 3.38887474682813]])"
+see_also    = ["qr_full", "lstsq", "mat_orthonormalize", "lu"]
+
+[[fn]]
+name        = "qr_full"
+category    = "linear_algebra/decompositions"
+kind        = "series"
+sig         = "(m: matrix) -> (q: matrix, r: matrix)"
+cpp         = "scrub::math::qr_full"
+header      = "math/linalg_decomp.hpp"
+summary     = "Complete QR decomposition: Q is square orthogonal."
+formula     = "A = QR,\\; Q \\in \\mathbb{R}^{m\\times m}"
+description = "Like qr but Q is m x m (the extra columns span the orthogonal complement of the column space) and R is m x n (numpy mode 'complete'). Non-finite input gives all-NaN factors, an empty matrix empty factors. O(m^2 n)."
+keywords    = ["full qr", "complete qr", "orthogonal complement basis", "square q"]
+example     = "qr_full(mat_from_rows([1, 4, 2, 5, 3, 6], 2))"
+result      = "([[-0.267261241912424, 0.87287156094397, 0.408248290463863], [-0.534522483824849, 0.218217890235992, -0.816496580927726], [-0.801783725737273, -0.436435780471985, 0.408248290463863]], [[-3.74165738677394, -8.55235974119758], [0, 1.96396101212393], [0, 0]])"
+see_also    = ["qr", "null_space"]
+
+[[fn]]
+name        = "cholesky"
+aliases     = ["chol"]
+category    = "linear_algebra/decompositions"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::cholesky"
+header      = "math/linalg_decomp.hpp"
+summary     = "Lower Cholesky factor L of a symmetric positive definite matrix, A = L L^T."
+formula     = "A = LL^T"
+description = "Reads only the lower triangle (like numpy.linalg.cholesky), so symmetry is the caller's responsibility (check with mat_is_symmetric). Returns an all-NaN matrix when a pivot is not positive, i.e. the matrix is not positive definite (including singular PSD matrices), an empty matrix when not square. About half the cost of LU. O(n^3 / 3)."
+keywords    = ["cholesky factorization", "square root of matrix", "spd factor", "positive definite test", "lower triangular factor"]
+example     = "cholesky(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3))"
+result      = "[[2, 0, 0], [0.5, 1.6583123951777, 0], [1, -0.301511344577764, 1.97714210644832]]"
+see_also    = ["cholesky_solve", "mat_is_positive_definite", "mahalanobis"]
+
+[[fn]]
+name        = "cholesky_solve"
+category    = "linear_algebra/solvers"
+kind        = "series"
+sig         = "(a: matrix, b: series) -> series"
+cpp         = "scrub::math::cholesky_solve"
+header      = "math/linalg_decomp.hpp"
+summary     = "Solve A x = b for symmetric positive definite A via Cholesky."
+formula     = "A = LL^T,\\; Ly = b,\\; L^Tx = y"
+description = "Twice as fast as LU and numerically stable for SPD systems. A not positive definite or non-finite gives NaN entries; a non-square matrix or wrong length of b gives an empty list."
+keywords    = ["spd solve", "solve with cholesky", "normal equations solve", "positive definite system"]
+example     = "cholesky_solve(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3), [1, 2, 3])"
+result      = "[-0.302325581395349, 0.767441860465116, 0.72093023255814]"
+see_also    = ["cholesky", "solve_vec", "conjugate_gradient"]
+
+[[fn]]
+name        = "mat_is_positive_definite"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix, tol: float = 1e-10) -> bool"
+cpp         = "scrub::math::mat_is_positive_definite"
+header      = "math/linalg_decomp.hpp"
+summary     = "True if the matrix is symmetric (within tol) and positive definite."
+formula     = "x^TAx > 0 \\;\\forall x\\neq 0"
+description = "Checks symmetry with the same mixed tolerance as mat_is_symmetric, then attempts a Cholesky factorisation of the symmetrised matrix. Non-square, empty, NaN-containing, asymmetric or only semi-definite matrices give false. O(n^3)."
+keywords    = ["positive definite test", "is spd", "covariance validity", "cholesky test", "definiteness"]
+example     = "mat_is_positive_definite(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3))"
+result      = "true"
+see_also    = ["cholesky", "mat_is_symmetric", "eig_sym"]
+
+[[fn]]
+name        = "eig_sym"
+aliases     = ["eigh"]
+category    = "linear_algebra/eigen"
+kind        = "series"
+sig         = "(m: matrix) -> (values: series, vectors: matrix)"
+cpp         = "scrub::math::eig_sym"
+header      = "math/linalg_decomp.hpp"
+summary     = "Eigenvalues (ascending) and orthonormal eigenvectors of a symmetric matrix."
+formula     = "A = V \\Lambda V^T"
+description = "Cyclic Jacobi iteration, accurate to a few ulps relative to the matrix norm. Column j of `vectors` is the eigenvector of values[j]; each is scaled so that its first component of (nearly) maximal magnitude is positive, which makes the output reproducible (eigenvectors are otherwise only defined up to sign, and a free basis inside repeated eigenvalues). The matrix must be symmetric to relative 1e-10, otherwise NaN results are returned (use eigen for general matrices). O(n^3)."
+keywords    = ["eigendecomposition", "spectral decomposition", "eigh", "principal axes", "symmetric eigenvalue problem"]
+example     = "eig_sym(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3))"
+result      = "([1.85489730879958, 3.47602360291813, 6.66907908828229], [[0.679313061986336, 0.374361954783072, 0.631178968776483], [-0.593233311917385, 0.786435698751378, 0.172026536792908], [-0.431981482758553, -0.491296263511569, 0.756320024865991]])"
+see_also    = ["eigenvalues_sym", "eigen", "svd", "pca"]
+
+[[fn]]
+name        = "eigenvalues_sym"
+aliases     = ["eigvalsh"]
+category    = "linear_algebra/eigen"
+kind        = "series"
+sig         = "(m: matrix) -> series"
+cpp         = "scrub::math::eigenvalues_sym"
+header      = "math/linalg_decomp.hpp"
+summary     = "Eigenvalues of a symmetric matrix in ascending order."
+formula     = "\\det(A-\\lambda I)=0"
+description = "Same Jacobi iteration as eig_sym without accumulating vectors. A matrix that is not symmetric to relative 1e-10 or contains NaN gives a list of NaN; non-square gives an empty list. O(n^3)."
+keywords    = ["symmetric eigenvalues", "eigvalsh", "spectrum of symmetric matrix", "sorted eigenvalues"]
+example     = "eigenvalues_sym(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3))"
+result      = "[1.85489730879958, 3.47602360291813, 6.66907908828229]"
+see_also    = ["eig_sym", "eigenvalues_real"]
+
+[[fn]]
+name        = "eigen"
+aliases     = ["eig", "eigvals"]
+category    = "linear_algebra/eigen"
+kind        = "series"
+sig         = "(m: matrix) -> (real: series, imag: series)"
+cpp         = "scrub::math::eigen"
+header      = "math/linalg_decomp.hpp"
+summary     = "All eigenvalues of a general square matrix as real and imaginary parts."
+formula     = "\\det(A-\\lambda I)=0"
+description = "Balancing, Householder reduction to Hessenberg form and the double-shift QR algorithm (EISPACK hqr), O(n^3). Complex eigenvalues come in conjugate pairs; the list is sorted by real part, then imaginary part (negative imaginary first within a pair). Multiple or defective eigenvalues are only accurate to about sqrt(eps). NaN/infinite input gives NaN lists, a non-square matrix empty lists."
+keywords    = ["eigenvalues", "eig", "complex eigenvalues", "spectrum", "characteristic roots", "general eigenvalue problem"]
+example     = "eigen(mat_from_rows([0, 1, -2, -3], 2))"
+result      = "([-2, -1], [0, 0])"
+see_also    = ["eigenvalues_real", "eig_sym", "spectral_radius", "mat_companion"]
+
+[[fn]]
+name        = "eigenvalues_real"
+category    = "linear_algebra/eigen"
+kind        = "series"
+sig         = "(m: matrix) -> series"
+cpp         = "scrub::math::eigenvalues_real"
+header      = "math/linalg_decomp.hpp"
+summary     = "Real parts of all eigenvalues of a square matrix (sorted)."
+formula     = "\\mathrm{Re}\\,\\lambda_i"
+description = "The eigenvalues themselves when all of them are real; for complex pairs both members contribute the same real part. See eigen for the imaginary parts. NaN input gives NaN, a non-square matrix an empty list."
+keywords    = ["real eigenvalues", "eigenvalues list", "stability check real part", "roots of characteristic polynomial"]
+example     = "eigenvalues_real(mat_from_rows([4, 1, 2, 3], 2))"
+result      = "[2, 5]"
+see_also    = ["eigen", "spectral_radius"]
+
+[[fn]]
+name        = "spectral_radius"
+category    = "linear_algebra/eigen"
+kind        = "series"
+sig         = "(m: matrix) -> float"
+cpp         = "scrub::math::spectral_radius"
+header      = "math/linalg_decomp.hpp"
+summary     = "Largest eigenvalue modulus max |lambda|."
+formula     = "\\rho(A) = \\max_i |\\lambda_i|"
+description = "Controls convergence of iterations (rho < 1 means powers of A decay) and stability of discrete systems and Markov chains. Computed from eigen. NaN input or a non-square matrix gives NaN."
+keywords    = ["spectral radius", "largest eigenvalue magnitude", "stability of iteration", "dominant eigenvalue"]
+example     = "spectral_radius(mat_from_rows([0.5, 0.2, 0.1, 0.4], 2))"
+result      = "0.6"
+see_also    = ["eigen", "mat_norm", "mat_power"]
+
+[[fn]]
+name        = "hessenberg"
+category    = "linear_algebra/eigen"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::hessenberg"
+header      = "math/linalg_decomp.hpp"
+summary     = "Upper Hessenberg form of a square matrix (zeros below the first sub-diagonal)."
+formula     = "H = Q^TAQ"
+description = "Orthogonal similarity transform by Householder reflections (scipy.linalg.hessenberg), the first step of the QR eigenvalue algorithm; it has the same eigenvalues as the input. Non-square input gives an empty matrix, non-finite input an all-NaN matrix. O(n^3)."
+keywords    = ["hessenberg form", "hessenberg reduction", "similarity transform", "qr algorithm preprocessing"]
+example     = "hessenberg(mat_from_rows([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17], 4))"
+result      = "[[1, -5.36690193348419, 0.436590831896113, -0.0758424806285701], [-16.583123951777, 33.7018181818182, -9.10994419694504, 1.25770525707381], [0, -1.86990431540234, 0.0681439247825267, -0.173842283263846], [0, 0, -0.173842283263849, 0.230037893399287]]"
+see_also    = ["eigen", "qr"]
+
+[[fn]]
+name        = "svd"
+category    = "linear_algebra/decompositions"
+kind        = "series"
+sig         = "(m: matrix) -> (u: matrix, s: series, vt: matrix)"
+cpp         = "scrub::math::svd"
+header      = "math/linalg_decomp.hpp"
+summary     = "Thin singular value decomposition A = U diag(s) V^T."
+formula     = "A = U\\,\\mathrm{diag}(s)\\,V^T"
+description = "One-sided Jacobi (Hestenes) SVD, accurate to high relative precision. For an m x n matrix with k = min(m, n): u is m x k and vt is k x n with orthonormal columns/rows, s has k non-negative values in descending order. Singular vectors are only defined up to sign: each right singular vector is flipped so its first component of (nearly) maximal magnitude is positive. Vectors of zero singular values are completed to an orthonormal set. Non-finite input gives NaN outputs, an empty matrix empty outputs. O(m n k) per sweep."
+keywords    = ["singular value decomposition", "svd", "low rank approximation", "principal components", "pseudo inverse factors"]
+example     = "svd(mat_from_rows([3, 2, 2, 2, 3, -2], 3))"
+result      = "([[0.707106781186548, 0.707106781186548], [0.707106781186547, -0.707106781186548]], [5, 3], [[0.707106781186548, 0.707106781186548, 0], [0.235702260395516, -0.235702260395516, 0.942809041582063]])"
+see_also    = ["svd_full", "singular_values", "mat_pinv", "mat_rank", "pca"]
+
+[[fn]]
+name        = "svd_full"
+category    = "linear_algebra/decompositions"
+kind        = "series"
+sig         = "(m: matrix) -> (u: matrix, s: series, vt: matrix)"
+cpp         = "scrub::math::svd_full"
+header      = "math/linalg_decomp.hpp"
+summary     = "Full SVD with square orthogonal U and V^T."
+formula     = "A = U\\,\\Sigma\\,V^T"
+description = "Like svd but u is m x m and vt is n x n; the additional columns of u (rows of vt) are an orthonormal basis of the orthogonal complement of the column (row) space, so the trailing rows of vt span the null space. For rank-deficient or rectangular matrices that completion is not unique, test A = U S V^T and orthogonality instead of comparing it. Non-finite input gives NaN outputs."
+keywords    = ["full svd", "complete svd", "null space basis", "orthogonal complement"]
+example     = "svd_full(mat_from_rows([4, 0, 3, -5], 2))"
+result      = "([[0.447213595499958, 0.894427190999916], [0.894427190999916, -0.447213595499958]], [6.32455532033676, 3.16227766016838], [[0.707106781186547, -0.707106781186547], [0.707106781186547, 0.707106781186547]])"
+see_also    = ["svd", "null_space"]
+
+[[fn]]
+name        = "singular_values"
+aliases     = ["svdvals"]
+category    = "linear_algebra/decompositions"
+kind        = "series"
+sig         = "(m: matrix) -> series"
+cpp         = "scrub::math::singular_values"
+header      = "math/linalg_decomp.hpp"
+summary     = "Singular values in descending order."
+formula     = "\\sigma_1 \\ge \\sigma_2 \\ge \\dots \\ge 0"
+description = "Square roots of the eigenvalues of A^T A, computed without forming it. min(rows, cols) values. Non-finite input gives NaN entries, an empty matrix an empty list. O(m n k) per sweep."
+keywords    = ["singular values", "svd values", "matrix spectrum", "operator norm values", "scale factors"]
+example     = "singular_values(mat_from_rows([3, 2, 2, 2, 3, -2], 3))"
+result      = "[5, 3]"
+see_also    = ["svd", "mat_rank", "mat_cond"]
+
+[[fn]]
+name        = "mat_rank"
+aliases     = ["matrix_rank"]
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> int"
+cpp         = "scrub::math::mat_rank"
+header      = "math/linalg_decomp.hpp"
+summary     = "Numerical rank: singular values above max(m, n) eps s_max."
+formula     = "\\mathrm{rank}(A) = \\#\\{\\sigma_i > tol\\}"
+description = "Same default tolerance as numpy.linalg.matrix_rank. An empty matrix has rank 0, non-finite input returns -1. O(m n k) per sweep."
+keywords    = ["matrix rank", "numerical rank", "linear independence", "dimension of column space", "rank deficiency"]
+example     = "mat_rank(mat_from_rows([1, 2, 3, 4, 5, 6, 7, 8, 9], 3))"
+result      = "2"
+see_also    = ["mat_rank_tol", "mat_nullity", "singular_values", "mat_rref"]
+
+[[fn]]
+name        = "mat_rank_tol"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix, tol: float) -> int"
+cpp         = "scrub::math::mat_rank_tol"
+header      = "math/linalg_decomp.hpp"
+summary     = "Rank counting singular values greater than an absolute tolerance."
+formula     = "\\#\\{\\sigma_i > tol\\}"
+description = "Use when the data has a known noise level. Negative or NaN tol and non-finite input return -1; an empty matrix has rank 0. O(m n k) per sweep."
+keywords    = ["rank with tolerance", "effective rank", "noise threshold rank", "numerical rank threshold"]
+example     = "mat_rank_tol(mat_from_rows([5, 0, 0, 0, 1, 0, 0, 0, 0.001], 3), 0.01)"
+result      = "2"
+see_also    = ["mat_rank", "singular_values"]
+
+[[fn]]
+name        = "mat_nullity"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> int"
+cpp         = "scrub::math::mat_nullity"
+header      = "math/linalg_decomp.hpp"
+summary     = "Dimension of the null space: columns minus rank."
+formula     = "\\mathrm{nullity}(A) = n - \\mathrm{rank}(A)"
+description = "Uses the default numerical rank of mat_rank. Non-finite input returns -1."
+keywords    = ["nullity", "null space dimension", "kernel dimension", "free variables"]
+example     = "mat_nullity(mat_from_rows([1, 2, 3, 4, 5, 6, 7, 8, 9], 3))"
+result      = "1"
+see_also    = ["mat_rank", "null_space"]
+
+[[fn]]
+name        = "mat_cond"
+aliases     = ["cond", "condition_number"]
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> float"
+cpp         = "scrub::math::mat_cond"
+header      = "math/linalg_decomp.hpp"
+summary     = "2-norm condition number s_max / s_min."
+formula     = "\\kappa_2(A) = \\sigma_{\\max}/\\sigma_{\\min}"
+description = "Sensitivity of linear solves: relative errors in x can be about kappa times the relative errors in A and b, and about log10(kappa) digits are lost. inf when the smallest singular value is exactly zero. Defined for any shape (ratio of extreme singular values); empty or non-finite input gives NaN."
+keywords    = ["condition number", "ill conditioned", "numerical stability", "sensitivity", "cond"]
+example     = "mat_cond(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3))"
+result      = "3.59538992085674"
+see_also    = ["mat_cond_1", "singular_values", "mat_inverse", "mat_rank"]
+
+[[fn]]
+name        = "mat_cond_1"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> float"
+cpp         = "scrub::math::mat_cond_1"
+header      = "math/linalg_decomp.hpp"
+summary     = "1-norm condition number |A|_1 |A^-1|_1 of a square matrix."
+formula     = "\\kappa_1(A) = \\|A\\|_1\\|A^{-1}\\|_1"
+description = "Cheaper than the 2-norm version because it needs only an LU inverse. inf for a singular matrix, NaN for non-square, empty or non-finite input. O(n^3)."
+keywords    = ["condition number 1 norm", "cond 1", "inverse sensitivity"]
+example     = "mat_cond_1(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "5.5"
+see_also    = ["mat_cond", "mat_norm_1"]
+
+[[fn]]
+name        = "mat_norm"
+aliases     = ["matrix_norm"]
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix, kind: text = \"fro\") -> float"
+cpp         = "scrub::math::mat_norm"
+header      = "math/linalg_decomp.hpp"
+summary     = "Matrix norm selected by name: fro, 1, inf, 2, max or nuc."
+formula     = "\\|A\\|_F,\\ \\|A\\|_1,\\ \\|A\\|_\\infty,\\ \\|A\\|_2 = \\sigma_{\\max},\\ \\|A\\|_* = \\sum\\sigma_i"
+description = "kind (case-insensitive): \"fro\" Frobenius (default), \"1\" largest column sum, \"inf\" largest row sum, \"2\" spectral norm (largest singular value), \"max\" largest absolute entry, \"nuc\" nuclear norm (sum of singular values). An unknown kind, empty or NaN-containing matrix gives NaN. The 2 and nuc norms need an SVD, the others are O(n)."
+keywords    = ["matrix norm", "spectral norm", "frobenius norm", "nuclear norm", "operator norm", "induced norm"]
+example     = "mat_norm(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "7.74596669241483"
+see_also    = ["mat_norm_fro", "vec_norm", "singular_values", "mat_cond"]
+
+[[fn]]
+name        = "mat_pinv"
+aliases     = ["pinv", "pseudo_inverse"]
+category    = "linear_algebra/solvers"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::mat_pinv"
+header      = "math/linalg_decomp.hpp"
+summary     = "Moore-Penrose pseudo-inverse."
+formula     = "A^+ = V\\,\\Sigma^+\\,U^T"
+description = "Computed from the SVD; singular values below max(m, n) eps s_max are treated as zero (numpy.linalg.pinv). For any shape: the result is n x m, equals the inverse for invertible A, and gives the minimum-norm least squares solution x = A^+ b otherwise. Empty input gives an empty matrix, non-finite input an all-NaN matrix."
+keywords    = ["pseudo inverse", "moore penrose", "generalized inverse", "pinv", "least squares inverse"]
+example     = "mat_pinv(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[[-0.944444444444445, 0.444444444444444], [-0.111111111111111, 0.111111111111111], [0.722222222222222, -0.222222222222222]]"
+see_also    = ["lstsq", "mat_inverse", "svd"]
+
+[[fn]]
+name        = "lstsq"
+aliases     = ["least_squares"]
+category    = "linear_algebra/solvers"
+kind        = "series"
+sig         = "(a: matrix, b: series) -> series"
+cpp         = "scrub::math::lstsq"
+header      = "math/linalg_decomp.hpp"
+summary     = "Least squares solution of A x = b (minimum norm if rank deficient)."
+formula     = "\\min_x \\|Ax-b\\|_2"
+description = "Solves overdetermined, underdetermined and rank-deficient systems through the SVD, with numpy.linalg.lstsq's default cutoff max(m, n) eps. Use it for regression: build the design matrix with mat_vandermonde or mat_hstack. b needs one entry per row of a, otherwise an empty list; NaN/infinite input gives NaN entries. O(m n k) per sweep."
+keywords    = ["least squares", "linear regression", "ols", "overdetermined system", "best fit solution", "normal equations"]
+example     = "lstsq(mat_from_rows([1, 1, 1, 2, 1, 3, 1, 4], 2), [2.1, 3.9, 6.2, 7.8])"
+result      = "[0.150000000000001, 1.94]"
+see_also    = ["lstsq_matrix", "lstsq_weighted", "ridge_solve", "mat_pinv", "qr"]
+
+[[fn]]
+name        = "lstsq_matrix"
+category    = "linear_algebra/solvers"
+kind        = "series"
+sig         = "(a: matrix, b: matrix) -> matrix"
+cpp         = "scrub::math::lstsq_matrix"
+header      = "math/linalg_decomp.hpp"
+summary     = "Least squares solution of A X = B for several right-hand sides."
+formula     = "\\min_X \\|AX-B\\|_F"
+description = "Same algorithm as lstsq applied to every column of B; the result is n x k. Row count mismatch gives an empty matrix, non-finite input an all-NaN matrix."
+keywords    = ["multiple right hand sides", "least squares matrix", "multivariate regression", "lstsq matrix"]
+example     = "lstsq_matrix(mat_from_rows([1, 1, 1, 2, 1, 3, 1, 4], 2), mat_from_rows([2.1, 1, 3.9, 2, 6.2, 3, 7.8, 4], 2))"
+result      = "[[0.150000000000001, 0], [1.94, 1]]"
+see_also    = ["lstsq", "mat_solve"]
+
+[[fn]]
+name        = "lstsq_weighted"
+category    = "linear_algebra/solvers"
+kind        = "series"
+sig         = "(a: matrix, b: series, w: series) -> series"
+cpp         = "scrub::math::lstsq_weighted"
+header      = "math/linalg_decomp.hpp"
+summary     = "Weighted least squares: minimise sum w_i (a_i x - b_i)^2."
+formula     = "\\min_x \\sum_i w_i (a_i x - b_i)^2"
+description = "Rows are scaled by sqrt(w_i) and solved with lstsq (note: w multiplies the squared residual, so use w = 1/variance). Negative weights or non-finite input give NaN entries; size mismatches give an empty list. A zero weight removes the observation."
+keywords    = ["weighted regression", "wls", "heteroscedastic", "weighted fit", "inverse variance weights"]
+example     = "lstsq_weighted(mat_from_rows([1, 1, 1, 2, 1, 3, 1, 4], 2), [2.1, 3.9, 6.2, 7.8], [1, 2, 2, 1])"
+result      = "[0.0848484848484872, 1.97272727272727]"
+see_also    = ["lstsq", "ridge_solve"]
+
+[[fn]]
+name        = "null_space"
+aliases     = ["nullspace", "kernel"]
+category    = "linear_algebra/decompositions"
+kind        = "series"
+sig         = "(m: matrix, tol: float = 0.0) -> matrix"
+cpp         = "scrub::math::null_space"
+header      = "math/linalg_decomp.hpp"
+summary     = "Orthonormal basis of the null space {x : A x = 0} as columns."
+formula     = "A\\,N = 0,\\; N^TN = I"
+description = "Right singular vectors belonging to singular values <= tol * s_max (tol <= 0 selects max(m, n) eps, scipy.linalg.null_space). The result is n x (n - rank); a full-rank matrix gives an n x 0 matrix. A null space of dimension one is unique up to sign (normalised like svd); larger ones are an arbitrary orthonormal basis. Empty input returns an empty matrix, non-finite input an all-NaN matrix."
+keywords    = ["null space", "kernel", "homogeneous solutions", "nullspace basis", "solutions of ax=0"]
+example     = "null_space(mat_from_rows([1, 2, 2, 4], 2))"
+result      = "[[0.894427190999916], [-0.447213595499958]]"
+see_also    = ["column_space", "row_space", "mat_nullity", "svd_full"]
+
+[[fn]]
+name        = "column_space"
+aliases     = ["range_space", "orth"]
+category    = "linear_algebra/decompositions"
+kind        = "series"
+sig         = "(m: matrix, tol: float = 0.0) -> matrix"
+cpp         = "scrub::math::column_space"
+header      = "math/linalg_decomp.hpp"
+summary     = "Orthonormal basis of the column space (range) of a matrix."
+formula     = "\\mathrm{range}(A) = \\{Ax\\}"
+description = "Left singular vectors belonging to the numerically non-zero singular values; the result is m x rank. Same tol convention as null_space. For rank 1 the basis is unique up to the sign convention of svd."
+keywords    = ["column space", "range", "image", "span of columns", "orthonormal basis of columns"]
+example     = "column_space(mat_from_rows([1, 2, 3, 4, 5, 6, 7, 8, 9], 3))"
+result      = "[[0.214837238368397, -0.887230688346371], [0.520587389464737, -0.249643952988297], [0.826337540561078, 0.387942782369774]]"
+see_also    = ["row_space", "null_space", "mat_rank"]
+
+[[fn]]
+name        = "row_space"
+category    = "linear_algebra/decompositions"
+kind        = "series"
+sig         = "(m: matrix, tol: float = 0.0) -> matrix"
+cpp         = "scrub::math::row_space"
+header      = "math/linalg_decomp.hpp"
+summary     = "Orthonormal basis of the row space of a matrix."
+formula     = "\\mathrm{range}(A^T)"
+description = "Right singular vectors belonging to the numerically non-zero singular values; the result is n x rank (basis vectors as columns). Same tol convention as null_space."
+keywords    = ["row space", "span of rows", "orthonormal basis of rows"]
+example     = "row_space(mat_from_rows([1, 2, 3, 4, 5, 6, 7, 8, 9], 3))"
+result      = "[[0.479671177877771, 0.77669099032156], [0.572367793972062, 0.0756864701045581], [0.665064410066353, -0.625318050112442]]"
+see_also    = ["column_space", "null_space"]
+
+[[fn]]
+name        = "polar"
+category    = "linear_algebra/decompositions"
+kind        = "series"
+sig         = "(m: matrix) -> (u: matrix, p: matrix)"
+cpp         = "scrub::math::polar"
+header      = "math/linalg_decomp.hpp"
+summary     = "Right polar decomposition A = U P."
+formula     = "A = UP,\\; P = (A^TA)^{1/2}"
+description = "U has orthonormal columns (m x n, orthogonal for square A) and P = V S V^T is symmetric positive semi-definite; U is the closest orthogonal matrix to A in the Frobenius norm. For a rank-deficient matrix U is not unique. Computed from the SVD like scipy.linalg.polar. Non-finite input gives NaN outputs."
+keywords    = ["polar decomposition", "nearest orthogonal matrix", "rotation and stretch", "procrustes"]
+example     = "polar(mat_from_rows([1, 2, 3, 4], 2))"
+result      = "([[-0.514495755427527, 0.857492925712544], [0.857492925712544, 0.514495755427527]], [[2.05798302171011, 2.40098019199512], [2.40098019199512, 3.77296887313519]])"
+see_also    = ["svd", "mat_sqrtm"]
+
+[[fn]]
+name        = "mat_orthonormalize"
+aliases     = ["gram_schmidt"]
+category    = "linear_algebra/decompositions"
+kind        = "series"
+sig         = "(m: matrix, tol: float = 1e-12) -> matrix"
+cpp         = "scrub::math::mat_orthonormalize"
+header      = "math/linalg_decomp.hpp"
+summary     = "Orthonormal basis of the column space by Gram-Schmidt (dependent columns dropped)."
+formula     = "q_j = \\frac{a_j - \\sum_{i<j}(q_i\\cdot a_j)q_i}{\\|\\cdot\\|}"
+description = "Classical Gram-Schmidt with re-orthogonalisation, so the result is orthonormal to working precision. A column whose residual is at most tol times its own norm is dependent on earlier columns and is skipped, so the result has `rank` columns and keeps the direction (and positive sign) of the first independent columns, unlike qr whose signs follow LAPACK. Empty input or negative tol returns an empty matrix, non-finite input an all-NaN matrix."
+keywords    = ["gram schmidt", "orthonormalize", "orthonormal basis", "orthogonalize columns"]
+example     = "mat_orthonormalize(mat_from_rows([1, 1, 1, 0, 0, 1], 2))"
+result      = "[[0.707106781186547, 0.408248290463863], [0.707106781186547, -0.408248290463863], [0, 0.816496580927726]]"
+see_also    = ["qr", "column_space"]
+
+[[fn]]
+name        = "mat_expm"
+aliases     = ["expm"]
+category    = "linear_algebra/functions"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::mat_expm"
+header      = "math/linalg_decomp.hpp"
+summary     = "Matrix exponential e^A."
+formula     = "e^A = \\sum_{k\\ge0} A^k/k!"
+description = "Scaling and squaring with the degree-13 Pade approximant (Higham 2005, the algorithm of scipy.linalg.expm), accurate to about 1e-15 relative to |e^A|. Solves linear ODE systems x' = A x via x(t) = expm(tA) x0 and gives transition matrices of continuous-time Markov chains. Non-square input gives an empty matrix, non-finite input or overflow an all-NaN matrix. O(n^3 log |A|)."
+keywords    = ["matrix exponential", "expm", "exponential of matrix", "linear ode solution", "transition matrix", "propagator"]
+example     = "mat_expm(mat_from_rows([0, 1, -1, 0], 2))"
+result      = "[[0.54030230586814, 0.841470984807897], [-0.841470984807897, 0.54030230586814]]"
+see_also    = ["mat_logm", "mat_power", "mat_sqrtm"]
+
+[[fn]]
+name        = "mat_sqrtm"
+aliases     = ["sqrtm"]
+category    = "linear_algebra/functions"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::mat_sqrtm"
+header      = "math/linalg_decomp.hpp"
+summary     = "Principal square root of a matrix."
+formula     = "X^2 = A"
+description = "Symmetric positive semi-definite input uses the eigendecomposition (a slightly negative eigenvalue within rounding is clamped to zero, a clearly negative one gives NaN); other matrices use the Denman-Beavers iteration, which needs all eigenvalues off the closed negative real axis and zero. Returns an all-NaN matrix when no real principal root exists or the iteration fails, an empty matrix for non-square input. O(n^3) per iteration."
+keywords    = ["matrix square root", "sqrtm", "psd square root", "whitening root", "principal root"]
+example     = "mat_sqrtm(mat_from_rows([4, 0, 0, 9], 2))"
+result      = "[[2, 0], [0, 3]]"
+see_also    = ["mat_logm", "mat_expm", "whitening_matrix", "cholesky"]
+
+[[fn]]
+name        = "mat_logm"
+aliases     = ["logm"]
+category    = "linear_algebra/functions"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::mat_logm"
+header      = "math/linalg_decomp.hpp"
+summary     = "Principal matrix logarithm."
+formula     = "\\exp(X) = A"
+description = "Symmetric positive definite input uses the eigendecomposition; other matrices use inverse scaling and squaring (repeated Denman-Beavers square roots followed by the series for log(I + E)), accurate to about 1e-12 for moderate condition. Returns an all-NaN matrix when A has a non-positive real eigenvalue (no real logarithm), an empty matrix for non-square input."
+keywords    = ["matrix logarithm", "logm", "log of matrix", "inverse of expm", "generator of markov chain"]
+example     = "mat_logm(mat_from_rows([2, 0, 0, 5], 2))"
+result      = "[[0.693147180559945, 0], [0, 1.6094379124341]]"
+see_also    = ["mat_expm", "mat_sqrtm"]
+
+[[fn]]
+name        = "matrix_sign"
+aliases     = ["signm"]
+category    = "linear_algebra/functions"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::matrix_sign"
+header      = "math/linalg_decomp.hpp"
+summary     = "Matrix sign function by scaled Newton iteration."
+formula     = "\\mathrm{sign}(A) = A (A^2)^{-1/2}"
+description = "Maps eigenvalues with positive real part to +1 and negative to -1 (the result squares to the identity), a building block for eigenspace projectors and Riccati solvers: (I + sign(A)) / 2 projects onto the right-half-plane invariant subspace. Needs no eigenvalue on the imaginary axis; singular or non-convergent input gives an all-NaN matrix, non-square input an empty matrix."
+keywords    = ["matrix sign function", "signm", "newton iteration sign", "invariant subspace projector"]
+example     = "matrix_sign(mat_from_rows([2, 1, 0, -3], 2))"
+result      = "[[1, 0.4], [0, -1]]"
+see_also    = ["mat_sqrtm", "eigen"]

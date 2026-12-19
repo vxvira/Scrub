@@ -1,0 +1,1066 @@
+# Generated catalog for indicators_osc (momentum oscillators). See docs/CATALOG.md.
+
+[[fn]]
+name = "rsi"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 14) -> float"
+cpp = "scrub::math::Rsi"
+header = "math/indicators_osc.hpp"
+summary = "Relative strength index with Wilder smoothing (0 to 100)."
+formula = "\\mathrm{RSI}_t = 100\\,\\frac{G_t}{G_t + L_t},\\ G_t = \\frac{(n-1)G_{t-1} + \\max(\\Delta x_t, 0)}{n}"
+description = "RSI = 100 * avgGain / (avgGain + avgLoss) where both averages are Wilder-smoothed (alpha = 1/n) gains and losses of the 1-row price change; the first averages are the plain means of the first n changes (TA-Lib convention, also what TradingView plots). First valid row is n. A flat window (no gains and no losses) is NaN; only gains gives 100, only losses 0. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only. Invalid parameters (for example n < 1) give NaN on every row."
+keywords = ["relative strength index", "rsi", "overbought oversold", "wilder rsi", "momentum oscillator", "rsi 14"]
+example_text = """
+over nq
+  r = rsi(close, 14)
+  when r crosses above 70
+    say "{idx}: overbought, RSI {r}"
+  end
+end
+"""
+see_also = ["stoch_rsi", "cmo", "connors_rsi", "streak_rsi"]
+
+[[fn]]
+name = "macd"
+category = "momentum/macd"
+kind = "stream"
+inputs = 1
+sig = "(x: float, fast: int = 12, slow: int = 26, signal: int = 9) -> (macd: float, signal: float, hist: float)"
+cpp = "scrub::math::Macd"
+header = "math/indicators_osc.hpp"
+summary = "MACD: EMA(fast) - EMA(slow), its EMA signal line and the histogram."
+formula = "\\mathrm{MACD}_t = \\mathrm{EMA}_f(x) - \\mathrm{EMA}_s(x),\\ \\mathrm{hist}_t = \\mathrm{MACD}_t - \\mathrm{signal}_t"
+description = "Returns (macd, signal, hist). The line is EMA(fast) - EMA(slow), the signal line is the EMA(signal) of the line and hist = macd - signal. All EMAs use alpha = 2 / (n + 1) and are seeded with the SMA of their first n valid inputs; the fast and slow EMAs run independently from row 0, so values differ from TA-Lib only in the first rows after the warm-up. The line is first valid at row max(fast, slow) - 1 and signal/hist at max(fast, slow) + signal - 2. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["macd", "moving average convergence divergence", "signal line", "macd histogram", "trend momentum", "ema crossover"]
+example_text = """
+over nq
+  m, s, h = macd(close, 12, 26, 9)
+  when m crosses above s
+    say "{idx}: bullish MACD cross, histogram {h}"
+  end
+end
+"""
+see_also = ["macd_line", "macd_signal", "macd_hist", "ppo", "apo", "ema"]
+
+[[fn]]
+name = "macd_line"
+aliases = ["macd_value"]
+category = "momentum/macd"
+kind = "stream"
+inputs = 1
+sig = "(x: float, fast: int = 12, slow: int = 26) -> float"
+cpp = "scrub::math::MacdLine"
+header = "math/indicators_osc.hpp"
+summary = "MACD line: EMA(fast) - EMA(slow)."
+description = "The first output of macd without the signal line (also known as the absolute price oscillator, apo). First valid row is max(fast, slow) - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["macd line", "ema difference", "fast minus slow ema", "trend momentum line"]
+example_text = """
+over nq
+  m = macd_line(close, 12, 26)
+  when m crosses above 0
+    say "{idx}: MACD line turned positive"
+  end
+end
+"""
+see_also = ["macd", "apo"]
+
+[[fn]]
+name = "macd_signal"
+category = "momentum/macd"
+kind = "stream"
+inputs = 1
+sig = "(x: float, fast: int = 12, slow: int = 26, signal: int = 9) -> float"
+cpp = "scrub::math::MacdSignal"
+header = "math/indicators_osc.hpp"
+summary = "MACD signal line: EMA(signal) of the MACD line."
+description = "The second output of macd as a single value; first valid at row max(fast, slow) + signal - 2. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["macd signal line", "macd signal", "smoothed macd", "ema of macd"]
+example_text = """
+over nq
+  s = macd_signal(close, 12, 26, 9)
+  when idx mod 75 == 0
+    say "{idx}: MACD signal {s}"
+  end
+end
+"""
+see_also = ["macd", "macd_line", "macd_hist"]
+
+[[fn]]
+name = "macd_hist"
+aliases = ["macd_histogram"]
+category = "momentum/macd"
+kind = "stream"
+inputs = 1
+sig = "(x: float, fast: int = 12, slow: int = 26, signal: int = 9) -> float"
+cpp = "scrub::math::MacdHist"
+header = "math/indicators_osc.hpp"
+summary = "MACD histogram: MACD line minus its signal line."
+description = "The third output of macd as a single value; positive while the line is above its signal. First valid at row max(fast, slow) + signal - 2. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["macd histogram", "macd hist", "macd bars", "momentum of macd"]
+example_text = """
+over nq
+  h = macd_hist(close, 12, 26, 9)
+  when h crosses above 0
+    say "{idx}: histogram turned positive"
+  end
+end
+"""
+see_also = ["macd", "macd_line", "macd_signal"]
+
+[[fn]]
+name = "apo"
+category = "momentum/macd"
+kind = "stream"
+inputs = 1
+sig = "(x: float, fast: int = 12, slow: int = 26) -> float"
+cpp = "scrub::math::Apo"
+header = "math/indicators_osc.hpp"
+summary = "Absolute price oscillator: EMA(fast) - EMA(slow)."
+description = "Difference of two SMA-seeded EMAs in price units (the TA-Lib APO with EMA smoothing). Equal to the MACD line. First valid row is max(fast, slow) - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["absolute price oscillator", "apo", "ema difference", "price momentum"]
+example_text = """
+over nq
+  a = apo(close, 12, 26)
+  when idx mod 75 == 0
+    say "{idx}: APO {a}"
+  end
+end
+"""
+see_also = ["ppo", "macd_line"]
+
+[[fn]]
+name = "ppo"
+category = "momentum/macd"
+kind = "stream"
+inputs = 1
+sig = "(x: float, fast: int = 12, slow: int = 26) -> float"
+cpp = "scrub::math::Ppo"
+header = "math/indicators_osc.hpp"
+summary = "Percentage price oscillator: 100 * (EMA(fast) - EMA(slow)) / EMA(slow)."
+formula = "\\mathrm{PPO}_t = 100\\,\\frac{\\mathrm{EMA}_f - \\mathrm{EMA}_s}{\\mathrm{EMA}_s}"
+description = "MACD expressed as a percentage of the slow EMA so values are comparable across price levels. NaN when the slow EMA is 0. First valid row is max(fast, slow) - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["percentage price oscillator", "ppo", "relative macd", "normalized macd"]
+example_text = """
+over nq
+  p = ppo(close, 12, 26)
+  when p crosses above 0
+    say "{idx}: PPO turned positive"
+  end
+end
+"""
+see_also = ["ppo_full", "apo", "macd"]
+
+[[fn]]
+name = "ppo_full"
+category = "momentum/macd"
+kind = "stream"
+inputs = 1
+sig = "(x: float, fast: int = 12, slow: int = 26, signal: int = 9) -> (ppo: float, signal: float, hist: float)"
+cpp = "scrub::math::PpoFull"
+header = "math/indicators_osc.hpp"
+summary = "PPO with its EMA signal line and histogram."
+description = "Returns (ppo, signal, hist): the percentage price oscillator, its EMA(signal) and the difference. Same seeding as macd. The PPO is first valid at row max(fast, slow) - 1, signal/hist at max(fast, slow) + signal - 2. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["ppo signal", "ppo histogram", "percentage macd", "percentage price oscillator signal"]
+example_text = """
+over nq
+  p, s, h = ppo_full(close, 12, 26, 9)
+  when p crosses above s
+    say "{idx}: PPO crossed its signal, histogram {h}"
+  end
+end
+"""
+see_also = ["ppo", "macd"]
+
+[[fn]]
+name = "stoch_k"
+category = "momentum/stochastic"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::StochK"
+header = "math/indicators_osc.hpp"
+summary = "Raw stochastic %K: position of the close in the n-row high-low range (0 to 100)."
+formula = "\\%K_t = 100\\,\\frac{C_t - LL_n}{HH_n - LL_n}"
+description = "100 (close - lowest low) / (highest high - lowest low) over the last n rows including the current one; NaN for a zero range. The unsmoothed building block of stoch_fast and stochastic. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["stochastic k", "raw stochastic", "percent k", "close location in range", "fast stochastic k"]
+example_text = """
+over nq
+  k = stoch_k(high, low, close, 14)
+  when k crosses below 20
+    say "{idx}: oversold, %K {k}"
+  end
+end
+"""
+see_also = ["stoch_fast", "stochastic", "williams_r"]
+
+[[fn]]
+name = "stoch_fast"
+aliases = ["stochf"]
+category = "momentum/stochastic"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, k: int = 14, d: int = 3) -> (k: float, d: float)"
+cpp = "scrub::math::StochFast"
+header = "math/indicators_osc.hpp"
+summary = "Fast stochastic: (%K over k rows, %D = SMA(%K, d))."
+description = "Returns (k, d): the raw %K of the last k rows and its d-row simple average (TA-Lib STOCHF). %K is first valid at row k - 1, %D at row k + d - 2. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["fast stochastic", "stochf", "stochastic oscillator fast", "%k %d"]
+example_text = """
+over nq
+  k, d = stoch_fast(high, low, close, 14, 3)
+  when k crosses above d
+    say "{idx}: %K above %D"
+  end
+end
+"""
+see_also = ["stochastic", "stoch_k"]
+
+[[fn]]
+name = "stochastic"
+aliases = ["stoch", "slow_stochastic"]
+category = "momentum/stochastic"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, k: int = 14, smooth: int = 3, d: int = 3) -> (k: float, d: float)"
+cpp = "scrub::math::Stochastic"
+header = "math/indicators_osc.hpp"
+summary = "Slow stochastic: (%K = SMA(raw %K, smooth), %D = SMA(%K, d))."
+description = "Returns (k, d), the classic slow stochastic oscillator (TA-Lib STOCH with SMA smoothing): the raw %K over k rows is averaged over `smooth` rows to give %K, and %K is averaged over d rows to give %D. Both lie in 0 to 100. %K is first valid at row k + smooth - 2, %D at row k + smooth + d - 3. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["stochastic oscillator", "slow stochastic", "stoch", "%k %d", "overbought oversold", "lane stochastic"]
+example_text = """
+over nq
+  k, d = stochastic(high, low, close, 14, 3, 3)
+  when k crosses above d and k < 20
+    say "{idx}: bullish stochastic cross from oversold"
+  end
+end
+"""
+see_also = ["stoch_slow_k", "stoch_slow_d", "stoch_fast", "stoch_rsi", "williams_r"]
+
+[[fn]]
+name = "stoch_slow_k"
+category = "momentum/stochastic"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, k: int = 14, smooth: int = 3, d: int = 3) -> float"
+cpp = "scrub::math::StochSlowK"
+header = "math/indicators_osc.hpp"
+summary = "Slow stochastic %K as a single value."
+description = "First output of stochastic: SMA(raw %K, smooth). The parameter d is accepted so the call matches stochastic and does not affect the value. First valid row is k + smooth - 2. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["slow stochastic k", "stochastic k line", "slow %k"]
+example_text = """
+over nq
+  k = stoch_slow_k(high, low, close, 14, 3, 3)
+  when k > 80
+    say "{idx}: overbought {k}"
+  end
+end
+"""
+see_also = ["stochastic", "stoch_slow_d"]
+
+[[fn]]
+name = "stoch_slow_d"
+category = "momentum/stochastic"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, k: int = 14, smooth: int = 3, d: int = 3) -> float"
+cpp = "scrub::math::StochSlowD"
+header = "math/indicators_osc.hpp"
+summary = "Slow stochastic %D (signal line) as a single value."
+description = "Second output of stochastic: SMA(%K, d). First valid row is k + smooth + d - 3. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["slow stochastic d", "stochastic signal line", "slow %d"]
+example_text = """
+over nq
+  d = stoch_slow_d(high, low, close, 14, 3, 3)
+  when d < 20
+    say "{idx}: oversold {d}"
+  end
+end
+"""
+see_also = ["stochastic", "stoch_slow_k"]
+
+[[fn]]
+name = "stoch_rsi_raw"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, rsi_n: int = 14, stoch_n: int = 14) -> float"
+cpp = "scrub::math::StochRsiRaw"
+header = "math/indicators_osc.hpp"
+summary = "Stochastic of the RSI: 100 (RSI - lowest RSI) / (highest RSI - lowest RSI)."
+description = "Applies the stochastic formula to the Wilder RSI(rsi_n) over stoch_n rows (0 to 100). NaN when the RSI is constant over the window. First valid row is rsi_n + stoch_n - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["stochastic rsi unsmoothed", "stoch rsi raw", "rsi stochastic", "rsi position in range"]
+example_text = """
+over nq
+  s = stoch_rsi_raw(close, 14, 14)
+  when s > 95
+    say "{idx}: RSI at its range high"
+  end
+end
+"""
+see_also = ["stoch_rsi", "rsi", "stoch_k"]
+
+[[fn]]
+name = "stoch_rsi"
+aliases = ["stochrsi"]
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, rsi_n: int = 14, stoch_n: int = 14, k: int = 3, d: int = 3) -> (k: float, d: float)"
+cpp = "scrub::math::StochRsi"
+header = "math/indicators_osc.hpp"
+summary = "Stochastic RSI with SMA smoothing: (%K, %D) on a 0 to 100 scale."
+description = "Returns (k, d): the raw stochastic of the RSI smoothed with SMA(k), and that smoothed with SMA(d). Scale is 0 to 100 (some platforms use 0 to 1). More sensitive than the RSI itself. %K is first valid at row rsi_n + stoch_n + k - 2. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["stochastic rsi", "stoch rsi", "stochrsi", "rsi oscillator", "overbought oversold rsi"]
+example_text = """
+over nq
+  k, d = stoch_rsi(close, 14, 14, 3, 3)
+  when k crosses above d and k < 20
+    say "{idx}: StochRSI bullish cross"
+  end
+end
+"""
+see_also = ["stoch_rsi_raw", "rsi", "stochastic"]
+
+[[fn]]
+name = "williams_r"
+aliases = ["willr", "williams_percent_r"]
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::WilliamsR"
+header = "math/indicators_osc.hpp"
+summary = "Williams %R: -100 (highest high - close) / (highest high - lowest low), -100 to 0."
+formula = "\\%R_t = -100\\,\\frac{HH_n - C_t}{HH_n - LL_n}"
+description = "Close position within the last n rows' range on an inverted scale: 0 at the high, -100 at the low. Equals stoch_k - 100. NaN for a zero range. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["williams percent r", "%r", "williams r", "overbought oversold", "inverse stochastic"]
+example_text = """
+over nq
+  w = williams_r(high, low, close, 14)
+  when w crosses below -80
+    say "{idx}: oversold, %R {w}"
+  end
+end
+"""
+see_also = ["stoch_k", "stochastic"]
+
+[[fn]]
+name = "cci"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 20) -> float"
+cpp = "scrub::math::Cci"
+header = "math/indicators_osc.hpp"
+summary = "Commodity channel index: (TP - SMA(TP)) / (0.015 * mean absolute deviation)."
+formula = "\\mathrm{CCI}_t = \\frac{TP_t - \\overline{TP}}{0.015\\,\\mathrm{MD}}"
+description = "Lambert's CCI on the typical price TP = (H + L + C) / 3. The mean deviation is the plain mean absolute deviation about the window mean; 0.015 scales roughly 70-80 percent of values into +/-100. A flat window (zero deviation) gives 0. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["commodity channel index", "cci", "lambert cci", "typical price deviation", "cyclical turning points"]
+example_text = """
+over nq
+  c = cci(high, low, close, 20)
+  when c crosses above 100
+    say "{idx}: CCI strong, {c}"
+  end
+end
+"""
+see_also = ["rsi", "williams_r", "typical_price"]
+
+[[fn]]
+name = "momentum"
+aliases = ["mom"]
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 10) -> float"
+cpp = "scrub::math::Momentum"
+header = "math/indicators_osc.hpp"
+summary = "Momentum: x - x[n rows ago] (price units)."
+formula = "M_t = x_t - x_{t-n}"
+description = "Plain difference between the current value and the value n rows earlier (TA-Lib MOM); roc in the changes catalog gives the relative form. First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["momentum", "price momentum", "n bar change", "mom", "price difference over n bars"]
+example_text = """
+over nq
+  m = momentum(close, 10)
+  when m crosses above 0
+    say "{idx}: momentum turned up"
+  end
+end
+"""
+see_also = ["roc", "trix", "cmo"]
+
+[[fn]]
+name = "trix"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 15) -> float"
+cpp = "scrub::math::Trix"
+header = "math/indicators_osc.hpp"
+summary = "TRIX: 1-row percent change of the triple EMA(n) of the price."
+formula = "\\mathrm{TRIX}_t = 100\\,\\frac{E3_t - E3_{t-1}}{E3_{t-1}}"
+description = "100 (E3_t - E3_{t-1}) / E3_{t-1} where E3 is EMA(EMA(EMA(x, n), n), n), each SMA-seeded. Filters out cycles shorter than n. First valid row is 3 (n - 1) + 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["trix", "triple exponential average", "triple ema rate of change", "cycle filter", "trix oscillator"]
+example_text = """
+over nq
+  t = trix(close, 15)
+  when t crosses above 0
+    say "{idx}: TRIX turned positive"
+  end
+end
+"""
+see_also = ["tema", "ema", "roc"]
+
+[[fn]]
+name = "ultimate_oscillator"
+aliases = ["uo"]
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, p1: int = 7, p2: int = 14, p3: int = 28) -> float"
+cpp = "scrub::math::UltimateOscillator"
+header = "math/indicators_osc.hpp"
+summary = "Williams ultimate oscillator: weighted blend of three buying-pressure ratios."
+description = "100 (4 A1 + 2 A2 + A3) / 7 with A_k = sum(close - min(low, prev close)) / sum(true range) over p_k rows (default 7, 14, 28). The first valid row is max(p1, p2, p3) because the first bar has no previous close. NaN when a true range sum is 0. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["ultimate oscillator", "williams ultimate", "multi timeframe momentum", "buying pressure"]
+example_text = """
+over nq
+  u = ultimate_oscillator(high, low, close, 7, 14, 28)
+  when u < 30
+    say "{idx}: oversold, UO {u}"
+  end
+end
+"""
+see_also = ["rsi", "stochastic", "true_range"]
+
+[[fn]]
+name = "awesome_oscillator"
+aliases = ["ao"]
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, fast: int = 5, slow: int = 34) -> float"
+cpp = "scrub::math::AwesomeOscillator"
+header = "math/indicators_osc.hpp"
+summary = "Awesome oscillator: SMA(median price, fast) - SMA(median price, slow)."
+description = "Bill Williams' AO on the median price (H + L) / 2. First valid row is max(fast, slow) - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["awesome oscillator", "ao", "median price momentum", "bill williams", "saucer twin peaks"]
+example_text = """
+over nq
+  ao = awesome_oscillator(high, low, 5, 34)
+  when ao crosses above 0
+    say "{idx}: AO turned positive"
+  end
+end
+"""
+see_also = ["accelerator_oscillator", "median_price", "macd_line"]
+
+[[fn]]
+name = "accelerator_oscillator"
+aliases = ["ac"]
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, fast: int = 5, slow: int = 34, smooth: int = 5) -> float"
+cpp = "scrub::math::AcceleratorOscillator"
+header = "math/indicators_osc.hpp"
+summary = "Accelerator oscillator: AO - SMA(AO, smooth)."
+description = "Bill Williams' AC, the rate of change of the awesome oscillator. First valid row is max(fast, slow) + smooth - 2. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["accelerator oscillator", "ac", "acceleration deceleration", "awesome oscillator momentum"]
+example_text = """
+over nq
+  ac = accelerator_oscillator(high, low, 5, 34, 5)
+  when ac crosses above 0
+    say "{idx}: AC turned positive"
+  end
+end
+"""
+see_also = ["awesome_oscillator"]
+
+[[fn]]
+name = "cmo"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 14) -> float"
+cpp = "scrub::math::Cmo"
+header = "math/indicators_osc.hpp"
+summary = "Chande momentum oscillator: 100 (sum up - sum down) / (sum up + sum down)."
+formula = "\\mathrm{CMO}_t = 100\\,\\frac{S^u - S^d}{S^u + S^d}"
+description = "Sums of the up moves and down moves of the last n 1-row changes (plain sums, not Wilder smoothing as TA-Lib does), range -100 to 100. NaN for a flat window. First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["chande momentum oscillator", "cmo", "momentum oscillator", "up down sum ratio"]
+example_text = """
+over nq
+  c = cmo(close, 14)
+  when c > 50
+    say "{idx}: strong up momentum {c}"
+  end
+end
+"""
+see_also = ["rsi", "momentum"]
+
+[[fn]]
+name = "dpo"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 20) -> float"
+cpp = "scrub::math::Dpo"
+header = "math/indicators_osc.hpp"
+summary = "Detrended price oscillator: price from n/2 + 1 rows ago minus SMA(n)."
+formula = "\\mathrm{DPO}_t = x_{t-\\lfloor n/2\\rfloor-1} - \\mathrm{SMA}_n(x)_t"
+description = "x[t - (n / 2 + 1)] - SMA(x, n)_t with integer division: removes the trend so cycles stand out. It uses past prices only. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["detrended price oscillator", "dpo", "cycle detection", "trend removal"]
+example_text = """
+over nq
+  d = dpo(close, 20)
+  when d crosses above 0
+    say "{idx}: DPO turned positive"
+  end
+end
+"""
+see_also = ["sma", "momentum"]
+
+[[fn]]
+name = "kst"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, r1: int = 10, r2: int = 15, r3: int = 20, r4: int = 30, s1: int = 10, s2: int = 10, s3: int = 10, s4: int = 15, signal: int = 9) -> (kst: float, signal: float)"
+cpp = "scrub::math::Kst"
+header = "math/indicators_osc.hpp"
+summary = "Pring's know sure thing: weighted sum of four smoothed rates of change, and its signal."
+description = "KST = 1 * SMA(ROC(r1), s1) + 2 * SMA(ROC(r2), s2) + 3 * SMA(ROC(r3), s3) + 4 * SMA(ROC(r4), s4) with ROC in percent; the signal is SMA(KST, signal). Defaults are the daily parameters (10,15,20,30 / 10,10,10,15 / 9). KST is first valid at row max(r_k + s_k) - 1 and the signal signal - 1 rows later. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["know sure thing", "kst", "pring kst", "rate of change blend", "long term momentum"]
+example_text = """
+over nq
+  k, s = kst(close, 10, 15, 20, 30, 10, 10, 10, 15, 9)
+  when k crosses above s
+    say "{idx}: KST bullish cross"
+  end
+end
+"""
+see_also = ["roc", "coppock", "tsi"]
+
+[[fn]]
+name = "tsi"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, long_n: int = 25, short_n: int = 13, signal: int = 13) -> (tsi: float, signal: float)"
+cpp = "scrub::math::Tsi"
+header = "math/indicators_osc.hpp"
+summary = "True strength index: double-smoothed momentum ratio (-100 to 100) and its signal."
+description = "100 EMA(EMA(m, long_n), short_n) / EMA(EMA(|m|, long_n), short_n) with m the 1-row price change; signal = EMA(TSI, signal). All EMAs are SMA-seeded. TSI is first valid at row long_n + short_n - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["true strength index", "tsi", "double smoothed momentum", "blau tsi"]
+example_text = """
+over nq
+  t, s = tsi(close, 25, 13, 13)
+  when t crosses above s
+    say "{idx}: TSI bullish cross"
+  end
+end
+"""
+see_also = ["rsi", "macd", "momentum"]
+
+[[fn]]
+name = "rvi"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 10, smooth: int = 14) -> float"
+cpp = "scrub::math::Rvi"
+header = "math/indicators_osc.hpp"
+summary = "Relative volatility index (Dorsey): RSI-style ratio of upward and downward volatility."
+description = "100 U / (U + D) where U and D are the EMA(smooth) of the n-row population standard deviation on rows where the price rose (U) or fell (D); unchanged rows count for neither. Dorsey's original definition; see rvgi for the relative vigor index. First valid row is n + smooth - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["relative volatility index", "rvi", "dorsey volatility index", "volatility direction"]
+example_text = """
+over nq
+  v = rvi(close, 10, 14)
+  when v > 60
+    say "{idx}: upward volatility dominates, RVI {v}"
+  end
+end
+"""
+see_also = ["rvgi", "rsi", "historical_volatility"]
+
+[[fn]]
+name = "rvgi"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float, n: int = 10) -> (rvgi: float, signal: float)"
+cpp = "scrub::math::Rvgi"
+header = "math/indicators_osc.hpp"
+summary = "Relative vigor index (Ehlers): SMA ratio of smoothed close-open to smoothed range, and signal."
+description = "rvgi = SMA(SWMA(close - open), n) / SMA(SWMA(high - low), n), signal = SWMA(rvgi) where SWMA is the symmetric (1, 2, 2, 1) / 6 weighting. Closes tend to be near the highs in up markets, hence the vigor ratio. Not Dorsey's rvi. First valid row is n + 2. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["relative vigor index", "rvgi", "ehlers vigor", "close open range ratio"]
+example_text = """
+over nq
+  v, s = rvgi(open, high, low, close, 10)
+  when v crosses above s
+    say "{idx}: vigor up cross"
+  end
+end
+"""
+see_also = ["rvi", "bop", "qstick"]
+
+[[fn]]
+name = "up_down_streak"
+aliases = ["price_streak"]
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float) -> float"
+cpp = "scrub::math::UpDownStreak"
+header = "math/indicators_osc.hpp"
+summary = "Signed run length of consecutive up (+1, +2, ...) or down (-1, -2, ...) closes."
+description = "Counts consecutive rises (positive) or falls (negative) of x; an unchanged value resets to 0 and a change of direction restarts at +/-1. Row 0 is NaN. Connors' streak input. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["streak", "consecutive up days", "consecutive down closes", "run length", "up down streak"]
+example_text = """
+over nq
+  s = up_down_streak(close)
+  when s >= 4
+    say "{idx}: {s} higher closes in a row"
+  end
+end
+"""
+see_also = ["streak_rsi", "connors_rsi"]
+
+[[fn]]
+name = "streak_rsi"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 2) -> float"
+cpp = "scrub::math::StreakRsi"
+header = "math/indicators_osc.hpp"
+summary = "RSI of the up/down streak length (the streak component of Connors RSI)."
+description = "Wilder RSI(n) applied to up_down_streak(x). First valid row is n + 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["streak rsi", "connors streak", "rsi of streak length"]
+example_text = """
+over nq
+  s = streak_rsi(close, 2)
+  when s > 90
+    say "{idx}: extended streak, {s}"
+  end
+end
+"""
+see_also = ["up_down_streak", "connors_rsi", "rsi"]
+
+[[fn]]
+name = "roc_percent_rank"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int = 100) -> float"
+cpp = "scrub::math::RocPercentRank"
+header = "math/indicators_osc.hpp"
+summary = "Percent rank of the 1-row percent change among the previous n changes."
+description = "100 * count(previous n changes <= current change) / n for the 1-row percentage change of x. The rank component of Connors RSI. First valid row is n + 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["percent rank roc", "connors percent rank", "return percentile", "rank of one day change"]
+example_text = """
+over nq
+  p = roc_percent_rank(close, 100)
+  when p > 95
+    say "{idx}: unusually strong day, rank {p}"
+  end
+end
+"""
+see_also = ["connors_rsi", "percentile_rank"]
+
+[[fn]]
+name = "connors_rsi"
+aliases = ["crsi"]
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, rsi_n: int = 3, streak_n: int = 2, rank_n: int = 100) -> float"
+cpp = "scrub::math::ConnorsRsi"
+header = "math/indicators_osc.hpp"
+summary = "Connors RSI: mean of RSI(x), RSI of the up/down streak and the percent rank of the 1-row ROC."
+description = "(RSI(x, rsi_n) + RSI(up_down_streak(x), streak_n) + roc_percent_rank(x, rank_n)) / 3, range 0 to 100 (Connors & Alvarez, defaults 3, 2, 100). Short-term mean-reversion gauge: readings below 10 or above 90 are extreme. First valid row is rank_n + 1 with the defaults. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["connors rsi", "crsi", "short term mean reversion", "streak rsi percent rank", "oversold pullback"]
+example_text = """
+over nq
+  c = connors_rsi(close, 3, 2, 100)
+  when c < 10
+    say "{idx}: Connors RSI {c}: oversold"
+  end
+end
+"""
+see_also = ["rsi", "streak_rsi", "roc_percent_rank", "up_down_streak"]
+
+[[fn]]
+name = "bop"
+category = "momentum/oscillator"
+kind = "pure"
+sig = "(open: float, high: float, low: float, close: float) -> float"
+cpp = "scrub::math::bop"
+header = "math/indicators_osc.hpp"
+summary = "Balance of power of one bar: (close - open) / (high - low)."
+formula = "\\mathrm{BOP} = \\frac{C - O}{H - L}"
+description = "Ranges from -1 (open at the high, close at the low) to +1; 0 for a bar with no range. NaN input gives NaN. Smooth with bop_smooth."
+keywords = ["balance of power", "bop", "buyers vs sellers", "candle strength", "close minus open over range"]
+example = "bop(10, 12, 8, 11)"
+result = "0.25"
+see_also = ["bop_smooth", "ibs", "qstick"]
+
+[[fn]]
+name = "bop_smooth"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 4
+sig = "(open: float, high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::BopSmooth"
+header = "math/indicators_osc.hpp"
+summary = "Balance of power smoothed with an SMA over n rows."
+description = "SMA(bop(open, high, low, close), n); the usual way BOP is plotted. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["smoothed balance of power", "bop sma", "buyers sellers pressure"]
+example_text = """
+over nq
+  b = bop_smooth(open, high, low, close, 14)
+  when b crosses above 0
+    say "{idx}: buyers in control"
+  end
+end
+"""
+see_also = ["bop", "qstick"]
+
+[[fn]]
+name = "ibs"
+aliases = ["internal_bar_strength"]
+category = "momentum/oscillator"
+kind = "pure"
+sig = "(high: float, low: float, close: float) -> float"
+cpp = "scrub::math::ibs"
+header = "math/indicators_osc.hpp"
+summary = "Internal bar strength: (close - low) / (high - low), 0 to 1."
+formula = "\\mathrm{IBS} = \\frac{C - L}{H - L}"
+description = "Where the close sits in the bar's range: 1 at the high, 0 at the low. Popular short-term mean-reversion filter (buy low values). NaN for a bar with no range or a NaN input."
+keywords = ["internal bar strength", "ibs", "close position in range", "mean reversion bar filter", "close location"]
+example = "ibs(12, 8, 11)"
+result = "0.75"
+see_also = ["bop", "stoch_k"]
+
+[[fn]]
+name = "ehlers_fisher"
+aliases = ["fisher_oscillator"]
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, n: int = 10) -> (fisher: float, trigger: float)"
+cpp = "scrub::math::EhlersFisher"
+header = "math/indicators_osc.hpp"
+summary = "Ehlers Fisher transform of the median price: (fisher, trigger = previous fisher)."
+description = "Normalises the median price into -1 to 1 over n rows (TradingView/Pine form: v = 0.66 (x - 0.5) + 0.67 v_prev, clamped to +/-0.999), then fisher = 0.5 ln((1 + v) / (1 - v)) + 0.5 fisher_prev. trigger is the previous fisher value; crossovers are the signals. Not the same as the statistics function fisher_transform (atanh of a correlation). First valid row is n - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["fisher transform", "ehlers fisher", "fisher indicator", "gaussian price transform", "turning points"]
+example_text = """
+over nq
+  f, t = ehlers_fisher(high, low, 10)
+  when f crosses above t
+    say "{idx}: Fisher turned up"
+  end
+end
+"""
+see_also = ["fisher_transform", "stochastic", "rsi"]
+
+[[fn]]
+name = "coppock"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 1
+sig = "(x: float, long_n: int = 14, short_n: int = 11, wma_n: int = 10) -> float"
+cpp = "scrub::math::Coppock"
+header = "math/indicators_osc.hpp"
+summary = "Coppock curve: WMA(wma_n) of ROC(long_n) + ROC(short_n) in percent."
+description = "Linearly weighted average (weights 1..wma_n, newest heaviest) of the sum of two percent rates of change. Designed for monthly data; buy when it turns up from below zero. First valid row is max(long_n, short_n) + wma_n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["coppock curve", "coppock", "long term buy signal", "rate of change wma"]
+example_text = """
+over nq
+  c = coppock(close, 14, 11, 10)
+  when c crosses above 0
+    say "{idx}: Coppock turned positive"
+  end
+end
+"""
+see_also = ["kst", "roc", "wma"]
+
+[[fn]]
+name = "elder_ray"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 13) -> (bull: float, bear: float)"
+cpp = "scrub::math::ElderRay"
+header = "math/indicators_osc.hpp"
+summary = "Elder ray: (bull power = high - EMA(close), bear power = low - EMA(close))."
+description = "Returns (bull, bear) relative to the SMA-seeded EMA(close, n): bull power measures how far buyers pushed above consensus value, bear power how far sellers pushed below. First valid row is n - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["elder ray", "bull power", "bear power", "elder impulse", "ema distance of high low"]
+example_text = """
+over nq
+  bull, bear = elder_ray(high, low, close, 13)
+  when bear crosses above 0
+    say "{idx}: bear power positive, {bear}"
+  end
+end
+"""
+see_also = ["bull_power", "bear_power", "ema"]
+
+[[fn]]
+name = "bull_power"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 13) -> float"
+cpp = "scrub::math::BullPower"
+header = "math/indicators_osc.hpp"
+summary = "Elder bull power: high - EMA(close, n)."
+description = "First output of elder_ray as a single value. First valid row is n - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["bull power", "elder bull power", "buyer strength", "high above ema"]
+example_text = """
+over nq
+  b = bull_power(high, low, close, 13)
+  when b > 5
+    say "{idx}: strong bulls {b}"
+  end
+end
+"""
+see_also = ["elder_ray", "bear_power"]
+
+[[fn]]
+name = "bear_power"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 13) -> float"
+cpp = "scrub::math::BearPower"
+header = "math/indicators_osc.hpp"
+summary = "Elder bear power: low - EMA(close, n)."
+description = "Second output of elder_ray as a single value. First valid row is n - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["bear power", "elder bear power", "seller strength", "low below ema"]
+example_text = """
+over nq
+  b = bear_power(high, low, close, 13)
+  when b < -5
+    say "{idx}: strong bears {b}"
+  end
+end
+"""
+see_also = ["elder_ray", "bull_power"]
+
+[[fn]]
+name = "qstick"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 2
+sig = "(open: float, close: float, n: int = 8) -> float"
+cpp = "scrub::math::Qstick"
+header = "math/indicators_osc.hpp"
+summary = "Qstick: SMA of close - open over n rows."
+description = "Chande's Qstick: the average candle body, positive when closes tend to be above opens. First valid row is n - 1. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["qstick", "average candle body", "close minus open average", "candle momentum"]
+example_text = """
+over nq
+  q = qstick(open, close, 8)
+  when q crosses above 0
+    say "{idx}: bodies turned bullish"
+  end
+end
+"""
+see_also = ["bop_smooth", "momentum"]
+
+[[fn]]
+name = "vortex"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> (plus: float, minus: float)"
+cpp = "scrub::math::Vortex"
+header = "math/indicators_osc.hpp"
+summary = "Vortex indicator (VI+, VI-): up and down movement over the true range."
+description = "VI+ = sum |H_t - L_{t-1}| / sum TR and VI- = sum |L_t - H_{t-1}| / sum TR over n rows. VI+ crossing above VI- signals an uptrend. First valid row is n. NaN when the true range sum is 0. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["vortex indicator", "vi plus vi minus", "trend start", "botes siepman"]
+example_text = """
+over nq
+  vp, vm = vortex(high, low, close, 14)
+  when vp crosses above vm
+    say "{idx}: vortex uptrend"
+  end
+end
+"""
+see_also = ["vortex_plus", "vortex_minus", "adx"]
+
+[[fn]]
+name = "vortex_plus"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::VortexPlus"
+header = "math/indicators_osc.hpp"
+summary = "Vortex VI+: upward movement over the true range."
+description = "First output of vortex as a single value. First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["vortex plus", "vi plus", "upward vortex movement"]
+example_text = """
+over nq
+  v = vortex_plus(high, low, close, 14)
+  when v > 1.2
+    say "{idx}: VI+ {v}"
+  end
+end
+"""
+see_also = ["vortex", "vortex_minus"]
+
+[[fn]]
+name = "vortex_minus"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::VortexMinus"
+header = "math/indicators_osc.hpp"
+summary = "Vortex VI-: downward movement over the true range."
+description = "Second output of vortex as a single value. First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["vortex minus", "vi minus", "downward vortex movement"]
+example_text = """
+over nq
+  v = vortex_minus(high, low, close, 14)
+  when v > 1.2
+    say "{idx}: VI- {v}"
+  end
+end
+"""
+see_also = ["vortex", "vortex_plus"]
+
+[[fn]]
+name = "aroon"
+category = "momentum/trend_age"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, n: int = 25) -> (up: float, down: float)"
+cpp = "scrub::math::Aroon"
+header = "math/indicators_osc.hpp"
+summary = "Aroon up/down: how recently the n-row high and low occurred (0 to 100)."
+description = "up = 100 (n - rows since the highest high of the last n + 1 rows) / n and down likewise for the lowest low (TA-Lib convention; ties pick the most recent row). 100 means the extreme is the current bar, 0 that it is n rows old. First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["aroon", "aroon up down", "time since high", "trend age", "chande aroon"]
+example_text = """
+over nq
+  up, down = aroon(high, low, 25)
+  when up crosses above down
+    say "{idx}: Aroon up crossed above down"
+  end
+end
+"""
+see_also = ["aroon_up", "aroon_down", "aroon_oscillator"]
+
+[[fn]]
+name = "aroon_up"
+category = "momentum/trend_age"
+kind = "stream"
+inputs = 1
+sig = "(high: float, n: int = 25) -> float"
+cpp = "scrub::math::AroonUp"
+header = "math/indicators_osc.hpp"
+summary = "Aroon up: 100 (n - rows since the n-row high) / n."
+description = "First output of aroon computed from the highs only. First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["aroon up", "rows since high", "new high recency"]
+example_text = """
+over nq
+  a = aroon_up(high, 25)
+  when a == 100
+    say "{idx}: fresh n-row high"
+  end
+end
+"""
+see_also = ["aroon", "aroon_down"]
+
+[[fn]]
+name = "aroon_down"
+category = "momentum/trend_age"
+kind = "stream"
+inputs = 1
+sig = "(low: float, n: int = 25) -> float"
+cpp = "scrub::math::AroonDown"
+header = "math/indicators_osc.hpp"
+summary = "Aroon down: 100 (n - rows since the n-row low) / n."
+description = "Second output of aroon computed from the lows only. First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["aroon down", "rows since low", "new low recency"]
+example_text = """
+over nq
+  a = aroon_down(low, 25)
+  when a == 100
+    say "{idx}: fresh n-row low"
+  end
+end
+"""
+see_also = ["aroon", "aroon_up"]
+
+[[fn]]
+name = "aroon_oscillator"
+category = "momentum/trend_age"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, n: int = 25) -> float"
+cpp = "scrub::math::AroonOscillator"
+header = "math/indicators_osc.hpp"
+summary = "Aroon oscillator: aroon up - aroon down (-100 to 100)."
+description = "Positive when the n-row high is more recent than the n-row low. First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["aroon oscillator", "aroon difference", "trend direction by recency"]
+example_text = """
+over nq
+  a = aroon_oscillator(high, low, 25)
+  when a crosses above 0
+    say "{idx}: uptrend by Aroon"
+  end
+end
+"""
+see_also = ["aroon"]
+
+[[fn]]
+name = "choppiness_index"
+aliases = ["chop"]
+category = "momentum/trend_strength"
+kind = "stream"
+inputs = 3
+sig = "(high: float, low: float, close: float, n: int = 14) -> float"
+cpp = "scrub::math::ChoppinessIndex"
+header = "math/indicators_osc.hpp"
+summary = "Choppiness index (0 to 100): high means a sideways market, low a trend."
+formula = "\\mathrm{CHOP} = 100\\,\\frac{\\log_{10}(\\sum_n TR / (HH_n - LL_n))}{\\log_{10} n}"
+description = "100 log10(sum of true range over n rows / (highest high - lowest low)) / log10(n). Values near 100 mean the path is much longer than the net range (choppy); below about 38 the market trends. Needs n >= 2. First valid row is n. A NaN in the window makes the output NaN until it has left the window."
+keywords = ["choppiness index", "chop", "trending or ranging", "market regime", "sideways filter"]
+example_text = """
+over nq
+  c = choppiness_index(high, low, close, 14)
+  when c > 61.8
+    say "{idx}: choppy market, {c}"
+  end
+end
+"""
+see_also = ["adx", "vhf", "efficiency_ratio"]
+
+[[fn]]
+name = "mass_index"
+category = "momentum/oscillator"
+kind = "stream"
+inputs = 2
+sig = "(high: float, low: float, ema_n: int = 9, sum_n: int = 25) -> float"
+cpp = "scrub::math::MassIndex"
+header = "math/indicators_osc.hpp"
+summary = "Mass index (Dorsey): sum of EMA(range) / EMA(EMA(range)) over sum_n rows."
+description = "Sum over sum_n rows of EMA(high - low, ema_n) / EMA(EMA(high - low, ema_n), ema_n) (SMA-seeded EMAs). A 'reversal bulge' is a rise above 27 followed by a fall below 26.5. First valid row is 2 (ema_n - 1) + sum_n - 1. A row with a NaN input outputs NaN and is skipped: the state is untouched and warm-up counts valid rows only."
+keywords = ["mass index", "reversal bulge", "range expansion", "dorsey mass index"]
+example_text = """
+over nq
+  m = mass_index(high, low, 9, 25)
+  when m > 27
+    say "{idx}: mass index bulge {m}"
+  end
+end
+"""
+see_also = ["atr", "chaikin_volatility"]
+

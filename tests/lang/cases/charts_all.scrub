@@ -1,0 +1,23 @@
+# Every built-in chart type resolves its columns (a CSV's `time` is `time_` inside Scrub) and emits a one-line summary.
+load "../data/mini.csv" as px
+plot area px using time_, close
+plot band px using time_, low, high
+plot bar px using time_, volume
+plot box px using close
+plot candles px
+plot density px using close
+plot dots px using time_, close
+plot equity px using time_, close
+plot heatmap px using volume, close, open
+plot histogram px using close
+plot line px using time_, close
+plot ohlc px
+plot step px using time_, close
+plot violin px using close
+plot volume px
+plot waterfall px using volume, close
+# optional roles: the columns after the required ones fill them in order (dots: size, then group; box: group)
+plot dots px using time_, close, volume
+plot band px using time_, low, high, close
+plot box px using close, volume
+say "all charts ok"

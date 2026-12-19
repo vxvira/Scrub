@@ -1,0 +1,31 @@
+/* Virtualized data grid (table outputs, grid editor tabs). */
+
+.fx-table { display: flex; flex-direction: column; min-height: 0; height: 100%; color: var(--foreground); font-size: 12px; }
+.fx-table .fx-toolbar { border-bottom: 1px solid var(--border); }
+.fx-table .fx-search { width: 180px; }
+.fx-table .fx-count { margin-left: 4px; }
+.fx-table-note { padding: 3px 8px; font-size: 11px; color: var(--warning); border-bottom: 1px solid var(--border); flex: none; }
+.fx-grid { position: relative; flex: 1; min-height: 0; overflow: auto; outline: none; scrollbar-color: var(--scrollbar) transparent; }
+.fx-grid:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
+.fx-grid-head { position: sticky; top: 0; z-index: 2; display: flex; background: var(--panel); border-bottom: 1px solid var(--border); }
+.fx-grid-body { position: relative; }
+.fx-grid-rows { position: absolute; left: 0; top: 0; will-change: transform; }
+.fx-hcell, .fx-cell { box-sizing: border-box; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 8px; }
+.fx-hcell { position: relative; display: flex; align-items: center; gap: 4px; height: 24px; font-weight: 600; cursor: pointer; user-select: none; border-right: 1px solid var(--border); }
+.fx-hcell:hover { background: var(--hover); }
+.fx-hcell:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
+.fx-hcell .fx-hname { overflow: hidden; text-overflow: ellipsis; }
+.fx-hcell .fx-htype { color: var(--muted); font-weight: 400; font-size: 10px; }
+.fx-hcell .codicon { font-size: 12px; flex: none; }
+.fx-hcell.right { justify-content: flex-end; }
+.fx-hcell.center { justify-content: center; }
+.fx-resizer { position: absolute; right: -3px; top: 0; bottom: 0; width: 7px; cursor: col-resize; z-index: 3; }
+.fx-resizer:hover, .fx-resizer.dragging { background: var(--accent); opacity: 0.5; }
+.fx-row { display: flex; height: 22px; line-height: 22px; }
+.fx-row:nth-child(even) .fx-cell { background: var(--line-highlight); }
+.fx-cell { font-family: var(--font-mono, Consolas, monospace); font-size: 12px; border-right: 1px solid transparent; }
+.fx-cell.right { text-align: right; }
+.fx-cell.center { text-align: center; }
+.fx-cell.nan { color: var(--muted); }
+.fx-cell.sel { background: var(--selection) !important; }
+.fx-cell.cur { outline: 1px solid var(--focus); outline-offset: -1px; }

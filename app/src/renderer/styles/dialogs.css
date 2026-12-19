@@ -1,0 +1,12 @@
+/* Modal confirm dialogs (unsaved changes, delete, replace all). */
+
+.dialog-overlay { position: fixed; inset: 0; z-index: 150; display: flex; align-items: flex-start; justify-content: center; padding-top: 18vh; background: rgba(0, 0, 0, .35); }
+.dialog { width: min(460px, calc(100vw - 32px)); background: var(--widget); color: var(--foreground); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 8px 32px rgba(0, 0, 0, .5); }
+.dialog-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px 0; font-weight: 600; }
+.dialog-head .codicon-warning { color: var(--warning); }
+.dialog-head .codicon-error { color: var(--error); }
+.dialog-head .codicon-info { color: var(--info); }
+.dialog-body { padding: 10px 16px 4px; user-select: text; }
+.dialog-message { font-size: 14px; line-height: 1.45; }
+.dialog-detail { margin-top: 8px; color: var(--muted); white-space: pre-wrap; max-height: 180px; overflow: auto; }
+.dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px 14px; }

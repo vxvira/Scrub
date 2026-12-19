@@ -1,0 +1,16 @@
+big_up (4 rows, 5 columns)
+time_               | close | win | label |  n
+--------------------+-------+-----+-------+---
+2024-03-15 09:35:00 |   108 |   4 | up    |  5
+2024-03-15 09:38:00 |   106 |   1 | up    |  8
+2024-03-15 09:39:00 |   110 |   4 | up    |  9
+2024-03-15 09:41:00 |   111 |   2 | up    | 11
+(4 rows, 5 columns: time_ (time), close (int), win (float), label (text), n (int))
+
+rows 4 total 11
+notes (2 rows, 2 columns)
+id | txt
+---+----
+ 1 | a
+ 2 | b
+(2 rows, 2 columns: id (int), txt (text))

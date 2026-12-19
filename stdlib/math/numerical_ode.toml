@@ -1,0 +1,559 @@
+# Ordinary differential equations: linear systems, stability analysis, closed-form solutions, sampled-data responses and ready-made dynamical systems. Callable (function-argument) integrators are not available from Scrub yet. See docs/CATALOG.md.
+
+[[fn]]
+name        = "ode_linear_euler"
+category    = "numerical/ode_linear"
+kind        = "series"
+sig         = "(a: matrix, y0: series, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::ode_linear_euler"
+header      = "math/numerical_ode.hpp"
+summary     = "Solve y' = A y by the explicit Euler method on a fixed grid."
+formula     = "y_{k+1}=y_k+h\\,A\\,y_k"
+description = "First order accurate (error proportional to the step) and unstable when the step is large compared to 1/|eigenvalue|. The result has steps + 1 rows: column 0 is the time t = t_end k / steps, the other columns are the state components. Empty for a non-square matrix, a wrong initial state length, non-finite numbers or steps < 1."
+keywords    = ["integrate linear ode system", "euler method for matrix ode", "y prime equals a y", "simulate linear dynamics", "state space euler"]
+example     = "ode_linear_euler(mat_from_rows([0, 1, -4, -0.4], 2), [1, 0], 1, 4)"
+result      = "[[0, 1, 0], [0.25, 1, -1], [0.5, 0.75, -1.9], [0.75, 0.275, -2.46], [1, -0.34, -2.489]]"
+see_also    = ["ode_linear_heun", "ode_linear_rk4", "ode_linear_exact"]
+
+[[fn]]
+name        = "ode_linear_heun"
+category    = "numerical/ode_linear"
+kind        = "series"
+sig         = "(a: matrix, y0: series, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::ode_linear_heun"
+header      = "math/numerical_ode.hpp"
+summary     = "Solve y' = A y by Heun's method (explicit trapezoid, order 2) on a fixed grid."
+description = "Second order accurate predictor-corrector. The result has steps + 1 rows: column 0 is the time t = t_end k / steps, the other columns are the state components. Empty for a non-square matrix, a wrong initial state length, non-finite numbers or steps < 1."
+keywords    = ["heun method linear system", "improved euler ode", "second order runge kutta matrix", "linear ode integrator"]
+example     = "ode_linear_heun(mat_from_rows([0, 1, -4, -0.4], 2), [1, 0], 1, 4)"
+result      = "[[0, 1, 0], [0.25, 0.875, -0.95], [0.5, 0.54, -1.57225], [0.75, 0.099090625, -1.739355], [1, -0.326392515625, -1.45083299375]]"
+see_also    = ["ode_linear_euler", "ode_linear_rk4"]
+
+[[fn]]
+name        = "ode_linear_rk4"
+category    = "numerical/ode_linear"
+kind        = "series"
+sig         = "(a: matrix, y0: series, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::ode_linear_rk4"
+header      = "math/numerical_ode.hpp"
+summary     = "Solve y' = A y by the classical Runge-Kutta method (order 4) on a fixed grid."
+description = "Fourth order accurate: halving the step divides the error by 16. The result has steps + 1 rows: column 0 is the time t = t_end k / steps, the other columns are the state components. Empty for a non-square matrix, a wrong initial state length, non-finite numbers or steps < 1."
+keywords    = ["runge kutta 4 linear system", "rk4 matrix ode", "fourth order integrator", "simulate linear system accurately"]
+example     = "ode_linear_rk4(mat_from_rows([0, 1, -4, -0.4], 2), [1, 0], 1, 4)"
+result      = "[[0, 1, 0], [0.25, 0.881666666666667, -0.912041666666667], [0.5, 0.569381110677083, -1.52505147204861], [0.75, 0.154276724333711, -1.72479529637467], [1, -0.25725064890354, -1.50409280274975]]"
+see_also    = ["ode_linear_heun", "ode_linear_exact"]
+
+[[fn]]
+name        = "ode_linear_exact"
+category    = "numerical/ode_linear"
+kind        = "series"
+sig         = "(a: matrix, y0: series, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::ode_linear_exact"
+header      = "math/numerical_ode.hpp"
+summary     = "Solve y' = A y exactly on a grid with the matrix exponential: y(t) = exp(A t) y0."
+formula     = "y(t)=e^{At}\\,y_0"
+description = "One matrix exponential of A h is applied repeatedly, so there is no discretisation error (only rounding). The result has steps + 1 rows: column 0 is the time t = t_end k / steps, the other columns are the state components. Empty for a non-square matrix, a wrong initial state length, non-finite numbers or steps < 1."
+keywords    = ["matrix exponential solution", "exact solution of linear ode", "expm propagator", "analytical state transition"]
+example     = "ode_linear_exact(mat_from_rows([0, 1, -4, -0.4], 2), [1, 0], 1, 4)"
+result      = "[[0, 1, 0], [0.25, 0.88154640269708, -0.91247393203765], [0.5, 0.5689718909461, -1.52551535702047], [0.75, 0.153576874648217, -1.72478529417061], [1, -0.258070263439546, -1.50323100425198]]"
+see_also    = ["ode_linear_solution", "mat_expm", "ode_linear_rk4"]
+
+[[fn]]
+name        = "ode_linear_solution"
+category    = "numerical/ode_linear"
+kind        = "series"
+sig         = "(a: matrix, y0: series, t: float) -> series"
+cpp         = "scrub::math::ode_linear_solution"
+header      = "math/numerical_ode.hpp"
+summary     = "State y(t) = exp(A t) y0 of the linear system y' = A y at one time."
+formula     = "y(t)=e^{At}\\,y_0"
+description = "Matrix exponential by scaling and squaring; accurate to about 1e-14 for moderate |A t|. Empty for a non-square matrix, a wrong initial state length or non-finite numbers."
+keywords    = ["state at time t linear ode", "matrix exponential times vector", "closed form linear system", "propagate state"]
+example     = "ode_linear_solution(mat_from_rows([0, 1, -4, -0.4], 2), [1, 0], 2.5)"
+result      = "[0.0985506676185849, 1.1773935870022]"
+see_also    = ["ode_linear_exact", "mat_expm"]
+
+[[fn]]
+name        = "ode_linear_local_error"
+category    = "numerical/ode_stability"
+kind        = "series"
+sig         = "(a: matrix, y: series, h: float, method: text) -> float"
+cpp         = "scrub::math::ode_linear_local_error"
+header      = "math/numerical_ode.hpp"
+summary     = "Size of one step of a Runge-Kutta method for y' = A y compared with the exact step."
+description = "Largest absolute difference between one step of the method from state y and exp(A h) y: the local truncation error. method is euler, heun, midpoint, ralston or rk4 (anything else gives NaN). Shows how error shrinks with step size: order p methods give a local error proportional to h^(p+1)."
+keywords    = ["local truncation error", "one step error of runge kutta", "accuracy of ode method per step", "compare numerical step to exact", "error of rk4 step"]
+example     = "ode_linear_local_error(mat_from_rows([0, 1, -4, -0.4], 2), [1, 0.5], 0.2, \"rk4\")"
+result      = "0.000169829130146959"
+see_also    = ["ode_linear_exact", "ode_stability_modulus"]
+
+[[fn]]
+name        = "ode_stability_modulus"
+category    = "numerical/ode_stability"
+kind        = "pure"
+sig         = "(re: float, im: float, method: text) -> float"
+cpp         = "scrub::math::ode_stability_modulus"
+header      = "math/numerical_ode.hpp"
+summary     = "Size |R(z)| of the stability function of a one-step ODE method at z = re + i im."
+formula     = "|R(z)|\\le1"
+description = "Applying a method with step h to y' = lambda y multiplies y by R(h lambda), so the method is stable when |R| <= 1. method: euler, heun, midpoint, ralston (all order 2 share R), rk3, rk4, backward_euler, trapezoidal; anything else gives NaN. Example: explicit Euler at z = -1.5 + 0.5i."
+keywords    = ["ode stability region", "absolute stability", "is my step size stable", "stability function of runge kutta", "amplification factor of ode method"]
+example     = "ode_stability_modulus(-1.5, 0.5, \"euler\")"
+result      = "0.707106781186548"
+see_also    = ["ode_max_stable_step", "stiffness_ratio"]
+
+[[fn]]
+name        = "ode_max_stable_step"
+category    = "numerical/ode_stability"
+kind        = "pure"
+sig         = "(lam: float, method: text) -> float"
+cpp         = "scrub::math::ode_max_stable_step"
+header      = "math/numerical_ode.hpp"
+summary     = "Largest step h for which a one-step method is stable on y' = lam y with real lam < 0."
+description = "Finds where |R(h lam)| first exceeds 1: explicit Euler and the order-2 methods give 2 / |lam|, rk3 about 2.51 / |lam|, rk4 about 2.785 / |lam|. Implicit methods (backward_euler, trapezoidal) are stable for any step and give infinity. NaN for lam >= 0 or an unknown method. Use it to pick a time step for stiff decay rates."
+keywords    = ["maximum stable time step", "stability limit of euler", "largest step for rk4", "step size for decaying system", "stiff ode step restriction"]
+example     = "ode_max_stable_step(-10, \"rk4\")"
+result      = "0.278529356340528"
+see_also    = ["ode_stability_modulus", "stiffness_ratio"]
+
+[[fn]]
+name        = "stiffness_ratio"
+category    = "numerical/ode_stability"
+kind        = "series"
+sig         = "(a: matrix) -> float"
+cpp         = "scrub::math::stiffness_ratio"
+header      = "math/numerical_ode.hpp"
+summary     = "Stiffness ratio max|Re(lambda)| / min|Re(lambda)| of the eigenvalues of A."
+description = "A ratio far above 1 (say over 1000) means fast and slow modes coexist: explicit methods then need tiny steps and implicit methods pay off. All eigenvalues must have negative real part, otherwise NaN. NaN for a non-square or non-finite matrix."
+keywords    = ["how stiff is the system", "stiff ode detection", "eigenvalue spread of a decaying system", "time scale separation"]
+example     = "stiffness_ratio(mat_from_rows([-2, 1, 0, -20], 2))"
+result      = "10"
+see_also    = ["ode_max_stable_step", "eigenvalues_real"]
+
+[[fn]]
+name        = "exp_growth_value"
+category    = "numerical/ode_closed_form"
+kind        = "pure"
+sig         = "(n0: float, rate: float, t: float) -> float"
+cpp         = "scrub::math::exp_growth_value"
+header      = "math/numerical_ode.hpp"
+summary     = "Exponential growth n0 * exp(rate * t)."
+formula     = "N(t)=N_0\\,e^{rt}"
+description = "Solution of n' = rate n with n(0) = n0: populations, compound interest with continuous compounding, early-stage epidemics."
+keywords    = ["exponential growth", "continuous compounding", "population growth model", "n0 e^(rt)", "doubling model"]
+example     = "exp_growth_value(100, 0.05, 10)"
+result      = "164.872127070013"
+see_also    = ["exp_decay_value", "logistic_growth_value", "exp_growth_curve"]
+
+[[fn]]
+name        = "exp_decay_value"
+category    = "numerical/ode_closed_form"
+kind        = "pure"
+sig         = "(n0: float, rate: float, t: float) -> float"
+cpp         = "scrub::math::exp_decay_value"
+header      = "math/numerical_ode.hpp"
+summary     = "Exponential decay n0 * exp(-rate * t)."
+formula     = "N(t)=N_0\\,e^{-rt}"
+description = "Solution of n' = -rate n with n(0) = n0: radioactive decay, discounting, drug elimination."
+keywords    = ["exponential decay", "radioactive decay", "decay over time", "n0 e^(-rt)", "elimination model"]
+example     = "exp_decay_value(80, 0.1, 5)"
+result      = "48.5224527770107"
+see_also    = ["exp_growth_value", "decay_rate_from_half_life"]
+
+[[fn]]
+name        = "decay_rate_from_half_life"
+category    = "numerical/ode_closed_form"
+kind        = "pure"
+sig         = "(half_life: float) -> float"
+cpp         = "scrub::math::decay_rate_from_half_life"
+header      = "math/numerical_ode.hpp"
+summary     = "Decay rate ln(2) / half_life."
+formula     = "\\lambda=\\frac{\\ln 2}{t_{1/2}}"
+description = "Converts a half-life to the rate used in exp_decay_value. NaN unless half_life > 0."
+keywords    = ["half life to decay constant", "lambda from half life", "decay constant", "rate from half life"]
+example     = "decay_rate_from_half_life(5730)"
+result      = "0.000120968094338559"
+see_also    = ["half_life_from_decay_rate", "exp_decay_value"]
+
+[[fn]]
+name        = "half_life_from_decay_rate"
+category    = "numerical/ode_closed_form"
+kind        = "pure"
+sig         = "(rate: float) -> float"
+cpp         = "scrub::math::half_life_from_decay_rate"
+header      = "math/numerical_ode.hpp"
+summary     = "Half-life ln(2) / rate."
+formula     = "t_{1/2}=\\frac{\\ln 2}{\\lambda}"
+description = "Converts a decay rate to the time in which a quantity halves. NaN unless rate > 0."
+keywords    = ["decay constant to half life", "time to halve", "half life from lambda", "halving time"]
+example     = "half_life_from_decay_rate(0.1)"
+result      = "6.93147180559945"
+see_also    = ["decay_rate_from_half_life"]
+
+[[fn]]
+name        = "logistic_growth_value"
+category    = "numerical/ode_closed_form"
+kind        = "pure"
+sig         = "(n0: float, rate: float, capacity: float, t: float) -> float"
+cpp         = "scrub::math::logistic_growth_value"
+header      = "math/numerical_ode.hpp"
+summary     = "Logistic growth: capacity / (1 + (capacity - n0) / n0 * exp(-rate * t))."
+formula     = "N(t)=\\frac{K}{1+\\frac{K-N_0}{N_0}e^{-rt}}"
+description = "Solution of n' = rate n (1 - n / capacity): exponential at first, levelling off at the carrying capacity. NaN unless capacity > 0 and n0 > 0."
+keywords    = ["logistic curve", "s curve growth", "carrying capacity model", "sigmoid growth", "population with limit"]
+example     = "logistic_growth_value(10, 0.5, 100, 8)"
+result      = "85.8486449758214"
+see_also    = ["exp_growth_value", "logistic_growth_curve"]
+
+[[fn]]
+name        = "newton_cooling_value"
+category    = "numerical/ode_closed_form"
+kind        = "pure"
+sig         = "(temp0: float, ambient: float, k: float, t: float) -> float"
+cpp         = "scrub::math::newton_cooling_value"
+header      = "math/numerical_ode.hpp"
+summary     = "Newton's law of cooling: ambient + (temp0 - ambient) * exp(-k * t)."
+formula     = "T(t)=T_a+(T_0-T_a)e^{-kt}"
+description = "Temperature of a body that relaxes towards the ambient temperature at rate k; also any quantity relaxing to a baseline."
+keywords    = ["cooling law", "temperature over time", "relaxation to ambient", "coffee cooling", "exponential approach to equilibrium"]
+example     = "newton_cooling_value(90, 20, 0.1, 10)"
+result      = "45.751560882001"
+see_also    = ["newton_cooling_curve", "exp_decay_value"]
+
+[[fn]]
+name        = "damped_oscillator_value"
+category    = "numerical/ode_closed_form"
+kind        = "pure"
+sig         = "(x0: float, v0: float, omega: float, zeta: float, t: float) -> float"
+cpp         = "scrub::math::damped_oscillator_value"
+header      = "math/numerical_ode.hpp"
+summary     = "Position of a damped harmonic oscillator x'' + 2 zeta omega x' + omega^2 x = 0 at time t."
+description = "Closed form for under-damped (zeta < 1), critically damped (zeta = 1) and over-damped (zeta > 1) motion starting at position x0 with velocity v0; omega is the natural angular frequency. NaN unless omega > 0 and zeta >= 0."
+keywords    = ["damped spring position", "mass on a spring with friction", "damped harmonic motion", "oscillator solution", "decaying oscillation"]
+example     = "damped_oscillator_value(1, 0, 2, 0.2, 3)"
+result      = "0.252706977935663"
+see_also    = ["harmonic_oscillator", "pendulum_period"]
+
+[[fn]]
+name        = "pendulum_period"
+category    = "numerical/ode_closed_form"
+kind        = "pure"
+sig         = "(length: float, g: float, theta0: float) -> float"
+cpp         = "scrub::math::pendulum_period"
+header      = "math/numerical_ode.hpp"
+summary     = "Exact period of a pendulum with amplitude theta0 (radians), via the arithmetic-geometric mean."
+formula     = "T=\\frac{2\\pi\\sqrt{L/g}}{\\mathrm{AGM}(1,\\cos(\\theta_0/2))}"
+description = "T = 2 pi sqrt(L / g) / AGM(1, cos(theta0 / 2)); for small angles it tends to 2 pi sqrt(L / g), for larger swings the period grows. NaN unless length > 0, g > 0 and |theta0| <= pi (at pi the period is infinite)."
+keywords    = ["period of a pendulum large angle", "swing time", "pendulum with big amplitude", "nonlinear pendulum period", "elliptic integral period"]
+example     = "pendulum_period(1, 9.81, 1.0)"
+result      = "2.13913760055869"
+see_also    = ["nonlinear_pendulum", "damped_oscillator_value"]
+
+[[fn]]
+name        = "exp_growth_curve"
+category    = "numerical/ode_closed_form"
+kind        = "series"
+sig         = "(n0: float, rate: float, t_end: float, steps: int) -> series"
+cpp         = "scrub::math::exp_growth_curve"
+header      = "math/numerical_ode.hpp"
+summary     = "Exponential growth sampled at steps + 1 equally spaced times from 0 to t_end."
+description = "Series of exp_growth_value at t = t_end k / steps, k = 0 .. steps. Empty for steps < 1 or a non-finite t_end."
+keywords    = ["growth curve", "exponential series over time", "simulate compound growth", "growth path"]
+example     = "exp_growth_curve(100, 0.05, 10, 4)"
+result      = "[100, 113.314845306683, 128.402541668774, 145.49914146182, 164.872127070013]"
+see_also    = ["exp_growth_value", "logistic_growth_curve"]
+
+[[fn]]
+name        = "logistic_growth_curve"
+category    = "numerical/ode_closed_form"
+kind        = "series"
+sig         = "(n0: float, rate: float, capacity: float, t_end: float, steps: int) -> series"
+cpp         = "scrub::math::logistic_growth_curve"
+header      = "math/numerical_ode.hpp"
+summary     = "Logistic growth sampled at steps + 1 equally spaced times from 0 to t_end."
+description = "Series of logistic_growth_value at t = t_end k / steps. Empty for steps < 1 or a non-finite t_end."
+keywords    = ["s curve series", "logistic path", "carrying capacity curve", "adoption curve"]
+example     = "logistic_growth_curve(10, 0.5, 100, 8, 4)"
+result      = "[10, 23.1969316684074, 45.0853060379284, 69.0567857703016, 85.8486449758214]"
+see_also    = ["logistic_growth_value", "exp_growth_curve"]
+
+[[fn]]
+name        = "newton_cooling_curve"
+category    = "numerical/ode_closed_form"
+kind        = "series"
+sig         = "(temp0: float, ambient: float, k: float, t_end: float, steps: int) -> series"
+cpp         = "scrub::math::newton_cooling_curve"
+header      = "math/numerical_ode.hpp"
+summary     = "Newton cooling sampled at steps + 1 equally spaced times from 0 to t_end."
+description = "Series of newton_cooling_value at t = t_end i / steps. Empty for steps < 1 or a non-finite t_end."
+keywords    = ["cooling curve", "temperature path", "relaxation series", "approach to ambient over time"]
+example     = "newton_cooling_curve(90, 20, 0.1, 10, 5)"
+result      = "[90, 77.3111527154587, 66.9224032224948, 58.4168145265818, 51.4530274882055, 45.751560882001]"
+see_also    = ["newton_cooling_value"]
+
+[[fn]]
+name        = "first_order_response"
+category    = "numerical/ode_response"
+kind        = "series"
+sig         = "(y0: float, k: float, u: series, dt: float) -> series"
+cpp         = "scrub::math::first_order_response"
+header      = "math/numerical_ode.hpp"
+summary     = "Exact response of y' = -k y + u(t) to an input held constant over each interval of length dt."
+formula     = "y_{i}=e^{-k\\Delta t}y_{i-1}+\\frac{1-e^{-k\\Delta t}}{k}u_i"
+description = "Zero-order-hold solution: y[i] is the state at the end of interval i. Models an exponential moving average or a low-pass filter with time constant 1/k driven by sampled data u. Empty for dt <= 0, non-finite numbers or an empty input."
+keywords    = ["low pass filter response", "first order lag", "exponential smoothing of a signal", "rc circuit response", "step response first order"]
+example     = "first_order_response(1, 0.8, [1, 1, 0, 0.5, 2, 1], 0.5)"
+result      = "[1.08241998849109, 1.13766775897069, 0.762601504566498, 0.717237046875588, 1.30497825519101, 1.2868530265506]"
+see_also    = ["second_order_response", "newton_cooling_value"]
+
+[[fn]]
+name        = "second_order_response"
+category    = "numerical/ode_response"
+kind        = "series"
+sig         = "(x0: float, v0: float, omega: float, zeta: float, u: series, dt: float) -> series"
+cpp         = "scrub::math::second_order_response"
+header      = "math/numerical_ode.hpp"
+summary     = "Exact response of a second order system (omega, zeta) to a piecewise-constant input u."
+description = "Solves x'' + 2 zeta omega x' + omega^2 x = omega^2 u(t) exactly with u held constant over each interval of length dt. Models a mass-spring-damper, a second order filter or a PID plant driven by sampled data: x[i] is the position at the end of interval i. omega is the natural frequency, zeta the damping ratio. Empty for omega <= 0, zeta < 0, dt <= 0, non-finite numbers or an empty input."
+keywords    = ["second order system response", "damped spring step response", "second order filter", "step response overshoot", "mass spring damper simulation"]
+example     = "second_order_response(1, 0, 2, 0.3, [1, 1, 0, 0.5, 2, 1], 0.5)"
+result      = "[1, 1, 0.618583461712072, 0.172077538983261, 0.725986182207768, 1.5298257088872]"
+see_also    = ["first_order_response", "harmonic_oscillator"]
+
+[[fn]]
+name        = "verlet_positions"
+category    = "numerical/ode_response"
+kind        = "series"
+sig         = "(x0: float, v0: float, accel: series, dt: float) -> series"
+cpp         = "scrub::math::verlet_positions"
+header      = "math/numerical_ode.hpp"
+summary     = "Positions from sampled accelerations by velocity-Verlet integration."
+description = "Starting from position x0 and velocity v0 at the first sample, each step uses x += v dt + a dt^2 / 2 and v += (a[i] + a[i+1]) dt / 2. Exact for constant acceleration. Empty for dt <= 0, non-finite start or no samples."
+keywords    = ["integrate acceleration to position", "double integration of accelerometer", "verlet integration", "position from acceleration samples", "physics integrator"]
+example     = "verlet_positions(0, 1, [1, 0.5, -0.5, 2, 1], 0.1)"
+result      = "[0, 0.105, 0.215, 0.32, 0.445]"
+see_also    = ["verlet_velocities", "integrate_trapezoid"]
+
+[[fn]]
+name        = "verlet_velocities"
+category    = "numerical/ode_response"
+kind        = "series"
+sig         = "(x0: float, v0: float, accel: series, dt: float) -> series"
+cpp         = "scrub::math::verlet_velocities"
+header      = "math/numerical_ode.hpp"
+summary     = "Velocities from sampled accelerations by velocity-Verlet integration."
+description = "Companion of verlet_positions: v += (a[i] + a[i+1]) dt / 2 starting from v0. Empty for dt <= 0, non-finite start or no samples."
+keywords    = ["integrate acceleration to velocity", "velocity from acceleration samples", "verlet velocity", "speed from accelerometer"]
+example     = "verlet_velocities(0, 1, [1, 0.5, -0.5, 2, 1], 0.1)"
+result      = "[1, 1.075, 1.075, 1.15, 1.3]"
+see_also    = ["verlet_positions", "cumulative_trapezoid"]
+
+[[fn]]
+name        = "harmonic_oscillator"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(x0: float, v0: float, omega: float, zeta: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::harmonic_oscillator"
+header      = "math/numerical_ode.hpp"
+summary     = "Damped harmonic oscillator x'' + 2 zeta omega x' + omega^2 x = 0, as a table of (t, x, v)."
+description = "zeta = 0 is the undamped oscillator, 0 < zeta < 1 under-damped, 1 critical, above 1 over-damped. Columns: t, position, velocity. Returns a matrix with steps + 1 rows: column 0 is the time t_end k / steps, the other columns are the states (Dormand-Prince 5(4) with rtol 1e-10). Empty for invalid parameters."
+keywords    = ["spring mass damper simulation", "oscillator trajectory", "simulate damped oscillation", "phase portrait data", "harmonic motion table"]
+example     = "harmonic_oscillator(1, 0, 2, 0.3, 0.5, 2)"
+result      = "[[0, 1, 0], [0.25, 0.88891085419147, -0.828442019666569], [0.5, 0.618583461712071, -1.26692735271506]]"
+see_also    = ["damped_oscillator_value", "driven_oscillator"]
+
+[[fn]]
+name        = "driven_oscillator"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(x0: float, v0: float, omega: float, zeta: float, amplitude: float, drive_freq: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::driven_oscillator"
+header      = "math/numerical_ode.hpp"
+summary     = "Damped oscillator with a cosine driving force: x'' + 2 zeta omega x' + omega^2 x = A cos(w t)."
+description = "Shows resonance when drive_freq is close to omega. Columns: t, position, velocity. Returns a matrix with steps + 1 rows: column 0 is the time t_end k / steps, the other columns are the states (Dormand-Prince 5(4) with rtol 1e-10). Empty for invalid parameters."
+keywords    = ["forced oscillator", "resonance simulation", "driven spring system", "sinusoidal forcing"]
+example     = "driven_oscillator(0, 0, 2, 0.1, 1, 1.5, 1, 2)"
+result      = "[[0, 0, 0], [0.5, 0.102409645597635, 0.34012908458477], [1, 0.244173288515244, 0.129568276576926]]"
+see_also    = ["harmonic_oscillator", "duffing_oscillator"]
+
+[[fn]]
+name        = "nonlinear_pendulum"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(theta0: float, omega0: float, g_over_l: float, damping: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::nonlinear_pendulum"
+header      = "math/numerical_ode.hpp"
+summary     = "Pendulum theta'' = -(g/L) sin(theta) - damping theta', as a table of (t, theta, angular velocity)."
+description = "Keeps the full sine (no small-angle approximation), with optional linear damping. Columns: t, angle in radians, angular velocity. Returns a matrix with steps + 1 rows: column 0 is the time t_end k / steps, the other columns are the states (Dormand-Prince 5(4) with rtol 1e-10). Empty for invalid parameters."
+keywords    = ["large angle pendulum simulation", "swinging pendulum trajectory", "nonlinear oscillator", "pendulum with friction"]
+example     = "nonlinear_pendulum(1, 0, 9.81, 0.1, 1, 2)"
+result      = "[[0, 1, 0], [0.5, 0.118345697257554, -2.9140807877039], [1, -0.928046487596698, -0.524770256837873]]"
+see_also    = ["pendulum_period", "harmonic_oscillator"]
+
+[[fn]]
+name        = "lotka_volterra"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(prey0: float, predator0: float, alpha: float, beta: float, delta: float, gamma: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::lotka_volterra"
+header      = "math/numerical_ode.hpp"
+summary     = "Lotka-Volterra predator-prey model: prey' = alpha x - beta x y, predator' = delta x y - gamma y."
+description = "Populations oscillate in closed cycles. Columns: t, prey, predator. Returns a matrix with steps + 1 rows: column 0 is the time t_end k / steps, the other columns are the states (Dormand-Prince 5(4) with rtol 1e-10). Empty for invalid parameters."
+keywords    = ["predator prey simulation", "population cycles", "ecology model", "lynx hare model"]
+example     = "lotka_volterra(10, 5, 1.1, 0.4, 0.1, 0.4, 1, 2)"
+result      = "[[0, 10, 5], [0.5, 5.65310009622471, 6.03265415828256], [1, 2.88109331373786, 6.06742771183009]]"
+see_also    = ["sir_model"]
+
+[[fn]]
+name        = "sir_model"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(s0: float, i0: float, r0: float, beta: float, gamma: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::sir_model"
+header      = "math/numerical_ode.hpp"
+summary     = "SIR epidemic model: susceptible, infected, recovered (rates beta and gamma)."
+description = "S' = -beta S I / N, I' = beta S I / N - gamma I, R' = gamma I with N = s0 + i0 + r0 constant; beta / gamma is the basic reproduction number. Columns: t, S, I, R. Returns a matrix with steps + 1 rows: column 0 is the time t_end k / steps, the other columns are the states (Dormand-Prince 5(4) with rtol 1e-10). Empty for invalid parameters."
+keywords    = ["epidemic simulation", "infection spread model", "sir curve", "disease model", "outbreak forecast"]
+example     = "sir_model(990, 10, 0, 0.3, 0.1, 10, 2)"
+result      = "[[0, 990, 10, 0], [5, 965.174664727605, 26.3600491222626, 8.46528615013217], [10, 904.499345423591, 65.3928672490007, 30.1077873274085]]"
+see_also    = ["seir_model", "lotka_volterra"]
+
+[[fn]]
+name        = "seir_model"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(s0: float, e0: float, i0: float, r0: float, beta: float, sigma: float, gamma: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::seir_model"
+header      = "math/numerical_ode.hpp"
+summary     = "SEIR epidemic model: adds an exposed (latent) compartment with incubation rate sigma."
+description = "S' = -beta S I / N, E' = beta S I / N - sigma E, I' = sigma E - gamma I, R' = gamma I. Columns: t, S, E, I, R. Returns a matrix with steps + 1 rows: column 0 is the time t_end k / steps, the other columns are the states (Dormand-Prince 5(4) with rtol 1e-10). Empty for invalid parameters."
+keywords    = ["epidemic with incubation", "latent period model", "seir curve", "covid style model"]
+example     = "seir_model(990, 5, 5, 0, 0.4, 0.2, 0.1, 10, 2)"
+result      = "[[0, 990, 5, 5, 0], [5, 976.565278654595, 10.7607278668825, 9.25815712213335, 3.41583635638939], [10, 951.231390027797, 20.8118421580562, 17.9698683524413, 9.98689946170544]]"
+see_also    = ["sir_model"]
+
+[[fn]]
+name        = "lorenz_system"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(x0: float, y0: float, z0: float, sigma: float, rho: float, beta: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::lorenz_system"
+header      = "math/numerical_ode.hpp"
+summary     = "Lorenz chaotic system: x' = sigma (y - x), y' = x (rho - z) - y, z' = x y - beta z."
+description = "The classic parameters are sigma = 10, rho = 28, beta = 8/3. Tiny changes in the start grow exponentially (chaos), so only short horizons are reproducible across methods. Columns: t, x, y, z. Returns a matrix with steps + 1 rows: column 0 is the time t_end k / steps, the other columns are the states (Dormand-Prince 5(4) with rtol 1e-10). Empty for invalid parameters."
+keywords    = ["lorenz attractor", "chaos simulation", "butterfly effect", "strange attractor data"]
+example     = "lorenz_system(1, 1, 1, 10, 28, 2.6666666666666665, 0.5, 2)"
+result      = "[[0, 1, 1, 1], [0.25, 11.0428442400256, 21.7754171837376, 11.0167733880232], [0.5, 1.1982729680496, -8.86719772973687, 32.4547402115036]]"
+see_also    = ["rossler_system", "van_der_pol_oscillator"]
+
+[[fn]]
+name        = "van_der_pol_oscillator"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(x0: float, v0: float, mu: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::van_der_pol_oscillator"
+header      = "math/numerical_ode.hpp"
+summary     = "Van der Pol oscillator x'' = mu (1 - x^2) x' - x with a self-sustained limit cycle."
+description = "mu = 0 is a harmonic oscillator; large mu makes the system stiff with relaxation oscillations. Columns: t, x, velocity. Returns a matrix with steps + 1 rows: column 0 is the time t_end k / steps, the other columns are the states (Dormand-Prince 5(4) with rtol 1e-10). Empty for invalid parameters."
+keywords    = ["relaxation oscillator", "limit cycle simulation", "self excited oscillation", "nonlinear damping"]
+example     = "van_der_pol_oscillator(2, 0, 1, 2, 2)"
+result      = "[[0, 2, 0], [1, 1.5081442369756, -0.780218074629687], [2, 0.323316667046155, -1.83297456798582]]"
+see_also    = ["duffing_oscillator", "lorenz_system"]
+
+[[fn]]
+name        = "rossler_system"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(x0: float, y0: float, z0: float, a: float, b: float, c: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::rossler_system"
+header      = "math/numerical_ode.hpp"
+summary     = "Rossler chaotic system: x' = -y - z, y' = x + a y, z' = b + z (x - c)."
+description = "Chaotic for a = 0.2, b = 0.2, c = 5.7. Columns: t, x, y, z. Returns a matrix with steps + 1 rows: column 0 is the time t_end k / steps, the other columns are the states (Dormand-Prince 5(4) with rtol 1e-10). Empty for invalid parameters."
+keywords    = ["rossler attractor", "simple chaotic system", "chaos data generator", "strange attractor"]
+example     = "rossler_system(1, 1, 1, 0.2, 0.2, 5.7, 1, 2)"
+result      = "[[0, 1, 1, 1], [0.5, 0.184040926864813, 1.41100892598237, 0.112061554609669], [1, -0.579086618032854, 1.45845840956775, 0.0371175096668044]]"
+see_also    = ["lorenz_system"]
+
+[[fn]]
+name        = "duffing_oscillator"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(x0: float, v0: float, delta: float, alpha: float, beta: float, amplitude: float, drive_freq: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::duffing_oscillator"
+header      = "math/numerical_ode.hpp"
+summary     = "Driven Duffing oscillator x'' = -delta x' - alpha x - beta x^3 + A cos(w t)."
+description = "A spring with a cubic restoring force; chaotic for delta = 0.3, alpha = -1, beta = 1, A = 0.5, w = 1.2 (double well). Columns: t, x, velocity. Returns a matrix with steps + 1 rows: column 0 is the time t_end k / steps, the other columns are the states (Dormand-Prince 5(4) with rtol 1e-10). Empty for invalid parameters."
+keywords    = ["duffing equation", "double well oscillator", "nonlinear spring", "hardening spring"]
+example     = "duffing_oscillator(1, 0, 0.3, -1, 1, 0.5, 1.2, 1, 2)"
+result      = "[[0, 1, 0], [0.5, 1.05522429333773, 0.198500713272164], [1, 1.16316192293187, 0.189321443682193]]"
+see_also    = ["driven_oscillator", "van_der_pol_oscillator"]
+
+[[fn]]
+name        = "brusselator_system"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(x0: float, y0: float, a: float, b: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::brusselator_system"
+header      = "math/numerical_ode.hpp"
+summary     = "Brusselator chemical oscillator: x' = a + x^2 y - (b + 1) x, y' = b x - x^2 y."
+description = "Limit-cycle oscillations appear when b > 1 + a^2. Columns: t, x, y. Returns a matrix with steps + 1 rows: column 0 is the time t_end k / steps, the other columns are the states (Dormand-Prince 5(4) with rtol 1e-10). Empty for invalid parameters."
+keywords    = ["chemical oscillator", "reaction kinetics oscillation", "autocatalytic reaction", "belousov style model"]
+example     = "brusselator_system(1, 1, 1, 3, 1, 2)"
+result      = "[[0, 1, 1], [0.5, 0.464406851499759, 1.69962228726774], [1, 0.336805695672773, 2.13473184030478]]"
+see_also    = ["van_der_pol_oscillator"]
+
+[[fn]]
+name        = "kepler_orbit"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(eccentricity: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::kepler_orbit"
+header      = "math/numerical_ode.hpp"
+summary     = "Normalized two-body orbit (GM = 1, semi-major axis 1) starting at the nearest point (periapsis)."
+description = "Columns: t, x, y, vx, vy. The period is 2 pi. Empty unless 0 <= eccentricity < 1. Dormand-Prince 5(4) with rtol 1e-10."
+keywords    = ["planet orbit simulation", "two body problem", "elliptical orbit trajectory", "celestial mechanics", "orbit data"]
+example     = "kepler_orbit(0.5, 1, 2)"
+result      = "[[0, 0.5, 0, 0, 1.73205080756888], [0.5, 0.13107180204901, 0.671797056776767, -1.13333106046453, 0.798470238255897], [1, -0.42796724556116, 0.863775701045149, -1.03466723237348, 0.0647129201933987]]"
+see_also    = ["kepler_solve", "harmonic_oscillator"]
+
+[[fn]]
+name        = "michaelis_menten_kinetics"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(s0: float, p0: float, vmax: float, km: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::michaelis_menten_kinetics"
+header      = "math/numerical_ode.hpp"
+summary     = "Michaelis-Menten enzyme kinetics: substrate S falls, product P rises at vmax S / (km + S)."
+description = "Rate saturates at vmax for large substrate and is vmax / 2 when S = km. Columns: t, S, P. Empty unless s0 >= 0, km > 0, vmax >= 0 and the numbers are finite. Dormand-Prince 5(4) with rtol 1e-10."
+keywords    = ["enzyme kinetics", "substrate depletion", "saturation kinetics", "reaction rate model"]
+example     = "michaelis_menten_kinetics(10, 0, 2, 5, 3, 2)"
+result      = "[[0, 10, 0], [1.5, 8.07133252044697, 1.92866747955303], [3, 6.30567519916177, 3.69432480083823]]"
+see_also    = ["exp_decay_value"]
+
+[[fn]]
+name        = "projectile_with_drag"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(speed: float, angle: float, drag: float, gravity: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::projectile_with_drag"
+header      = "math/numerical_ode.hpp"
+summary     = "Projectile launched from the origin with quadratic air drag: a = -drag |v| v - (0, g)."
+description = "angle is the launch angle in radians above the horizontal; drag = 0 gives the textbook parabola. Columns: t, x, y, vx, vy. Returns a matrix with steps + 1 rows: column 0 is the time t_end k / steps, the other columns are the states (Dormand-Prince 5(4) with rtol 1e-10). Empty for invalid parameters."
+keywords    = ["ballistic trajectory with air resistance", "cannonball simulation", "projectile path", "drag trajectory"]
+example     = "projectile_with_drag(30, 0.7, 0.02, 9.81, 1, 2)"
+result      = "[[0, 0, 0, 22.9452656185347, 19.3265306171307], [0.5, 10.0752733915568, 7.35573117621249, 17.8740824118276, 10.6817059279365], [1, 18.2205832975525, 11.0671858364276, 14.937332675193, 4.41710775202768]]"
+see_also    = ["nonlinear_pendulum"]
+
+[[fn]]
+name        = "rlc_series_circuit"
+category    = "numerical/ode_systems"
+kind        = "series"
+sig         = "(q0: float, i0: float, resistance: float, inductance: float, capacitance: float, voltage: float, t_end: float, steps: int) -> matrix"
+cpp         = "scrub::math::rlc_series_circuit"
+header      = "math/numerical_ode.hpp"
+summary     = "Series RLC circuit with a constant source: L q'' + R q' + q / C = V."
+description = "State is the capacitor charge q and the current i = q'. Ringing for R < 2 sqrt(L / C). Columns: t, charge, current. Returns a matrix with steps + 1 rows: column 0 is the time t_end k / steps, the other columns are the states (Dormand-Prince 5(4) with rtol 1e-10). Empty for invalid parameters."
+keywords    = ["rlc circuit simulation", "series resonant circuit", "capacitor charging with inductor", "electrical oscillation"]
+example     = "rlc_series_circuit(0, 0, 2, 1, 0.25, 5, 1, 2)"
+result      = "[[0, 0, 0], [0.5, 0.425374808260377, 1.3337679877867], [1, 1.06178204356764, 1.04819907416582]]"
+see_also    = ["second_order_response", "harmonic_oscillator"]

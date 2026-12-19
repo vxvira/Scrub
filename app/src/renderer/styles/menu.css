@@ -1,0 +1,13 @@
+/* Popup menus: context menus and the menu bar dropdowns. */
+
+.menu-layer { position: fixed; inset: 0; z-index: 100; }
+.menu { position: fixed; min-width: 180px; max-width: 420px; padding: 4px 0; background: var(--widget); color: var(--foreground); border: 1px solid var(--border); border-radius: 5px; box-shadow: 0 4px 16px rgba(0, 0, 0, .35); font-size: 13px; z-index: 101; }
+.menu-item { display: flex; align-items: center; height: 26px; padding: 0 8px 0 4px; cursor: default; white-space: nowrap; }
+.menu-item.active { background: var(--accent); color: var(--accent-foreground); }
+.menu-item.disabled { opacity: .45; }
+.menu-check { width: 22px; flex: none; display: flex; align-items: center; justify-content: center; }
+.menu-label { flex: 1; padding-right: 24px; }
+.menu-shortcut { color: var(--muted); font-size: 12px; padding-left: 16px; }
+.menu-item.active .menu-shortcut { color: inherit; opacity: .85; }
+.menu-arrow { width: 16px; flex: none; display: flex; align-items: center; justify-content: flex-end; }
+.menu-sep { height: 1px; margin: 4px 8px; background: var(--border); }

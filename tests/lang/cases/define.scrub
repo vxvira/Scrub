@@ -1,0 +1,29 @@
+# functions: types inferred per call site
+define double_it(x)
+    give x * 2
+end
+define clamp(v, lo, hi) gives float
+    when v < lo
+        give lo
+    end
+    when v > hi
+        give hi
+    end
+    give v
+end
+define greet(text who)
+    give "hi " + who
+end
+define stats(xs)
+    give mean(xs), max(xs)
+end
+say "{double_it(4)} {double_it(2.5)} {double_it(1.5 + 1)}"
+say "{clamp(5, 0, 3)} {clamp(-2, 0, 3)} {clamp(1.5, 0, 3)}"
+say greet("bob")
+m, hi = stats([1, 2, 6])
+say "mean {m} max {hi}"
+g = 10
+define uses_global(a)
+    give a + g
+end
+say "{uses_global(1)}"

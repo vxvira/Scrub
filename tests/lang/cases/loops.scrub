@@ -1,0 +1,50 @@
+# repeat / while / for each / stop
+total = 0
+repeat 4 times
+    total += 10
+end
+say "repeat total {total}"
+
+k = 0
+while k < 100
+    k += 7
+    when k > 30
+        stop
+    end
+end
+say "while stopped at {k}"
+
+acc = 0
+for each v in [1, 2, 3, 4, 5]
+    when v mod 2 == 0
+        acc += v
+    end
+end
+say "even sum {acc}"
+
+s = ""
+for each w in ["a", "b", "c"]
+    s = s + w
+end
+say "joined {s}"
+
+outer_n = 0
+repeat 3 times
+    repeat 3 times
+        outer_n += 1
+    end
+end
+say "nested {outer_n}"
+
+load "../data/mini.csv" as px
+rows_seen = 0
+for each c in px.close
+    rows_seen += 1
+    when c > 105
+        stop
+    end
+end
+say "scanned {rows_seen}"
+for each r in first 3 of px
+    say "{r.close} {r.volume}"
+end

@@ -1,0 +1,281 @@
+# Numerical differentiation of sampled data and compensated summation. Callable (function-argument) forms are not available from Scrub yet. See docs/CATALOG.md.
+
+[[fn]]
+name        = "diff_forward"
+category    = "numerical/differentiation"
+kind        = "series"
+sig         = "(y: series, dx: float) -> series"
+cpp         = "scrub::math::diff_forward"
+header      = "math/numerical_diff.hpp"
+summary     = "Forward-difference derivative of samples spaced dx apart."
+formula     = "y'_i\\approx\\frac{y_{i+1}-y_i}{\\Delta x}"
+description = "(y[i+1] - y[i]) / dx, first order accurate. Same length as y; the last point has no right neighbour and is NaN. For gaps and edge handling like numpy use gradient."
+keywords    = ["derivative from samples", "slope between consecutive points", "numerical derivative", "finite difference forward", "rate of change per step"]
+example     = "diff_forward([1, 4, 9, 16, 25, 36, 49], 0.5)"
+result      = "[6, 10, 14, 18, 22, 26, nan]"
+see_also    = ["diff_backward", "diff_central", "gradient"]
+
+[[fn]]
+name        = "diff_backward"
+category    = "numerical/differentiation"
+kind        = "series"
+sig         = "(y: series, dx: float) -> series"
+cpp         = "scrub::math::diff_backward"
+header      = "math/numerical_diff.hpp"
+summary     = "Backward-difference derivative of samples spaced dx apart."
+formula     = "y'_i\\approx\\frac{y_i-y_{i-1}}{\\Delta x}"
+description = "(y[i] - y[i-1]) / dx, first order accurate. The first point has no left neighbour and is NaN."
+keywords    = ["backward finite difference", "slope to previous point", "numerical derivative backward", "rate of change"]
+example     = "diff_backward([1, 4, 9, 16, 25, 36, 49], 0.5)"
+result      = "[nan, 6, 10, 14, 18, 22, 26]"
+see_also    = ["diff_forward", "diff_central"]
+
+[[fn]]
+name        = "diff_central"
+category    = "numerical/differentiation"
+kind        = "series"
+sig         = "(y: series, dx: float) -> series"
+cpp         = "scrub::math::diff_central"
+header      = "math/numerical_diff.hpp"
+summary     = "Central-difference derivative of samples spaced dx apart."
+formula     = "y'_i\\approx\\frac{y_{i+1}-y_{i-1}}{2\\Delta x}"
+description = "(y[i+1] - y[i-1]) / (2 dx), second order accurate (exact for parabolas). The first and last points are NaN."
+keywords    = ["central finite difference", "symmetric derivative", "numerical derivative of samples", "slope at each point", "two sided difference"]
+example     = "diff_central([1, 4, 9, 16, 25, 36, 49], 0.5)"
+result      = "[nan, 8, 12, 16, 20, 24, nan]"
+see_also    = ["diff_five_point", "gradient", "diff_forward"]
+
+[[fn]]
+name        = "diff_five_point"
+category    = "numerical/differentiation"
+kind        = "series"
+sig         = "(y: series, dx: float) -> series"
+cpp         = "scrub::math::diff_five_point"
+header      = "math/numerical_diff.hpp"
+summary     = "Five-point stencil derivative, fourth order accurate."
+formula     = "y'_i\\approx\\frac{y_{i-2}-8y_{i-1}+8y_{i+1}-y_{i+2}}{12\\Delta x}"
+description = "(y[i-2] - 8 y[i-1] + 8 y[i+1] - y[i+2]) / (12 dx); exact for polynomials up to degree 4. The two points at each edge are NaN."
+keywords    = ["high order derivative", "five point stencil", "fourth order finite difference", "accurate numerical derivative"]
+example     = "diff_five_point([1, 4, 9, 16, 25, 36, 49], 0.5)"
+result      = "[nan, nan, 12, 16, 20, nan, nan]"
+see_also    = ["diff_central", "fd_weights"]
+
+[[fn]]
+name        = "gradient"
+category    = "numerical/differentiation"
+kind        = "series"
+sig         = "(y: series, dx: float, edge_order: int = 1) -> series"
+cpp         = "scrub::math::gradient"
+header      = "math/numerical_diff.hpp"
+summary     = "Derivative of evenly spaced samples, like numpy.gradient."
+description = "Central differences inside, one-sided differences at both ends so no point is NaN. edge_order = 1 uses first order edges, 2 uses second order edges (needs at least 3 samples). NaN everywhere for dx = 0, a bad edge_order or too few samples."
+keywords    = ["numpy gradient", "derivative of every point", "slope of a curve from samples", "numerical derivative without gaps", "np.gradient"]
+example     = "gradient([1, 2, 4, 7, 11, 16], 2)"
+result      = "[0.5, 0.75, 1.25, 1.75, 2.25, 2.5]"
+see_also    = ["gradient_xy", "diff_central", "second_derivative"]
+
+[[fn]]
+name        = "gradient_xy"
+category    = "numerical/differentiation"
+kind        = "series"
+sig         = "(x: series, y: series, edge_order: int = 1) -> series"
+cpp         = "scrub::math::gradient_xy"
+header      = "math/numerical_diff.hpp"
+summary     = "Derivative of y with respect to x for unevenly spaced samples, like numpy.gradient(y, x)."
+description = "Second-order three-point formula inside (weights from both neighbouring spacings), one-sided edges of order edge_order (1 or 2). NaN for unequal lengths, a bad edge_order or too few samples."
+keywords    = ["derivative with uneven spacing", "slope on irregular grid", "numpy gradient with x", "dy/dx from points", "non uniform derivative"]
+example     = "gradient_xy([0, 1, 3, 6, 10], [1, 4, 10, 25, 40], 2)"
+result      = "[3, 3, 3.8, 4.46428571428571, 3.03571428571428]"
+see_also    = ["gradient", "diff_forward"]
+
+[[fn]]
+name        = "second_derivative"
+category    = "numerical/differentiation"
+kind        = "series"
+sig         = "(y: series, dx: float) -> series"
+cpp         = "scrub::math::second_derivative"
+header      = "math/numerical_diff.hpp"
+summary     = "Second derivative of evenly spaced samples."
+formula     = "y''_i\\approx\\frac{y_{i-1}-2y_i+y_{i+1}}{\\Delta x^2}"
+description = "Central formula (y[i-1] - 2 y[i] + y[i+1]) / dx^2 inside, second-order one-sided formulas at the edges so no point is NaN. Needs at least 3 samples (otherwise NaN)."
+keywords    = ["curvature from samples", "second order finite difference", "d2y/dx2", "acceleration from positions", "convexity numerical"]
+example     = "second_derivative([0, 1, 8, 27, 64, 125, 216], 0.5)"
+result      = "[0, 24, 48, 72, 96, 120, 144]"
+see_also    = ["third_derivative", "fourth_derivative", "gradient"]
+
+[[fn]]
+name        = "third_derivative"
+category    = "numerical/differentiation"
+kind        = "series"
+sig         = "(y: series, dx: float) -> series"
+cpp         = "scrub::math::third_derivative"
+header      = "math/numerical_diff.hpp"
+summary     = "Third derivative of evenly spaced samples (five-point stencil)."
+formula     = "y'''_i\\approx\\frac{-y_{i-2}+2y_{i-1}-2y_{i+1}+y_{i+2}}{2\\Delta x^3}"
+description = "(-y[i-2] + 2 y[i-1] - 2 y[i+1] + y[i+2]) / (2 dx^3), second order accurate. The two points at each edge are NaN."
+keywords    = ["jerk from samples", "d3y/dx3", "third order finite difference", "third numerical derivative"]
+example     = "third_derivative([0, 1, 16, 81, 256, 625, 1296], 0.5)"
+result      = "[nan, nan, 384, 576, 768, nan, nan]"
+see_also    = ["second_derivative", "fourth_derivative"]
+
+[[fn]]
+name        = "fourth_derivative"
+category    = "numerical/differentiation"
+kind        = "series"
+sig         = "(y: series, dx: float) -> series"
+cpp         = "scrub::math::fourth_derivative"
+header      = "math/numerical_diff.hpp"
+summary     = "Fourth derivative of evenly spaced samples (five-point stencil)."
+formula     = "y^{(4)}_i\\approx\\frac{y_{i-2}-4y_{i-1}+6y_i-4y_{i+1}+y_{i+2}}{\\Delta x^4}"
+description = "(y[i-2] - 4 y[i-1] + 6 y[i] - 4 y[i+1] + y[i+2]) / dx^4. The two points at each edge are NaN."
+keywords    = ["d4y/dx4", "fourth order finite difference", "fourth numerical derivative", "bending stiffness curvature"]
+example     = "fourth_derivative([0, 1, 16, 81, 256, 625, 1296], 0.5)"
+result      = "[nan, nan, 384, 384, 384, nan, nan]"
+see_also    = ["third_derivative", "second_derivative"]
+
+[[fn]]
+name        = "finite_difference"
+category    = "numerical/differentiation"
+kind        = "series"
+sig         = "(y: series, order: int) -> series"
+cpp         = "scrub::math::finite_difference"
+header      = "math/numerical_diff.hpp"
+summary     = "Repeated forward differences of a series: the order-th difference (numpy.diff)."
+formula     = "\\Delta^k y_i=\\Delta^{k-1}y_{i+1}-\\Delta^{k-1}y_i"
+description = "order = 1 gives y[i+1] - y[i] (length n - 1); order = 2 differences the differences (length n - 2), and so on. order = 0 returns the series. The result is empty when order exceeds n - 1. Unlike diff_forward there is no division by dx and no NaN padding."
+keywords    = ["numpy diff", "differences of a series", "n-th difference", "successive differences", "delta of values", "second difference"]
+example     = "finite_difference([1, 4, 9, 16, 26, 30, 50], 2)"
+result      = "[2, 2, 3, -6, 16]"
+see_also    = ["diff_forward", "diff"]
+
+[[fn]]
+name        = "fd_weights"
+category    = "numerical/differentiation"
+kind        = "series"
+sig         = "(order: int, x0: float, points: series) -> series"
+cpp         = "scrub::math::fd_weights"
+header      = "math/numerical_diff.hpp"
+summary     = "Finite-difference weights for a derivative of given order at x0 from any points (Fornberg)."
+description = "Returns w such that f^(order)(x0) is approximately the sum of w[j] f(points[j]); the points need not be evenly spaced. Exact for polynomials of degree below the number of points. Empty when order >= number of points or the points are not finite; NaN weights for repeated points."
+keywords    = ["finite difference coefficients", "stencil weights", "fornberg weights", "derivative formula for uneven grid", "numerical differentiation weights"]
+example     = "fd_weights(1, 0.5, [0, 1, 2, 4])"
+result      = "[-0.96875, 0.916666666666667, 0.0625, -0.0104166666666667]"
+see_also    = ["gradient_xy", "diff_central"]
+
+[[fn]]
+name        = "sum_neumaier"
+aliases     = ["sum_kahan_babuska", "neumaier_sum"]
+category    = "numerical/summation"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::sum_neumaier"
+header      = "math/numerical_diff.hpp"
+summary     = "Sum with Kahan-Babuska (Neumaier) compensation: rounding error independent of length."
+description = "Tracks the low-order bits lost at each addition and adds them back, so long sums and sums of mixed magnitudes stay accurate (the plain sum of ten 0.1 is not 1, this one is). Handles a large term cancelling: [1e100, 1, -1e100] gives 1. NaN entries are skipped and an empty series sums to 0; infinities fall back to ordinary summation."
+keywords    = ["accurate sum", "compensated summation", "kahan babuska", "avoid floating point drift", "precise total of many numbers", "sum without rounding error"]
+example     = "sum_neumaier([1e+100, 1, -1e+100]) == 1"
+result      = "true"
+see_also    = ["sum_kahan", "sum_klein", "sum_exact", "sum_pairwise"]
+
+[[fn]]
+name        = "sum_kahan"
+aliases     = ["kahan_sum"]
+category    = "numerical/summation"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::sum_kahan"
+header      = "math/numerical_diff.hpp"
+summary     = "Sum with classic Kahan compensation."
+description = "Carries a running correction for the bits lost at each addition. Better than a plain sum for many small terms (ten 0.1 add to exactly 1), but unlike sum_neumaier it can still lose a small term that is added right before a huge cancelling one. NaN entries are skipped; empty gives 0."
+keywords    = ["kahan summation", "compensated sum", "reduce rounding error in sums", "running compensation", "kahan algorithm"]
+example     = "sum_kahan([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]) == 1"
+result      = "true"
+see_also    = ["sum_neumaier", "sum_klein", "sum_exact"]
+
+[[fn]]
+name        = "sum_klein"
+aliases     = ["klein_sum"]
+category    = "numerical/summation"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::sum_klein"
+header      = "math/numerical_diff.hpp"
+summary     = "Sum with Klein's second-order compensation (iterated Kahan-Babuska)."
+description = "Compensates the compensation terms as well, which makes it more accurate than sum_neumaier for very ill-conditioned sums at a small extra cost. NaN entries are skipped; empty gives 0."
+keywords    = ["klein summation", "second order compensated sum", "very accurate sum", "ill conditioned sum", "iterated kahan"]
+example     = "sum_klein([1e+100, 1, -1e+100]) == 1"
+result      = "true"
+see_also    = ["sum_neumaier", "sum_exact"]
+
+[[fn]]
+name        = "sum_pairwise"
+aliases     = ["pairwise_sum"]
+category    = "numerical/summation"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::sum_pairwise"
+header      = "math/numerical_diff.hpp"
+summary     = "Sum by recursive halving: error grows only like log n."
+description = "Adds the two halves separately (blocks of 16 are added directly). No compensation, so it is faster than the Kahan family and much more accurate than a left-to-right sum on long inputs. NaN entries are skipped; empty gives 0."
+keywords    = ["pairwise summation", "divide and conquer sum", "numpy style sum", "low error sum of long series", "cascade summation"]
+example     = "sum_pairwise([1, 2, 3, 4, 5])"
+result      = "15"
+see_also    = ["sum_neumaier", "sum_exact"]
+
+[[fn]]
+name        = "sum_exact"
+aliases     = ["fsum", "exact_sum"]
+category    = "numerical/summation"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::sum_exact"
+header      = "math/numerical_diff.hpp"
+summary     = "Exactly rounded sum (Shewchuk), like Python math.fsum."
+description = "Keeps the sum as non-overlapping partial sums and rounds once at the end, so the result is the correctly rounded true sum: [1e16, 1, 1, -1e16] gives 2 where a plain sum gives 0. NaN entries are skipped; empty gives 0; infinities fall back to ordinary summation."
+keywords    = ["fsum", "exact sum", "correctly rounded sum", "no rounding error summation", "math.fsum", "precise addition"]
+example     = "sum_exact([1e+16, 1, 1, -1e+16]) == 2"
+result      = "true"
+see_also    = ["sum_neumaier", "sum_klein", "sum_pairwise"]
+
+[[fn]]
+name        = "cumsum_kahan"
+aliases     = ["cumsum_compensated"]
+category    = "numerical/summation"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::cumsum_kahan"
+header      = "math/numerical_diff.hpp"
+summary     = "Running sum with Neumaier compensation."
+description = "out[i] is the sum of xs[0..i]. NaN entries are skipped: the running total carries over them. Accurate even for very long series, unlike repeated addition."
+keywords    = ["accurate running total", "compensated cumulative sum", "cumsum without drift", "running sum of floats"]
+example     = "cumsum_kahan([1, nan, 2, 3, nan, 4])"
+result      = "[1, 1, 3, 6, 6, 10]"
+see_also    = ["sum_neumaier", "cum_sum"]
+
+[[fn]]
+name        = "dot_compensated"
+category    = "numerical/summation"
+kind        = "series"
+sig         = "(a: series, b: series) -> float"
+cpp         = "scrub::math::dot_compensated"
+header      = "math/numerical_diff.hpp"
+summary     = "Dot product accurate as if computed in doubled precision (Dot2)."
+description = "Sum of a[i] * b[i] with the rounding error of every product and every addition captured (Ogita-Rump-Oishi). Where the plain dot product of [1e8, 1, 1e8] and [1e8, 1, -1e8] gives 0, this gives the true 1. Pairs with a NaN are skipped; unequal lengths give NaN."
+keywords    = ["accurate dot product", "inner product without cancellation", "precise scalar product", "dot2", "compensated inner product"]
+example     = "dot_compensated([100000000, 1, 100000000], [100000000, 1, -100000000])"
+result      = "1"
+see_also    = ["sum_neumaier", "dot"]
+
+[[fn]]
+name        = "mean_compensated"
+category    = "numerical/summation"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::mean_compensated"
+header      = "math/numerical_diff.hpp"
+summary     = "Arithmetic mean computed with Neumaier-compensated summation."
+description = "sum_neumaier divided by the number of non-NaN entries; NaN for an empty series. More accurate than mean for long or badly scaled data."
+keywords    = ["accurate average", "precise mean", "mean without rounding error", "compensated average"]
+example     = "mean_compensated([1e+16, 1, nan, 1, -1e+16])"
+result      = "0.5"
+see_also    = ["sum_neumaier", "mean"]

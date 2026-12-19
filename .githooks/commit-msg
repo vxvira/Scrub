@@ -1,7 +1,7 @@
 #!/bin/sh
-# Project rule (see CLAUDE.md): no co-signing or attribution trailers in commits.
+# Project rule: no co-signing or attribution trailers in commits.
 if grep -qiE '^(co-authored-by|signed-off-by):|generated with .*claude|noreply@anthropic\.com' "$1"; then
-  echo "commit-msg: co-signing / attribution trailers are not allowed in this repo (see CLAUDE.md)." >&2
+  echo "commit-msg: co-signing / attribution trailers are not allowed in this repo (project rule: no co-signing)." >&2
   exit 1
 fi
 exit 0

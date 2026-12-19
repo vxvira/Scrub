@@ -1,0 +1,13 @@
+load "../data/mini.csv" as px
+# without the app (no SCRUB_OUT_DIR) a plot prints a one-line summary
+plot candles px
+plot line px using time_, close from 2 to 8 with color: "#ff0000"
+chart "two layers"
+    plot line px using time_, close
+    plot line px using time_, open
+end
+big = px where volume > 80
+save big "../../../target/lang_tests_big.csv"
+say "saved {count(big)} rows"
+debug "never printed without debug"
+say "done"

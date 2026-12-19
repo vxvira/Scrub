@@ -1,0 +1,14 @@
+# Dots (scatter): one dot per row. Optional columns: `size` (dot diameter per row) and `group`
+# (one colored series per distinct value, with a legend).
+#   plot dots trades using entry, pnl
+#   plot dots trades using entry, pnl, held, side
+title "Dots"
+takes x, y
+optional size, group
+option diameter = 6                # used when no `size` column is given
+option fade = 0.85                 # dot opacity, 0 to 1
+
+draw each row
+    dot at x, y size (given(size) then size otherwise diameter) opacity fade where (not given(group))
+    dot at x, y size (given(size) then size otherwise diameter) opacity fade by group where given(group)
+end

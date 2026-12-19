@@ -1,0 +1,519 @@
+# Statistics catalog: statistics_robust. Generated from the definitions in the authoring script; see docs/CATALOG.md.
+
+[[fn]]
+name        = "median_abs_deviation"
+aliases     = ["mad", "median_absolute_deviation"]
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series, scale: float = 1.0) -> float"
+cpp         = "scrub::math::stats::median_abs_deviation"
+header      = "math/stats_robust.hpp"
+summary     = "Median absolute deviation from the median (MAD)."
+formula     = "\\mathrm{MAD} = \\mathrm{median}_i\\,|x_i-\\mathrm{median}(x)|"
+description = "Median of |x - median(x)|, multiplied by `scale`. The breakdown point is 50 percent, so it is the standard robust spread estimate. Use scale 1.4826 (or `robust_stdev`) to make it consistent with the standard deviation of normal data. Alias `mad` is the median-based MAD; `mean_absolute_deviation` is the mean-based one. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["mad", "robust spread", "median absolute deviation", "outlier resistant dispersion", "median deviation"]
+example     = "median_abs_deviation([1, 2, 2, 3, 3, 3, 4, 4, 5, 12])"
+result      = "1"
+see_also    = ["robust_stdev", "mean_absolute_deviation", "modified_zscore", "iqr"]
+
+[[fn]]
+name        = "robust_stdev"
+aliases     = ["mad_stdev", "scaled_mad"]
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::robust_stdev"
+header      = "math/stats_robust.hpp"
+summary     = "Standard deviation estimate 1.4826 * MAD (robust)."
+formula     = "\\hat\\sigma = 1.4826\\,\\mathrm{MAD}"
+description = "MAD scaled by 1.4826 so that it estimates the standard deviation for normal data while ignoring up to 50 percent contamination. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["mad std", "scaled mad", "robust sigma", "robust standard deviation", "outlier proof stdev"]
+example     = "robust_stdev([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "29.652044370112"
+see_also    = ["median_abs_deviation", "iqr_scale", "stdev"]
+
+[[fn]]
+name        = "iqr_scale"
+aliases     = ["iqr_stdev"]
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::iqr_scale"
+header      = "math/stats_robust.hpp"
+summary     = "Standard deviation estimate IQR / 1.349 (robust)."
+formula     = "\\hat\\sigma = \\mathrm{IQR}/1.349"
+description = "Interquartile range (type 7) divided by 1.3490 so it estimates the standard deviation for normal data. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["normalized iqr", "robust sigma from quartiles", "iqr sigma", "scaled interquartile range"]
+example     = "iqr_scale([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "40.5862357315908"
+see_also    = ["iqr", "robust_stdev"]
+
+[[fn]]
+name        = "biweight_location"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series, c: float = 6.0) -> float"
+cpp         = "scrub::math::stats::biweight_location"
+header      = "math/stats_robust.hpp"
+summary     = "Tukey biweight location (robust mean)."
+formula     = "M+\\frac{\\sum (x_i-M)(1-u_i^2)^2}{\\sum (1-u_i^2)^2},\\ u_i=\\frac{x_i-M}{c\\,\\mathrm{MAD}}"
+description = "One-step biweight estimate of the centre: points beyond c * MAD from the median get zero weight, nearer points are down-weighted smoothly. c = 6 is the usual tuning constant. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["tukey biweight", "robust mean", "biweight mean", "bisquare location", "m estimator"]
+example     = "biweight_location([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "35.7696360862944"
+see_also    = ["huber_location", "biweight_scale", "trimmed_mean"]
+
+[[fn]]
+name        = "biweight_midvariance"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series, c: float = 9.0) -> float"
+cpp         = "scrub::math::stats::biweight_midvariance"
+header      = "math/stats_robust.hpp"
+summary     = "Biweight midvariance, a robust variance."
+formula     = "n\\frac{\\sum_{|u|<1}(x_i-M)^2(1-u_i^2)^4}{\\left[\\sum_{|u|<1}(1-u_i^2)(1-5u_i^2)\\right]^2}"
+description = "Beers-Flynn-Gebhardt scale estimator with tuning constant c = 9 (about 6 sigma). Uses only points within c MAD of the median. Returns 0 when MAD is 0. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["biweight variance", "robust variance", "bisquare midvariance", "tukey variance"]
+example     = "biweight_midvariance([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "1147.25449525114"
+see_also    = ["biweight_scale", "variance"]
+
+[[fn]]
+name        = "biweight_scale"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series, c: float = 9.0) -> float"
+cpp         = "scrub::math::stats::biweight_scale"
+header      = "math/stats_robust.hpp"
+summary     = "Biweight scale: square root of the biweight midvariance."
+formula     = "\\sqrt{\\zeta^2_{bi}}"
+description = "Robust standard-deviation analogue with 95 percent efficiency at the normal distribution (c = 9). Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["biweight standard deviation", "robust scale", "bisquare scale", "tukey scale"]
+example     = "biweight_scale([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "33.8711454670659"
+see_also    = ["biweight_midvariance", "robust_stdev"]
+
+[[fn]]
+name        = "huber_location"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series, k: float = 1.5) -> float"
+cpp         = "scrub::math::stats::huber_location"
+header      = "math/stats_robust.hpp"
+summary     = "Huber M-estimator of location."
+formula     = "\\sum_i \\psi_k\\!\\left(\\frac{x_i-\\mu}{s}\\right)=0"
+description = "Solves sum psi((x - mu)/s) = 0 for the Huber psi (clipping at +-k) with a fixed robust scale s = 1.4826 MAD, by iteratively reweighted averaging. k = 1.5 balances efficiency and robustness; large k tends to the mean. Returns the median if MAD is 0. Missing values (NaN) are skipped. Complexity O(n * iterations)."
+keywords    = ["huber mean", "robust mean", "m estimator", "winsorized location", "huber estimator"]
+example     = "huber_location([10, 12, 11, 13, 12, 95, 11, 12, 10, 13, 12, -40, 11])"
+result      = "11.5454545454545"
+see_also    = ["biweight_location", "trimmed_mean", "median"]
+
+[[fn]]
+name        = "trimean"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::trimean"
+header      = "math/stats_robust.hpp"
+summary     = "Tukey trimean (Q1 + 2 median + Q3) / 4."
+formula     = "\\frac{Q_1+2Q_2+Q_3}{4}"
+description = "Weighted average of the quartiles; combines the median's robustness with information about the quartiles. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["tukey trimean", "quartile average", "weighted quartile mean"]
+example     = "trimean([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "40.9375"
+see_also    = ["midhinge", "gastwirth", "median"]
+
+[[fn]]
+name        = "midhinge"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::midhinge"
+header      = "math/stats_robust.hpp"
+summary     = "Average of the first and third quartile."
+formula     = "\\frac{Q_1+Q_3}{2}"
+description = "Robust centre estimate (Q1 + Q3) / 2, the quartile analogue of the midrange. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["hinge average", "quartile midpoint", "mid quartile"]
+example     = "midhinge([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "46.375"
+see_also    = ["trimean", "midrange"]
+
+[[fn]]
+name        = "gastwirth"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::gastwirth"
+header      = "math/stats_robust.hpp"
+summary     = "Gastwirth location estimator 0.3 Q(1/3) + 0.4 Q(1/2) + 0.3 Q(2/3)."
+formula     = "0.3\\,Q_{1/3}+0.4\\,Q_{1/2}+0.3\\,Q_{2/3}"
+description = "Linear combination of three quantiles with a breakdown point of 33 percent; simple and robust. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["gastwirth estimator", "three quantile location", "robust location"]
+example     = "gastwirth([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "37.3"
+see_also    = ["trimean", "median"]
+
+[[fn]]
+name        = "hodges_lehmer"
+aliases     = ["pseudomedian"]
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::hodges_lehmer"
+header      = "math/stats_robust.hpp"
+summary     = "Hodges-Lehmer estimator: median of all pairwise averages."
+formula     = "\\mathrm{median}_{i\\le j}\\frac{x_i+x_j}{2}"
+description = "Median of the Walsh averages (x_i + x_j)/2 for i <= j. Highly efficient (95 percent at the normal) and robust (29 percent breakdown). Computed exactly in O(n log n) per bisection step without forming the n^2 averages. Missing values (NaN) are skipped. Complexity O(n log n * 64)."
+keywords    = ["walsh averages", "pseudo median", "hodges lehmer location", "robust location shift", "median of pairwise means"]
+example     = "hodges_lehmer([3.1, 4.7, 2.2, 8.9, 5.5, 6.1, 1.8, 7.3])"
+result      = "4.925"
+see_also    = ["median", "huber_location", "theil_sen"]
+
+[[fn]]
+name        = "median_of_means"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series, blocks: int = 5) -> float"
+cpp         = "scrub::math::stats::median_of_means"
+header      = "math/stats_robust.hpp"
+summary     = "Median of the means of consecutive blocks."
+description = "Splits the data into `blocks` consecutive nearly equal blocks (the first n mod blocks one longer), averages each and returns the median. A mean estimator that tolerates heavy tails and some contamination. Needs 1 <= blocks <= n. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["mom estimator", "heavy tail mean", "block means median", "robust mean heavy tails"]
+example     = "median_of_means([-0.005, 0.447, -1.559, 1.144, -2.027, 1.4, -0.051, -0.501, -0.93, -0.601, 1.288, -1.64, 0.284, 1.726, 1.149, 0.843, -0.311, 0.335, 0.76, 0.853, 0.211, -2.741, 0.344, -2.491, -0.042, 0.202, -1.2, 0.64, 2.95, 0.401, 1.655, 0.227, 1.083, -1.681, 0.299, -0.163, -0.032, 2.785, -1.062, 1.554, 0.734, -1.375, 4.06, -0.371, 1.984, -1.126, 0.352, 0.616, -5.133, -0.24, 0.984, 0.787, -0.139, 0.086, -1.095, 0.85, 0.267, 0.609, -0.9, -8.088], 5)"
+result      = "0.0801666666666666"
+see_also    = ["mean", "huber_location", "trimmed_mean"]
+
+[[fn]]
+name        = "expectile"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series, tau: float = 0.5) -> float"
+cpp         = "scrub::math::stats::expectile"
+header      = "math/stats_robust.hpp"
+summary     = "Expectile: asymmetric least-squares location."
+description = "The tau-expectile minimises the asymmetrically weighted squared error; tau = 0.5 is the mean, tau near 1 tracks the upper tail (a coherent risk measure). Solved exactly from sorted prefix sums; tau must be in (0, 1). Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["expectiles", "asymmetric least squares", "tail mean", "coherent risk quantile like"]
+example     = "expectile([12, 15, 18, 22, 30, 41, 55, 80, 120, 300], 0.9)"
+result      = "171.833333333333"
+see_also    = ["quantile", "mean"]
+
+[[fn]]
+name        = "bowley_skewness"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::bowley_skewness"
+header      = "math/stats_robust.hpp"
+summary     = "Bowley (quartile) skewness (Q3 + Q1 - 2 Q2) / (Q3 - Q1)."
+formula     = "\\frac{Q_3+Q_1-2Q_2}{Q_3-Q_1}"
+description = "Robust skewness between -1 and 1 based on the quartiles; 0 for symmetric data. Ignores the tails entirely. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["quartile skewness", "bowley coefficient", "yule bowley", "robust skew"]
+example     = "bowley_skewness([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "0.397260273972603"
+see_also    = ["kelly_skewness", "medcouple", "skewness"]
+
+[[fn]]
+name        = "kelly_skewness"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::kelly_skewness"
+header      = "math/stats_robust.hpp"
+summary     = "Kelly (decile) skewness (D9 + D1 - 2 D5) / (D9 - D1)."
+formula     = "\\frac{P_{90}+P_{10}-2P_{50}}{P_{90}-P_{10}}"
+description = "Like Bowley skewness but using the 10th and 90th percentiles, so it reflects more of the tails. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["decile skewness", "kelly coefficient", "tail skewness robust"]
+example     = "kelly_skewness([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "0.662611516626115"
+see_also    = ["bowley_skewness", "medcouple"]
+
+[[fn]]
+name        = "moors_kurtosis"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::moors_kurtosis"
+header      = "math/stats_robust.hpp"
+summary     = "Moors octile-based kurtosis ((E7-E5)+(E3-E1))/(E6-E2)."
+formula     = "\\frac{(E_7-E_5)+(E_3-E_1)}{E_6-E_2}"
+description = "Robust tail-weight measure from octiles E1..E7; about 1.233 for a normal distribution. Unaffected by outliers beyond the outer octiles. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["octile kurtosis", "robust kurtosis", "moors", "quantile kurtosis"]
+example     = "moors_kurtosis([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "1.3675799086758"
+see_also    = ["kurtosis", "l_kurtosis"]
+
+[[fn]]
+name        = "pearson_median_skewness"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::pearson_median_skewness"
+header      = "math/stats_robust.hpp"
+summary     = "Pearson second skewness 3 (mean - median) / sd."
+formula     = "\\frac{3(\\bar{x}-\\tilde{x})}{s}"
+description = "Simple skewness measure that avoids third moments; positive when the mean exceeds the median. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["pearson skewness 2", "median skewness", "nonparametric skew", "mean median skew"]
+example     = "pearson_median_skewness([1, 2, 2, 3, 3, 3, 4, 4, 5, 12])"
+result      = "0.879085615531632"
+see_also    = ["skewness", "bowley_skewness"]
+
+[[fn]]
+name        = "medcouple"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::medcouple"
+header      = "math/stats_robust.hpp"
+summary     = "Medcouple: robust skewness in [-1, 1]."
+formula     = "\\mathrm{MC}=\\operatorname{med}_{x_i\\le m\\le x_j}\\frac{(x_j-m)-(m-x_i)}{x_j-x_i}"
+description = "Median of the kernel ((x_j - m) - (m - x_i)) / (x_j - x_i) over pairs on opposite sides of the median m (Brys et al.), with the standard tie rule. Breakdown 25 percent. Exact O(n^2) algorithm; above 8000 values an evenly spaced subsample of the order statistics is used. Matches statsmodels. Missing values (NaN) are skipped. Complexity O(n^2)."
+keywords    = ["robust skewness", "brys hubert struyf", "adjusted boxplot skewness", "mc statistic"]
+example     = "medcouple([1, 2, 2, 3, 3, 3, 4, 4, 5, 12])"
+result      = "0"
+see_also    = ["bowley_skewness", "skewness"]
+
+[[fn]]
+name        = "percentile_range"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series, lower: float, upper: float) -> float"
+cpp         = "scrub::math::stats::percentile_range"
+header      = "math/stats_robust.hpp"
+summary     = "Difference between two percentiles."
+formula     = "P_{u}-P_{l}"
+description = "Percentile(upper) minus percentile(lower) with type-7 interpolation. For lower = 25 and upper = 75 this is the IQR. Needs 0 <= lower, upper <= 100; otherwise NaN. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["percentile spread", "inter percentile range", "p90 minus p10", "tail range"]
+example     = "percentile_range([12, 15, 18, 22, 30, 41, 55, 80, 120, 300], 10, 90)"
+result      = "123.3"
+see_also    = ["interdecile_range", "iqr"]
+
+[[fn]]
+name        = "interdecile_range"
+aliases     = ["idr"]
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::interdecile_range"
+header      = "math/stats_robust.hpp"
+summary     = "90th minus 10th percentile."
+formula     = "P_{90}-P_{10}"
+description = "Spread of the central 80 percent of the data; less sensitive to outliers than the range, more informative about the tails than the IQR. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["idr", "p90 minus p10", "decile range", "80 percent range"]
+example     = "interdecile_range([12, 15, 18, 22, 30, 41, 55, 80, 120, 300])"
+result      = "123.3"
+see_also    = ["percentile_range", "iqr"]
+
+[[fn]]
+name        = "winsorize"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series, proportion: float = 0.05) -> series"
+cpp         = "scrub::math::stats::winsorize"
+header      = "math/stats_robust.hpp"
+summary     = "Clamp the lowest and highest tails to the nearest retained value."
+description = "Replaces the floor(proportion * n) smallest values by the next larger and the largest likewise, keeping the series length and order; NaN entries stay NaN and are not counted. `proportion` in [0, 0.5), otherwise an empty series is returned. Complexity O(n log n)."
+keywords    = ["winsorise", "cap outliers", "clamp tails", "limit extremes", "clip by proportion"]
+example     = "winsorize([1, 2, 2, 3, 3, 3, 4, 4, 5, 12], 0.2)"
+result      = "[2, 2, 2, 3, 3, 3, 4, 4, 4, 4]"
+see_also    = ["clip_to_percentiles", "trim_values", "winsorized_mean"]
+
+[[fn]]
+name        = "clip_to_percentiles"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series, lower: float = 1.0, upper: float = 99.0) -> series"
+cpp         = "scrub::math::stats::clip_to_percentiles"
+header      = "math/stats_robust.hpp"
+summary     = "Clip values to the given lower and upper percentiles."
+description = "Computes the type-7 percentiles of the non-missing data and clamps every value into that interval (a quantile-based winsorization); NaN stays NaN. Needs 0 <= lower <= upper <= 100, otherwise an empty series. Complexity O(n log n)."
+keywords    = ["quantile clip", "percentile clip", "cap at percentiles", "winsorize by percentile", "limit extremes"]
+example     = "clip_to_percentiles([12, 15, 18, 22, 30, 41, 55, 80, 120, 300], 10, 90)"
+result      = "[14.7, 15, 18, 22, 30, 41, 55, 80, 120, 138]"
+see_also    = ["winsorize", "clip"]
+
+[[fn]]
+name        = "trim_values"
+category    = "statistics/robust"
+kind        = "series"
+sig         = "(xs: series, proportion: float = 0.1) -> series"
+cpp         = "scrub::math::stats::trim_values"
+header      = "math/stats_robust.hpp"
+summary     = "Remove the lowest and highest share of the values, keeping original order."
+description = "Drops exactly floor(proportion * n) smallest and largest observations (ties broken by position) and returns the rest in the original order; NaN values are dropped too. Invalid `proportion` gives an empty series. Complexity O(n log n)."
+keywords    = ["drop extremes", "trim tails", "remove top and bottom", "cut tails series"]
+example     = "trim_values([1, 2, 2, 3, 3, 3, 4, 4, 5, 12], 0.2)"
+result      = "[2, 3, 3, 3, 4, 4]"
+see_also    = ["winsorize", "trimmed_mean"]
+
+[[fn]]
+name        = "tukey_fences"
+category    = "statistics/outliers"
+kind        = "series"
+sig         = "(xs: series, k: float = 1.5) -> (lower: float, upper: float)"
+cpp         = "scrub::math::stats::tukey_fences"
+header      = "math/stats_robust.hpp"
+summary     = "Tukey outlier fences Q1 - k IQR and Q3 + k IQR."
+formula     = "[Q_1-k\\,\\mathrm{IQR},\\ Q_3+k\\,\\mathrm{IQR}]"
+description = "Boundaries beyond which points are classed as outliers (k = 1.5) or far-out values (k = 3). Quartiles use type 7. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["iqr fences", "boxplot whiskers", "outlier limits", "inner fence", "outer fence"]
+example     = "tukey_fences([10, 12, 11, 13, 12, 95, 11, 12, 10, 13, 12, -40, 11])"
+result      = "(9.5, 13.5)"
+see_also    = ["iqr_outlier_flags", "iqr_outlier_count", "modified_zscore"]
+
+[[fn]]
+name        = "iqr_outlier_flags"
+category    = "statistics/outliers"
+kind        = "series"
+sig         = "(xs: series, k: float = 1.5) -> ints"
+cpp         = "scrub::math::stats::iqr_outlier_flags"
+header      = "math/stats_robust.hpp"
+summary     = "1 for values outside the Tukey fences, else 0."
+description = "Returns an integer series aligned with the input. Missing values are never flagged. The fences come from the non-missing data. Complexity O(n log n)."
+keywords    = ["flag outliers", "boxplot outliers", "tukey outliers", "mark anomalies", "iqr rule"]
+example     = "iqr_outlier_flags([10, 12, 11, 13, 12, 95, 11, 12, 10, 13, 12, -40, 11])"
+result      = "[0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]"
+see_also    = ["tukey_fences", "iqr_outlier_count", "remove_outliers_iqr", "zscore_outlier_flags"]
+
+[[fn]]
+name        = "iqr_outlier_count"
+category    = "statistics/outliers"
+kind        = "series"
+sig         = "(xs: series, k: float = 1.5) -> int"
+cpp         = "scrub::math::stats::iqr_outlier_count"
+header      = "math/stats_robust.hpp"
+summary     = "Number of values outside the Tukey fences."
+description = "Count of points below Q1 - k IQR or above Q3 + k IQR. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["count outliers", "number of outliers", "tukey outlier count", "how many anomalies"]
+example     = "iqr_outlier_count([10, 12, 11, 13, 12, 95, 11, 12, 10, 13, 12, -40, 11])"
+result      = "2"
+see_also    = ["iqr_outlier_flags", "tukey_fences"]
+
+[[fn]]
+name        = "remove_outliers_iqr"
+category    = "statistics/outliers"
+kind        = "series"
+sig         = "(xs: series, k: float = 1.5) -> series"
+cpp         = "scrub::math::stats::remove_outliers_iqr"
+header      = "math/stats_robust.hpp"
+summary     = "Values inside the Tukey fences, original order kept."
+description = "Drops points outside Q1 - k IQR .. Q3 + k IQR and all missing values. Complexity O(n log n)."
+keywords    = ["drop outliers", "filter outliers", "clean data iqr", "exclude anomalies"]
+example     = "remove_outliers_iqr([10, 12, 11, 13, 12, 95, 11, 12, 10, 13, 12, -40, 11])"
+result      = "[10, 12, 11, 13, 12, 11, 12, 10, 13, 12, 11]"
+see_also    = ["iqr_outlier_flags", "remove_outliers_zscore", "winsorize"]
+
+[[fn]]
+name        = "zscore_outlier_flags"
+category    = "statistics/outliers"
+kind        = "series"
+sig         = "(xs: series, threshold: float = 3.0) -> ints"
+cpp         = "scrub::math::stats::zscore_outlier_flags"
+header      = "math/stats_robust.hpp"
+summary     = "1 where |z-score| exceeds the threshold, else 0."
+description = "Classic three-sigma rule with the sample mean and standard deviation (which are themselves affected by the outliers; prefer `modified_zscore_flags` for small or contaminated samples). Missing values are never flagged; constant data flags nothing. Complexity O(n)."
+keywords    = ["three sigma rule", "z score anomalies", "flag extreme values", "sigma outliers"]
+example     = "zscore_outlier_flags([10, 12, 11, 13, 12, 95, 11, 12, 10, 13, 12, -40, 11], 2)"
+result      = "[0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]"
+see_also    = ["modified_zscore_flags", "iqr_outlier_flags", "grubbs_statistic"]
+
+[[fn]]
+name        = "remove_outliers_zscore"
+category    = "statistics/outliers"
+kind        = "series"
+sig         = "(xs: series, threshold: float = 3.0) -> series"
+cpp         = "scrub::math::stats::remove_outliers_zscore"
+header      = "math/stats_robust.hpp"
+summary     = "Values within threshold standard deviations of the mean."
+description = "Keeps points with |z| <= threshold, preserving order; missing values are dropped. Complexity O(n)."
+keywords    = ["drop sigma outliers", "filter by z score", "clean data zscore"]
+example     = "remove_outliers_zscore([10, 12, 11, 13, 12, 95, 11, 12, 10, 13, 12, -40, 11], 2)"
+result      = "[10, 12, 11, 13, 12, 11, 12, 10, 13, 12, -40, 11]"
+see_also    = ["zscore_outlier_flags", "remove_outliers_iqr"]
+
+[[fn]]
+name        = "modified_zscore"
+category    = "statistics/outliers"
+kind        = "series"
+sig         = "(xs: series) -> series"
+cpp         = "scrub::math::stats::modified_zscore"
+header      = "math/stats_robust.hpp"
+summary     = "Iglewicz-Hoaglin modified z-score 0.6745 (x - median) / MAD."
+formula     = "M_i = \\frac{0.6745\\,(x_i-\\tilde{x})}{\\mathrm{MAD}}"
+description = "Robust analogue of the z-score; values above 3.5 in absolute value are conventionally outliers. If MAD is 0 it falls back to the mean absolute deviation (divisor 1.2533 meanAD); a fully constant series gives NaN for values off the median. NaN entries stay NaN. Complexity O(n)."
+keywords    = ["robust z score", "mad score", "median based zscore", "iglewicz hoaglin"]
+example     = "modified_zscore([10, 12, 11, 13, 12, 95, 11, 12, 10, 13, 12, -40, 11])"
+result      = "[-1.34897950039216, 0, -0.674489750196082, 0.674489750196082, 0, 55.9826492662748, -0.674489750196082, 0, -1.34897950039216, 0.674489750196082, 0, -35.0734670101962, -0.674489750196082]"
+see_also    = ["modified_zscore_flags", "zscore", "median_abs_deviation"]
+
+[[fn]]
+name        = "modified_zscore_flags"
+aliases     = ["mad_outlier_flags"]
+category    = "statistics/outliers"
+kind        = "series"
+sig         = "(xs: series, threshold: float = 3.5) -> ints"
+cpp         = "scrub::math::stats::modified_zscore_flags"
+header      = "math/stats_robust.hpp"
+summary     = "1 where |modified z-score| exceeds the threshold, else 0."
+description = "Outlier flags from the MAD-based modified z-score (default threshold 3.5, as recommended by Iglewicz and Hoaglin). Complexity O(n)."
+keywords    = ["mad outliers", "robust outlier flags", "median based anomalies"]
+example     = "modified_zscore_flags([10, 12, 11, 13, 12, 95, 11, 12, 10, 13, 12, -40, 11])"
+result      = "[0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]"
+see_also    = ["modified_zscore", "hampel_flags", "iqr_outlier_flags"]
+
+[[fn]]
+name        = "hampel_flags"
+category    = "statistics/outliers"
+kind        = "series"
+sig         = "(xs: series, half_window: int = 3, nsigma: float = 3.0) -> ints"
+cpp         = "scrub::math::stats::hampel_flags"
+header      = "math/stats_robust.hpp"
+summary     = "Hampel identifier: flag points far from their local median."
+description = "For each point takes the window of half_window values on each side (clipped at the ends, NaN ignored) and flags it when |x - window median| > nsigma * 1.4826 * window MAD. A window with MAD 0 flags any value that differs from its median. Good for spikes in noisy signals. Complexity O(n * w log w)."
+keywords    = ["hampel", "spike detection", "local outliers", "rolling median outliers", "despike"]
+example     = "hampel_flags([1, 1.1, 0.9, 1, 15, 1, 1.2, 0.8, 1, 1, -9, 1, 1.1], 3, 3)"
+result      = "[0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0]"
+see_also    = ["hampel_filter", "modified_zscore_flags"]
+
+[[fn]]
+name        = "hampel_filter"
+category    = "statistics/outliers"
+kind        = "series"
+sig         = "(xs: series, half_window: int = 3, nsigma: float = 3.0) -> series"
+cpp         = "scrub::math::stats::hampel_filter"
+header      = "math/stats_robust.hpp"
+summary     = "Replace Hampel outliers with the local median."
+description = "Applies `hampel_flags` and substitutes the window median for each flagged value, leaving the rest and any NaN unchanged. Complexity O(n * w log w)."
+keywords    = ["despike", "median filter outliers", "replace spikes", "hampel cleaning", "signal denoise"]
+example     = "hampel_filter([1, 1.1, 0.9, 1, 15, 1, 1.2, 0.8, 1, 1, -9, 1, 1.1], 3, 3)"
+result      = "[1, 1.1, 0.9, 1, 1, 1, 1, 0.8, 1, 1, 1, 1, 1.1]"
+see_also    = ["hampel_flags", "winsorize"]
+
+[[fn]]
+name        = "grubbs_statistic"
+category    = "statistics/outliers"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::grubbs_statistic"
+header      = "math/stats_robust.hpp"
+summary     = "Grubbs statistic G = max |x - mean| / s."
+formula     = "G=\\frac{\\max_i|x_i-\\bar{x}|}{s}"
+description = "Distance of the most extreme observation from the mean in sample standard deviations. Compare with a critical value for the sample size to test for a single outlier (the critical value needs the t quantile and is not provided here). Needs at least 3 values. Missing values (NaN) are skipped. Complexity O(n)."
+keywords    = ["grubbs test statistic", "extreme studentized deviate", "single outlier test", "max z score"]
+example     = "grubbs_statistic([10, 12, 11, 13, 12, 95, 11, 12, 10, 13, 12, -40, 11])"
+result      = "2.87066836540564"
+see_also    = ["dixon_q", "zscore_outlier_flags"]
+
+[[fn]]
+name        = "dixon_q"
+category    = "statistics/outliers"
+kind        = "series"
+sig         = "(xs: series) -> float"
+cpp         = "scrub::math::stats::dixon_q"
+header      = "math/stats_robust.hpp"
+summary     = "Dixon Q statistic: largest gap to a neighbour divided by the range."
+formula     = "Q=\\max\\!\\left(\\frac{x_{(2)}-x_{(1)}}{x_{(n)}-x_{(1)}},\\frac{x_{(n)}-x_{(n-1)}}{x_{(n)}-x_{(1)}}\\right)"
+description = "Maximum of (x(2) - x(1))/range and (x(n) - x(n-1))/range for the sorted data, used to test a single suspect value in small samples (n of 3 to 10). Compare with Dixon's critical values. NaN for fewer than 3 values or zero range. Missing values (NaN) are skipped. Complexity O(n log n)."
+keywords    = ["dixon test", "q test", "gap statistic", "small sample outlier"]
+example     = "dixon_q([2.1, 2.3, 2.2, 2.4, 9.8])"
+result      = "0.961038961038961"
+see_also    = ["grubbs_statistic", "tukey_fences"]

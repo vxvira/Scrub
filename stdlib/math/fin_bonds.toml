@@ -1,0 +1,633 @@
+# fin_bonds. Bond pricing, yield, duration, convexity and money-market functions; example results come from the independent Python reference. See docs/CATALOG.md.
+
+[[fn]]
+name        = "bond_price"
+aliases     = ["bond_clean_price"]
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(face: float, coupon_rate: float, ytm: float, years: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::bond_price"
+header      = "math/fin_bonds.hpp"
+summary     = "Clean price of a fixed-coupon bond from its yield to maturity."
+formula     = 'P=\sum_{k=1}^{N}\frac{C}{(1+y/f)^{k-1+w}}+\frac{F}{(1+y/f)^{N-1+w}}-AI'
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). Clean price = dirty price - accrued interest; on a coupon date (years*freq an integer) clean and dirty coincide. Negative yields are allowed while 1 + ytm/freq > 0. NaN for years <= 0, freq < 1 or NaN input."
+keywords    = ["bond price", "price from yield", "clean price", "present value of bond", "fixed income valuation", "coupon bond"]
+example     = "bond_price(100, 0.05, 0.06, 10)"
+result      = "92.5612625697722"
+see_also    = ["bond_dirty_price", "bond_ytm", "bond_accrued_interest"]
+
+[[fn]]
+name        = "bond_dirty_price"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(face: float, coupon_rate: float, ytm: float, years: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::bond_dirty_price"
+header      = "math/fin_bonds.hpp"
+summary     = "Dirty (full) price of a fixed-coupon bond: clean price plus accrued interest."
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). The sum of discounted cash flows, including the accrued interest the buyer pays the seller. NaN for years <= 0, freq < 1 or 1 + ytm/freq <= 0."
+keywords    = ["dirty price", "full price", "invoice price", "gross price bond", "bond pv"]
+example     = "bond_dirty_price(100, 0.045, 0.052, 7.3)"
+result      = "96.6858299155575"
+see_also    = ["bond_price", "bond_accrued_interest"]
+
+[[fn]]
+name        = "bond_price_redemption"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(face: float, coupon_rate: float, ytm: float, years: float, redemption: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::bond_price_redemption"
+header      = "math/fin_bonds.hpp"
+summary     = "Clean price of a bond that redeems at a value other than face."
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). Like bond_price but the final payment is `redemption` (for example a call price) in addition to the last coupon. Used by bond_yield_to_call. NaN for invalid input."
+keywords    = ["bond price call price", "redemption value", "price to call", "callable bond price"]
+example     = "bond_price_redemption(100, 0.06, 0.05, 5, 105)"
+result      = "108.282023974114"
+see_also    = ["bond_price", "bond_yield_to_call"]
+
+[[fn]]
+name        = "bond_accrued_interest"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(face: float, coupon_rate: float, years: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::bond_accrued_interest"
+header      = "math/fin_bonds.hpp"
+summary     = "Accrued interest implied by the time left to maturity."
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). face * coupon_rate / freq * (1 - w), where w is the fraction of the current period still to run until the next coupon; 0 on a coupon date. See accrued_interest for a day-count based figure. NaN for invalid input."
+keywords    = ["accrued interest", "accrual", "dirty minus clean", "coupon accrued"]
+example     = "bond_accrued_interest(100, 0.05, 7.3)"
+result      = "1"
+see_also    = ["accrued_interest", "bond_dirty_price"]
+
+[[fn]]
+name        = "accrued_interest"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(face: float, coupon_rate: float, days_accrued: float, days_in_period: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::accrued_interest"
+header      = "math/fin_bonds.hpp"
+summary     = "Accrued coupon interest from a day count: coupon * days accrued / days in period."
+description = "face * coupon_rate / freq * days_accrued / days_in_period. Pass the day counts of whatever convention applies (for example from year_fraction or days_30_360_us). NaN for non-positive days_in_period, negative days or freq < 1."
+keywords    = ["accrued interest days", "day count accrual", "coupon accrual", "bond settlement accrued"]
+example     = "accrued_interest(100, 0.05, 61, 181)"
+result      = "0.842541436464088"
+see_also    = ["bond_accrued_interest", "year_fraction"]
+
+[[fn]]
+name        = "bond_ytm"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(price: float, face: float, coupon_rate: float, years: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::bond_ytm"
+header      = "math/fin_bonds.hpp"
+summary     = "Yield to maturity from a clean price (Brent solver)."
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). Solves bond_price(face, coupon_rate, y, years, freq) = price for y, with y > -freq (1 + y/freq > 0) and up to 1e4 (1,000,000 %). The price is the CLEAN price. NaN if no yield reproduces the price (for example a price above the value at the lowest yield), or on invalid input."
+keywords    = ["yield to maturity", "ytm", "bond yield", "internal rate of return of bond", "implied yield from price"]
+example     = "bond_ytm(92.56126256977221, 100, 0.05, 10)"
+result      = "0.0600000000000001"
+see_also    = ["bond_price", "bond_current_yield", "bond_ytm_approx"]
+
+[[fn]]
+name        = "bond_current_yield"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(price: float, face: float, coupon_rate: float) -> float"
+cpp         = "scrub::math::fin::bond_current_yield"
+header      = "math/fin_bonds.hpp"
+summary     = "Current yield: annual coupon divided by price."
+formula     = 'CY=\frac{F\,c}{P}'
+description = "face * coupon_rate / price. NaN for a non-positive price."
+keywords    = ["current yield", "coupon yield on price", "income yield"]
+example     = "bond_current_yield(92.56, 100, 0.05)"
+result      = "0.054019014693172"
+see_also    = ["bond_ytm"]
+
+[[fn]]
+name        = "bond_ytm_approx"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(price: float, face: float, coupon_rate: float, years: float) -> float"
+cpp         = "scrub::math::fin::bond_ytm_approx"
+header      = "math/fin_bonds.hpp"
+summary     = "Approximate yield to maturity (annual coupon / average price formula)."
+formula     = 'y\approx\frac{C+(F-P)/n}{(F+P)/2}'
+description = "(C + (F - P)/n) / ((F + P)/2) with C the annual coupon, n the years to maturity. A quick estimate, typically within a few basis points of bond_ytm for bonds near par."
+keywords    = ["approximate ytm", "quick yield estimate", "rule of thumb yield", "bond yield approximation"]
+example     = "bond_ytm_approx(92.56, 100, 0.05, 10)"
+result      = "0.0596593269630245"
+see_also    = ["bond_ytm"]
+
+[[fn]]
+name        = "zero_coupon_price"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(face: float, ytm: float, years: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::zero_coupon_price"
+header      = "math/fin_bonds.hpp"
+summary     = "Price of a zero-coupon bond: face / (1 + y/freq)^(freq years)."
+formula     = 'P=\frac{F}{(1+y/f)^{fT}}'
+description = "Yield compounded freq times a year (default semi-annual). NaN for years < 0, freq < 1 or 1 + y/freq <= 0."
+keywords    = ["zero coupon bond price", "discount bond", "strip price", "pure discount"]
+example     = "zero_coupon_price(1000, 0.05, 10)"
+result      = "610.270942858831"
+see_also    = ["zero_coupon_yield", "bond_price"]
+
+[[fn]]
+name        = "zero_coupon_yield"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(price: float, face: float, years: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::zero_coupon_yield"
+header      = "math/fin_bonds.hpp"
+summary     = "Yield of a zero-coupon bond compounded freq times a year."
+description = "freq ((face/price)^(1/(freq years)) - 1). NaN for non-positive price, face or years."
+keywords    = ["zero coupon yield", "strip yield", "discount bond yield"]
+example     = "zero_coupon_yield(613.91, 1000, 10)"
+result      = "0.0493906962485249"
+see_also    = ["zero_coupon_price"]
+
+[[fn]]
+name        = "bond_yield_to_call"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(price: float, face: float, coupon_rate: float, years_to_call: float, call_price: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::bond_yield_to_call"
+header      = "math/fin_bonds.hpp"
+summary     = "Yield to call: the yield if the bond is redeemed at call_price on the call date."
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). Solves for the yield that equates the clean price with the coupons up to years_to_call plus call_price. NaN if no yield reproduces the price."
+keywords    = ["yield to call", "ytc", "callable bond yield", "call date yield"]
+example     = "bond_yield_to_call(108, 100, 0.07, 5, 104)"
+result      = "0.0583283837347711"
+see_also    = ["bond_yield_to_worst", "bond_ytm"]
+
+[[fn]]
+name        = "bond_yield_to_worst"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(price: float, face: float, coupon_rate: float, years_to_maturity: float, years_to_call: float, call_price: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::bond_yield_to_worst"
+header      = "math/fin_bonds.hpp"
+summary     = "Yield to worst for a single call date: min(yield to maturity, yield to call)."
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). Takes the lower of bond_ytm and bond_yield_to_call. NaN if either yield cannot be solved."
+keywords    = ["yield to worst", "ytw", "callable bond worst case yield", "minimum yield"]
+example     = "bond_yield_to_worst(108, 100, 0.07, 10, 5, 104)"
+result      = "0.0583283837347711"
+see_also    = ["bond_yield_to_call", "bond_ytm"]
+
+[[fn]]
+name        = "bond_cashflows"
+category    = "finance/bonds"
+kind        = "series"
+sig         = "(face: float, coupon_rate: float, years: float, freq: int = 2) -> matrix"
+cpp         = "scrub::math::fin::bond_cashflows"
+header      = "math/fin_bonds.hpp"
+summary     = "Remaining cash flows of a bond as rows of (time in years, amount)."
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). Row k holds the payment time (w + k)/freq years from now and the coupon, plus face on the last row. Empty matrix for invalid input."
+keywords    = ["bond cash flows", "coupon schedule", "payment schedule bond", "cash flow table"]
+example     = "mat_get(bond_cashflows(100, 0.05, 2), 3, 1)"
+result      = "102.5"
+see_also    = ["cashflow_price", "bond_price"]
+
+[[fn]]
+name        = "bond_macaulay_duration"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(face: float, coupon_rate: float, ytm: float, years: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::bond_macaulay_duration"
+header      = "math/fin_bonds.hpp"
+summary     = "Macaulay duration in years: PV-weighted average time of the cash flows."
+formula     = 'D=\frac{1}{P}\sum_k t_k\,PV(CF_k)'
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). Computed from the dirty price. NaN for invalid input. A zero-coupon bond has duration equal to its maturity."
+keywords    = ["macaulay duration", "bond duration", "weighted average life of cash flows", "interest rate sensitivity", "duration years"]
+example     = "bond_macaulay_duration(100, 0.06, 0.06, 5, 1)"
+result      = "4.46510561269966"
+see_also    = ["bond_modified_duration", "bond_convexity", "bond_dv01"]
+
+[[fn]]
+name        = "bond_modified_duration"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(face: float, coupon_rate: float, ytm: float, years: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::bond_modified_duration"
+header      = "math/fin_bonds.hpp"
+summary     = "Modified duration: Macaulay duration / (1 + y/freq)."
+formula     = 'D_{mod}=\frac{D_{Mac}}{1+y/f}'
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). The approximate percentage price fall for a 1 % (0.01) rise in yield, per unit of yield change: dP/P = -D_mod dy."
+keywords    = ["modified duration", "price sensitivity to yield", "interest rate risk", "percentage price change per yield"]
+example     = "bond_modified_duration(100, 0.06, 0.06, 5, 1)"
+result      = "4.21236378556571"
+see_also    = ["bond_macaulay_duration", "bond_dv01", "bond_effective_duration"]
+
+[[fn]]
+name        = "bond_convexity"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(face: float, coupon_rate: float, ytm: float, years: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::bond_convexity"
+header      = "math/fin_bonds.hpp"
+summary     = "Convexity in years^2: second derivative of price w.r.t. yield over price."
+formula     = 'C=\frac{1}{P}\frac{\partial^2P}{\partial y^2}'
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). Analytic formula on the dirty price: sum CF_k tau_k (tau_k + 1) (1 + y/f)^(-tau_k - 2) / (f^2 P), with tau_k the period index. Positive for ordinary bonds."
+keywords    = ["bond convexity", "second order rate sensitivity", "curvature of price yield", "convexity adjustment"]
+example     = "bond_convexity(100, 0.06, 0.06, 5, 1)"
+result      = "22.918702778911"
+see_also    = ["bond_modified_duration", "bond_effective_convexity", "bond_price_change_approx"]
+
+[[fn]]
+name        = "bond_dv01"
+aliases     = ["bond_pv01"]
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(face: float, coupon_rate: float, ytm: float, years: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::bond_dv01"
+header      = "math/fin_bonds.hpp"
+summary     = "DV01 / PV01: price decrease for a +1 basis point yield move (per face amount)."
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). Modified duration x dirty price x 0.0001, positive. For a face of 1,000,000 multiply the per-100 figure accordingly."
+keywords    = ["dv01", "pv01", "dollar value of a basis point", "bpv", "price value of a basis point"]
+example     = "bond_dv01(100, 0.05, 0.06, 10)"
+result      = "0.0709486331836942"
+see_also    = ["bond_modified_duration", "bond_effective_duration"]
+
+[[fn]]
+name        = "bond_effective_duration"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(face: float, coupon_rate: float, ytm: float, years: float, freq: int = 2, dy: float = 0.0001) -> float"
+cpp         = "scrub::math::fin::bond_effective_duration"
+header      = "math/fin_bonds.hpp"
+summary     = "Effective duration by a symmetric yield bump: (P- - P+)/(2 P dy)."
+formula     = 'D_{eff}=\frac{P_--P_+}{2P_0\,\Delta y}'
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). Full revaluation of the dirty price at y - dy and y + dy. Agrees with modified duration for option-free bonds. dy must be positive."
+keywords    = ["effective duration", "bumped duration", "finite difference duration", "full revaluation duration"]
+example     = "bond_effective_duration(100, 0.05, 0.06, 10)"
+result      = "7.66504718553339"
+see_also    = ["bond_modified_duration", "bond_effective_convexity"]
+
+[[fn]]
+name        = "bond_effective_convexity"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(face: float, coupon_rate: float, ytm: float, years: float, freq: int = 2, dy: float = 0.0001) -> float"
+cpp         = "scrub::math::fin::bond_effective_convexity"
+header      = "math/fin_bonds.hpp"
+summary     = "Effective convexity by a symmetric yield bump: (P+ + P- - 2 P)/(P dy^2)."
+description = "Conventions: face value, annual coupon rate, yield compounded `freq` times a year (default 2, semi-annual), years = time to maturity; years*freq need not be an integer (a fractional first coupon period is discounted with a fractional exponent). Full revaluation of the dirty price at y - dy, y, y + dy. dy must be positive."
+keywords    = ["effective convexity", "numerical convexity", "bumped convexity"]
+example     = "bond_effective_convexity(100, 0.05, 0.06, 10, 2, 0.005)"
+result      = "71.8020529098483"
+see_also    = ["bond_convexity", "bond_effective_duration"]
+
+[[fn]]
+name        = "bond_price_change_pct"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(modified_duration: float, convexity: float, dy: float) -> float"
+cpp         = "scrub::math::fin::bond_price_change_pct"
+header      = "math/fin_bonds.hpp"
+summary     = "Duration-convexity estimate of the fractional price change for a yield change dy."
+formula     = '\frac{\Delta P}{P}\approx-D_{mod}\Delta y+\tfrac12C\,\Delta y^2'
+description = "-D_mod dy + 0.5 C dy^2 (fraction of price; dy in decimal, e.g. 0.01 for +100 bp)."
+keywords    = ["price change approximation", "duration convexity approximation", "estimate price move from yield change"]
+example     = "bond_price_change_pct(7.4, 70, 0.01)"
+result      = "-0.0705"
+see_also    = ["bond_price_change_approx", "bond_modified_duration"]
+
+[[fn]]
+name        = "bond_price_change_approx"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(price: float, modified_duration: float, convexity: float, dy: float) -> float"
+cpp         = "scrub::math::fin::bond_price_change_approx"
+header      = "math/fin_bonds.hpp"
+summary     = "Estimated change in price (currency units) for a yield change dy."
+description = "price * (-D_mod dy + 0.5 C dy^2). Add it to the price for the new price estimate."
+keywords    = ["estimate new bond price", "price change from duration and convexity", "taylor bond price"]
+example     = "bond_price_change_approx(92.56, 7.4, 70, 0.01)"
+result      = "-6.52548"
+see_also    = ["bond_price_change_pct"]
+
+[[fn]]
+name        = "cashflow_price"
+category    = "finance/bonds"
+kind        = "series"
+sig         = "(times: series, cashflows: series, ytm: float, freq: int = 1) -> float"
+cpp         = "scrub::math::fin::cashflow_price"
+header      = "math/fin_bonds.hpp"
+summary     = "Price of arbitrary cash flows at a yield compounded freq times a year."
+description = "sum CF_i (1 + y/freq)^(-freq t_i) with times in years. Lists must be the same length, non-empty and with non-negative times; NaN otherwise."
+keywords    = ["price of cash flows", "pv of cash flows at yield", "generic bond pricing", "cash flow discounting"]
+example     = "cashflow_price([1, 2, 3, 4, 5], [5, 5, 5, 5, 105], 0.04)"
+result      = "104.451822331016"
+see_also    = ["cashflow_macaulay_duration", "bond_price"]
+
+[[fn]]
+name        = "cashflow_macaulay_duration"
+category    = "finance/bonds"
+kind        = "series"
+sig         = "(times: series, cashflows: series, ytm: float, freq: int = 1) -> float"
+cpp         = "scrub::math::fin::cashflow_macaulay_duration"
+header      = "math/fin_bonds.hpp"
+summary     = "Macaulay duration of arbitrary cash flows (years)."
+description = "PV-weighted average time: sum t_i PV_i / sum PV_i at the given yield (compounded freq times a year)."
+keywords    = ["duration of cash flows", "liability duration", "macaulay duration generic", "weighted average time"]
+example     = "cashflow_macaulay_duration([1, 2, 3, 4, 5], [5, 5, 5, 5, 105], 0.04)"
+result      = "4.55708674166276"
+see_also    = ["cashflow_modified_duration", "cashflow_convexity"]
+
+[[fn]]
+name        = "cashflow_modified_duration"
+category    = "finance/bonds"
+kind        = "series"
+sig         = "(times: series, cashflows: series, ytm: float, freq: int = 1) -> float"
+cpp         = "scrub::math::fin::cashflow_modified_duration"
+header      = "math/fin_bonds.hpp"
+summary     = "Modified duration of arbitrary cash flows."
+description = "cashflow_macaulay_duration / (1 + y/freq)."
+keywords    = ["modified duration cash flows", "liability modified duration", "rate sensitivity of cash flows"]
+example     = "cashflow_modified_duration([1, 2, 3, 4, 5], [5, 5, 5, 5, 105], 0.04)"
+result      = "4.38181417467573"
+see_also    = ["cashflow_macaulay_duration"]
+
+[[fn]]
+name        = "cashflow_convexity"
+category    = "finance/bonds"
+kind        = "series"
+sig         = "(times: series, cashflows: series, ytm: float, freq: int = 1) -> float"
+cpp         = "scrub::math::fin::cashflow_convexity"
+header      = "math/fin_bonds.hpp"
+summary     = "Convexity (years^2) of arbitrary cash flows."
+description = "sum CF_i n_i (n_i + 1) (1+y/f)^(-n_i-2) / (f^2 PV) with n_i = f t_i."
+keywords    = ["convexity of cash flows", "liability convexity", "second order sensitivity cash flows"]
+example     = "cashflow_convexity([1, 2, 3, 4, 5], [5, 5, 5, 5, 105], 0.04)"
+result      = "24.4765694157114"
+see_also    = ["cashflow_modified_duration", "bond_convexity"]
+
+[[fn]]
+name        = "cashflow_price_zero_curve"
+category    = "finance/bonds"
+kind        = "series"
+sig         = "(cf_times: series, cashflows: series, zero_times: series, zero_rates: series, spread: float = 0.0) -> float"
+cpp         = "scrub::math::fin::cashflow_price_zero_curve"
+header      = "math/fin_bonds.hpp"
+summary     = "Present value of cash flows on a zero curve plus a parallel spread."
+description = "Continuously compounded zero rates interpolated linearly in the rate (flat outside the pillars) at each cash-flow time; PV = sum CF exp(-(z(t) + spread) t). NaN for invalid curves or negative times."
+keywords    = ["price on zero curve", "bond price from spot rates", "discount cash flows with curve", "curve pricing"]
+example     = "cashflow_price_zero_curve([0.5, 1, 1.5, 2, 2.5, 3], [2.5, 2.5, 2.5, 2.5, 2.5, 102.5], [1, 2, 5, 10], [0.02, 0.025, 0.03, 0.035])"
+result      = "106.683798251595"
+see_also    = ["bond_z_spread", "zero_rate_interp"]
+
+[[fn]]
+name        = "bond_z_spread"
+category    = "finance/bonds"
+kind        = "series"
+sig         = "(price: float, cf_times: series, cashflows: series, zero_times: series, zero_rates: series) -> float"
+cpp         = "scrub::math::fin::bond_z_spread"
+header      = "math/fin_bonds.hpp"
+summary     = "Z-spread: the constant spread to a zero curve that reprices the bond."
+description = "Solves sum CF exp(-(z(t) + s) t) = price for s with Brent, where the price is the DIRTY price and z is the continuously compounded zero curve (linear interpolation, flat extrapolation). NaN if no spread within a wide bracket reprices the bond."
+keywords    = ["z spread", "zero volatility spread", "spread over spot curve", "credit spread from price"]
+example     = "bond_z_spread(103.12526974676982, [0.5, 1, 1.5, 2, 2.5, 3], [2.5, 2.5, 2.5, 2.5, 2.5, 102.5], [1, 2, 5, 10], [0.02, 0.025, 0.03, 0.035])"
+result      = "0.012"
+see_also    = ["cashflow_price_zero_curve", "bond_ytm"]
+
+[[fn]]
+name        = "key_rate_duration"
+category    = "finance/bonds"
+kind        = "series"
+sig         = "(cf_times: series, cashflows: series, key_times: series, key_rates: series, key_index: int, bump: float = 0.0001) -> float"
+cpp         = "scrub::math::fin::key_rate_duration"
+header      = "math/fin_bonds.hpp"
+summary     = "Key-rate duration of cash flows with respect to one pillar of the zero curve."
+description = "The zero curve is the linear interpolation (flat outside) of continuously compounded key_rates at key_times; the key_index-th rate (0-based) is bumped by +/- bump and the PV revalued: (P- - P+)/(2 P0 bump). The key-rate durations of all pillars add up to the effective duration for a parallel shift. NaN for invalid index or curve."
+keywords    = ["key rate duration", "krd", "partial duration", "curve risk", "bucketed duration"]
+example     = "key_rate_duration([0.5, 1, 1.5, 2, 2.5, 3], [2.5, 2.5, 2.5, 2.5, 2.5, 102.5], [1, 2, 5, 10], [0.02, 0.025, 0.03, 0.035], 0)"
+result      = "0.0515620345370564"
+see_also    = ["key_rate_durations", "bond_effective_duration"]
+
+[[fn]]
+name        = "key_rate_durations"
+category    = "finance/bonds"
+kind        = "series"
+sig         = "(cf_times: series, cashflows: series, key_times: series, key_rates: series, bump: float = 0.0001) -> series"
+cpp         = "scrub::math::fin::key_rate_durations"
+header      = "math/fin_bonds.hpp"
+summary     = "Key-rate durations for every pillar of the zero curve."
+description = "One value per key time (see key_rate_duration). Their sum equals the duration for a parallel curve shift; the exposure is concentrated at the pillars nearest the cash flows."
+keywords    = ["key rate durations", "krd vector", "partial durations", "yield curve risk profile"]
+example     = "key_rate_durations([0.5, 1, 1.5, 2, 2.5, 3], [2.5, 2.5, 2.5, 2.5, 2.5, 102.5], [1, 2, 5, 10], [0.02, 0.025, 0.03, 0.035])"
+result      = "[0.0515620345370564, 1.88117006663344, 0.896068062521057, 0]"
+see_also    = ["key_rate_duration"]
+
+[[fn]]
+name        = "discount_yield"
+category    = "finance/moneymarket"
+kind        = "pure"
+sig         = "(price: float, face: float, days: float) -> float"
+cpp         = "scrub::math::fin::discount_yield"
+header      = "math/fin_bonds.hpp"
+summary     = "Bank-discount yield of a bill: (F - P)/F * 360/days."
+formula     = 'd=\frac{F-P}{F}\cdot\frac{360}{t}'
+description = "Quoted on a 360-day year and on face value (US T-bill convention). NaN for non-positive days or face."
+keywords    = ["discount yield", "bank discount rate", "t-bill discount", "treasury bill quote"]
+example     = "discount_yield(98.5, 100, 90)"
+result      = "0.06"
+see_also    = ["tbill_price", "bond_equivalent_yield", "money_market_yield"]
+
+[[fn]]
+name        = "tbill_price"
+category    = "finance/moneymarket"
+kind        = "pure"
+sig         = "(discount_yield: float, face: float, days: float) -> float"
+cpp         = "scrub::math::fin::tbill_price"
+header      = "math/fin_bonds.hpp"
+summary     = "Bill price from a discount yield: F (1 - d t/360)."
+formula     = 'P=F\left(1-\frac{d\,t}{360}\right)'
+description = "Inverse of discount_yield. NaN for negative days."
+keywords    = ["t bill price", "bill price from discount rate", "treasury bill pricing"]
+example     = "tbill_price(0.06, 100, 90)"
+result      = "98.5"
+see_also    = ["discount_yield"]
+
+[[fn]]
+name        = "money_market_yield"
+category    = "finance/moneymarket"
+kind        = "pure"
+sig         = "(price: float, face: float, days: float) -> float"
+cpp         = "scrub::math::fin::money_market_yield"
+header      = "math/fin_bonds.hpp"
+summary     = "Money-market (CD-equivalent) yield: (F - P)/P * 360/days."
+formula     = 'y_{mm}=\frac{F-P}{P}\cdot\frac{360}{t}'
+description = "Simple yield on price using a 360-day year. NaN for non-positive price or days."
+keywords    = ["money market yield", "cd equivalent yield", "simple yield 360", "holding period annualised"]
+example     = "money_market_yield(98.5, 100, 90)"
+result      = "0.0609137055837563"
+see_also    = ["bond_equivalent_yield", "discount_yield", "mmy_to_bey"]
+
+[[fn]]
+name        = "bond_equivalent_yield"
+category    = "finance/moneymarket"
+kind        = "pure"
+sig         = "(price: float, face: float, days: float) -> float"
+cpp         = "scrub::math::fin::bond_equivalent_yield"
+header      = "math/fin_bonds.hpp"
+summary     = "Bond-equivalent yield of a bill (365-day year, semi-annual basis beyond 182 days)."
+description = "Up to 182 days: (F - P)/P * 365/days. Beyond 182 days the US Treasury method is used (the bill is treated as a bond with one semi-annual coupon period): the positive root of P (1 + y/2)(1 + y (days/365 - 1/2)) = F. NaN for days <= 0 or days > 366."
+keywords    = ["bond equivalent yield", "bey", "investment yield", "t bill yield", "coupon equivalent yield"]
+example     = "bond_equivalent_yield(98.5, 100, 90)"
+result      = "0.0617597292724196"
+see_also    = ["money_market_yield", "discount_yield", "bill_effective_annual_yield"]
+
+[[fn]]
+name        = "bill_effective_annual_yield"
+category    = "finance/moneymarket"
+kind        = "pure"
+sig         = "(price: float, face: float, days: float) -> float"
+cpp         = "scrub::math::fin::bill_effective_annual_yield"
+header      = "math/fin_bonds.hpp"
+summary     = "Effective annual yield of a discount instrument: (F/P)^(365/days) - 1."
+formula     = 'EAY=\left(\frac{F}{P}\right)^{365/t}-1'
+description = "Compounded yield on a 365-day year. NaN for non-positive price, face or days."
+keywords    = ["effective annual yield", "ear of bill", "annualised compounded yield", "apy of t bill"]
+example     = "bill_effective_annual_yield(98.5, 100, 90)"
+result      = "0.063211662696339"
+see_also    = ["bond_equivalent_yield"]
+
+[[fn]]
+name        = "mmy_to_bey"
+category    = "finance/moneymarket"
+kind        = "pure"
+sig         = "(money_market_yield: float) -> float"
+cpp         = "scrub::math::fin::mmy_to_bey"
+header      = "math/fin_bonds.hpp"
+summary     = "Money-market yield (360-day) to bond-equivalent yield (365-day): y * 365/360."
+description = "Simple basis conversion, valid for bills up to 182 days."
+keywords    = ["360 to 365 day basis", "money market to bond equivalent", "day count basis conversion"]
+example     = "mmy_to_bey(0.06)"
+result      = "0.0608333333333333"
+see_also    = ["bey_to_mmy", "bond_equivalent_yield"]
+
+[[fn]]
+name        = "bey_to_mmy"
+category    = "finance/moneymarket"
+kind        = "pure"
+sig         = "(bond_equivalent_yield: float) -> float"
+cpp         = "scrub::math::fin::bey_to_mmy"
+header      = "math/fin_bonds.hpp"
+summary     = "Bond-equivalent yield (365-day) to money-market yield (360-day): y * 360/365."
+description = "Simple basis conversion, valid for bills up to 182 days."
+keywords    = ["365 to 360 day basis", "bond equivalent to money market", "day count basis conversion"]
+example     = "bey_to_mmy(0.06083333333333333)"
+result      = "0.06"
+see_also    = ["mmy_to_bey"]
+
+[[fn]]
+name        = "frn_price"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(face: float, index_rate: float, quoted_margin: float, discount_margin: float, years: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::frn_price"
+header      = "math/fin_bonds.hpp"
+summary     = "Price of a floating-rate note at a reset date (flat index assumption)."
+description = "Coupons are face (index + quoted_margin)/freq every period and are discounted at (index + discount_margin)/freq per period, with the index held flat at its current level; the note prices at par when discount_margin = quoted_margin. years*freq must be a whole number of periods (price on a reset date); otherwise NaN."
+keywords    = ["floating rate note price", "frn valuation", "discount margin price", "floater price"]
+example     = "frn_price(100, 0.05, 0.01, 0.015, 5)"
+result      = "97.8944012298879"
+see_also    = ["frn_discount_margin"]
+
+[[fn]]
+name        = "frn_discount_margin"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(price: float, face: float, index_rate: float, quoted_margin: float, years: float, freq: int = 2) -> float"
+cpp         = "scrub::math::fin::frn_discount_margin"
+header      = "math/fin_bonds.hpp"
+summary     = "Discount margin of a floating-rate note from its price (flat index)."
+description = "Solves frn_price(...) = price for the discount margin with Brent. NaN if no margin reproduces the price or years*freq is not a whole number."
+keywords    = ["discount margin", "frn yield measure", "floater spread", "quoted margin vs discount margin"]
+example     = "frn_discount_margin(97, 100, 0.05, 0.01, 5)"
+result      = "0.01716299399465"
+see_also    = ["frn_price"]
+
+[[fn]]
+name        = "immunization_weights"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(liability_duration: float, duration1: float, duration2: float) -> float"
+cpp         = "scrub::math::fin::immunization_weights"
+header      = "math/fin_bonds.hpp"
+summary     = "Weight of bond 1 in a two-bond portfolio whose duration matches the liability."
+description = "w1 = (D_L - D2)/(D1 - D2); bond 2 gets 1 - w1. Values outside [0, 1] mean the liability duration lies outside the two bond durations (leverage/short needed). NaN when the durations are equal."
+keywords    = ["immunization", "duration matching", "liability hedge weights", "barbell portfolio weights"]
+example     = "immunization_weights(5, 3, 8)"
+result      = "0.6"
+see_also    = ["portfolio_duration", "duration_gap"]
+
+[[fn]]
+name        = "duration_gap"
+category    = "finance/bonds"
+kind        = "pure"
+sig         = "(asset_duration: float, liability_duration: float, assets: float, liabilities: float) -> float"
+cpp         = "scrub::math::fin::duration_gap"
+header      = "math/fin_bonds.hpp"
+summary     = "Duration gap: D_A - (L/A) D_L."
+formula     = 'D_A-\frac{L}{A}D_L'
+description = "Zero means the equity value is immunised against small parallel yield moves. NaN for non-positive assets."
+keywords    = ["duration gap", "asset liability management", "alm", "bank interest rate risk", "equity duration"]
+example     = "duration_gap(5, 4, 1000, 900)"
+result      = "1.4"
+see_also    = ["immunization_weights", "portfolio_duration"]
+
+[[fn]]
+name        = "portfolio_duration"
+category    = "finance/bonds"
+kind        = "series"
+sig         = "(weights: series, durations: series) -> float"
+cpp         = "scrub::math::fin::portfolio_duration"
+header      = "math/fin_bonds.hpp"
+summary     = "Duration of a bond portfolio: the market-value-weighted average of durations."
+description = "sum w_i D_i; weights are market-value fractions (they need not sum to 1 if you want a contribution). Lists must have equal non-zero length."
+keywords    = ["portfolio duration", "weighted average duration", "fund duration"]
+example     = "portfolio_duration([0.5, 0.3, 0.2], [2, 5, 10])"
+result      = "4.5"
+see_also    = ["immunization_weights", "duration_gap"]
+
+[[fn]]
+name        = "bond_bootstrap_discount_factors"
+category    = "finance/bonds"
+kind        = "series"
+sig         = "(prices: series, coupon_rates: series, freq: int = 1) -> series"
+cpp         = "scrub::math::fin::bond_bootstrap_discount_factors"
+header      = "math/fin_bonds.hpp"
+summary     = "Discount factors bootstrapped from coupon-bond prices per 100 face."
+description = "Bond k matures at (k+1)/freq years, pays coupon_rates[k] * 100/freq every period and has dirty price prices[k] on a coupon date: d_k = (P_k - c_k sum_{j<k} d_j)/(100 + c_k). Same length as the input; NaN input gives all NaN, length mismatch or freq < 1 an empty result."
+keywords    = ["bootstrap from bond prices", "discount factors from coupon bonds", "treasury strips from coupon bonds", "spot curve from prices"]
+example     = "bond_bootstrap_discount_factors([99, 100, 98.5, 97], [0, 0.03, 0.04, 0.05])"
+result      = "[0.99, 0.942038834951456, 0.872806198655713, 0.790245474590135]"
+see_also    = ["spot_rates_from_bond_prices", "bootstrap_discount_factors"]
+
+[[fn]]
+name        = "spot_rates_from_bond_prices"
+category    = "finance/bonds"
+kind        = "series"
+sig         = "(prices: series, coupon_rates: series, freq: int = 1, m: float = 0.0) -> series"
+cpp         = "scrub::math::fin::spot_rates_from_bond_prices"
+header      = "math/fin_bonds.hpp"
+summary     = "Spot (zero) rates bootstrapped from coupon-bond prices (m = 0 continuous)."
+description = "Discount factors from bond_bootstrap_discount_factors at times k/freq, converted to zero rates with compounding m (0 = continuous, default)."
+keywords    = ["spot rates from bond prices", "zero rates from coupon bonds", "bootstrapping bond prices"]
+example     = "spot_rates_from_bond_prices([99, 100, 98.5, 97], [0, 0.03, 0.04, 0.05])"
+result      = "[0.0100503358535015, 0.0298543895962138, 0.0453472474846645, 0.058852913614381]"
+see_also    = ["forward_rates_from_bond_prices", "bond_bootstrap_discount_factors"]
+
+[[fn]]
+name        = "forward_rates_from_bond_prices"
+category    = "finance/bonds"
+kind        = "series"
+sig         = "(prices: series, coupon_rates: series, freq: int = 1, m: float = 0.0) -> series"
+cpp         = "scrub::math::fin::forward_rates_from_bond_prices"
+header      = "math/fin_bonds.hpp"
+summary     = "Forward rates between consecutive maturities from coupon-bond prices."
+description = "Element 0 is the spot rate to the first maturity, element k the forward rate from k/freq to (k+1)/freq years, compounding m (0 = continuous, default)."
+keywords    = ["forward rates from bond prices", "implied forwards from coupon bonds", "forward curve bootstrap"]
+example     = "forward_rates_from_bond_prices([99, 100, 98.5, 97], [0, 0.03, 0.04, 0.05])"
+result      = "[0.0100503358535015, 0.0496584433389262, 0.0763329632615659, 0.0993699120035304]"
+see_also    = ["spot_rates_from_bond_prices", "forward_rates_from_zeros"]

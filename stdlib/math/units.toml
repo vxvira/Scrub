@@ -1,0 +1,352 @@
+# Units and physics: table-driven unit conversion, quantity parsing, byte formatting, sensor and physics formulas (SI units, constants from constants.hpp).
+# Unit symbols are case sensitive (MB megabyte, Mbit megabit); English names are case insensitive. Conversions return NaN for unknown units or different dimensions.
+# Expected example results come from scipy.constants (CODATA / definitions) and exact arithmetic (see tests/math/units_test.cpp). See docs/CATALOG.md.
+
+[[fn]]
+name = "convert"
+category = "units/convert"
+kind = "pure"
+sig = "(value: float, from_unit: text, to_unit: text) -> float"
+cpp = "scrub::math::units::convert"
+header = "math/units.hpp"
+summary = "Convert a value between units of the same dimension (length, mass, time, temperature, data, ...)."
+description = "Table driven, exact SI-based factors; temperature uses offsets (degC / K / degF / degR) and fuel economy is inverted (L/100km, km/L, mpg). Unknown units, different dimensions, empty unit text or a NaN value give NaN. 0 mpg gives inf L/100km. Units (symbol, case sensitive): length m km cm mm um nm pm in ft yd mi nmi angstrom mil fathom furlong au ly pc; area m2 km2 cm2 mm2 ha acre in2 ft2 yd2 mi2; volume m3 l ml cl dl cm3 mm3 km3 gal qt pt cup floz tbsp tsp gal_imp floz_imp bbl ft3 in3 yd3 (US customary unless _imp); mass kg g mg ug t lb oz st ton_us ton_uk gr ct; time s ms us ns min h d wk fortnight yr (Julian year 365.25 d) month (yr / 12); temperature K degC degF degR; speed m/s km/h mph kn ft/s cm/s km/s mm/s; acceleration m/s2 g0 (standard gravity) ft/s2 cm/s2 (Gal); force N kN mN dyn lbf kgf pdl; pressure Pa kPa MPa GPa hPa bar mbar atm psi ksi torr mmHg inHg; energy J kJ MJ GJ mJ cal (thermochemical) kcal Wh kWh eV erg BTU (IT) ftlbf; power W kW MW GW mW hp (mechanical) hp_metric BTU/h; frequency Hz mHz kHz MHz GHz THz rpm; angle rad deg grad arcmin arcsec turn; data B kB MB GB TB PB EB (decimal) KiB MiB GiB TiB PiB EiB (binary) bit kbit Mbit Gbit Tbit Kibit Mibit Gibit; data_rate bit/s kbit/s Mbit/s Gbit/s Tbit/s B/s kB/s MB/s GB/s KiB/s MiB/s GiB/s; fuel_economy L/100km km/L mpg (US) mpg_imp; density kg/m3 g/cm3 g/ml kg/l g/l lb/ft3 lb/in3 lb/gal; torque Nm kgfm lbfft lbfin dyncm; illuminance lx klx fc phot; absorbed_dose Gy mGy rad_dose; dose_equivalent Sv mSv uSv rem; radioactivity Bq kBq MBq GBq Ci mCi uCi; charge C mC uC nC Ah mAh; current A mA uA kA; voltage V mV uV kV MV; resistance ohm mohm kohm Mohm; capacitance F mF uF nF pF; inductance H mH uH nH; conductance S mS; magnetic_flux_density T mT uT nT G; magnetic_flux Wb mWb uWb Mx. Common aliases: L, mL, kph, lbs, sec, hr, bps / kbps / Mbps / Gbps, N*m, lbf*ft, m^2, the degree-sign forms of degC / degF, micro-sign forms, and English names such as kilometers, feet, celsius (any capitalisation). Use unit_dimensions() and units_of(dimension) to list them."
+keywords = ["unit conversion", "convert units", "metric imperial", "temperature conversion", "data size units"]
+example = "convert(26.2, \"mi\", \"km\")"
+result = "42.1648128"
+see_also = ["convert_text", "unit_factor", "unit_dimension"]
+
+[[fn]]
+name = "convert_text"
+category = "units/convert"
+kind = "pure"
+sig = "(quantity: text, to_unit: text) -> float"
+cpp = "scrub::math::units::convert_text"
+header = "math/units.hpp"
+summary = "Parse a quantity such as \"5 km\" or \"72 degF\" and convert it to to_unit."
+description = "Same units as convert. The number may have a sign and exponent; the text after it (spaces allowed) is the unit. NaN when the number or a unit is missing or unknown."
+keywords = ["parse quantity", "unit text", "convert string", "natural units"]
+example = "convert_text(\"5 km\", \"mi\")"
+result = "3.10685596118667"
+see_also = ["parse_quantity", "convert"]
+
+[[fn]]
+name = "parse_quantity"
+category = "units/convert"
+kind = "pure"
+sig = "(text: text) -> (value: float, unit: text)"
+cpp = "scrub::math::units::parse_quantity"
+header = "math/units.hpp"
+summary = "Split a quantity like \"5 km\" or \"-3.2e2kg\" into its number and unit text."
+description = "Returns (NaN, \"\") when the text does not start with a decimal number (hex, \"inf\" and \"nan\" are not numbers). The unit is whatever follows the number, trimmed; it is not validated."
+keywords = ["parse quantity", "split number unit", "unit string"]
+example = "parse_quantity(\"12.5 degC\")"
+result = "(12.5, degC)"
+see_also = ["convert_text"]
+
+[[fn]]
+name = "unit_factor"
+category = "units/convert"
+kind = "pure"
+sig = "(unit: text) -> float"
+cpp = "scrub::math::units::unit_factor"
+header = "math/units.hpp"
+summary = "Multiplier that converts one unit to the SI base unit of its dimension (m, kg, s, Pa, J, W, ...)."
+description = "Data sizes use the byte, data rates bit/s. NaN for unknown units and for units without a pure factor (temperatures with an offset, fuel economy)."
+keywords = ["unit factor", "si factor", "to base unit", "scale factor"]
+example = "unit_factor(\"mi\")"
+result = "1609.344"
+see_also = ["convert", "unit_dimension"]
+
+[[fn]]
+name = "unit_dimension"
+category = "units/convert"
+kind = "pure"
+sig = "(unit: text) -> text"
+cpp = "scrub::math::units::unit_dimension"
+header = "math/units.hpp"
+summary = "Dimension name of a unit (\"length\", \"mass\", \"temperature\", \"data\", ...), empty for an unknown unit."
+description = "Units convert into each other exactly when their dimensions are equal."
+keywords = ["unit dimension", "unit category", "compatible units"]
+example = "unit_dimension(\"psi\")"
+result = "pressure"
+see_also = ["units_of", "convert"]
+
+[[fn]]
+name = "units_of"
+category = "units/convert"
+kind = "pure"
+sig = "(dimension: text) -> texts"
+cpp = "scrub::math::units::units_of"
+header = "math/units.hpp"
+summary = "Canonical unit symbols of a dimension, e.g. \"length\" or \"pressure\" (empty for an unknown dimension)."
+description = "Dimension names are those returned by unit_dimensions (case-insensitive)."
+keywords = ["list units", "supported units", "unit symbols"]
+example = "units_of(\"pressure\")"
+result = "[\"Pa\", \"kPa\", \"MPa\", \"GPa\", \"hPa\", \"bar\", \"mbar\", \"atm\", \"psi\", \"ksi\", \"torr\", \"mmHg\", \"inHg\"]"
+see_also = ["unit_dimensions", "unit_dimension"]
+
+[[fn]]
+name = "unit_dimensions"
+category = "units/convert"
+kind = "pure"
+sig = "() -> texts"
+cpp = "scrub::math::units::unit_dimensions"
+header = "math/units.hpp"
+summary = "All dimension names known to the unit table."
+description = "length, area, volume, mass, time, temperature, speed, acceleration, force, pressure, energy, power, frequency, angle, data, data_rate, fuel_economy, density, torque, illuminance, radiation and electrical / magnetic dimensions."
+keywords = ["unit dimensions", "unit categories", "supported dimensions"]
+example = "unit_dimensions()"
+result = "[\"length\", \"area\", \"volume\", \"mass\", \"time\", \"temperature\", \"speed\", \"acceleration\", \"force\", \"pressure\", \"energy\", \"power\", \"frequency\", \"angle\", \"data\", \"data_rate\", \"fuel_economy\", \"density\", \"torque\", \"illuminance\", \"absorbed_dose\", \"dose_equivalent\", \"radioactivity\", \"charge\", \"current\", \"voltage\", \"resistance\", \"capacitance\", \"inductance\", \"conductance\", \"magnetic_flux_density\", \"magnetic_flux\"]"
+see_also = ["units_of"]
+
+[[fn]]
+name = "format_bytes_si"
+category = "units/format"
+kind = "pure"
+sig = "(n: float, decimals: int = 1) -> text"
+cpp = "scrub::math::units::format_bytes_si"
+header = "math/units.hpp"
+summary = "Format a byte count with decimal prefixes: \"1.5 GB\" (powers of 1000)."
+description = "Units B kB MB GB TB PB EB; no decimals for plain bytes. For binary KiB / MiB / GiB use format_bytes. NaN and infinities print as nan / inf; decimals outside 0..30 give empty text."
+keywords = ["human readable bytes", "file size", "decimal bytes", "format size"]
+example = "format_bytes_si(1500000, 1)"
+result = "1.5 MB"
+see_also = ["format_bytes"]
+
+[[fn]]
+name = "steinhart_hart_temperature"
+category = "units/physics"
+kind = "pure"
+sig = "(resistance: float, a: float, b: float, c: float) -> float"
+cpp = "scrub::math::units::steinhart_hart_temperature"
+header = "math/units.hpp"
+summary = "Thermistor temperature in kelvin from resistance with the Steinhart-Hart equation."
+formula = "\\frac1T=a+b\\ln R+c(\\ln R)^3"
+description = "1 / T = a + b ln R + c (ln R)^3 with R in ohms and T in kelvin; NaN for R <= 0."
+keywords = ["steinhart hart", "thermistor", "ntc temperature"]
+example = "steinhart_hart_temperature(10000, 0.001129148, 0.000234125, 0.0000000876741)"
+result = "298.149668176696"
+see_also = ["steinhart_hart_coefficients"]
+
+[[fn]]
+name = "steinhart_hart_coefficients"
+category = "units/physics"
+kind = "pure"
+sig = "(r1: float, t1: float, r2: float, t2: float, r3: float, t3: float) -> (a: float, b: float, c: float)"
+cpp = "scrub::math::units::steinhart_hart_coefficients"
+header = "math/units.hpp"
+summary = "Steinhart-Hart (a, b, c) from three (resistance, temperature in kelvin) calibration points."
+description = "Solves the 3 x 3 system exactly; all inputs must be positive and the resistances distinct, otherwise NaN."
+keywords = ["steinhart hart", "thermistor calibration", "ntc coefficients"]
+example = "steinhart_hart_coefficients(1000, 358.15, 10000, 298.15, 100000, 248.15)"
+result = "(0.00150515453940808, 0.000167756146418994, 3.8879334607222e-07)"
+see_also = ["steinhart_hart_temperature"]
+
+[[fn]]
+name = "db_from_ratio"
+category = "units/physics"
+kind = "pure"
+sig = "(ratio: float, power: bool = false) -> float"
+cpp = "scrub::math::units::db_from_ratio"
+header = "math/units.hpp"
+summary = "Decibels from a ratio: 20 log10 for amplitudes, 10 log10 for powers."
+formula = "\\mathrm{dB}=20\\log_{10}(r)"
+description = "ratio 0 gives -inf, negative or NaN gives NaN."
+keywords = ["decibel", "db", "amplitude ratio", "gain in db"]
+example = "db_from_ratio(2.0)"
+result = "6.02059991327962"
+see_also = ["ratio_from_db", "spl_db"]
+
+[[fn]]
+name = "ratio_from_db"
+category = "units/physics"
+kind = "pure"
+sig = "(db: float, power: bool = false) -> float"
+cpp = "scrub::math::units::ratio_from_db"
+header = "math/units.hpp"
+summary = "Ratio from decibels: 10^(dB / 20) for amplitudes, 10^(dB / 10) for powers."
+description = "Inverse of db_from_ratio."
+keywords = ["decibel to ratio", "db to linear", "antilog"]
+example = "ratio_from_db(6.0)"
+result = "1.99526231496888"
+see_also = ["db_from_ratio"]
+
+[[fn]]
+name = "spl_db"
+category = "units/physics"
+kind = "pure"
+sig = "(pressure_pa: float, reference_pa: float = 0.00002) -> float"
+cpp = "scrub::math::units::spl_db"
+header = "math/units.hpp"
+summary = "Sound pressure level 20 log10(p / p_ref) in dB for an RMS pressure in pascal."
+description = "The default reference is 20 micropascal (air). p = 0 gives -inf; negative p or a non-positive reference gives NaN."
+keywords = ["sound pressure level", "spl", "noise level", "acoustics"]
+example = "spl_db(0.02)"
+result = "60"
+see_also = ["db_from_ratio"]
+
+[[fn]]
+name = "kinetic_energy"
+category = "units/physics"
+kind = "pure"
+sig = "(mass: float, speed: float) -> float"
+cpp = "scrub::math::units::kinetic_energy"
+header = "math/units.hpp"
+summary = "Kinetic energy m v^2 / 2 in joules (kg, m/s)."
+formula = "E=\\tfrac12mv^2"
+description = "NaN for a negative mass."
+keywords = ["kinetic energy", "physics", "motion energy"]
+example = "kinetic_energy(70, 12.5)"
+result = "5468.75"
+see_also = ["potential_energy"]
+
+[[fn]]
+name = "potential_energy"
+category = "units/physics"
+kind = "pure"
+sig = "(mass: float, height: float, g: float = 9.80665) -> float"
+cpp = "scrub::math::units::potential_energy"
+header = "math/units.hpp"
+summary = "Gravitational potential energy m g h in joules (kg, m, m/s^2)."
+formula = "E=mgh"
+description = "g defaults to standard gravity; use 1.62 for the Moon."
+keywords = ["potential energy", "gravity energy", "physics"]
+example = "potential_energy(70, 12.5)"
+result = "8580.81875"
+see_also = ["kinetic_energy"]
+
+[[fn]]
+name = "projectile_range"
+category = "units/physics"
+kind = "pure"
+sig = "(speed: float, angle_deg: float, g: float = 9.80665, height0: float = 0.0) -> float"
+cpp = "scrub::math::units::projectile_range"
+header = "math/units.hpp"
+summary = "Horizontal range of a projectile launched at a speed and angle above horizontal, until it lands."
+formula = "R=v\\cos\\theta\\,\\frac{v\\sin\\theta+\\sqrt{v^2\\sin^2\\theta+2gh_0}}{g}"
+description = "No drag. height0 is the launch height above the landing level (m); negative angles launch downwards. Speed and height0 >= 0, g > 0, otherwise NaN."
+keywords = ["projectile range", "ballistics", "trajectory", "throw distance"]
+example = "projectile_range(20, 45)"
+result = "40.7886485191171"
+see_also = ["kinetic_energy"]
+
+[[fn]]
+name = "ideal_gas_pressure"
+category = "units/physics"
+kind = "pure"
+sig = "(moles: float, temperature_k: float, volume_m3: float) -> float"
+cpp = "scrub::math::units::ideal_gas_pressure"
+header = "math/units.hpp"
+summary = "Pressure n R T / V of an ideal gas in pascal."
+formula = "P=\\frac{nRT}{V}"
+description = "R is the gas constant of constants.hpp. NaN for volume <= 0 or negative moles / temperature."
+keywords = ["ideal gas law", "gas pressure", "pv=nrt"]
+example = "ideal_gas_pressure(1.0, 273.15, 0.0224)"
+result = "101388.190363775"
+see_also = ["convert"]
+
+[[fn]]
+name = "escape_velocity"
+category = "units/physics"
+kind = "pure"
+sig = "(mass_kg: float, radius_m: float) -> float"
+cpp = "scrub::math::units::escape_velocity"
+header = "math/units.hpp"
+summary = "Escape velocity sqrt(2 G M / r) in m/s from the surface of a body."
+formula = "v=\\sqrt{\\frac{2GM}{r}}"
+description = "Uses the gravitational constant of constants.hpp. NaN for radius <= 0 or negative mass."
+keywords = ["escape velocity", "planet", "gravity well", "astronomy"]
+example = "escape_velocity(5.972e24, 6.371e6)"
+result = "11185.9778918499"
+see_also = ["orbital_period"]
+
+[[fn]]
+name = "orbital_period"
+category = "units/physics"
+kind = "pure"
+sig = "(semi_major_axis_m: float, central_mass_kg: float) -> float"
+cpp = "scrub::math::units::orbital_period"
+header = "math/units.hpp"
+summary = "Orbital period 2 pi sqrt(a^3 / (G M)) in seconds (Kepler third law)."
+formula = "T=2\\pi\\sqrt{\\frac{a^3}{GM}}"
+description = "NaN for non-positive axis or mass."
+keywords = ["orbital period", "kepler", "satellite", "astronomy"]
+example = "orbital_period(3.844e8, 5.972e24)"
+result = "2371877.06400035"
+see_also = ["escape_velocity"]
+
+[[fn]]
+name = "reynolds_number"
+category = "units/physics"
+kind = "pure"
+sig = "(density: float, velocity: float, length: float, viscosity: float) -> float"
+cpp = "scrub::math::units::reynolds_number"
+header = "math/units.hpp"
+summary = "Reynolds number rho v L / mu of a flow (dynamic viscosity in Pa s)."
+formula = "\\mathrm{Re}=\\frac{\\rho vL}{\\mu}"
+description = "NaN for non-positive viscosity or negative density / length."
+keywords = ["reynolds number", "fluid flow", "laminar turbulent"]
+example = "reynolds_number(1000, 1.5, 0.05, 0.001)"
+result = "75000"
+see_also = ["convert"]
+
+[[fn]]
+name = "stefan_boltzmann_power"
+category = "units/physics"
+kind = "pure"
+sig = "(temperature_k: float, area_m2: float, emissivity: float = 1.0) -> float"
+cpp = "scrub::math::units::stefan_boltzmann_power"
+header = "math/units.hpp"
+summary = "Radiated power epsilon sigma A T^4 in watts (Stefan-Boltzmann law)."
+formula = "P=\\varepsilon\\sigma AT^4"
+description = "Emissivity must lie in 0..1; negative temperature or area gives NaN."
+keywords = ["stefan boltzmann", "blackbody power", "thermal radiation"]
+example = "stefan_boltzmann_power(300, 1.5, 0.9)"
+result = "620.055442737818"
+see_also = ["planck_energy"]
+
+[[fn]]
+name = "planck_energy"
+category = "units/physics"
+kind = "pure"
+sig = "(frequency_hz: float) -> float"
+cpp = "scrub::math::units::planck_energy"
+header = "math/units.hpp"
+summary = "Photon energy h f in joules."
+formula = "E=hf"
+description = "Use convert(E, \"J\", \"eV\") for electron volts. NaN for negative frequency."
+keywords = ["photon energy", "planck", "quantum"]
+example = "planck_energy(5.45e14)"
+result = "3.61120823175e-19"
+see_also = ["de_broglie_wavelength"]
+
+[[fn]]
+name = "de_broglie_wavelength"
+category = "units/physics"
+kind = "pure"
+sig = "(mass_kg: float, speed: float) -> float"
+cpp = "scrub::math::units::de_broglie_wavelength"
+header = "math/units.hpp"
+summary = "Non-relativistic de Broglie wavelength h / (m v) in metres."
+formula = "\\lambda=\\frac{h}{mv}"
+description = "NaN for non-positive mass or speed."
+keywords = ["de broglie", "matter wave", "quantum wavelength"]
+example = "de_broglie_wavelength(9.1093837015e-31, 2.2e6)"
+result = "3.30631595602441e-10"
+see_also = ["planck_energy"]
+
+[[fn]]
+name = "doppler_frequency"
+category = "units/physics"
+kind = "pure"
+sig = "(frequency: float, source_speed: float, observer_speed: float, wave_speed: float = 343.0) -> float"
+cpp = "scrub::math::units::doppler_frequency"
+header = "math/units.hpp"
+summary = "Observed frequency f (c + v_observer) / (c - v_source); speeds positive when approaching."
+formula = "f'=f\\frac{c+v_o}{c-v_s}"
+description = "Default wave speed is sound in air (343 m/s); pass 299792458 for light (non-relativistic). NaN when the source reaches the wave speed."
+keywords = ["doppler effect", "frequency shift", "sound", "radar"]
+example = "doppler_frequency(440, 20, 0)"
+result = "467.244582043344"
+see_also = ["planck_energy"]

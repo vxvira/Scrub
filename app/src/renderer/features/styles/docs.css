@@ -1,0 +1,53 @@
+/* Docs view and editor tab. */
+
+.fx-docs { display: flex; flex-direction: column; height: 100%; min-height: 0; color: var(--foreground); font-size: 12px; }
+.fx-docs-bar { display: flex; gap: 4px; align-items: center; padding: 6px 8px; flex: none; }
+.fx-docs-bar .fx-input { flex: 1; height: 26px; }
+.fx-docs-facets { padding: 0 8px 6px; display: flex; flex-direction: column; gap: 4px; flex: none; border-bottom: 1px solid var(--border); }
+.fx-chiprow { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.fx-chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 11px; cursor: pointer; }
+.fx-chip:hover { background: var(--hover); }
+.fx-chip:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+.fx-chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-foreground); border-color: var(--accent); }
+.fx-chip .fx-n { opacity: 0.7; }
+.fx-docs-body { flex: 1; min-height: 0; overflow: auto; padding: 8px; scrollbar-color: var(--scrollbar) transparent; }
+.fx-docs-note { margin: 0 0 8px; color: var(--muted); }
+.fx-docs-note .fx-link { margin-left: 4px; }
+.fx-link { border: 0; padding: 0 2px; background: transparent; color: var(--accent); font: inherit; cursor: pointer; }
+.fx-link:hover { text-decoration: underline; }
+.fx-link:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+
+.fx-card { padding: 8px 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--background); outline: none; }
+.fx-card:focus-visible, .fx-card:hover { border-color: var(--accent); }
+.fx-card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.fx-card-name { font-family: var(--font-mono, Consolas, monospace); font-size: 13px; font-weight: 600; color: var(--syntax-function, var(--foreground)); }
+.fx-card-code { margin: 4px 0; padding: 4px 8px; border-radius: 3px; background: var(--line-highlight); font-family: var(--font-mono, Consolas, monospace); font-size: 12px; overflow-x: auto; }
+.fx-card-code code { font: inherit; white-space: pre; }
+.fx-card-summary { margin: 4px 0; }
+.fx-card-desc { margin: 4px 0; color: var(--muted); }
+.fx-card-formula { margin: 4px 0; padding: 2px 8px; overflow-x: auto; }
+.fx-card-params { border-collapse: collapse; margin: 4px 0; }
+.fx-card-params td { padding: 1px 12px 1px 0; }
+.fx-card-label { font-size: 11px; margin-top: 4px; }
+.fx-card-result { margin: 2px 0 4px; color: var(--success); }
+.fx-card-actions { display: flex; gap: 4px; margin-top: 6px; }
+.fx-card-actions .fx-btn { border-color: var(--border); }
+.fx-card-out { margin-top: 6px; padding: 4px 8px; border-left: 3px solid var(--success); background: var(--line-highlight); font-family: var(--font-mono, Consolas, monospace); }
+.fx-card-out.error { border-left-color: var(--error); color: var(--error); }
+.fx-card-out pre { margin: 0; white-space: pre-wrap; }
+.fx-card-see { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: baseline; }
+mark.fx-hl { background: var(--match-highlight); color: inherit; border-radius: 2px; }
+
+.fx-tree-row { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 22px; padding: 1px 4px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; box-sizing: border-box; }
+.fx-tree-row:hover { background: var(--hover); }
+.fx-tree-row:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
+.fx-tree-row .fx-grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-tree-row .codicon { color: var(--muted); flex: none; }
+.fx-tree-row .fx-count { color: var(--muted); font-size: 11px; }
+.fx-docs-page { padding: 4px 4px 24px; }
+.fx-docs-page .fx-md { max-width: 860px; }
+.fx-docs-crumbs { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-bottom: 1px solid var(--border); flex: none; }
+.fx-docs-head { padding: 4px 0 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.fx-docs-editor { height: 100%; }
+.fx-docs-editor .fx-docs-body { padding: 12px 16px; }
+.fx-docs-editor .fx-docs-list { max-width: 900px; margin: 0 auto; }

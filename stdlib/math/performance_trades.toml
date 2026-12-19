@@ -1,0 +1,827 @@
+[[fn]]
+name        = "trade_count"
+aliases     = ["number_of_trades"]
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> int'
+cpp         = "scrub::math::trade_count"
+header      = "math/perf_trades.hpp"
+summary     = 'Number of trades in a pnl list.'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. Breakeven trades are counted.'
+keywords    = ["how many trades", "number of trades", "sample size of trades", "count of trades"]
+example     = 'trade_count([50, 0, -20, -30, 40, 10, 20, -10])'
+result      = '8'
+see_also    = ["winning_trades", "losing_trades"]
+
+[[fn]]
+name        = "winning_trades"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> int'
+cpp         = "scrub::math::winning_trades"
+header      = "math/perf_trades.hpp"
+summary     = 'Number of trades with pnl > 0.'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped.'
+keywords    = ["count winners", "number of wins", "winning trade count"]
+example     = 'winning_trades([50, 0, -20, -30, 40, 10, 20, -10])'
+result      = '4'
+see_also    = ["win_rate", "losing_trades"]
+
+[[fn]]
+name        = "losing_trades"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> int'
+cpp         = "scrub::math::losing_trades"
+header      = "math/perf_trades.hpp"
+summary     = 'Number of trades with pnl < 0.'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped.'
+keywords    = ["count losers", "number of losses", "losing trade count"]
+example     = 'losing_trades([50, 0, -20, -30, 40, 10, 20, -10])'
+result      = '3'
+see_also    = ["loss_rate", "winning_trades"]
+
+[[fn]]
+name        = "breakeven_trades"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> int'
+cpp         = "scrub::math::breakeven_trades"
+header      = "math/perf_trades.hpp"
+summary     = 'Number of trades with pnl exactly 0.'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. Useful to see how many scratch exits a system produces.'
+keywords    = ["scratch trades", "flat trades", "zero pnl trades"]
+example     = 'breakeven_trades([50, 0, -20, -30, 40, 10, 20, -10])'
+result      = '1'
+see_also    = ["win_rate"]
+
+[[fn]]
+name        = "win_rate"
+aliases     = ["hit_rate"]
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::win_rate"
+header      = "math/perf_trades.hpp"
+summary     = 'Fraction of trades that were winners (pnl > 0).'
+formula     = '\mathrm{WR} = \frac{N_{win}}{N}'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. The denominator is ALL trades including breakeven ones, so win_rate + loss_rate <= 1. Range 0..1.'
+keywords    = ["hit rate", "percent profitable", "winning percentage", "batting average", "win percentage"]
+example     = 'win_rate([50, 0, -20, -30, 40, 10, 20, -10])'
+result      = '0.5'
+see_also    = ["loss_rate", "wilson_interval", "kelly_fraction"]
+
+[[fn]]
+name        = "loss_rate"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::loss_rate"
+header      = "math/perf_trades.hpp"
+summary     = 'Fraction of trades that were losers (pnl < 0).'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. Denominator includes breakeven trades.'
+keywords    = ["losing percentage", "percent unprofitable", "loss percentage"]
+example     = 'loss_rate([50, 0, -20, -30, 40, 10, 20, -10])'
+result      = '0.375'
+see_also    = ["win_rate"]
+
+[[fn]]
+name        = "gross_profit"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::gross_profit"
+header      = "math/perf_trades.hpp"
+summary     = 'Sum of all winning trades.'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped.'
+keywords    = ["total winnings", "sum of profits", "gross wins"]
+example     = 'gross_profit([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '640'
+see_also    = ["gross_loss", "profit_factor"]
+
+[[fn]]
+name        = "gross_loss"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::gross_loss"
+header      = "math/perf_trades.hpp"
+summary     = 'Sum of all losing trades (a negative number).'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. Use abs() for the magnitude.'
+keywords    = ["total losses", "sum of losses", "gross losses"]
+example     = 'gross_loss([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '-280'
+see_also    = ["gross_profit", "profit_factor"]
+
+[[fn]]
+name        = "net_profit"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::net_profit"
+header      = "math/perf_trades.hpp"
+summary     = 'Total profit: sum of all trade pnl.'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped.'
+keywords    = ["total pnl", "net pnl", "bottom line", "total profit"]
+example     = 'net_profit([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '360'
+see_also    = ["gross_profit", "gross_loss", "equity_from_pnl"]
+
+[[fn]]
+name        = "average_win"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::average_win"
+header      = "math/perf_trades.hpp"
+summary     = 'Mean pnl of the winning trades.'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. NaN if there are no winners.'
+keywords    = ["average winner", "mean win", "avg win size"]
+example     = 'average_win([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '106.666666666667'
+see_also    = ["average_loss", "payoff_ratio"]
+
+[[fn]]
+name        = "average_loss"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::average_loss"
+header      = "math/perf_trades.hpp"
+summary     = 'Mean pnl of the losing trades (a negative number).'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. NaN if there are no losers.'
+keywords    = ["average loser", "mean loss", "avg loss size"]
+example     = 'average_loss([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '-70'
+see_also    = ["average_win", "payoff_ratio"]
+
+[[fn]]
+name        = "largest_win"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::largest_win"
+header      = "math/perf_trades.hpp"
+summary     = 'Best single trade (largest positive pnl).'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. NaN if there are no winners.'
+keywords    = ["best trade", "biggest winner", "max win"]
+example     = 'largest_win([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '200'
+see_also    = ["largest_loss", "top_trades_profit_share"]
+
+[[fn]]
+name        = "largest_loss"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::largest_loss"
+header      = "math/perf_trades.hpp"
+summary     = 'Worst single trade (most negative pnl).'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. NaN if there are no losers.'
+keywords    = ["worst trade", "biggest loser", "max loss per trade"]
+example     = 'largest_loss([120, -80, 50, 200, -60, -40, 90, -100, 30, 150])'
+result      = '-100'
+see_also    = ["largest_win", "optimal_f"]
+
+[[fn]]
+name        = "trade_outcomes"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> series'
+cpp         = "scrub::math::trade_outcomes"
+header      = "math/perf_trades.hpp"
+summary     = 'Sign of each trade: +1 win, -1 loss, 0 breakeven.'
+description = 'Handy for colouring a chart or feeding streak logic. NaN stays NaN.'
+keywords    = ["win loss sequence", "outcome flags", "sign of pnl", "trade result codes"]
+example     = 'trade_outcomes([50, 0, -20, -30, 40, 10, 20, -10])'
+result      = '[1, 0, -1, -1, 1, 1, 1, -1]'
+see_also    = ["streak_series"]
+
+[[fn]]
+name        = "streak_series"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> series'
+cpp         = "scrub::math::streak_series"
+header      = "math/perf_trades.hpp"
+summary     = 'Running streak counter: +k after k consecutive wins, -k after k consecutive losses.'
+description = 'A breakeven trade resets the streak to 0. NaN positions stay NaN and do not break a streak.'
+keywords    = ["running win streak", "consecutive wins counter", "loss streak counter", "streak per trade"]
+example     = 'streak_series([5, 3, -2, -1, -4, 6, 7, 8, -3, 2])'
+result      = '[1, 2, -1, -2, -3, 1, 2, 3, -1, 1]'
+see_also    = ["max_consecutive_wins", "max_consecutive_losses", "current_streak"]
+
+[[fn]]
+name        = "max_consecutive_wins"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> int'
+cpp         = "scrub::math::max_consecutive_wins"
+header      = "math/perf_trades.hpp"
+summary     = 'Longest run of consecutive winning trades.'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. Breakeven trades break the run.'
+keywords    = ["longest winning streak", "max win streak", "best winning run"]
+example     = 'max_consecutive_wins([5, 3, -2, -1, -4, 6, 7, 8, -3, 2])'
+result      = '3'
+see_also    = ["max_consecutive_losses", "losing_streak_probability"]
+
+[[fn]]
+name        = "max_consecutive_losses"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> int'
+cpp         = "scrub::math::max_consecutive_losses"
+header      = "math/perf_trades.hpp"
+summary     = 'Longest run of consecutive losing trades.'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. Breakeven trades break the run. Key input for psychological and prop-firm risk.'
+keywords    = ["longest losing streak", "max loss streak", "worst losing run", "consecutive losers"]
+example     = 'max_consecutive_losses([5, 3, -2, -1, -4, 6, 7, 8, -3, 2])'
+result      = '3'
+see_also    = ["max_consecutive_wins", "max_consecutive_loss_amount"]
+
+[[fn]]
+name        = "current_streak"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> int'
+cpp         = "scrub::math::current_streak"
+header      = "math/perf_trades.hpp"
+summary     = 'Streak at the end of the list: positive for wins, negative for losses, 0 after a breakeven.'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped.'
+keywords    = ["current winning streak", "current losing streak", "latest streak"]
+example     = 'current_streak([5, 3, -2, -1, -4, 6, 7, 8, -3, 2])'
+result      = '1'
+see_also    = ["streak_series"]
+
+[[fn]]
+name        = "average_win_streak"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::average_win_streak"
+header      = "math/perf_trades.hpp"
+summary     = 'Mean length of the winning streaks.'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. NaN if there were no winners.'
+keywords    = ["average winning run length", "typical win streak", "mean winning streak"]
+example     = 'average_win_streak([5, 3, -2, -1, -4, 6, 7, 8, -3, 2])'
+result      = '2'
+see_also    = ["average_loss_streak", "max_consecutive_wins"]
+
+[[fn]]
+name        = "average_loss_streak"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::average_loss_streak"
+header      = "math/perf_trades.hpp"
+summary     = 'Mean length of the losing streaks.'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. NaN if there were no losers.'
+keywords    = ["average losing run length", "typical loss streak", "mean losing streak"]
+example     = 'average_loss_streak([5, 3, -2, -1, -4, 6, 7, 8, -3, 2])'
+result      = '2'
+see_also    = ["average_win_streak", "max_consecutive_losses"]
+
+[[fn]]
+name        = "max_consecutive_loss_amount"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::max_consecutive_loss_amount"
+header      = "math/perf_trades.hpp"
+summary     = 'Worst cumulative pnl over a run of consecutive losing trades (negative).'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped. Different from maximum drawdown: only uninterrupted losing runs are summed.'
+keywords    = ["largest losing streak amount", "worst losing run pnl", "consecutive loss total"]
+example     = 'max_consecutive_loss_amount([5, 3, -2, -1, -4, 6, 7, 8, -3, 2])'
+result      = '-7'
+see_also    = ["max_consecutive_losses", "max_drawdown_pnl"]
+
+[[fn]]
+name        = "max_consecutive_win_amount"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> float'
+cpp         = "scrub::math::max_consecutive_win_amount"
+header      = "math/perf_trades.hpp"
+summary     = 'Best cumulative pnl over a run of consecutive winning trades.'
+description = 'Input is one profit-and-loss value per closed trade; NaN entries are skipped.'
+keywords    = ["largest winning streak amount", "best winning run pnl", "consecutive win total"]
+example     = 'max_consecutive_win_amount([5, 3, -2, -1, -4, 6, 7, 8, -3, 2])'
+result      = '21'
+see_also    = ["max_consecutive_wins"]
+
+[[fn]]
+name        = "running_win_rate"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> series'
+cpp         = "scrub::math::running_win_rate"
+header      = "math/perf_trades.hpp"
+summary     = 'Cumulative win rate after each trade.'
+description = 'Plot it to see whether the hit rate has stabilised as trades accumulate.'
+keywords    = ["win rate over time", "cumulative hit rate", "win rate evolution"]
+example     = 'running_win_rate([50, 0, -20, -30, 40, 10, 20, -10])'
+result      = '[1, 0.5, 0.333333333333333, 0.25, 0.4, 0.5, 0.571428571428571, 0.5]'
+see_also    = ["win_rate"]
+
+[[fn]]
+name        = "running_expectancy"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> series'
+cpp         = "scrub::math::running_expectancy"
+header      = "math/perf_trades.hpp"
+summary     = 'Cumulative average trade (expectancy) after each trade.'
+description = 'Converges to the true edge as the sample grows; a flat tail suggests a stable system.'
+keywords    = ["expectancy over time", "cumulative average pnl", "running average trade"]
+example     = 'running_expectancy([50, 0, -20, -30, 40, 10, 20, -10])'
+result      = '[50, 25, 10, 0, 8, 8.33333333333333, 10, 7.5]'
+see_also    = ["expectancy"]
+
+[[fn]]
+name        = "running_profit_factor"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series) -> series'
+cpp         = "scrub::math::running_profit_factor"
+header      = "math/perf_trades.hpp"
+summary     = 'Cumulative profit factor after each trade.'
+description = 'Inf until the first loss, NaN while there is neither profit nor loss.'
+keywords    = ["profit factor over time", "cumulative profit factor", "rolling edge stability"]
+example     = 'running_profit_factor([-50, 120, -30, 80, -20, 60])'
+result      = '[0, 2.4, 1.5, 2.5, 2, 2.6]'
+see_also    = ["profit_factor"]
+
+[[fn]]
+name        = "holding_periods"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(entry: series, exit: series) -> series'
+cpp         = "scrub::math::holding_periods"
+header      = "math/perf_trades.hpp"
+summary     = 'Trade durations: exit minus entry.'
+description = 'Entry and exit may be bar indices or timestamps (in the same unit); the result is in that unit. Equal lengths required.'
+keywords    = ["trade duration", "bars in trade", "time in trade", "hold time"]
+example     = 'holding_periods([0, 5, 9], [4, 8, 20])'
+result      = '[4, 3, 11]'
+see_also    = ["average_holding_period"]
+
+[[fn]]
+name        = "average_holding_period"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(entry: series, exit: series) -> float'
+cpp         = "scrub::math::average_holding_period"
+header      = "math/perf_trades.hpp"
+summary     = 'Mean trade duration.'
+description = 'Same unit as the inputs (bars or time).'
+keywords    = ["average bars in trade", "mean hold time", "typical trade length"]
+example     = 'average_holding_period([0, 5, 9], [4, 8, 20])'
+result      = '6'
+see_also    = ["holding_periods"]
+
+[[fn]]
+name        = "average_holding_period_wins"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series, entry: series, exit: series) -> float'
+cpp         = "scrub::math::average_holding_period_wins"
+header      = "math/perf_trades.hpp"
+summary     = 'Mean duration of winning trades.'
+description = "Compare with the losers' duration to spot cutting-winners-short behaviour."
+keywords    = ["winners hold time", "how long winners last", "average duration of winners"]
+example     = 'average_holding_period_wins([10, -5, 20], [0, 5, 9], [4, 8, 20])'
+result      = '7.5'
+see_also    = ["average_holding_period_losses"]
+
+[[fn]]
+name        = "average_holding_period_losses"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series, entry: series, exit: series) -> float'
+cpp         = "scrub::math::average_holding_period_losses"
+header      = "math/perf_trades.hpp"
+summary     = 'Mean duration of losing trades.'
+description = 'Losers held much longer than winners is a classic disposition-effect warning sign.'
+keywords    = ["losers hold time", "how long losers last", "average duration of losers"]
+example     = 'average_holding_period_losses([10, -5, 20], [0, 5, 9], [4, 8, 20])'
+result      = '3'
+see_also    = ["average_holding_period_wins"]
+
+[[fn]]
+name        = "max_favorable_excursion"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(path: series, entry: float, side: int) -> float'
+cpp         = "scrub::math::max_favorable_excursion"
+header      = "math/perf_trades.hpp"
+summary     = 'MFE: best open profit reached during a trade, in price units.'
+description = '`path` holds the prices from entry to exit, `side` is +1 long or -1 short. Returns the largest of side*(price - entry), at least 0.'
+keywords    = ["MFE", "peak open profit", "maximum run up in trade", "best unrealized profit"]
+example     = 'max_favorable_excursion([100, 98, 103, 101], 100, 1)'
+result      = '3'
+see_also    = ["max_adverse_excursion", "exit_efficiency"]
+
+[[fn]]
+name        = "max_adverse_excursion"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(path: series, entry: float, side: int) -> float'
+cpp         = "scrub::math::max_adverse_excursion"
+header      = "math/perf_trades.hpp"
+summary     = 'MAE: worst open loss reached during a trade, in price units (positive).'
+description = '`path` holds the prices from entry to exit, `side` is +1 long or -1 short. Returns the largest of side*(entry - price), at least 0. Use it to place stops where winners rarely go.'
+keywords    = ["MAE", "maximum drawdown in trade", "worst unrealized loss", "heat", "adverse move"]
+example     = 'max_adverse_excursion([100, 98, 103, 101], 100, 1)'
+result      = '2'
+see_also    = ["max_favorable_excursion", "edge_ratio"]
+
+[[fn]]
+name        = "trade_excursions"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(path: series, entry: float, side: int) -> (mae: float, mfe: float)'
+cpp         = "scrub::math::trade_excursions"
+header      = "math/perf_trades.hpp"
+summary     = 'Both excursions of a trade in one call: (MAE, MFE).'
+description = 'Price-unit magnitudes, both >= 0. See max_adverse_excursion and max_favorable_excursion.'
+keywords    = ["mae and mfe", "trade excursion pair", "run up and drawdown in trade"]
+example     = 'trade_excursions([100, 98, 103, 101], 100, 1)'
+result      = '(2, 3)'
+see_also    = ["max_adverse_excursion", "max_favorable_excursion"]
+
+[[fn]]
+name        = "edge_ratio"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(mfe: series, mae: series, atr_at_entry: series) -> float'
+cpp         = "scrub::math::edge_ratio"
+header      = "math/perf_trades.hpp"
+summary     = 'E-ratio (Sweeney / Kestner): ATR-normalised average MFE over average MAE.'
+description = 'mean(MFE/ATR) / mean(MAE/ATR) over trades. Above 1 the entry signal moves in your favour more than against you, independent of the exit. Rows with non-positive ATR are skipped.'
+keywords    = ["E ratio", "entry edge", "entry quality", "favorable over adverse excursion"]
+example     = 'edge_ratio([3, 5, 2], [1, 2, 2], [1.0, 1.5, 1.0])'
+result      = '1.92307692307692'
+see_also    = ["max_favorable_excursion", "trade_efficiency"]
+
+[[fn]]
+name        = "trade_efficiency"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series, mfe: series, mae: series) -> series'
+cpp         = "scrub::math::trade_efficiency"
+header      = "math/perf_trades.hpp"
+summary     = 'Total efficiency per trade: pnl divided by the full excursion range (MFE + MAE).'
+description = '1 means the trade captured its entire range, 0 means it round-tripped. pnl, MFE and MAE must be in the same units.'
+keywords    = ["total trade efficiency", "captured range", "trade capture ratio"]
+example     = 'trade_efficiency([2, -1, 3], [3, 1, 4], [1, 2, 1])'
+result      = '[0.5, -0.333333333333333, 0.6]'
+see_also    = ["entry_efficiency", "exit_efficiency"]
+
+[[fn]]
+name        = "entry_efficiency"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(mfe: series, mae: series) -> series'
+cpp         = "scrub::math::entry_efficiency"
+header      = "math/perf_trades.hpp"
+summary     = 'Entry efficiency: MFE / (MFE + MAE) per trade.'
+description = 'Closer to 1 means price moved your way right after entry with little heat.'
+keywords    = ["entry timing quality", "entry capture", "favorable move after entry"]
+example     = 'entry_efficiency([3, 1, 4], [1, 2, 1])'
+result      = '[0.75, 0.333333333333333, 0.8]'
+see_also    = ["trade_efficiency", "exit_efficiency"]
+
+[[fn]]
+name        = "exit_efficiency"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series, mfe: series) -> series'
+cpp         = "scrub::math::exit_efficiency"
+header      = "math/perf_trades.hpp"
+summary     = 'Exit efficiency: realised pnl over peak open profit (MFE) per trade.'
+description = '1 means exited at the best price; low values mean profits were given back. NaN where MFE <= 0.'
+keywords    = ["profit capture", "exit timing quality", "how much of the move captured"]
+example     = 'exit_efficiency([2, -1, 3], [3, 1, 4])'
+result      = '[0.666666666666667, -1, 0.75]'
+see_also    = ["giveback", "trade_efficiency"]
+
+[[fn]]
+name        = "giveback"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series, mfe: series) -> series'
+cpp         = "scrub::math::giveback"
+header      = "math/perf_trades.hpp"
+summary     = 'Profit given back from the peak open profit: MFE - pnl.'
+description = 'Same units as the inputs; large values suggest the exit logic is too slow.'
+keywords    = ["profit giveback", "mfe minus pnl", "open profit lost"]
+example     = 'giveback([2, -1, 3], [3, 1, 4])'
+result      = '[1, 2, 1]'
+see_also    = ["exit_efficiency"]
+
+[[fn]]
+name        = "r_multiples"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series, risk: series) -> series'
+cpp         = "scrub::math::r_multiples"
+header      = "math/perf_trades.hpp"
+summary     = 'Trade results in R: pnl divided by the initial risk of each trade.'
+description = '`risk` is the dollar (or point) risk taken per trade, e.g. entry-to-stop distance times size. Equal lengths required; NaN where risk is 0.'
+keywords    = ["R multiple", "risk multiple", "pnl in units of risk", "R values"]
+example     = 'r_multiples([200, -100, 300], [100, 100, 150])'
+result      = '[2, -1, 2]'
+see_also    = ["r_multiples_fixed", "expectancy_ratio", "sqn"]
+
+[[fn]]
+name        = "r_multiples_fixed"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series, risk: float) -> series'
+cpp         = "scrub::math::r_multiples_fixed"
+header      = "math/perf_trades.hpp"
+summary     = 'R multiples when every trade risked the same amount.'
+description = 'pnl / |risk|.'
+keywords    = ["R multiple fixed risk", "pnl per risk unit", "normalise pnl by risk"]
+example     = 'r_multiples_fixed([200, -100, 300], 100)'
+result      = '[2, -1, 3]'
+see_also    = ["r_multiples"]
+
+[[fn]]
+name        = "net_pnl_after_costs"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(gross_pnl: series, quantity: series, cost_per_unit: float) -> series'
+cpp         = "scrub::math::net_pnl_after_costs"
+header      = "math/perf_trades.hpp"
+summary     = 'Deduct round-trip costs from gross pnl: pnl - |quantity| * cost_per_unit.'
+description = '`cost_per_unit` is the TOTAL round-trip cost of one contract or share (commission both ways plus expected slippage, in the pnl currency).'
+keywords    = ["subtract commissions", "slippage adjusted pnl", "net of fees", "trading costs", "after cost pnl"]
+example     = 'net_pnl_after_costs([100, -50, 80], [2, 1, 3], 4.5)'
+result      = '[91, -54.5, 66.5]'
+see_also    = ["commission_total", "slippage_cost", "cost_drag_ratio"]
+
+[[fn]]
+name        = "commission_total"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(quantity: series, commission_per_unit: float) -> float'
+cpp         = "scrub::math::commission_total"
+header      = "math/perf_trades.hpp"
+summary     = 'Total commissions: sum(|quantity|) * commission_per_unit.'
+description = 'Pass the per-contract (or per-share) commission for the leg(s) you want to count.'
+keywords    = ["total fees paid", "commission cost", "brokerage costs"]
+example     = 'commission_total([2, -1, 3], 1.25)'
+result      = '7.5'
+see_also    = ["net_pnl_after_costs"]
+
+[[fn]]
+name        = "slippage_cost"
+category    = "performance/trades"
+kind        = "pure"
+sig         = '(slippage_ticks: float, tick_value: float, quantity: float) -> float'
+cpp         = "scrub::math::slippage_cost"
+header      = "math/perf_trades.hpp"
+summary     = 'Currency cost of slippage: ticks * tick value * contracts.'
+description = 'Absolute values are used so the cost is always positive. tick_value is dollars per tick per contract (e.g. 5.00 for NQ).'
+keywords    = ["slippage in dollars", "slippage dollar cost", "ticks of slippage to money"]
+example     = 'slippage_cost(1.5, 5.0, 2)'
+result      = '15'
+see_also    = ["net_pnl_after_costs", "tick_value"]
+
+[[fn]]
+name        = "cost_drag_ratio"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(gross_pnl: series, net_pnl: series) -> float'
+cpp         = "scrub::math::cost_drag_ratio"
+header      = "math/perf_trades.hpp"
+summary     = 'Share of gross profit consumed by trading costs: 1 - net/gross.'
+description = 'NaN when gross profit is not positive. Above 0.3 usually means the edge is too thin for the cost level.'
+keywords    = ["costs as percent of profit", "fee drag", "commission drag", "edge lost to costs"]
+example     = 'cost_drag_ratio([100, -50, 80], [95, -55, 72])'
+result      = '0.138461538461538'
+see_also    = ["net_pnl_after_costs"]
+
+[[fn]]
+name        = "exposure_time"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(position: series) -> float'
+cpp         = "scrub::math::exposure_time"
+header      = "math/perf_trades.hpp"
+summary     = 'Fraction of bars with a non-zero position.'
+description = 'Position is signed units per bar (0 = flat). Range 0..1.'
+keywords    = ["time in market", "market exposure", "percent invested", "time invested"]
+example     = 'exposure_time([0, 1, 1, 0, -1, 0])'
+result      = '0.5'
+see_also    = ["average_exposure"]
+
+[[fn]]
+name        = "average_exposure"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(position: series) -> float'
+cpp         = "scrub::math::average_exposure"
+header      = "math/perf_trades.hpp"
+summary     = 'Mean absolute position size.'
+description = 'Average of |position| over all bars including flat ones; for a unit position it equals exposure_time.'
+keywords    = ["mean position size", "average market exposure", "average leverage in units"]
+example     = 'average_exposure([0, 2, 2, 0, -1, 0])'
+result      = '0.833333333333333'
+see_also    = ["exposure_time"]
+
+[[fn]]
+name        = "position_turnover"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(position: series) -> float'
+cpp         = "scrub::math::position_turnover"
+header      = "math/perf_trades.hpp"
+summary     = 'Average absolute change in position per bar (starting from flat).'
+description = 'Units per bar; multiply by commission per unit to estimate cost drag.'
+keywords    = ["turnover", "trading activity", "position churn"]
+example     = 'position_turnover([0, 1, 1, 0, -1, 0])'
+result      = '0.666666666666667'
+see_also    = ["annualized_turnover", "round_trip_count"]
+
+[[fn]]
+name        = "annualized_turnover"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(position: series, periods: float = 252.0) -> float'
+cpp         = "scrub::math::annualized_turnover"
+header      = "math/perf_trades.hpp"
+summary     = 'Position turnover scaled to a year: turnover per bar * periods.'
+description = 'Units traded per year; `periods` = bars per year.'
+keywords    = ["yearly turnover", "annual trading volume in units", "units traded per year"]
+example     = 'annualized_turnover([0, 1, 1, 0, -1, 0], 252)'
+result      = '168'
+see_also    = ["position_turnover"]
+
+[[fn]]
+name        = "position_changes"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(position: series) -> int'
+cpp         = "scrub::math::position_changes"
+header      = "math/perf_trades.hpp"
+summary     = 'Number of bars on which the position changed.'
+description = 'The first bar counts if it starts non-zero; scale-ins and scale-outs are counted too.'
+keywords    = ["number of orders", "rebalances", "position change count"]
+example     = 'position_changes([0, 1, 1, 2, 0, -1])'
+result      = '4'
+see_also    = ["round_trip_count"]
+
+[[fn]]
+name        = "round_trip_count"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(position: series) -> int'
+cpp         = "scrub::math::round_trip_count"
+header      = "math/perf_trades.hpp"
+summary     = 'Number of trades entered: flat-to-position moves and sign flips.'
+description = 'Scaling in or out of an existing position does not start a new trade.'
+keywords    = ["number of entries", "trade count from positions", "entries count"]
+example     = 'round_trip_count([0, 1, 2, 1, 0, -1, 1])'
+result      = '3'
+see_also    = ["position_changes", "trade_pnl_from_positions"]
+
+[[fn]]
+name        = "bar_pnl"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(position: series, prices: series, point_value: float = 1.0) -> series'
+cpp         = "scrub::math::bar_pnl"
+header      = "math/perf_trades.hpp"
+summary     = 'Mark-to-market pnl per bar from a position series.'
+description = "pnl_t = position_{t-1} * (price_t - price_{t-1}) * point_value: the position held INTO bar t earns that bar's move, so there is no look-ahead. First element NaN. point_value converts points to currency (50 for ES, 20 for NQ)."
+keywords    = ["pnl from position", "backtest pnl", "mark to market", "vectorised backtest", "position times price change"]
+example     = 'bar_pnl([0, 1, 1, 0], [100, 101, 103, 102], 50)'
+result      = '[nan, 0, 100, -50]'
+see_also    = ["strategy_returns", "equity_from_pnl"]
+
+[[fn]]
+name        = "strategy_returns"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(position: series, asset_returns: series) -> series'
+cpp         = "scrub::math::strategy_returns"
+header      = "math/perf_trades.hpp"
+summary     = 'Strategy return per bar: previous position times the asset return.'
+description = 'r_t = position_{t-1} * asset_return_t. Use a position of +1/0/-1 for unit exposure or fractional weights for leverage. First element NaN.'
+keywords    = ["returns from position", "signal returns", "position weighted returns", "backtest returns"]
+example     = 'strategy_returns([0, 1, 1, -1], [0.0, 0.01, -0.02, 0.005])'
+result      = '[nan, 0, -0.02, 0.005]'
+see_also    = ["bar_pnl", "leveraged_returns"]
+
+[[fn]]
+name        = "trade_pnl_from_positions"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(position: series, prices: series, point_value: float = 1.0, include_open: bool = false) -> series'
+cpp         = "scrub::math::trade_pnl_from_positions"
+header      = "math/perf_trades.hpp"
+summary     = 'Per-trade pnl list extracted from a position series and prices.'
+description = "A trade runs from leaving flat until the position returns to 0 or changes sign. Scale-ins use the average entry price; scale-outs realise pnl at the bar's price. pnl is in currency via point_value. With include_open the unfinished final trade is marked to the last price."
+keywords    = ["trades from positions", "round trip pnl", "trade list from signals", "extract trades", "backtest trade log pnl"]
+example     = 'trade_pnl_from_positions([0, 1, 1, 2, 0, -1, -1, 0], [100, 101, 102, 103, 105, 104, 103, 101], 50)'
+result      = '[300, 150]'
+see_also    = ["trade_log_from_positions", "round_trip_count"]
+
+[[fn]]
+name        = "trade_log_from_positions"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(position: series, prices: series, point_value: float = 1.0) -> matrix'
+cpp         = "scrub::math::trade_log_from_positions"
+header      = "math/perf_trades.hpp"
+summary     = 'Trade log matrix extracted from a position series and prices.'
+description = 'One row per closed trade with columns: entry_idx, exit_idx (0-based bar positions), side (+1/-1), max_qty (largest absolute size held), avg_entry, avg_exit, pnl (currency via point_value). Use it for holding-time and per-trade statistics.'
+keywords    = ["trade table", "entries and exits", "trade list with prices", "backtest trade log"]
+see_also    = ["trade_pnl_from_positions", "average_holding_period"]
+
+[[fn]]
+name        = "top_trades_profit_share"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series, n: int = 5) -> float'
+cpp         = "scrub::math::top_trades_profit_share"
+header      = "math/perf_trades.hpp"
+summary     = 'Share of gross profit made by the n best trades.'
+description = 'sum(n largest winners) / gross profit. Values near 1 mean the system lives off a few outliers, so its equity curve is fragile.'
+keywords    = ["profit concentration", "dependence on best trades", "outlier dependence", "luck test"]
+example     = 'top_trades_profit_share([120, -80, 50, 200, -60, -40, 90, -100, 30, 150], 2)'
+result      = '0.546875'
+see_also    = ["net_profit_excluding_top"]
+
+[[fn]]
+name        = "net_profit_excluding_top"
+category    = "performance/trades"
+kind        = "series"
+sig         = '(pnl: series, n: int = 5) -> float'
+cpp         = "scrub::math::net_profit_excluding_top"
+header      = "math/perf_trades.hpp"
+summary     = 'Net profit after removing the n best trades.'
+description = 'A quick robustness check: a profitable system should stay profitable without its few luckiest trades.'
+keywords    = ["profit without best trades", "remove outliers", "robustness check", "jackknife best trades"]
+example     = 'net_profit_excluding_top([120, -80, 50, 200, -60, -40, 90, -100, 30, 150], 2)'
+result      = '10'
+see_also    = ["top_trades_profit_share"]
+
+[[fn]]
+name        = "wilson_interval"
+category    = "performance/trades"
+kind        = "pure"
+sig         = '(successes: int, trials: int, confidence: float = 0.95) -> (lower: float, upper: float)'
+cpp         = "scrub::math::wilson_interval"
+header      = "math/perf_trades.hpp"
+summary     = 'Wilson score confidence interval for a win rate.'
+formula     = '\frac{\hat p + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z^2}{4n^2}}}{1 + z^2/n}'
+description = 'Better behaved than the normal approximation for small samples and extreme rates. Returns (lower, upper) probabilities.'
+keywords    = ["win rate confidence interval", "binomial proportion interval", "hit rate error bars", "how certain is my win rate"]
+example     = 'wilson_interval(30, 50, 0.95)'
+result      = '(0.461814377475894, 0.723916102697435)'
+see_also    = ["win_rate", "win_rate_zscore"]
+
+[[fn]]
+name        = "win_rate_zscore"
+category    = "performance/trades"
+kind        = "pure"
+sig         = '(win_rate_value: float, n: float, p0: float = 0.5) -> float'
+cpp         = "scrub::math::win_rate_zscore"
+header      = "math/perf_trades.hpp"
+summary     = 'z-score of an observed win rate against a null win rate p0 (default coin flip).'
+description = '(p - p0) / sqrt(p0 (1 - p0) / n). Beyond +-2 the win rate is unlikely to be chance (for independent trades).'
+keywords    = ["is win rate significant", "win rate vs 50 percent", "binomial z test"]
+example     = 'win_rate_zscore(0.6, 100, 0.5)'
+result      = '2'
+see_also    = ["wilson_interval", "runs_test_zscore"]
+
+[[fn]]
+name        = "losing_streak_probability"
+category    = "performance/trades"
+kind        = "pure"
+sig         = '(loss_rate_value: float, streak_length: int, trades: int) -> float'
+cpp         = "scrub::math::losing_streak_probability"
+header      = "math/perf_trades.hpp"
+summary     = 'Probability of at least one losing streak of a given length within N trades.'
+description = 'Exact for independent trades with constant loss probability (dynamic programming on the current run length, O(trades * length)). Use it to size drawdown tolerance or prop-firm risk.'
+keywords    = ["chance of losing streak", "probability of 10 losses in a row", "streak risk", "losing run probability"]
+example     = 'losing_streak_probability(0.5, 5, 20)'
+result      = '0.249870300292969'
+see_also    = ["expected_longest_streak", "max_consecutive_losses"]
+
+[[fn]]
+name        = "expected_longest_streak"
+category    = "performance/trades"
+kind        = "pure"
+sig         = '(rate: float, trades: int) -> float'
+cpp         = "scrub::math::expected_longest_streak"
+header      = "math/perf_trades.hpp"
+summary     = 'Expected length of the longest run of events with probability `rate` within N independent trades.'
+description = 'Exact expectation sum_k P(longest run >= k). With rate = loss rate it is the losing streak you should expect to see; with the win rate, the winning streak.'
+keywords    = ["expected max losing streak", "typical longest run", "longest streak expectation"]
+example     = 'expected_longest_streak(0.5, 20)'
+result      = '3.72924613952637'
+see_also    = ["losing_streak_probability"]

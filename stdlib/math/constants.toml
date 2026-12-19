@@ -1,0 +1,480 @@
+# Mathematical, physical and astronomical constants. Values: CODATA 2018 (exact SI 2019 definitions where noted).
+
+[[const]]
+name = "pi"
+category = "constants/math"
+type = "float"
+value = "3.14159265358979323846264338327950288"
+cpp = "scrub::math::constants::pi"
+header = "math/constants.hpp"
+summary = "Ratio of a circle's circumference to its diameter."
+keywords = ["circle", "3.14159", "archimedes"]
+
+[[const]]
+name = "e"
+aliases = ["euler_number"]
+category = "constants/math"
+type = "float"
+value = "2.71828182845904523536028747135266250"
+cpp = "scrub::math::constants::e"
+header = "math/constants.hpp"
+summary = "Euler's number, the base of natural logarithms."
+keywords = ["natural base", "exp", "2.71828"]
+
+[[const]]
+name = "tau"
+category = "constants/math"
+type = "float"
+value = "6.28318530717958647692528676655900577"
+cpp = "scrub::math::constants::tau"
+header = "math/constants.hpp"
+summary = "Full turn in radians, 2 pi."
+keywords = ["2pi", "full circle", "6.28318"]
+
+[[const]]
+name = "half_pi"
+aliases = ["pi_2"]
+category = "constants/math"
+type = "float"
+value = "1.57079632679489661923132169163975144"
+cpp = "scrub::math::constants::half_pi"
+header = "math/constants.hpp"
+summary = "A quarter turn in radians, pi / 2."
+keywords = ["right angle", "90 degrees", "half pi"]
+
+[[const]]
+name = "phi"
+aliases = ["golden_ratio"]
+category = "constants/math"
+type = "float"
+value = "1.61803398874989484820458683436563812"
+cpp = "scrub::math::constants::phi"
+header = "math/constants.hpp"
+summary = "The golden ratio, (1 + sqrt(5)) / 2."
+keywords = ["golden", "fibonacci ratio", "1.618"]
+
+[[const]]
+name = "sqrt2"
+category = "constants/math"
+type = "float"
+value = "1.41421356237309504880168872420969808"
+cpp = "scrub::math::constants::sqrt2"
+header = "math/constants.hpp"
+summary = "Square root of 2."
+keywords = ["pythagoras", "1.41421", "sqrt2"]
+
+[[const]]
+name = "sqrt3"
+category = "constants/math"
+type = "float"
+value = "1.73205080756887729352744634150587237"
+cpp = "scrub::math::constants::sqrt3"
+header = "math/constants.hpp"
+summary = "Square root of 3."
+keywords = ["1.73205", "hexagon", "sqrt3"]
+
+[[const]]
+name = "sqrt5"
+category = "constants/math"
+type = "float"
+value = "2.23606797749978969640917366873127624"
+cpp = "scrub::math::constants::sqrt5"
+header = "math/constants.hpp"
+summary = "Square root of 5."
+keywords = ["2.23607", "golden ratio", "sqrt5"]
+
+[[const]]
+name = "ln2"
+aliases = ["log_e_2"]
+category = "constants/math"
+type = "float"
+value = "0.693147180559945309417232121458176568"
+cpp = "scrub::math::constants::ln2"
+header = "math/constants.hpp"
+summary = "Natural logarithm of 2."
+keywords = ["half life", "doubling", "0.6931"]
+
+[[const]]
+name = "ln10"
+aliases = ["log_e_10"]
+category = "constants/math"
+type = "float"
+value = "2.30258509299404568401799145468436421"
+cpp = "scrub::math::constants::ln10"
+header = "math/constants.hpp"
+summary = "Natural logarithm of 10."
+keywords = ["decibel", "2.302585", "ln10"]
+
+[[const]]
+name = "log2e"
+category = "constants/math"
+type = "float"
+value = "1.44269504088896340735992468100189214"
+cpp = "scrub::math::constants::log2e"
+header = "math/constants.hpp"
+summary = "Base-2 logarithm of e."
+keywords = ["bits per nat", "1.4427", "log2e"]
+
+[[const]]
+name = "log10e"
+category = "constants/math"
+type = "float"
+value = "0.434294481903251827651128918916605082"
+cpp = "scrub::math::constants::log10e"
+header = "math/constants.hpp"
+summary = "Base-10 logarithm of e."
+keywords = ["0.4343", "log10e", "constant"]
+
+[[const]]
+name = "sqrt_2pi"
+category = "constants/math"
+type = "float"
+value = "2.50662827463100050241576528481104525"
+cpp = "scrub::math::constants::sqrt_2pi"
+header = "math/constants.hpp"
+summary = "Square root of 2 pi, the normal density normaliser."
+keywords = ["gaussian", "normal pdf", "2.5066"]
+
+[[const]]
+name = "inv_sqrt_2pi"
+category = "constants/math"
+type = "float"
+value = "0.398942280401432677939946059934381868"
+cpp = "scrub::math::constants::inv_sqrt_2pi"
+header = "math/constants.hpp"
+summary = "1 / sqrt(2 pi), the peak of the standard normal density."
+keywords = ["gaussian peak", "0.39894", "inv sqrt 2pi"]
+
+[[const]]
+name = "euler_gamma"
+aliases = ["euler_mascheroni"]
+category = "constants/math"
+type = "float"
+value = "0.577215664901532860606512090082402431"
+cpp = "scrub::math::constants::euler_gamma"
+header = "math/constants.hpp"
+summary = "Euler-Mascheroni constant."
+keywords = ["harmonic numbers", "0.5772", "euler gamma"]
+
+[[const]]
+name = "catalan"
+category = "constants/math"
+type = "float"
+value = "0.915965594177219015054603514932384110"
+cpp = "scrub::math::constants::catalan"
+header = "math/constants.hpp"
+summary = "Catalan's constant."
+keywords = ["0.91597", "dirichlet beta", "catalan"]
+
+[[const]]
+name = "apery"
+category = "constants/math"
+type = "float"
+value = "1.20205690315959428539973816151144999"
+cpp = "scrub::math::constants::apery"
+header = "math/constants.hpp"
+summary = "Apery's constant, zeta(3)."
+keywords = ["zeta 3", "1.20206", "apery"]
+
+[[const]]
+name = "speed_of_light"
+aliases = ["c0"]
+category = "constants/physics"
+type = "float"
+value = "299792458.0"
+cpp = "scrub::math::constants::speed_of_light"
+header = "math/constants.hpp"
+summary = "Speed of light in vacuum (exact)."
+keywords = ["c", "light speed", "relativity"]
+unit = "m/s"
+
+[[const]]
+name = "planck"
+aliases = ["h_planck"]
+category = "constants/physics"
+type = "float"
+value = "6.62607015e-34"
+cpp = "scrub::math::constants::planck"
+header = "math/constants.hpp"
+summary = "Planck constant (exact)."
+keywords = ["h", "quantum", "photon energy"]
+unit = "J s"
+
+[[const]]
+name = "hbar"
+aliases = ["reduced_planck"]
+category = "constants/physics"
+type = "float"
+value = "1.054571817e-34"
+cpp = "scrub::math::constants::hbar"
+header = "math/constants.hpp"
+summary = "Reduced Planck constant, h / 2 pi."
+keywords = ["h bar", "quantum", "hbar"]
+unit = "J s"
+
+[[const]]
+name = "boltzmann"
+aliases = ["k_boltzmann"]
+category = "constants/physics"
+type = "float"
+value = "1.380649e-23"
+cpp = "scrub::math::constants::boltzmann"
+header = "math/constants.hpp"
+summary = "Boltzmann constant (exact)."
+keywords = ["k_b", "entropy", "thermal energy"]
+unit = "J/K"
+
+[[const]]
+name = "avogadro"
+aliases = ["n_avogadro"]
+category = "constants/physics"
+type = "float"
+value = "6.02214076e23"
+cpp = "scrub::math::constants::avogadro"
+header = "math/constants.hpp"
+summary = "Avogadro constant (exact)."
+keywords = ["mole", "particles per mole", "avogadro"]
+unit = "1/mol"
+
+[[const]]
+name = "gas_constant"
+aliases = ["r_gas"]
+category = "constants/physics"
+type = "float"
+value = "8.314462618"
+cpp = "scrub::math::constants::gas_constant"
+header = "math/constants.hpp"
+summary = "Molar gas constant."
+keywords = ["ideal gas", "pv = nrt", "gas constant"]
+unit = "J/(mol K)"
+
+[[const]]
+name = "elementary_charge"
+aliases = ["e_charge"]
+category = "constants/physics"
+type = "float"
+value = "1.602176634e-19"
+cpp = "scrub::math::constants::elementary_charge"
+header = "math/constants.hpp"
+summary = "Elementary charge (exact)."
+keywords = ["electron charge", "coulomb", "elementary charge"]
+unit = "C"
+
+[[const]]
+name = "faraday"
+category = "constants/physics"
+type = "float"
+value = "96485.33212"
+cpp = "scrub::math::constants::faraday"
+header = "math/constants.hpp"
+summary = "Faraday constant."
+keywords = ["electrolysis", "charge per mole", "faraday"]
+unit = "C/mol"
+
+[[const]]
+name = "gravitational_constant"
+aliases = ["big_g"]
+category = "constants/physics"
+type = "float"
+value = "6.67430e-11"
+cpp = "scrub::math::constants::gravitational_constant"
+header = "math/constants.hpp"
+summary = "Newtonian constant of gravitation."
+keywords = ["newton gravity", "g", "gravitational constant"]
+unit = "m^3/(kg s^2)"
+
+[[const]]
+name = "standard_gravity"
+aliases = ["g0"]
+category = "constants/physics"
+type = "float"
+value = "9.80665"
+cpp = "scrub::math::constants::standard_gravity"
+header = "math/constants.hpp"
+summary = "Standard acceleration of gravity (exact)."
+keywords = ["g", "earth gravity", "9.81"]
+unit = "m/s^2"
+
+[[const]]
+name = "electron_mass"
+category = "constants/physics"
+type = "float"
+value = "9.1093837015e-31"
+cpp = "scrub::math::constants::electron_mass"
+header = "math/constants.hpp"
+summary = "Electron rest mass."
+keywords = ["m_e", "electron", "electron mass"]
+unit = "kg"
+
+[[const]]
+name = "proton_mass"
+category = "constants/physics"
+type = "float"
+value = "1.67262192369e-27"
+cpp = "scrub::math::constants::proton_mass"
+header = "math/constants.hpp"
+summary = "Proton rest mass."
+keywords = ["m_p", "proton", "proton mass"]
+unit = "kg"
+
+[[const]]
+name = "neutron_mass"
+category = "constants/physics"
+type = "float"
+value = "1.67492749804e-27"
+cpp = "scrub::math::constants::neutron_mass"
+header = "math/constants.hpp"
+summary = "Neutron rest mass."
+keywords = ["m_n", "neutron", "neutron mass"]
+unit = "kg"
+
+[[const]]
+name = "atomic_mass_unit"
+aliases = ["dalton"]
+category = "constants/physics"
+type = "float"
+value = "1.66053906660e-27"
+cpp = "scrub::math::constants::atomic_mass_unit"
+header = "math/constants.hpp"
+summary = "Unified atomic mass unit."
+keywords = ["amu", "u", "dalton"]
+unit = "kg"
+
+[[const]]
+name = "fine_structure"
+aliases = ["alpha_fs"]
+category = "constants/physics"
+type = "float"
+value = "7.2973525693e-3"
+cpp = "scrub::math::constants::fine_structure"
+header = "math/constants.hpp"
+summary = "Fine-structure constant."
+keywords = ["alpha", "electromagnetic coupling", "fine structure"]
+
+[[const]]
+name = "vacuum_permittivity"
+aliases = ["epsilon0"]
+category = "constants/physics"
+type = "float"
+value = "8.8541878128e-12"
+cpp = "scrub::math::constants::vacuum_permittivity"
+header = "math/constants.hpp"
+summary = "Electric constant (permittivity of free space)."
+keywords = ["epsilon 0", "coulomb law", "vacuum permittivity"]
+unit = "F/m"
+
+[[const]]
+name = "vacuum_permeability"
+aliases = ["mu0"]
+category = "constants/physics"
+type = "float"
+value = "1.25663706212e-6"
+cpp = "scrub::math::constants::vacuum_permeability"
+header = "math/constants.hpp"
+summary = "Magnetic constant (permeability of free space)."
+keywords = ["mu 0", "magnetism", "vacuum permeability"]
+unit = "N/A^2"
+
+[[const]]
+name = "stefan_boltzmann"
+aliases = ["sigma_sb"]
+category = "constants/physics"
+type = "float"
+value = "5.670374419e-8"
+cpp = "scrub::math::constants::stefan_boltzmann"
+header = "math/constants.hpp"
+summary = "Stefan-Boltzmann constant."
+keywords = ["black body", "radiation", "stefan boltzmann"]
+unit = "W/(m^2 K^4)"
+
+[[const]]
+name = "rydberg"
+category = "constants/physics"
+type = "float"
+value = "10973731.568160"
+cpp = "scrub::math::constants::rydberg"
+header = "math/constants.hpp"
+summary = "Rydberg constant."
+keywords = ["hydrogen spectrum", "rydberg", "constant"]
+unit = "1/m"
+
+[[const]]
+name = "bohr_radius"
+category = "constants/physics"
+type = "float"
+value = "5.29177210903e-11"
+cpp = "scrub::math::constants::bohr_radius"
+header = "math/constants.hpp"
+summary = "Bohr radius."
+keywords = ["hydrogen atom", "atomic length", "bohr radius"]
+unit = "m"
+
+[[const]]
+name = "standard_atmosphere"
+aliases = ["atm"]
+category = "constants/physics"
+type = "float"
+value = "101325.0"
+cpp = "scrub::math::constants::standard_atmosphere"
+header = "math/constants.hpp"
+summary = "One standard atmosphere (exact)."
+keywords = ["pressure", "sea level", "standard atmosphere"]
+unit = "Pa"
+
+[[const]]
+name = "earth_radius"
+category = "constants/astronomy"
+type = "float"
+value = "6371008.8"
+cpp = "scrub::math::constants::earth_radius"
+header = "math/constants.hpp"
+summary = "Mean radius of the Earth."
+keywords = ["planet", "geodesy", "earth radius"]
+unit = "m"
+
+[[const]]
+name = "astronomical_unit"
+aliases = ["au"]
+category = "constants/astronomy"
+type = "float"
+value = "149597870700.0"
+cpp = "scrub::math::constants::astronomical_unit"
+header = "math/constants.hpp"
+summary = "Astronomical unit (exact)."
+keywords = ["earth sun distance", "astronomical unit", "constant"]
+unit = "m"
+
+[[const]]
+name = "light_year"
+aliases = ["ly"]
+category = "constants/astronomy"
+type = "float"
+value = "9460730472580800.0"
+cpp = "scrub::math::constants::light_year"
+header = "math/constants.hpp"
+summary = "Light year (exact)."
+keywords = ["distance", "astronomy", "light year"]
+unit = "m"
+
+[[const]]
+name = "parsec"
+aliases = ["pc"]
+category = "constants/astronomy"
+type = "float"
+value = "3.0856775814913673e16"
+cpp = "scrub::math::constants::parsec"
+header = "math/constants.hpp"
+summary = "Parsec."
+keywords = ["distance", "astronomy", "parsec"]
+unit = "m"
+
+[[const]]
+name = "solar_mass"
+category = "constants/astronomy"
+type = "float"
+value = "1.98847e30"
+cpp = "scrub::math::constants::solar_mass"
+header = "math/constants.hpp"
+summary = "Mass of the Sun."
+keywords = ["sun", "stellar mass", "solar mass"]
+unit = "kg"

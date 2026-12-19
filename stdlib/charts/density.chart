@@ -1,0 +1,15 @@
+# Density: smoothed distribution of one column (gaussian kernel), one curve per group, each scaled to peak at 1.
+#   plot density trades using pnl, side
+title "Density"
+takes values
+optional group
+option points = 128
+option fade = 0.2
+stat d = kde(values, points, (given(group) then group otherwise ""))
+
+axis y is density from 0 to 1.05
+
+draw each d
+    area at y to density opacity fade by label
+    line at y to density width 1.5 by label
+end

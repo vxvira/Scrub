@@ -1,0 +1,349 @@
+# Sequence and series acceleration, limit estimation, continued fractions, rational approximation and error measures. See docs/CATALOG.md.
+
+[[fn]]
+name        = "aitken_delta2"
+category    = "numerical/acceleration"
+kind        = "series"
+sig         = "(seq: series) -> series"
+cpp         = "scrub::math::aitken_delta2"
+header      = "math/numerical_series.hpp"
+summary     = "Aitken's delta-squared acceleration of a convergent sequence."
+formula     = "x_n-\\frac{(\\Delta x_n)^2}{\\Delta^2 x_n}"
+description = "Each output x[n] - (x[n+1] - x[n])^2 / (x[n+2] - 2 x[n+1] + x[n]) is a better estimate of the limit of a linearly convergent sequence (partial sums of a series, fixed-point iterates). The result is two entries shorter; where the denominator is 0 the newest term is used. Needs at least 3 entries. NaN or infinite entries give an empty result."
+keywords    = ["accelerate convergence", "speed up a slowly converging series", "aitken extrapolation", "delta squared process", "better limit estimate from partial sums"]
+example     = "aitken_delta2([1, 0.6666666667, 0.8666666667, 0.7238095238, 0.8349206349, 0.744011544, 0.8209346209])"
+result      = "[0.791666666695312, 0.783333333352083, 0.786309523804688, 0.784920634905, 0.785678210657986]"
+see_also    = ["aitken_limit", "shanks_transformation", "wynn_epsilon"]
+
+[[fn]]
+name        = "aitken_limit"
+category    = "numerical/acceleration"
+kind        = "series"
+sig         = "(seq: series) -> float"
+cpp         = "scrub::math::aitken_limit"
+header      = "math/numerical_series.hpp"
+summary     = "Estimate the limit of a sequence by repeated Aitken acceleration."
+description = "Applies aitken_delta2 again and again and returns the last value of the pass whose last two entries agree best. Handy for partial sums of slowly convergent series. NaN for an empty series or non-finite entries."
+keywords    = ["limit of a sequence", "extrapolate partial sums", "sum of a slowly converging series", "repeated aitken", "estimate infinite sum"]
+example     = "aitken_limit([1, 0.6666666667, 0.8666666667, 0.7238095238, 0.8349206349, 0.744011544, 0.8209346209])"
+result      = "0.785410830982855"
+see_also    = ["aitken_delta2", "limit_estimate", "wynn_epsilon"]
+
+[[fn]]
+name        = "shanks_transformation"
+category    = "numerical/acceleration"
+kind        = "series"
+sig         = "(seq: series, order: int) -> series"
+cpp         = "scrub::math::shanks_transformation"
+header      = "math/numerical_series.hpp"
+summary     = "Shanks transformation e_k of a sequence (Wynn epsilon algorithm), k = order."
+description = "Order 1 equals aitken_delta2; higher orders remove more terms of the error expansion and need 2 k + 1 entries. The result has n - 2 k entries; it is empty when order < 1, there are too few entries or an entry is not finite."
+keywords    = ["shanks transform", "higher order aitken", "epsilon algorithm columns", "series acceleration order k", "extrapolation of partial sums"]
+example     = "shanks_transformation([1, 0.6666666667, 0.8666666667, 0.7238095238, 0.8349206349, 0.744011544, 0.8209346209], 2)"
+result      = "[0.78558558559154, 0.785347985340436, 0.785415684409363]"
+see_also    = ["aitken_delta2", "wynn_epsilon", "limit_estimate"]
+
+[[fn]]
+name        = "wynn_epsilon"
+category    = "numerical/acceleration"
+kind        = "series"
+sig         = "(seq: series) -> float"
+cpp         = "scrub::math::wynn_epsilon"
+header      = "math/numerical_series.hpp"
+summary     = "Limit of a sequence by Wynn's epsilon algorithm."
+description = "Builds the epsilon table of the sequence and returns the even-column entry that differs least from its neighbour column, which is the usual best estimate of the limit; falls back to the last term. Often much more accurate than aitken_limit. NaN for an empty series or non-finite entries."
+keywords    = ["epsilon algorithm", "wynn extrapolation", "limit of partial sums", "convergence acceleration", "estimate infinite series value"]
+example     = "wynn_epsilon([1, 0.6666666667, 0.8666666667, 0.7238095238, 0.8349206349, 0.744011544, 0.8209346209])"
+result      = "0.78540372669538"
+see_also    = ["limit_estimate", "shanks_transformation", "aitken_limit"]
+
+[[fn]]
+name        = "limit_estimate"
+category    = "numerical/acceleration"
+kind        = "series"
+sig         = "(seq: series) -> (limit: float, error: float)"
+cpp         = "scrub::math::limit_estimate"
+header      = "math/numerical_series.hpp"
+summary     = "Estimated limit of a sequence and an error estimate, by the epsilon algorithm."
+description = "The limit is wynn_epsilon; the error is the gap between the two best epsilon columns (or the last step when no extrapolation helps). NaN for both if the series is empty or has non-finite entries."
+keywords    = ["limit with error bar", "converged value of iteration", "extrapolated limit", "how close is the sequence to its limit"]
+example     = "limit_estimate([1, 0.6666666667, 0.8666666667, 0.7238095238, 0.8349206349, 0.744011544, 0.8209346209])"
+result      = "(0.78540372669538, 1.19577139834348e-05)"
+see_also    = ["wynn_epsilon", "aitken_limit", "convergence_ratio"]
+
+[[fn]]
+name        = "richardson_step"
+category    = "numerical/acceleration"
+kind        = "pure"
+sig         = "(coarse: float, fine: float, order: float, ratio: float) -> float"
+cpp         = "scrub::math::richardson_step"
+header      = "math/numerical_series.hpp"
+summary     = "One Richardson extrapolation step from two estimates computed with steps h and h / ratio."
+formula     = "\\frac{r^p\\,A(h/r)-A(h)}{r^p-1}"
+description = "For a method with error c h^order the combination (ratio^order fine - coarse) / (ratio^order - 1) cancels the leading error term. Example: two central-difference slopes with h = 0.5 and 0.25 (order 2, ratio 2). NaN unless ratio > 1 and order > 0."
+keywords    = ["richardson extrapolation", "improve numerical derivative", "cancel leading error term", "halve step size and extrapolate", "extrapolate to zero step"]
+example     = "richardson_step(1.042190611, 1.010449267, 2, 2)"
+result      = "0.999868819"
+see_also    = ["richardson_limit", "romberg"]
+
+[[fn]]
+name        = "richardson_limit"
+category    = "numerical/acceleration"
+kind        = "series"
+sig         = "(estimates: series, ratio: float, order: float) -> float"
+cpp         = "scrub::math::richardson_limit"
+header      = "math/numerical_series.hpp"
+summary     = "Richardson table over estimates computed with steps h, h/ratio, h/ratio^2, ..."
+description = "Assumes the error expands as c1 h^order + c2 h^(2 order) + ... and returns the last diagonal entry of the extrapolation table (Romberg-style). Estimates must be listed from the coarsest to the finest step. NaN unless ratio > 1, order > 0 and all entries are finite."
+keywords    = ["romberg extrapolation", "richardson table", "extrapolate step size sequence", "improve numerical integral", "multi level extrapolation"]
+example     = "richardson_limit([1.042190611, 1.010449267, 1.002606202], 2, 2)"
+result      = "1.00000004886667"
+see_also    = ["richardson_step", "limit_estimate"]
+
+[[fn]]
+name        = "euler_transform_sum"
+category    = "numerical/acceleration"
+kind        = "series"
+sig         = "(terms: series) -> float"
+cpp         = "scrub::math::euler_transform_sum"
+header      = "math/numerical_series.hpp"
+summary     = "Sum of the alternating series a0 - a1 + a2 - ... with the Euler transform."
+description = "Pass the positive magnitudes a_k. The last (up to) 14 partial sums are averaged repeatedly, which turns the slow 1/n convergence of ln 2 = 1 - 1/2 + 1/3 - ... into about 6 correct digits from 16 terms. NaN for an empty series or non-finite entries."
+keywords    = ["alternating series sum", "euler transformation", "accelerate alternating series", "sum 1 - 1/2 + 1/3", "leibniz series acceleration"]
+example     = "euler_transform_sum([1, 0.5, 0.3333333333, 0.25, 0.2, 0.1666666667, 0.1428571429, 0.125, 0.1111111111, 0.1, 0.09090909091, 0.08333333333, 0.07692307692, 0.07142857143, 0.06666666667, 0.0625])"
+result      = "0.693147191080455"
+see_also    = ["alternating_series_estimate", "levin_u_sum", "aitken_limit"]
+
+[[fn]]
+name        = "alternating_series_estimate"
+category    = "numerical/acceleration"
+kind        = "series"
+sig         = "(terms: series) -> (value: float, error: float)"
+cpp         = "scrub::math::alternating_series_estimate"
+header      = "math/numerical_series.hpp"
+summary     = "Sum of an alternating series with a rigorous error bound."
+description = "Terms are the positive magnitudes a_k of a_0 - a_1 + a_2 - ..., which must be non-negative and non-increasing. The value is the mean of the last two partial sums and the error bound is half the last term (Leibniz criterion). NaN for fewer than 2 terms or non-monotone input."
+keywords    = ["leibniz error bound", "alternating series remainder", "how many terms are needed", "series sum with error", "alternating series test"]
+example     = "alternating_series_estimate([1, 0.3333333333, 0.2, 0.1428571429, 0.1111111111, 0.09090909091, 0.07692307692, 0.06666666667])"
+result      = "(0.787601287575, 0.033333333335)"
+see_also    = ["euler_transform_sum", "levin_u_sum"]
+
+[[fn]]
+name        = "levin_u_sum"
+category    = "numerical/acceleration"
+kind        = "series"
+sig         = "(terms: series, beta: float) -> float"
+cpp         = "scrub::math::levin_u_sum"
+header      = "math/numerical_series.hpp"
+summary     = "Sum of a series by the Levin u-transform (signed terms)."
+description = "Accelerates convergence of both alternating and logarithmically convergent series from the first terms only (at most 24 are used; more would lose accuracy to binomial cancellation). beta > 0 is usually 1. NaN for fewer than 2 terms, a zero term, beta <= 0 or non-finite entries."
+keywords    = ["levin transformation", "sum slowly convergent series", "accelerate logarithmic convergence", "series extrapolation", "u transform"]
+example     = "levin_u_sum([1, -0.3333333333, 0.2, -0.1428571429, 0.1111111111, -0.09090909091, 0.07692307692, -0.06666666667], 1)"
+result      = "0.785398164781147"
+see_also    = ["euler_transform_sum", "wynn_epsilon"]
+
+[[fn]]
+name        = "convergence_order_estimate"
+category    = "numerical/acceleration"
+kind        = "series"
+sig         = "(seq: series) -> float"
+cpp         = "scrub::math::convergence_order_estimate"
+header      = "math/numerical_series.hpp"
+summary     = "Observed order of convergence of an iteration from its last four iterates."
+formula     = "p\\approx\\frac{\\ln(d_3/d_2)}{\\ln(d_2/d_1)}"
+description = "log(d3/d2) / log(d2/d1) with d the last three step sizes |x[k+1] - x[k]|: about 1 for linear, 2 for quadratic (Newton), 1.618 for the secant method. Needs at least 4 entries; NaN when a step is exactly 0 or entries are not finite. Rounding noise limits it near the final digits."
+keywords    = ["order of convergence", "is newton quadratic", "convergence rate of iteration", "how fast does it converge", "rate of convergence numerically"]
+example     = "convergence_order_estimate([1, 1.5, 1.416666667, 1.414215686, 1.414213562])"
+result      = "1.99949579258545"
+see_also    = ["convergence_ratio", "limit_estimate"]
+
+[[fn]]
+name        = "convergence_ratio"
+category    = "numerical/acceleration"
+kind        = "series"
+sig         = "(seq: series) -> float"
+cpp         = "scrub::math::convergence_ratio"
+header      = "math/numerical_series.hpp"
+summary     = "Ratio of the last two step sizes of an iteration (error constant of linear convergence)."
+description = "|x[n] - x[n-1]| / |x[n-1] - x[n-2]|. For linearly convergent sequences this tends to the asymptotic rate (0.5 means one binary digit per step); values near 1 mean very slow convergence. Needs at least 3 entries; NaN if the previous step is 0."
+keywords    = ["linear convergence rate", "contraction factor estimate", "ratio of successive errors", "iteration speed"]
+example     = "convergence_ratio([1, 0.5, 0.25, 0.125])"
+result      = "0.5"
+see_also    = ["convergence_order_estimate", "fixed_point_iterations_needed"]
+
+[[fn]]
+name        = "continued_fraction_eval"
+category    = "numerical/continued_fraction"
+kind        = "series"
+sig         = "(a: series, b: series) -> float"
+cpp         = "scrub::math::continued_fraction_eval"
+header      = "math/numerical_series.hpp"
+summary     = "Value of the generalized continued fraction b0 + a1/(b1 + a2/(b2 + ...))."
+formula     = "b_0+\\cfrac{a_1}{b_1+\\cfrac{a_2}{b_2+\\cdots}}"
+description = "b has one more entry than a. Evaluated by the modified Lentz algorithm, which is stable and needs no recursion. Example: pi = 3 + 1/(6 + 9/(6 + 25/(6 + ...))) with odd squares as numerators. NaN when the lengths do not match or an entry is not finite."
+keywords    = ["generalized continued fraction", "evaluate continued fraction", "lentz algorithm", "pi continued fraction", "convergents of a fraction"]
+example     = "continued_fraction_eval([1, 9, 25, 49, 81, 121, 169, 225, 289], [3, 6, 6, 6, 6, 6, 6, 6, 6, 6])"
+result      = "3.1418396189294"
+see_also    = ["continued_fraction_simple", "cf_convergents"]
+
+[[fn]]
+name        = "continued_fraction_simple"
+category    = "numerical/continued_fraction"
+kind        = "series"
+sig         = "(a: series) -> float"
+cpp         = "scrub::math::continued_fraction_simple"
+header      = "math/numerical_series.hpp"
+summary     = "Value of the simple continued fraction [a0; a1, a2, ...] = a0 + 1/(a1 + 1/(a2 + ...))."
+formula     = "a_0+\\cfrac{1}{a_1+\\cfrac{1}{a_2+\\cdots}}"
+description = "Evaluated backwards from the last coefficient. [3; 7, 15, 1, 292] gives 103993/33102, a 10-digit approximation of pi. NaN for an empty series or non-finite entries."
+keywords    = ["simple continued fraction value", "convert continued fraction to number", "cf to decimal", "canonical continued fraction"]
+example     = "continued_fraction_simple([3, 7, 15, 1, 292])"
+result      = "3.1415926530119"
+see_also    = ["cf_expansion", "cf_convergents", "rational_approximation"]
+
+[[fn]]
+name        = "cf_convergents"
+category    = "numerical/continued_fraction"
+kind        = "series"
+sig         = "(a: series) -> (num: series, den: series)"
+cpp         = "scrub::math::cf_convergents"
+header      = "math/numerical_series.hpp"
+summary     = "Numerators and denominators of the convergents of a simple continued fraction."
+description = "The n-th convergent h[n]/k[n] is the best rational approximation using the first n + 1 coefficients (for [3; 7, 15, 1, 292] they are 3/1, 22/7, 333/106, 355/113, 103993/33102). Empty results for empty or non-finite input."
+keywords    = ["convergents", "rational approximations of pi", "continued fraction fractions", "best rational approximations list"]
+example     = "cf_convergents([3, 7, 15, 1, 292])"
+result      = "([3, 22, 333, 355, 103993], [1, 7, 106, 113, 33102])"
+see_also    = ["cf_expansion", "rational_approximation", "continued_fraction_simple"]
+
+[[fn]]
+name        = "cf_expansion"
+category    = "numerical/continued_fraction"
+kind        = "series"
+sig         = "(x: float, n: int) -> series"
+cpp         = "scrub::math::cf_expansion"
+header      = "math/numerical_series.hpp"
+summary     = "First n coefficients of the simple continued fraction of x."
+description = "x = a0 + 1/(a1 + 1/(a2 + ...)) with a0 = floor(x). Shorter than n when x is reproduced exactly sooner (rationals); n is limited to 1-64 and larger n only adds rounding noise. Empty for a non-finite x or a bad n."
+keywords    = ["continued fraction of a number", "continued fraction expansion", "decimal to continued fraction", "cf coefficients of pi"]
+example     = "cf_expansion(3.14159265358979, 5)"
+result      = "[3, 7, 15, 1, 292]"
+see_also    = ["continued_fraction_simple", "rational_approximation", "cf_convergents"]
+
+[[fn]]
+name        = "rational_approximation"
+aliases     = ["limit_denominator", "to_fraction"]
+category    = "numerical/continued_fraction"
+kind        = "pure"
+sig         = "(x: float, max_den: int) -> (num: int, den: int)"
+cpp         = "scrub::math::rational_approximation"
+header      = "math/numerical_series.hpp"
+summary     = "Best rational approximation num/den of x with denominator at most max_den."
+description = "Same result as Python's Fraction(x).limit_denominator(max_den): the closest fraction, including semiconvergents. pi with max_den 1000 gives 355/113. The sign is carried by the numerator. (0, 0) for a non-finite x or max_den < 1."
+keywords    = ["fraction from decimal", "nearest fraction", "limit denominator", "decimal to fraction", "convert 0.333 to a fraction", "simplest ratio close to a number"]
+example     = "rational_approximation(2.718281828459045, 100)"
+result      = "(193, 71)"
+see_also    = ["cf_expansion", "cf_convergents"]
+
+[[fn]]
+name        = "absolute_error"
+aliases     = ["abs_error"]
+category    = "numerical/error"
+kind        = "pure"
+sig         = "(approx: float, exact: float) -> float"
+cpp         = "scrub::math::absolute_error"
+header      = "math/numerical_series.hpp"
+summary     = "Absolute error |approx - exact|."
+formula     = "|\\tilde x-x|"
+description = "The plain size of the difference, in the units of the quantity."
+keywords    = ["error of an approximation", "difference size", "abs error", "numerical error"]
+example     = "absolute_error(3.14, 3.14159265358979)"
+result      = "0.00159265358978988"
+see_also    = ["relative_error", "approx_equal"]
+
+[[fn]]
+name        = "relative_error"
+aliases     = ["rel_error"]
+category    = "numerical/error"
+kind        = "pure"
+sig         = "(approx: float, exact: float) -> float"
+cpp         = "scrub::math::relative_error"
+header      = "math/numerical_series.hpp"
+summary     = "Relative error |approx - exact| / |exact|."
+formula     = "\\frac{|\\tilde x-x|}{|x|}"
+description = "Scale-free error; NaN when exact is 0."
+keywords    = ["relative difference", "percentage error", "approximation accuracy", "rel error"]
+example     = "relative_error(3.14, 3.14159265358979)"
+result      = "0.000506957382896224"
+see_also    = ["absolute_error", "significant_digits_agree"]
+
+[[fn]]
+name        = "ulp_distance"
+aliases     = ["ulps_between"]
+category    = "numerical/error"
+kind        = "pure"
+sig         = "(a: float, b: float) -> int"
+cpp         = "scrub::math::ulp_distance"
+header      = "math/numerical_series.hpp"
+summary     = "Number of representable doubles between a and b."
+description = "0 for equal values (also 0 and -0 are 0 apart), 1 for neighbouring doubles. The count is exact even across zero. -1 when either value is NaN or infinite. 1 and 1.0000000000000004 are 2 apart."
+keywords    = ["units in the last place distance", "how many floats apart", "ulp difference", "floating point distance", "bits of error"]
+example     = "ulp_distance(1, 1.0000000000000004)"
+result      = "2"
+see_also    = ["ulp_spacing", "approx_equal"]
+
+[[fn]]
+name        = "ulp_spacing"
+category    = "numerical/error"
+kind        = "pure"
+sig         = "(x: float) -> float"
+cpp         = "scrub::math::ulp_spacing"
+header      = "math/numerical_series.hpp"
+summary     = "Gap between |x| and the next larger double (the size of one ulp)."
+description = "2.2e-16 near 1, 1.1e-13 near 1000. Always uses |x|, so the spacing is the same for x and -x (see ulp for the signed-neighbour version). NaN for non-finite x."
+keywords    = ["machine epsilon at x", "floating point resolution", "spacing of floats", "ulp of a number", "smallest increment"]
+example     = "ulp_spacing(1000)"
+result      = "1.13686837721616e-13"
+see_also    = ["ulp_distance"]
+
+[[fn]]
+name        = "significant_digits_agree"
+category    = "numerical/error"
+kind        = "pure"
+sig         = "(a: float, b: float) -> float"
+cpp         = "scrub::math::significant_digits_agree"
+header      = "math/numerical_series.hpp"
+summary     = "Number of leading decimal digits on which a and b agree."
+description = "-log10(|a - b| / max(|a|, |b|)), capped at 17 for equal values. A quick way to report accuracy of a numerical result against a reference."
+keywords    = ["how many digits are correct", "correct digits", "accuracy in digits", "matching digits", "decimal places of agreement"]
+example     = "significant_digits_agree(3.14159, 3.1416)"
+result      = "5.49715088825952"
+see_also    = ["relative_error", "ulp_distance"]
+
+[[fn]]
+name        = "fixed_point_error_bound"
+category    = "numerical/error"
+kind        = "pure"
+sig         = "(lipschitz: float, first_step: float, n: int) -> float"
+cpp         = "scrub::math::fixed_point_error_bound"
+header      = "math/numerical_series.hpp"
+summary     = "A priori error bound of a fixed-point iteration after n steps."
+formula     = "\\frac{L^n}{1-L}\\,|x_1-x_0|"
+description = "For a contraction with Lipschitz constant L < 1 the error after n steps is at most L^n / (1 - L) * |x1 - x0|. NaN unless 0 <= L < 1 and n >= 0."
+keywords    = ["banach fixed point error", "iteration error bound", "contraction error estimate", "a priori bound"]
+example     = "fixed_point_error_bound(0.5, 1, 10)"
+result      = "0.001953125"
+see_also    = ["fixed_point_iterations_needed", "convergence_ratio"]
+
+[[fn]]
+name        = "fixed_point_iterations_needed"
+category    = "numerical/error"
+kind        = "pure"
+sig         = "(lipschitz: float, first_step: float, tol: float) -> int"
+cpp         = "scrub::math::fixed_point_iterations_needed"
+header      = "math/numerical_series.hpp"
+summary     = "Fewest fixed-point iterations that guarantee error <= tol."
+description = "Smallest n with L^n / (1 - L) * |x1 - x0| <= tol. -1 when L is not in [0, 1) or tol <= 0 (or the count is astronomically large)."
+keywords    = ["how many iterations are needed", "iterations to converge", "fixed point iteration count", "contraction iterations for tolerance"]
+example     = "fixed_point_iterations_needed(0.5, 1, 0.000001)"
+result      = "21"
+see_also    = ["fixed_point_error_bound", "bisection_step_count"]

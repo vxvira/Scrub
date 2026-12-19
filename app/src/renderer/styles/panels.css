@@ -1,0 +1,44 @@
+/* Bottom panel views: terminal, problems, plots fallback. (Output uses log-view.css.) */
+
+.panel .view-body { background: var(--panel); }
+
+.terminal-view { flex-direction: row; }
+.terminal-stage { flex: 1; min-width: 0; display: flex; }
+.terminal-instance { flex: 1; min-width: 0; min-height: 0; padding: 4px 0 0 12px; }
+.terminal-stage.split .terminal-instance + .terminal-instance { border-left: 1px solid var(--border); }
+.terminal-instance .xterm { height: 100%; }
+.terminal-instance .xterm-viewport { background: transparent !important; }
+.terminal-list { flex: none; width: 150px; border-left: 1px solid var(--border); overflow-y: auto; }
+.terminal-tab { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 6px 0 10px; cursor: pointer; white-space: nowrap; }
+.terminal-tab:hover { background: var(--hover); }
+.terminal-tab.active { background: var(--list-active); }
+.tt-title { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.tt-input { flex: 1; min-width: 0; height: 18px; padding: 0 3px; }
+.terminal-tab .icon-btn { width: 18px; height: 18px; visibility: hidden; }
+.terminal-tab:hover .icon-btn { visibility: visible; }
+
+.problems { display: flex; flex-direction: column; }
+.problems-toolbar { flex: none; display: flex; gap: 8px; padding: 4px 12px; }
+.problems-text { flex: 1; max-width: 320px; height: 22px; padding: 1px 6px; }
+.problems-filter { height: 22px; }
+.problem { padding-left: 28px; }
+.problem-icon { flex: none; }
+.problem.error .problem-icon { color: var(--error); }
+.problem.warning .problem-icon { color: var(--warning); }
+.problem.info .problem-icon { color: var(--info); }
+.problem-hint { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.problem-meta { margin-left: auto; color: var(--muted); font-size: 11px; padding-left: 12px; flex: none; }
+.problem-msg { overflow: hidden; text-overflow: ellipsis; }
+.problem-file { font-weight: 600; padding-left: 8px; }
+.panel-empty { padding: 16px 20px; color: var(--muted); }
+
+.plots { overflow: auto; padding: 8px 12px; }
+.plots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; align-items: start; }
+.plot-card { background: var(--background); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.plot-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+.plot-title { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plot-kind { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+.plot-body { padding: 8px 10px; user-select: text; }
+.plot-value { margin: 0; font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; white-space: pre-wrap; }
+.plot-fallback { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.plot-error { color: var(--error); }

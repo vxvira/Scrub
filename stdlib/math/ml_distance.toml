@@ -1,0 +1,530 @@
+# Distances and machine-learning helpers: vector distances, probability distances, DTW / Frechet / LCSS / EDR, pairwise matrices, k-nearest neighbours, kernels, KDE.
+# Vector distances take two equal-length series (empty, mismatched or NaN input gives NaN). Matrices hold one observation per row. Probability distances do not
+# normalise their inputs. Expected example results come from scipy.spatial / scipy.stats / scikit-learn (see tests/math/ml_distance_test.cpp). See docs/CATALOG.md.
+
+[[fn]]
+name = "sq_euclidean"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series) -> float"
+cpp = "scrub::math::ml::sq_euclidean"
+header = "math/ml_distance.hpp"
+summary = "Squared Euclidean distance sum (a - b)^2."
+formula = "d=\\sum (a_i-b_i)^2"
+description = "Skips the square root (cheaper, same ordering as the Euclidean distance; use euclidean_distance for the root). Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["squared euclidean", "sqeuclidean", "l2 squared"]
+example = "sq_euclidean([1, 2, 3, 4], [2, 4, 1, 7])"
+result = "18"
+see_also = ["euclidean_distance"]
+
+[[fn]]
+name = "manhattan_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series) -> float"
+cpp = "scrub::math::ml::manhattan_distance"
+header = "math/ml_distance.hpp"
+summary = "Manhattan (city-block, L1) distance sum |a - b|."
+formula = "d=\\sum |a_i-b_i|"
+description = "Matches scipy cityblock. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["manhattan", "cityblock", "l1 distance", "taxicab"]
+example = "manhattan_distance([1, 2, 3, 4], [2, 4, 1, 7])"
+result = "8"
+see_also = ["pdist", "cdist"]
+
+[[fn]]
+name = "chebyshev_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series) -> float"
+cpp = "scrub::math::ml::chebyshev_distance"
+header = "math/ml_distance.hpp"
+summary = "Chebyshev (L-infinity) distance max |a - b|."
+formula = "d=\\max_i |a_i-b_i|"
+description = "The largest coordinate difference. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["chebyshev", "linf", "chessboard", "max norm distance"]
+example = "chebyshev_distance([1, 2, 3, 4], [2, 4, 1, 7])"
+result = "3"
+see_also = ["pdist", "cdist"]
+
+[[fn]]
+name = "minkowski_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series, p: float) -> float"
+cpp = "scrub::math::ml::minkowski_distance"
+header = "math/ml_distance.hpp"
+summary = "Minkowski distance (sum |a - b|^p)^(1/p) of order p."
+formula = "d=\\left(\\sum |a_i-b_i|^p\\right)^{1/p}"
+description = "p = 1 Manhattan, p = 2 Euclidean; a metric for p >= 1. p must be finite and > 0, otherwise NaN. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["minkowski", "lp distance", "p norm distance"]
+example = "minkowski_distance([1, 2, 3, 4], [2, 4, 1, 7], 3.0)"
+result = "3.53034833532606"
+see_also = ["manhattan_distance", "euclidean_distance"]
+
+[[fn]]
+name = "canberra_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series) -> float"
+cpp = "scrub::math::ml::canberra_distance"
+header = "math/ml_distance.hpp"
+summary = "Canberra distance sum |a - b| / (|a| + |b|)."
+formula = "d=\\sum \\frac{|a_i-b_i|}{|a_i|+|b_i|}"
+description = "Terms where both values are 0 count as 0 (scipy). Very sensitive to values near zero. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["canberra", "weighted l1", "relative difference"]
+example = "canberra_distance([1, 2, 3, 4], [2, 4, 1, 7])"
+result = "1.43939393939394"
+see_also = ["pdist", "cdist"]
+
+[[fn]]
+name = "braycurtis_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series) -> float"
+cpp = "scrub::math::ml::braycurtis_distance"
+header = "math/ml_distance.hpp"
+summary = "Bray-Curtis dissimilarity sum |a - b| / sum |a + b|."
+formula = "d=\\frac{\\sum |a_i-b_i|}{\\sum |a_i+b_i|}"
+description = "Ecology dissimilarity in [0, 1] for non-negative data; NaN when the denominator is 0. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["bray curtis", "dissimilarity", "ecology distance"]
+example = "braycurtis_distance([1, 2, 3, 4], [2, 4, 1, 7])"
+result = "0.333333333333333"
+see_also = ["pdist", "cdist"]
+
+[[fn]]
+name = "cosine_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series) -> float"
+cpp = "scrub::math::ml::cosine_distance"
+header = "math/ml_distance.hpp"
+summary = "Cosine distance 1 - cos(angle), clipped to [0, 2]."
+formula = "d=1-\\frac{a\\cdot b}{\\|a\\|\\|b\\|}"
+description = "NaN if either vector is all zeros. Compare vec_cosine_similarity. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["cosine distance", "angular distance", "cosine dissimilarity"]
+example = "cosine_distance([1, 2, 3, 4], [2, 4, 1, 7])"
+result = "0.105306650032431"
+see_also = ["vec_cosine_similarity"]
+
+[[fn]]
+name = "correlation_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series) -> float"
+cpp = "scrub::math::ml::correlation_distance"
+header = "math/ml_distance.hpp"
+summary = "Correlation distance 1 - Pearson r, clipped to [0, 2]."
+formula = "d=1-r_{ab}"
+description = "Cosine distance of the mean-centred vectors; NaN if either vector is constant. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["correlation distance", "pearson distance", "1 - r"]
+example = "correlation_distance([1, 2, 3, 4], [2, 4, 1, 7])"
+result = "0.41445995623088"
+see_also = ["pdist", "cdist"]
+
+[[fn]]
+name = "jaccard_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series) -> float"
+cpp = "scrub::math::ml::jaccard_distance"
+header = "math/ml_distance.hpp"
+summary = "Jaccard distance of the nonzero patterns: (TF + FT) / (TT + TF + FT)."
+formula = "d=1-\\frac{|A\\cap B|}{|A\\cup B|}"
+description = "Values are treated as booleans (nonzero = true). Two all-zero vectors have distance 0. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["jaccard", "binary distance", "set dissimilarity"]
+example = "jaccard_distance([1, 0, 1, 1, 0], [1, 1, 0, 1, 0])"
+result = "0.5"
+see_also = ["pdist", "cdist"]
+
+[[fn]]
+name = "dice_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series) -> float"
+cpp = "scrub::math::ml::dice_distance"
+header = "math/ml_distance.hpp"
+summary = "Dice distance of the nonzero patterns: (TF + FT) / (2 TT + TF + FT)."
+formula = "d=1-\\frac{2|A\\cap B|}{|A|+|B|}"
+description = "Values are treated as booleans (nonzero = true). NaN when both vectors are all zeros. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["dice", "sorensen", "binary distance"]
+example = "dice_distance([1, 0, 1, 1, 0], [1, 1, 0, 1, 0])"
+result = "0.333333333333333"
+see_also = ["pdist", "cdist"]
+
+[[fn]]
+name = "hamming_fraction"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series) -> float"
+cpp = "scrub::math::ml::hamming_fraction"
+header = "math/ml_distance.hpp"
+summary = "Fraction of positions where a and b differ (vector Hamming distance)."
+formula = "d=\\frac1n\\sum [a_i\\ne b_i]"
+description = "For the number of differing characters in text use hamming_distance. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["hamming", "mismatch fraction", "vector hamming"]
+example = "hamming_fraction([1, 0, 1, 1, 0], [1, 1, 0, 1, 0])"
+result = "0.4"
+see_also = ["hamming_distance"]
+
+[[fn]]
+name = "seuclidean_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series, var: series) -> float"
+cpp = "scrub::math::ml::seuclidean_distance"
+header = "math/ml_distance.hpp"
+summary = "Standardised Euclidean distance sqrt(sum (a - b)^2 / var)."
+formula = "d=\\sqrt{\\sum \\frac{(a_i-b_i)^2}{v_i}}"
+description = "var holds a positive finite variance per component (same length), otherwise NaN. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["standardized euclidean", "seuclidean", "variance weighted distance"]
+example = "seuclidean_distance([1, 2, 3, 4], [2, 4, 1, 7], [1, 4, 9, 16])"
+result = "1.73405433722373"
+see_also = ["mahalanobis", "euclidean_distance"]
+
+[[fn]]
+name = "wasserstein_1d"
+category = "ml/distance"
+kind = "series"
+sig = "(u: series, v: series) -> float"
+cpp = "scrub::math::ml::wasserstein_1d"
+header = "math/ml_distance.hpp"
+summary = "First Wasserstein (earth mover) distance between two 1-D samples (scipy wasserstein_distance)."
+formula = "W_1=\\int |F_u(x)-F_v(x)|\\,dx"
+description = "Integral of |F_u - F_v| for the empirical distributions; the samples may have different sizes. NaN for an empty sample or NaN values."
+keywords = ["wasserstein", "earth mover", "emd", "optimal transport"]
+example = "wasserstein_1d([0, 1, 3], [5, 6, 8, 9])"
+result = "5.66666666666667"
+see_also = ["energy_distance"]
+
+[[fn]]
+name = "energy_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(u: series, v: series) -> float"
+cpp = "scrub::math::ml::energy_distance"
+header = "math/ml_distance.hpp"
+summary = "Energy distance between two 1-D samples (scipy energy_distance)."
+description = "sqrt(2) times the square root of the integral of (F_u - F_v)^2. Samples may have different sizes. NaN for an empty sample or NaN values."
+keywords = ["energy distance", "two sample distance", "distribution distance"]
+example = "energy_distance([0, 1, 3], [5, 6, 8, 9])"
+result = "2.87228132326901"
+see_also = ["wasserstein_1d"]
+
+[[fn]]
+name = "hellinger_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(p: series, q: series) -> float"
+cpp = "scrub::math::ml::hellinger_distance"
+header = "math/ml_distance.hpp"
+summary = "Hellinger distance sqrt(0.5 sum (sqrt p - sqrt q)^2), in [0, 1]."
+formula = "H=\\sqrt{\\tfrac12\\sum(\\sqrt{p_i}-\\sqrt{q_i})^2}"
+description = "Zero for equal distributions, 1 for disjoint supports. Probability vectors (not normalised here), non-negative entries and equal length, otherwise NaN."
+keywords = ["hellinger", "probability distance", "distribution distance"]
+example = "hellinger_distance([0.1, 0.2, 0.3, 0.4], [0.25, 0.25, 0.25, 0.25])"
+result = "0.167899596402675"
+see_also = ["kl_divergence", "js_divergence"]
+
+[[fn]]
+name = "total_variation_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(p: series, q: series) -> float"
+cpp = "scrub::math::ml::total_variation_distance"
+header = "math/ml_distance.hpp"
+summary = "Total variation distance 0.5 sum |p - q|, in [0, 1]."
+formula = "TV=\\tfrac12\\sum|p_i-q_i|"
+description = "The largest difference in probability the two distributions assign to any event. Probability vectors (not normalised here), non-negative entries and equal length, otherwise NaN."
+keywords = ["total variation", "tv distance", "statistical distance"]
+example = "total_variation_distance([0.1, 0.2, 0.3, 0.4], [0.25, 0.25, 0.25, 0.25])"
+result = "0.2"
+see_also = ["kl_divergence", "js_divergence"]
+
+[[fn]]
+name = "bhattacharyya_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(p: series, q: series) -> float"
+cpp = "scrub::math::ml::bhattacharyya_distance"
+header = "math/ml_distance.hpp"
+summary = "Bhattacharyya distance -ln sum sqrt(p q)."
+formula = "D_B=-\\ln\\sum\\sqrt{p_iq_i}"
+description = "Infinite for disjoint supports. Probability vectors (not normalised here), non-negative entries and equal length, otherwise NaN."
+keywords = ["bhattacharyya", "overlap distance", "probability distance"]
+example = "bhattacharyya_distance([0.1, 0.2, 0.3, 0.4], [0.25, 0.25, 0.25, 0.25])"
+result = "0.0285952493141481"
+see_also = ["kl_divergence", "js_divergence"]
+
+[[fn]]
+name = "chi_square_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(p: series, q: series) -> float"
+cpp = "scrub::math::ml::chi_square_distance"
+header = "math/ml_distance.hpp"
+summary = "Chi-square distance 0.5 sum (p - q)^2 / (p + q) between histograms."
+formula = "\\chi^2=\\tfrac12\\sum\\frac{(p_i-q_i)^2}{p_i+q_i}"
+description = "Bins where p + q = 0 are skipped. Probability vectors (not normalised here), non-negative entries and equal length, otherwise NaN."
+keywords = ["chi square distance", "histogram distance", "chi2"]
+example = "chi_square_distance([0.1, 0.2, 0.3, 0.4], [0.25, 0.25, 0.25, 0.25])"
+result = "0.0545010545010545"
+see_also = ["kl_divergence", "js_divergence"]
+
+[[fn]]
+name = "dtw_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series, window: int = -1) -> float"
+cpp = "scrub::math::ml::dtw_distance"
+header = "math/ml_distance.hpp"
+summary = "Dynamic time warping distance with |a_i - b_j| local cost (sum along the optimal path)."
+formula = "D_{ij}=|a_i-b_j|+\\min(D_{i-1,j-1},D_{i-1,j},D_{i,j-1})"
+description = "window is the Sakoe-Chiba band half-width in samples (-1 = unconstrained; always widened to |len(a) - len(b)|). Series may have different lengths; empty or NaN input gives NaN / empty. Not normalised by path length."
+keywords = ["dtw", "dynamic time warping", "time series alignment", "elastic distance"]
+example = "dtw_distance([1, 2, 3, 4], [1, 2, 2, 3, 5], 2)"
+result = "1"
+see_also = ["dtw_path", "discrete_frechet"]
+
+[[fn]]
+name = "dtw_path"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series, window: int = -1) -> (path_a: ints, path_b: ints)"
+cpp = "scrub::math::ml::dtw_path"
+header = "math/ml_distance.hpp"
+summary = "Optimal DTW warping path as index pairs (path_a[k], path_b[k]) from (0, 0) to the last samples."
+description = "window is the Sakoe-Chiba band half-width in samples (-1 = unconstrained; always widened to |len(a) - len(b)|). Series may have different lengths; empty or NaN input gives NaN / empty. Ties prefer the diagonal step, then the step along a."
+keywords = ["dtw path", "warping path", "alignment indices"]
+example = "dtw_path([1, 2, 3, 4], [1, 2, 2, 3, 5], 2)"
+result = "([0, 1, 1, 2, 3], [0, 1, 2, 3, 4])"
+see_also = ["dtw_distance"]
+
+[[fn]]
+name = "discrete_frechet"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series) -> float"
+cpp = "scrub::math::ml::discrete_frechet"
+header = "math/ml_distance.hpp"
+summary = "Discrete Frechet (\"dog leash\") distance between two 1-D curves."
+description = "Minimum over monotone couplings of the maximum |a_i - b_j|. Different lengths allowed; empty or NaN input gives NaN."
+keywords = ["frechet", "discrete frechet", "curve similarity", "leash distance"]
+example = "discrete_frechet([1, 2, 3, 4], [1, 2, 2, 3, 5])"
+result = "1"
+see_also = ["dtw_distance"]
+
+[[fn]]
+name = "lcss_length"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series, eps: float) -> int"
+cpp = "scrub::math::ml::lcss_length"
+header = "math/ml_distance.hpp"
+summary = "Longest common subsequence length where values match when |a_i - b_j| <= eps."
+description = "Dynamic programming in O(n m). eps >= 0; empty or NaN input gives the invalid integer."
+keywords = ["lcss", "longest common subsequence", "trajectory similarity"]
+example = "lcss_length([1, 2, 3, 4], [1.1, 2.2, 2.9, 5, 4], 0.25)"
+result = "4"
+see_also = ["edr_distance", "dtw_distance"]
+
+[[fn]]
+name = "edr_distance"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series, eps: float) -> int"
+cpp = "scrub::math::ml::edr_distance"
+header = "math/ml_distance.hpp"
+summary = "Edit distance on real sequences: indels cost 1, substitution 0 when |a_i - b_j| <= eps else 1."
+description = "An integer edit count (EDR, Chen et al.). eps >= 0; NaN input gives the invalid integer; empty series are allowed."
+keywords = ["edr", "edit distance real", "numeric edit distance"]
+example = "edr_distance([1, 2, 3, 4], [1.1, 2.2, 2.9, 5, 4], 0.25)"
+result = "1"
+see_also = ["lcss_length", "edit_distance"]
+
+[[fn]]
+name = "pdist"
+category = "ml/distance"
+kind = "series"
+sig = "(m: matrix, metric: text = \"euclidean\", p: float = 2.0) -> series"
+cpp = "scrub::math::ml::pdist"
+header = "math/ml_distance.hpp"
+summary = "Condensed pairwise distances between the rows of a matrix (scipy pdist order)."
+description = "metric is one of euclidean, sqeuclidean, cityblock (manhattan), chebyshev, minkowski (order p), canberra, braycurtis, cosine, correlation, hamming, jaccard, dice (case-insensitive); an unknown metric or NaN data gives an empty result. Output order (0,1), (0,2), ..., (1,2), ...: n (n - 1) / 2 values; use squareform for the full matrix."
+keywords = ["pdist", "pairwise distances", "distance matrix", "condensed"]
+example = "pdist(mat_from_rows([0, 0, 3, 4, 6, 8], 2), \"euclidean\")"
+result = "[5, 10, 5]"
+see_also = ["cdist", "squareform"]
+
+[[fn]]
+name = "cdist"
+category = "ml/distance"
+kind = "series"
+sig = "(a: matrix, b: matrix, metric: text = \"euclidean\", p: float = 2.0) -> matrix"
+cpp = "scrub::math::ml::cdist"
+header = "math/ml_distance.hpp"
+summary = "Distance matrix between the rows of a and the rows of b (scipy cdist)."
+description = "metric is one of euclidean, sqeuclidean, cityblock (manhattan), chebyshev, minkowski (order p), canberra, braycurtis, cosine, correlation, hamming, jaccard, dice (case-insensitive); an unknown metric or NaN data gives an empty result. a and b must have the same number of columns."
+keywords = ["cdist", "cross distance", "distance matrix", "pairwise"]
+example = "cdist(mat_from_rows([0, 0, 3, 4], 2), mat_from_rows([0, 1, 1, 1, 6, 8], 2), \"cityblock\")"
+result = "[[1, 2, 14], [6, 5, 7]]"
+see_also = ["pdist"]
+
+[[fn]]
+name = "squareform"
+category = "ml/distance"
+kind = "series"
+sig = "(d: series) -> matrix"
+cpp = "scrub::math::ml::squareform"
+header = "math/ml_distance.hpp"
+summary = "Condensed distance vector to a full symmetric matrix with a zero diagonal (scipy squareform)."
+description = "The length must be n (n - 1) / 2 for some n >= 2, otherwise an empty matrix."
+keywords = ["squareform", "condensed to square", "distance matrix"]
+example = "squareform([1, 2, 3])"
+result = "[[0, 1, 2], [1, 0, 3], [2, 3, 0]]"
+see_also = ["pdist"]
+
+[[fn]]
+name = "nearest_neighbor"
+category = "ml/distance"
+kind = "series"
+sig = "(query: series, data: matrix, metric: text = \"euclidean\") -> int"
+cpp = "scrub::math::ml::nearest_neighbor"
+header = "math/ml_distance.hpp"
+summary = "Row index of the nearest row of data to the query point."
+description = "Bad input gives the invalid integer. Rows of data are the reference points, query has one value per column. metric as in pdist (euclidean, manhattan / cityblock, chebyshev, cosine, ...). Ties go to the smaller row index."
+keywords = ["nearest neighbor", "closest point", "nn search"]
+example = "nearest_neighbor([0.3, 0.5], mat_from_rows([0, 0, 1, 1, 5, 5], 2))"
+result = "0"
+see_also = ["knn_indices"]
+
+[[fn]]
+name = "knn_indices"
+category = "ml/distance"
+kind = "series"
+sig = "(query: series, data: matrix, k: int, metric: text = \"euclidean\") -> ints"
+cpp = "scrub::math::ml::knn_indices"
+header = "math/ml_distance.hpp"
+summary = "Indices of the k nearest rows of data, nearest first."
+description = "k is capped at the number of rows; k < 1 or bad input gives an empty result. Rows of data are the reference points, query has one value per column. metric as in pdist (euclidean, manhattan / cityblock, chebyshev, cosine, ...). Ties go to the smaller row index."
+keywords = ["knn", "k nearest neighbors", "neighbor search"]
+example = "knn_indices([0.3, 0.5], mat_from_rows([0, 0, 1, 1, 5, 5, 0.4, 0.9], 2), 2)"
+result = "[3, 0]"
+see_also = ["knn_classify", "knn_regress"]
+
+[[fn]]
+name = "knn_classify"
+category = "ml/distance"
+kind = "series"
+sig = "(query: series, data: matrix, labels: ints, k: int, metric: text = \"euclidean\") -> int"
+cpp = "scrub::math::ml::knn_classify"
+header = "math/ml_distance.hpp"
+summary = "Majority label among the k nearest rows of data (ties: smaller label)."
+description = "labels has one entry per row of data. Bad input gives the invalid integer. Rows of data are the reference points, query has one value per column. metric as in pdist (euclidean, manhattan / cityblock, chebyshev, cosine, ...). Ties go to the smaller row index."
+keywords = ["knn classifier", "nearest neighbor classification", "knn vote"]
+example = "knn_classify([0.3, 0.5], mat_from_rows([0, 0, 1, 1, 5, 5, 6, 6], 2), [0, 0, 1, 1], 3)"
+result = "0"
+see_also = ["knn_indices", "knn_regress"]
+
+[[fn]]
+name = "knn_regress"
+category = "ml/distance"
+kind = "series"
+sig = "(query: series, data: matrix, y: series, k: int, metric: text = \"euclidean\") -> float"
+cpp = "scrub::math::ml::knn_regress"
+header = "math/ml_distance.hpp"
+summary = "Mean of y over the k nearest rows of data (k-NN regression)."
+description = "y has one value per row of data. Bad input gives NaN. Rows of data are the reference points, query has one value per column. metric as in pdist (euclidean, manhattan / cityblock, chebyshev, cosine, ...). Ties go to the smaller row index."
+keywords = ["knn regression", "nearest neighbor regression", "knn average"]
+example = "knn_regress([0.3, 0.5], mat_from_rows([0, 0, 1, 1, 5, 5, 6, 6], 2), [1, 2, 10, 12], 2)"
+result = "1.5"
+see_also = ["knn_classify"]
+
+[[fn]]
+name = "rbf_kernel"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series, gamma: float) -> float"
+cpp = "scrub::math::ml::rbf_kernel"
+header = "math/ml_distance.hpp"
+summary = "Gaussian RBF kernel exp(-gamma |a - b|^2)."
+formula = "k=e^{-\\gamma\\|a-b\\|^2}"
+description = "gamma >= 0. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["rbf kernel", "gaussian kernel", "squared exponential"]
+example = "rbf_kernel([1, 2, 3, 4], [2, 4, 1, 7], 0.1)"
+result = "0.165298888221587"
+see_also = ["kernel_matrix"]
+
+[[fn]]
+name = "laplacian_kernel"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series, gamma: float) -> float"
+cpp = "scrub::math::ml::laplacian_kernel"
+header = "math/ml_distance.hpp"
+summary = "Laplacian kernel exp(-gamma |a - b|_1)."
+formula = "k=e^{-\\gamma\\|a-b\\|_1}"
+description = "gamma >= 0. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["laplacian kernel", "exponential kernel", "l1 kernel"]
+example = "laplacian_kernel([1, 2, 3, 4], [2, 4, 1, 7], 0.1)"
+result = "0.449328964117222"
+see_also = ["rbf_kernel"]
+
+[[fn]]
+name = "polynomial_kernel"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series, degree: float, gamma: float, coef0: float) -> float"
+cpp = "scrub::math::ml::polynomial_kernel"
+header = "math/ml_distance.hpp"
+summary = "Polynomial kernel (gamma a.b + coef0)^degree."
+formula = "k=(\\gamma a\\cdot b+c_0)^d"
+description = "degree >= 0. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["polynomial kernel", "poly kernel", "svm kernel"]
+example = "polynomial_kernel([1, 2, 3, 4], [2, 4, 1, 7], 2.0, 0.1, 1.0)"
+result = "26.01"
+see_also = ["kernel_matrix"]
+
+[[fn]]
+name = "sigmoid_kernel"
+category = "ml/distance"
+kind = "series"
+sig = "(a: series, b: series, gamma: float, coef0: float) -> float"
+cpp = "scrub::math::ml::sigmoid_kernel"
+header = "math/ml_distance.hpp"
+summary = "Sigmoid (tanh) kernel tanh(gamma a.b + coef0)."
+formula = "k=\\tanh(\\gamma a\\cdot b+c_0)"
+description = "Not positive semi-definite for all parameters. Equal-length series; an empty input, different lengths or any NaN gives NaN."
+keywords = ["sigmoid kernel", "tanh kernel", "neural kernel"]
+example = "sigmoid_kernel([1, 2, 3, 4], [2, 4, 1, 7], 0.05, 0.5)"
+result = "0.987880397016832"
+see_also = ["kernel_matrix"]
+
+[[fn]]
+name = "kernel_matrix"
+category = "ml/distance"
+kind = "series"
+sig = "(m: matrix, kernel: text, gamma: float = 0.0, degree: float = 3.0, coef0: float = 1.0) -> matrix"
+cpp = "scrub::math::ml::kernel_matrix"
+header = "math/ml_distance.hpp"
+summary = "Gram matrix of the rows of m for a named kernel (sklearn pairwise kernels)."
+description = "kernel: linear, rbf, laplacian, polynomial or sigmoid; gamma <= 0 uses 1 / number of columns (scikit-learn default); degree and coef0 only matter for polynomial / sigmoid. Unknown kernel or NaN data gives an empty matrix."
+keywords = ["gram matrix", "kernel matrix", "similarity matrix", "svm kernel"]
+example = "kernel_matrix(mat_from_rows([0, 0, 1, 1, 2, 0], 2), \"rbf\", 0.5)"
+result = "[[1, 0.367879441171442, 0.135335283236613], [0.367879441171442, 1, 0.367879441171442], [0.135335283236613, 0.367879441171442, 1]]"
+see_also = ["rbf_kernel", "polynomial_kernel"]
+
+[[fn]]
+name = "kde_pdf"
+category = "ml/distance"
+kind = "series"
+sig = "(data: series, grid: series, bandwidth: float, kernel: text = \"gaussian\") -> series"
+cpp = "scrub::math::ml::kde_pdf"
+header = "math/ml_distance.hpp"
+summary = "Kernel density estimate of a 1-D sample evaluated at the grid points."
+formula = "\\hat f(x)=\\frac1{nh}\\sum K\\left(\\frac{x-x_i}{h}\\right)"
+description = "f(x) = 1 / (n h) sum K((x - x_i) / h) with kernel gaussian, tophat, epanechnikov, exponential, linear or cosine (all integrate to 1; scikit-learn KernelDensity). bandwidth h > 0; empty data, NaN data or an unknown kernel give an empty series. See bandwidth_scott / bandwidth_silverman for h."
+keywords = ["kde", "kernel density", "density estimate", "smoothed histogram"]
+example = "kde_pdf([1, 2, 2.5, 4], [0, 1, 2, 3, 4], 0.8, \"epanechnikov\")"
+result = "[0, 0.234375, 0.377197265625, 0.142822265625, 0.234375]"
+see_also = ["bandwidth_scott", "bandwidth_silverman"]

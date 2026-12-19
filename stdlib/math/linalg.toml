@@ -1,0 +1,1404 @@
+# Linear algebra catalog: construction, arithmetic, vectors, properties and LU based solvers. Generated together with tests/math/linalg_test.cpp; expected values come from numpy/scipy. See docs/CATALOG.md.
+
+[[fn]]
+name        = "mat_from_rows"
+aliases     = ["matrix_from_rows"]
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(values: series, cols: int) -> matrix"
+cpp         = "scrub::math::mat_from_rows"
+header      = "math/linalg.hpp"
+summary     = "Build a matrix from a row-major list of values."
+description = "Reshapes the list into rows of `cols` values, row 0 first: [1,2,3,4,5,6] with cols = 3 is [[1,2,3],[4,5,6]]. NaN values are kept. Returns an empty matrix when the list is empty, cols < 1 or the length is not a multiple of cols. O(n)."
+keywords    = ["matrix from list", "row major", "reshape list to matrix", "make matrix", "build matrix from values"]
+example     = "mat_from_rows([1, 2, 3, 4, 5, 6], 3)"
+result      = "[[1, 2, 3], [4, 5, 6]]"
+see_also    = ["mat_from_cols", "mat_to_list", "mat_reshape"]
+
+[[fn]]
+name        = "mat_from_cols"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(values: series, rows: int) -> matrix"
+cpp         = "scrub::math::mat_from_cols"
+header      = "math/linalg.hpp"
+summary     = "Build a matrix from a column-major list of values."
+description = "Reads the list column by column, each column holding `rows` values: [1,2,3,4,5,6] with rows = 3 gives the 3 x 2 matrix [[1,4],[2,5],[3,6]]. Returns an empty matrix for an empty list, rows < 1 or a length that is not a multiple of rows. O(n)."
+keywords    = ["matrix from columns", "column major", "fortran order matrix", "stack columns"]
+example     = "mat_from_cols([1, 2, 3, 4, 5, 6], 3)"
+result      = "[[1, 4], [2, 5], [3, 6]]"
+see_also    = ["mat_from_rows", "mat_vectorize"]
+
+[[fn]]
+name        = "mat_to_list"
+aliases     = ["mat_flatten"]
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix) -> series"
+cpp         = "scrub::math::mat_to_list"
+header      = "math/linalg.hpp"
+summary     = "Flatten a matrix to a list in row-major order."
+description = "Returns the entries row by row (the inverse of mat_from_rows). An invalid or empty matrix gives an empty list. O(n)."
+keywords    = ["matrix to list", "flatten matrix", "ravel", "matrix to array", "row major flatten"]
+example     = "mat_to_list(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[1, 2, 3, 4, 5, 6]"
+see_also    = ["mat_from_rows", "mat_vectorize"]
+
+[[fn]]
+name        = "mat_vectorize"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix) -> series"
+cpp         = "scrub::math::mat_vectorize"
+header      = "math/linalg.hpp"
+summary     = "Stack the columns of a matrix into one list (the vec operator)."
+formula     = "\\mathrm{vec}(A) = (a_{11}, a_{21}, \\ldots, a_{m1}, a_{12}, \\ldots)^T"
+description = "Column-major flattening: column 0 first, then column 1, and so on. Useful with Kronecker identities such as vec(AXB) = (B^T kron A) vec(X). An empty matrix gives an empty list. O(n)."
+keywords    = ["vec operator", "column major flatten", "stack columns", "vectorize matrix"]
+example     = "mat_vectorize(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[1, 4, 2, 5, 3, 6]"
+see_also    = ["mat_to_list", "mat_from_cols", "mat_kron"]
+
+[[fn]]
+name        = "mat_rows"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix) -> int"
+cpp         = "scrub::math::mat_rows"
+header      = "math/linalg.hpp"
+summary     = "Number of rows of a matrix."
+description = "Returns the row count; an empty matrix has 0 rows."
+keywords    = ["row count", "number of rows", "matrix height", "shape"]
+example     = "mat_rows(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "2"
+see_also    = ["mat_cols"]
+
+[[fn]]
+name        = "mat_cols"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix) -> int"
+cpp         = "scrub::math::mat_cols"
+header      = "math/linalg.hpp"
+summary     = "Number of columns of a matrix."
+description = "Returns the column count; an empty matrix has 0 columns."
+keywords    = ["column count", "number of columns", "matrix width", "shape"]
+example     = "mat_cols(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "3"
+see_also    = ["mat_rows"]
+
+[[fn]]
+name        = "mat_get"
+aliases     = ["mat_at"]
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix, i: int, j: int) -> float"
+cpp         = "scrub::math::mat_get"
+header      = "math/linalg.hpp"
+summary     = "Entry at row i, column j (0-based)."
+formula     = "a_{ij}"
+description = "Zero-based indexing. NaN when the matrix is empty or i or j is outside the matrix (negative indices are not wrapped). O(1)."
+keywords    = ["matrix element", "index matrix", "get entry", "cell value", "matrix indexing"]
+example     = "mat_get(mat_from_rows([1, 2, 3, 4, 5, 6], 3), 1, 2)"
+result      = "6"
+see_also    = ["mat_set", "mat_row", "mat_col"]
+
+[[fn]]
+name        = "mat_set"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix, i: int, j: int, value: float) -> matrix"
+cpp         = "scrub::math::mat_set"
+header      = "math/linalg.hpp"
+summary     = "Copy of a matrix with one entry replaced."
+description = "Returns a new matrix equal to m except that entry (i, j) is `value` (matrices are values, the input is not modified). An index outside the matrix returns an empty matrix. O(n)."
+keywords    = ["set matrix element", "replace entry", "update cell", "assign matrix entry"]
+example     = "mat_set(mat_from_rows([1, 2, 3, 4, 5, 6], 3), 0, 1, 9)"
+result      = "[[1, 9, 3], [4, 5, 6]]"
+see_also    = ["mat_get"]
+
+[[fn]]
+name        = "mat_row"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix, i: int) -> series"
+cpp         = "scrub::math::mat_row"
+header      = "math/linalg.hpp"
+summary     = "Row i of a matrix as a list."
+description = "Zero-based row extraction. An out-of-range index or an empty matrix gives an empty list. O(cols)."
+keywords    = ["extract row", "matrix row", "get row", "row vector"]
+example     = "mat_row(mat_from_rows([1, 2, 3, 4, 5, 6], 3), 1)"
+result      = "[4, 5, 6]"
+see_also    = ["mat_col", "mat_diagonal"]
+
+[[fn]]
+name        = "mat_col"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix, j: int) -> series"
+cpp         = "scrub::math::mat_col"
+header      = "math/linalg.hpp"
+summary     = "Column j of a matrix as a list."
+description = "Zero-based column extraction. An out-of-range index or an empty matrix gives an empty list. O(rows)."
+keywords    = ["extract column", "matrix column", "get column", "column vector"]
+example     = "mat_col(mat_from_rows([1, 2, 3, 4, 5, 6], 3), 2)"
+result      = "[3, 6]"
+see_also    = ["mat_row", "mat_diagonal"]
+
+[[fn]]
+name        = "mat_diagonal"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix, k: int = 0) -> series"
+cpp         = "scrub::math::mat_diagonal"
+header      = "math/linalg.hpp"
+summary     = "The k-th diagonal of a matrix (0 main, k > 0 above, k < 0 below)."
+formula     = "d_t = a_{t,\\,t+k}"
+description = "Works for any shape (numpy.diagonal). A diagonal that falls outside the matrix, or an empty matrix, gives an empty list. O(min(rows, cols))."
+keywords    = ["main diagonal", "extract diagonal", "super diagonal", "sub diagonal", "diagonal of matrix"]
+example     = "mat_diagonal(mat_from_rows([1, 2, 3, 4, 5, 6], 3), 1)"
+result      = "[2, 6]"
+see_also    = ["mat_diag", "mat_trace"]
+
+[[fn]]
+name        = "mat_identity"
+aliases     = ["identity_matrix"]
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(n: int) -> matrix"
+cpp         = "scrub::math::mat_identity"
+header      = "math/linalg.hpp"
+summary     = "The n x n identity matrix."
+formula     = "I_{ij} = \\delta_{ij}"
+description = "Ones on the diagonal, zeros elsewhere. n < 1 or an absurdly large n (more than 25 million entries) returns an empty matrix."
+keywords    = ["identity matrix", "unit matrix", "eye", "diagonal of ones"]
+example     = "mat_identity(3)"
+result      = "[[1, 0, 0], [0, 1, 0], [0, 0, 1]]"
+see_also    = ["mat_zeros", "mat_diag"]
+
+[[fn]]
+name        = "mat_zeros"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(rows: int, cols: int) -> matrix"
+cpp         = "scrub::math::mat_zeros"
+header      = "math/linalg.hpp"
+summary     = "A matrix of zeros."
+description = "rows x cols zero matrix. Non-positive sizes or more than 25 million entries return an empty matrix."
+keywords    = ["zero matrix", "null matrix", "zeros", "allocate matrix"]
+example     = "mat_zeros(2, 3)"
+result      = "[[0, 0, 0], [0, 0, 0]]"
+see_also    = ["mat_ones", "mat_full", "mat_identity"]
+
+[[fn]]
+name        = "mat_ones"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(rows: int, cols: int) -> matrix"
+cpp         = "scrub::math::mat_ones"
+header      = "math/linalg.hpp"
+summary     = "A matrix of ones."
+description = "rows x cols matrix of ones. Non-positive sizes or more than 25 million entries return an empty matrix."
+keywords    = ["ones matrix", "all ones", "matrix of ones", "unit entries"]
+example     = "mat_ones(2, 2)"
+result      = "[[1, 1], [1, 1]]"
+see_also    = ["mat_zeros", "mat_full"]
+
+[[fn]]
+name        = "mat_full"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(rows: int, cols: int, value: float) -> matrix"
+cpp         = "scrub::math::mat_full"
+header      = "math/linalg.hpp"
+summary     = "A matrix with every entry equal to value."
+description = "rows x cols matrix filled with `value` (which may be NaN or infinite). Non-positive sizes or more than 25 million entries return an empty matrix."
+keywords    = ["constant matrix", "fill matrix", "filled matrix", "full matrix"]
+example     = "mat_full(2, 3, 7.5)"
+result      = "[[7.5, 7.5, 7.5], [7.5, 7.5, 7.5]]"
+see_also    = ["mat_zeros", "mat_ones"]
+
+[[fn]]
+name        = "mat_diag"
+aliases     = ["diagonal_matrix"]
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(v: series, k: int = 0) -> matrix"
+cpp         = "scrub::math::mat_diag"
+header      = "math/linalg.hpp"
+summary     = "Square matrix with the list v on its k-th diagonal."
+description = "Builds a (n+|k|) x (n+|k|) matrix, zero except for v on the k-th diagonal (k > 0 above the main diagonal, k < 0 below), like numpy.diag(v, k). An empty list returns an empty matrix. To extract a diagonal use mat_diagonal."
+keywords    = ["diagonal matrix", "diag", "put vector on diagonal", "make diagonal matrix"]
+example     = "mat_diag([1, 2, 3])"
+result      = "[[1, 0, 0], [0, 2, 0], [0, 0, 3]]"
+see_also    = ["mat_diagonal", "mat_identity"]
+
+[[fn]]
+name        = "mat_transpose"
+aliases     = ["transpose"]
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::mat_transpose"
+header      = "math/linalg.hpp"
+summary     = "Transpose of a matrix."
+formula     = "(A^T)_{ij} = a_{ji}"
+description = "Swaps rows and columns. An invalid or empty matrix gives an empty matrix. O(n)."
+keywords    = ["transpose", "flip rows and columns", "matrix transpose", "A^T"]
+example     = "mat_transpose(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[[1, 4], [2, 5], [3, 6]]"
+see_also    = ["mat_mul", "mat_hstack"]
+
+[[fn]]
+name        = "mat_reshape"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix, rows: int, cols: int) -> matrix"
+cpp         = "scrub::math::mat_reshape"
+header      = "math/linalg.hpp"
+summary     = "Reshape a matrix keeping row-major order (one dimension may be -1)."
+description = "Reads the entries row by row and refills a rows x cols matrix. One of rows, cols may be -1 and is then inferred. The product must equal the number of entries, otherwise an empty matrix is returned. O(n)."
+keywords    = ["reshape", "change shape", "resize matrix", "reinterpret dimensions"]
+example     = "mat_reshape(mat_from_rows([1, 2, 3, 4, 5, 6], 3), 3, 2)"
+result      = "[[1, 2], [3, 4], [5, 6]]"
+see_also    = ["mat_from_rows", "mat_to_list"]
+
+[[fn]]
+name        = "mat_hstack"
+aliases     = ["mat_cbind"]
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(a: matrix, b: matrix) -> matrix"
+cpp         = "scrub::math::mat_hstack"
+header      = "math/linalg.hpp"
+summary     = "Place two matrices side by side (same number of rows)."
+formula     = "[A \\; B]"
+description = "Concatenates columns: the result has a.cols + b.cols columns. Different row counts return an empty matrix. O(n)."
+keywords    = ["concatenate columns", "append columns", "side by side", "column bind", "cbind"]
+example     = "mat_hstack(mat_from_rows([1, 2, 3, 4, 5, 6], 3), mat_from_rows([7, 8], 1))"
+result      = "[[1, 2, 3, 7], [4, 5, 6, 8]]"
+see_also    = ["mat_vstack", "mat_submatrix"]
+
+[[fn]]
+name        = "mat_vstack"
+aliases     = ["mat_rbind"]
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(a: matrix, b: matrix) -> matrix"
+cpp         = "scrub::math::mat_vstack"
+header      = "math/linalg.hpp"
+summary     = "Stack one matrix below another (same number of columns)."
+formula     = "\\begin{bmatrix}A\\\\B\\end{bmatrix}"
+description = "Concatenates rows: the result has a.rows + b.rows rows. Different column counts return an empty matrix. O(n)."
+keywords    = ["concatenate rows", "append rows", "on top of", "row bind", "rbind"]
+example     = "mat_vstack(mat_from_rows([1, 2, 3, 4, 5, 6], 3), mat_from_rows([7, 8, 9], 3))"
+result      = "[[1, 2, 3], [4, 5, 6], [7, 8, 9]]"
+see_also    = ["mat_hstack", "mat_submatrix"]
+
+[[fn]]
+name        = "mat_submatrix"
+aliases     = ["mat_slice"]
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix, r0: int, r1: int, c0: int, c1: int) -> matrix"
+cpp         = "scrub::math::mat_submatrix"
+header      = "math/linalg.hpp"
+summary     = "Rows r0..r1-1 and columns c0..c1-1 (half open, like slicing)."
+description = "Extracts m[r0:r1, c0:c1] with zero-based half-open ranges. An empty or out-of-range selection returns an empty matrix. O(selected entries)."
+keywords    = ["slice matrix", "block", "sub matrix", "extract block", "crop matrix"]
+example     = "mat_submatrix(mat_from_rows([1, 2, 3, 4, 5, 6, 7, 8, 9], 3), 0, 2, 1, 3)"
+result      = "[[2, 3], [5, 6]]"
+see_also    = ["mat_row", "mat_col", "mat_hstack"]
+
+[[fn]]
+name        = "mat_triu"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix, k: int = 0) -> matrix"
+cpp         = "scrub::math::mat_triu"
+header      = "math/linalg.hpp"
+summary     = "Upper triangular part (entries below the k-th diagonal set to zero)."
+description = "Keeps entries with column - row >= k and zeroes the rest (numpy.triu). k = 1 gives the strictly upper part. O(n)."
+keywords    = ["upper triangle", "triu", "upper triangular part", "zero below diagonal"]
+example     = "mat_triu(mat_from_rows([1, 2, 3, 4, 5, 6, 7, 8, 9], 3))"
+result      = "[[1, 2, 3], [0, 5, 6], [0, 0, 9]]"
+see_also    = ["mat_tril", "mat_is_triangular"]
+
+[[fn]]
+name        = "mat_tril"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix, k: int = 0) -> matrix"
+cpp         = "scrub::math::mat_tril"
+header      = "math/linalg.hpp"
+summary     = "Lower triangular part (entries above the k-th diagonal set to zero)."
+description = "Keeps entries with column - row <= k and zeroes the rest (numpy.tril). k = -1 gives the strictly lower part. O(n)."
+keywords    = ["lower triangle", "tril", "lower triangular part", "zero above diagonal"]
+example     = "mat_tril(mat_from_rows([1, 2, 3, 4, 5, 6, 7, 8, 9], 3))"
+result      = "[[1, 0, 0], [4, 5, 0], [7, 8, 9]]"
+see_also    = ["mat_triu", "mat_is_triangular"]
+
+[[fn]]
+name        = "mat_swap_rows"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix, i: int, j: int) -> matrix"
+cpp         = "scrub::math::mat_swap_rows"
+header      = "math/linalg.hpp"
+summary     = "Exchange two rows."
+description = "Returns a copy with rows i and j swapped. An index outside the matrix returns an empty matrix. O(cols)."
+keywords    = ["swap rows", "exchange rows", "row interchange", "elementary row operation"]
+example     = "mat_swap_rows(mat_from_rows([1, 2, 3, 4, 5, 6, 7, 8, 9], 3), 0, 2)"
+result      = "[[7, 8, 9], [4, 5, 6], [1, 2, 3]]"
+see_also    = ["mat_swap_cols", "mat_drop_row"]
+
+[[fn]]
+name        = "mat_swap_cols"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix, i: int, j: int) -> matrix"
+cpp         = "scrub::math::mat_swap_cols"
+header      = "math/linalg.hpp"
+summary     = "Exchange two columns."
+description = "Returns a copy with columns i and j swapped. An index outside the matrix returns an empty matrix. O(rows)."
+keywords    = ["swap columns", "exchange columns", "column interchange"]
+example     = "mat_swap_cols(mat_from_rows([1, 2, 3, 4, 5, 6, 7, 8, 9], 3), 0, 1)"
+result      = "[[2, 1, 3], [5, 4, 6], [8, 7, 9]]"
+see_also    = ["mat_swap_rows", "mat_drop_col"]
+
+[[fn]]
+name        = "mat_drop_row"
+aliases     = ["mat_remove_row"]
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix, i: int) -> matrix"
+cpp         = "scrub::math::mat_drop_row"
+header      = "math/linalg.hpp"
+summary     = "Remove row i."
+description = "Returns the matrix without row i. Removing the only row, or an index outside the matrix, returns an empty matrix. O(n)."
+keywords    = ["delete row", "remove row", "minor", "drop row"]
+example     = "mat_drop_row(mat_from_rows([1, 2, 3, 4, 5, 6, 7, 8, 9], 3), 1)"
+result      = "[[1, 2, 3], [7, 8, 9]]"
+see_also    = ["mat_drop_col", "mat_submatrix"]
+
+[[fn]]
+name        = "mat_drop_col"
+aliases     = ["mat_remove_col"]
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix, j: int) -> matrix"
+cpp         = "scrub::math::mat_drop_col"
+header      = "math/linalg.hpp"
+summary     = "Remove column j."
+description = "Returns the matrix without column j. Removing the only column, or an index outside the matrix, returns an empty matrix. O(n)."
+keywords    = ["delete column", "remove column", "drop column"]
+example     = "mat_drop_col(mat_from_rows([1, 2, 3, 4, 5, 6, 7, 8, 9], 3), 0)"
+result      = "[[2, 3], [5, 6], [8, 9]]"
+see_also    = ["mat_drop_row", "mat_submatrix"]
+
+[[fn]]
+name        = "mat_flip_lr"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::mat_flip_lr"
+header      = "math/linalg.hpp"
+summary     = "Reverse the order of the columns."
+description = "Mirror image left to right (numpy.fliplr). O(n)."
+keywords    = ["flip left right", "mirror columns", "reverse columns", "fliplr"]
+example     = "mat_flip_lr(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[[3, 2, 1], [6, 5, 4]]"
+see_also    = ["mat_flip_ud", "mat_transpose"]
+
+[[fn]]
+name        = "mat_flip_ud"
+category    = "linear_algebra/construction"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::mat_flip_ud"
+header      = "math/linalg.hpp"
+summary     = "Reverse the order of the rows."
+description = "Mirror image top to bottom (numpy.flipud). O(n)."
+keywords    = ["flip up down", "mirror rows", "reverse rows", "flipud"]
+example     = "mat_flip_ud(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[[4, 5, 6], [1, 2, 3]]"
+see_also    = ["mat_flip_lr", "mat_transpose"]
+
+[[fn]]
+name        = "mat_vandermonde"
+category    = "linear_algebra/special"
+kind        = "series"
+sig         = "(x: series, n: int, increasing: bool = false) -> matrix"
+cpp         = "scrub::math::mat_vandermonde"
+header      = "math/linalg.hpp"
+summary     = "Vandermonde matrix with columns x^(n-1), ..., x, 1 (or ascending)."
+formula     = "V_{ij} = x_i^{\\,n-1-j}"
+description = "numpy.vander: one row per x value, n columns of powers. By default the powers decrease from n-1 to 0 (the layout polyfit uses); increasing = true reverses the column order. Empty x or n < 1 returns an empty matrix. O(len(x) n)."
+keywords    = ["vandermonde", "polynomial design matrix", "powers of x", "polyfit matrix"]
+example     = "mat_vandermonde([1, 2, 3], 3)"
+result      = "[[1, 1, 1], [4, 2, 1], [9, 3, 1]]"
+see_also    = ["mat_hilbert", "mat_companion", "lstsq"]
+
+[[fn]]
+name        = "mat_hilbert"
+category    = "linear_algebra/special"
+kind        = "series"
+sig         = "(n: int) -> matrix"
+cpp         = "scrub::math::mat_hilbert"
+header      = "math/linalg.hpp"
+summary     = "The n x n Hilbert matrix, a classic ill-conditioned test matrix."
+formula     = "H_{ij} = \\frac{1}{i+j+1}"
+description = "Entries 1/(i + j + 1) with zero-based indices. Symmetric positive definite but with condition number growing like e^(3.5 n) (about 1.5e7 for n = 6), so it is the standard stress test for solvers. n < 1 returns an empty matrix."
+keywords    = ["hilbert matrix", "ill conditioned test matrix", "test matrix", "1/(i+j-1)"]
+example     = "mat_hilbert(3)"
+result      = "[[1, 0.5, 0.333333333333333], [0.5, 0.333333333333333, 0.25], [0.333333333333333, 0.25, 0.2]]"
+see_also    = ["mat_cond", "mat_inverse", "mat_pascal"]
+
+[[fn]]
+name        = "mat_toeplitz"
+category    = "linear_algebra/special"
+kind        = "series"
+sig         = "(c: series, r: series) -> matrix"
+cpp         = "scrub::math::mat_toeplitz"
+header      = "math/linalg.hpp"
+summary     = "Toeplitz matrix with first column c and first row r."
+formula     = "T_{ij} = t_{i-j}"
+description = "Constant along every diagonal (scipy.linalg.toeplitz). Result is len(c) x len(r); the first element of r is ignored and c[0] is used for the corner. Empty input returns an empty matrix. Used for autocovariance matrices and convolutions."
+keywords    = ["toeplitz", "constant diagonal matrix", "autocovariance matrix", "convolution matrix"]
+example     = "mat_toeplitz([1, 2, 3], [1, 5, 6, 7])"
+result      = "[[1, 5, 6, 7], [2, 1, 5, 6], [3, 2, 1, 5]]"
+see_also    = ["mat_circulant", "mat_hankel"]
+
+[[fn]]
+name        = "mat_circulant"
+category    = "linear_algebra/special"
+kind        = "series"
+sig         = "(c: series) -> matrix"
+cpp         = "scrub::math::mat_circulant"
+header      = "math/linalg.hpp"
+summary     = "Circulant matrix whose first column is c."
+formula     = "C_{ij} = c_{(i-j) \\bmod n}"
+description = "Each column is the previous one rotated down by one place (scipy.linalg.circulant). Circulant matrices are diagonalised by the Fourier transform. Empty input returns an empty matrix."
+keywords    = ["circulant", "cyclic shift matrix", "periodic convolution matrix"]
+example     = "mat_circulant([1, 2, 3])"
+result      = "[[1, 3, 2], [2, 1, 3], [3, 2, 1]]"
+see_also    = ["mat_toeplitz", "mat_hankel"]
+
+[[fn]]
+name        = "mat_hankel"
+category    = "linear_algebra/special"
+kind        = "series"
+sig         = "(c: series, r: series) -> matrix"
+cpp         = "scrub::math::mat_hankel"
+header      = "math/linalg.hpp"
+summary     = "Hankel matrix with first column c and last row r."
+formula     = "H_{ij} = h_{i+j}"
+description = "Constant along every anti-diagonal (scipy.linalg.hankel). Result is len(c) x len(r); the first element of r is ignored and the last element of c is used for the corner. Empty input returns an empty matrix."
+keywords    = ["hankel", "anti diagonal constant matrix", "moment matrix", "hankel matrix"]
+example     = "mat_hankel([1, 2, 3], [3, 4, 5])"
+result      = "[[1, 2, 3], [2, 3, 4], [3, 4, 5]]"
+see_also    = ["mat_toeplitz", "mat_circulant"]
+
+[[fn]]
+name        = "mat_companion"
+category    = "linear_algebra/special"
+kind        = "series"
+sig         = "(p: series) -> matrix"
+cpp         = "scrub::math::mat_companion"
+header      = "math/linalg.hpp"
+summary     = "Companion matrix of a polynomial (coefficients highest degree first)."
+formula     = "\\begin{bmatrix}-a_1/a_0 & \\cdots & -a_n/a_0\\\\ 1 & & \\\\ & \\ddots & \\end{bmatrix}"
+description = "For p(x) = a0 x^n + ... + an the eigenvalues of the n x n companion matrix are the roots of p (scipy.linalg.companion). Needs at least 2 coefficients and a non-zero, finite leading coefficient, otherwise an empty matrix is returned."
+keywords    = ["companion matrix", "polynomial roots matrix", "roots as eigenvalues"]
+example     = "mat_companion([1, -6, 11, -6])"
+result      = "[[6, -11, 6], [1, 0, 0], [0, 1, 0]]"
+see_also    = ["eigenvalues_real", "mat_vandermonde"]
+
+[[fn]]
+name        = "mat_pascal"
+category    = "linear_algebra/special"
+kind        = "series"
+sig         = "(n: int) -> matrix"
+cpp         = "scrub::math::mat_pascal"
+header      = "math/linalg.hpp"
+summary     = "Symmetric Pascal matrix of binomial coefficients."
+formula     = "P_{ij} = \\binom{i+j}{i}"
+description = "Entries C(i + j, i) with zero-based indices (scipy.linalg.pascal, kind symmetric). Its determinant is 1 and its inverse has integer entries. n < 1 returns an empty matrix."
+keywords    = ["pascal matrix", "binomial coefficient matrix", "pascal triangle matrix"]
+example     = "mat_pascal(4)"
+result      = "[[1, 1, 1, 1], [1, 2, 3, 4], [1, 3, 6, 10], [1, 4, 10, 20]]"
+see_also    = ["mat_hilbert"]
+
+[[fn]]
+name        = "mat_rotation"
+category    = "linear_algebra/special"
+kind        = "series"
+sig         = "(theta: float) -> matrix"
+cpp         = "scrub::math::mat_rotation"
+header      = "math/linalg.hpp"
+summary     = "2 x 2 counter-clockwise rotation matrix for an angle in radians."
+formula     = "R(\\theta)=\\begin{bmatrix}\\cos\\theta & -\\sin\\theta\\\\ \\sin\\theta & \\cos\\theta\\end{bmatrix}"
+description = "Orthogonal with determinant 1. Multiply it with a column of coordinates (mat_apply_vec) to rotate a point by theta radians. A non-finite angle returns an all-NaN 2 x 2 matrix."
+keywords    = ["rotation matrix", "rotate 2d", "turn by angle", "orthogonal matrix", "2d rotation"]
+example     = "mat_rotation(0.5)"
+result      = "[[0.877582561890373, -0.479425538604203], [0.479425538604203, 0.877582561890373]]"
+see_also    = ["mat_apply_vec", "mat_is_orthogonal"]
+
+[[fn]]
+name        = "mat_tridiagonal"
+category    = "linear_algebra/special"
+kind        = "series"
+sig         = "(lower: series, diag: series, upper: series) -> matrix"
+cpp         = "scrub::math::mat_tridiagonal"
+header      = "math/linalg.hpp"
+summary     = "Tridiagonal matrix from its three diagonals."
+description = "Builds the n x n matrix with `diag` (length n) on the main diagonal and `lower`, `upper` (length n-1) on the sub- and super-diagonal. Wrong lengths return an empty matrix. Pairs with tridiagonal_solve for banded systems such as finite-difference problems."
+keywords    = ["tridiagonal matrix", "banded matrix", "second difference matrix", "thomas matrix"]
+example     = "mat_tridiagonal([1, 1], [2, 2, 2], [3, 3])"
+result      = "[[2, 3, 0], [1, 2, 3], [0, 1, 2]]"
+see_also    = ["tridiagonal_solve", "mat_diag"]
+
+[[fn]]
+name        = "mat_add"
+aliases     = ["mat_plus"]
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(a: matrix, b: matrix) -> matrix"
+cpp         = "scrub::math::mat_add"
+header      = "math/linalg.hpp"
+summary     = "Element-wise sum of two matrices."
+formula     = "C = A + B"
+description = "Both matrices must have the same shape, otherwise an empty matrix is returned. NaN and infinities propagate. O(n)."
+keywords    = ["matrix addition", "add matrices", "A + B", "elementwise sum"]
+example     = "mat_add(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3), mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "[[6, 0, 2], [2, 6, 4], [2, 5, 3]]"
+see_also    = ["mat_sub", "mat_lincomb", "mat_add_scalar"]
+
+[[fn]]
+name        = "mat_sub"
+aliases     = ["mat_minus"]
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(a: matrix, b: matrix) -> matrix"
+cpp         = "scrub::math::mat_sub"
+header      = "math/linalg.hpp"
+summary     = "Element-wise difference of two matrices."
+formula     = "C = A - B"
+description = "Both matrices must have the same shape, otherwise an empty matrix is returned. NaN and infinities propagate. O(n)."
+keywords    = ["matrix subtraction", "subtract matrices", "A - B", "difference of matrices"]
+example     = "mat_sub(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3), mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "[[2, 2, 2], [0, 0, -4], [2, -5, 7]]"
+see_also    = ["mat_add", "mat_lincomb"]
+
+[[fn]]
+name        = "mat_mul"
+aliases     = ["matmul", "matrix_product"]
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(a: matrix, b: matrix) -> matrix"
+cpp         = "scrub::math::mat_mul"
+header      = "math/linalg.hpp"
+summary     = "Matrix product A B."
+formula     = "C_{ij} = \\sum_k A_{ik} B_{kj}"
+description = "Inner dimensions must agree (a.cols == b.rows), otherwise an empty matrix is returned. Plain O(m n p) triple loop in cache-friendly order; NaN and infinities propagate exactly as in IEEE arithmetic. Use mat_hadamard for the element-wise product."
+keywords    = ["matrix multiplication", "matrix product", "dot product of matrices", "matmul", "A times B"]
+example     = "mat_mul(mat_from_rows([1, 2, 3, 4, 5, 6], 3), mat_from_rows([1, 4, 2, 5, 3, 6], 2))"
+result      = "[[14, 32], [32, 77]]"
+see_also    = ["mat_hadamard", "mat_apply_vec", "mat_power", "mat_kron"]
+
+[[fn]]
+name        = "mat_hadamard"
+aliases     = ["hadamard"]
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(a: matrix, b: matrix) -> matrix"
+cpp         = "scrub::math::mat_hadamard"
+header      = "math/linalg.hpp"
+summary     = "Element-wise (Hadamard) product of two matrices."
+formula     = "C_{ij} = A_{ij} B_{ij}"
+description = "Same-shape matrices only, otherwise an empty matrix is returned. Not the matrix product (see mat_mul). O(n)."
+keywords    = ["hadamard product", "elementwise multiply", "schur product", "entrywise product"]
+example     = "mat_hadamard(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3), mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "[[8, -1, 0], [1, 9, 0], [0, 0, -10]]"
+see_also    = ["mat_mul", "mat_hdiv"]
+
+[[fn]]
+name        = "mat_hdiv"
+aliases     = ["mat_elementwise_div"]
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(a: matrix, b: matrix) -> matrix"
+cpp         = "scrub::math::mat_hdiv"
+header      = "math/linalg.hpp"
+summary     = "Element-wise quotient of two matrices."
+formula     = "C_{ij} = A_{ij} / B_{ij}"
+description = "Same-shape matrices only, otherwise an empty matrix is returned. Division by zero follows IEEE (inf or NaN), it is not an error. O(n)."
+keywords    = ["elementwise division", "entrywise quotient", "divide matrices", "hadamard division"]
+example     = "mat_hdiv(mat_from_rows([1, 2, 3, 4], 2), mat_from_rows([2, 4, 8, 0.5], 2))"
+result      = "[[0.5, 0.5], [0.375, 8]]"
+see_also    = ["mat_hadamard", "mat_scale"]
+
+[[fn]]
+name        = "mat_scale"
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(m: matrix, s: float) -> matrix"
+cpp         = "scrub::math::mat_scale"
+header      = "math/linalg.hpp"
+summary     = "Multiply every entry by a scalar."
+formula     = "C = sA"
+description = "An invalid or empty matrix gives an empty matrix; NaN and infinities propagate. O(n)."
+keywords    = ["scalar multiplication", "scale matrix", "multiply by constant", "s times A"]
+example     = "mat_scale(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3), -2.5)"
+result      = "[[-10, -2.5, -5], [-2.5, -7.5, 0], [-5, 0, -12.5]]"
+see_also    = ["mat_add_scalar", "mat_lincomb"]
+
+[[fn]]
+name        = "mat_add_scalar"
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(m: matrix, s: float) -> matrix"
+cpp         = "scrub::math::mat_add_scalar"
+header      = "math/linalg.hpp"
+summary     = "Add a scalar to every entry."
+formula     = "C_{ij} = A_{ij} + s"
+description = "Adds s to all entries (it is not A + sI, use mat_lincomb with mat_identity for that). An invalid or empty matrix gives an empty matrix. O(n)."
+keywords    = ["add constant", "shift entries", "offset matrix", "broadcast add"]
+example     = "mat_add_scalar(mat_from_rows([1, 2, 3, 4, 5, 6], 3), 0.5)"
+result      = "[[1.5, 2.5, 3.5], [4.5, 5.5, 6.5]]"
+see_also    = ["mat_scale", "mat_lincomb"]
+
+[[fn]]
+name        = "mat_abs"
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::mat_abs"
+header      = "math/linalg.hpp"
+summary     = "Absolute value of every entry."
+formula     = "C_{ij} = |A_{ij}|"
+description = "An invalid or empty matrix gives an empty matrix; NaN stays NaN. O(n)."
+keywords    = ["absolute value matrix", "elementwise abs", "magnitude of entries"]
+example     = "mat_abs(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "[[2, 1, 0], [1, 3, 4], [0, 5, 2]]"
+see_also    = ["mat_norm_max"]
+
+[[fn]]
+name        = "mat_lincomb"
+aliases     = ["mat_axpby"]
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(a: matrix, alpha: float, b: matrix, beta: float) -> matrix"
+cpp         = "scrub::math::mat_lincomb"
+header      = "math/linalg.hpp"
+summary     = "Linear combination alpha A + beta B."
+formula     = "C = \\alpha A + \\beta B"
+description = "Same-shape matrices only, otherwise an empty matrix is returned. Handy for A - lambda I style expressions together with mat_identity. O(n)."
+keywords    = ["axpby", "weighted sum of matrices", "linear combination", "alpha a plus beta b"]
+example     = "mat_lincomb(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3), 2, mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3), -0.5)"
+result      = "[[7, 2.5, 4], [1.5, 4.5, -2], [4, -2.5, 11]]"
+see_also    = ["mat_add", "mat_sub", "mat_scale"]
+
+[[fn]]
+name        = "mat_commutator"
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(a: matrix, b: matrix) -> matrix"
+cpp         = "scrub::math::mat_commutator"
+header      = "math/linalg.hpp"
+summary     = "Commutator AB - BA of two square matrices."
+formula     = "[A,B] = AB - BA"
+description = "Zero exactly when A and B commute. Needs two square matrices of equal size, otherwise an empty matrix is returned. O(n^3)."
+keywords    = ["commutator", "lie bracket", "AB minus BA", "do matrices commute"]
+example     = "mat_commutator(mat_from_rows([0, 1, 0, 0], 2), mat_from_rows([0, 0, 1, 0], 2))"
+result      = "[[1, 0], [0, -1]]"
+see_also    = ["mat_mul"]
+
+[[fn]]
+name        = "mat_kron"
+aliases     = ["kron", "kronecker"]
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(a: matrix, b: matrix) -> matrix"
+cpp         = "scrub::math::mat_kron"
+header      = "math/linalg.hpp"
+summary     = "Kronecker product of two matrices."
+formula     = "A \\otimes B = [a_{ij} B]"
+description = "Block matrix whose (i, j) block is a_ij B; the result is (a.rows b.rows) x (a.cols b.cols). Oversized results (more than 25 million entries) or empty inputs return an empty matrix. O(output)."
+keywords    = ["kronecker product", "tensor product", "outer product of matrices", "block matrix"]
+example     = "mat_kron(mat_from_rows([1, 2, 3, 4], 2), mat_from_rows([0, 5, 6, 7], 2))"
+result      = "[[0, 5, 0, 10], [6, 7, 12, 14], [0, 15, 0, 20], [18, 21, 24, 28]]"
+see_also    = ["mat_outer", "mat_vectorize"]
+
+[[fn]]
+name        = "mat_power"
+aliases     = ["matrix_power"]
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(m: matrix, n: int) -> matrix"
+cpp         = "scrub::math::mat_power"
+header      = "math/linalg.hpp"
+summary     = "Integer power of a square matrix (negative n uses the inverse)."
+formula     = "A^n = A \\cdots A,\\quad A^{-n} = (A^{-1})^n"
+description = "Repeated squaring, O(n^3 log |n|). n = 0 gives the identity. A negative power of a singular matrix returns an all-NaN matrix; a non-square matrix returns an empty matrix."
+keywords    = ["matrix power", "A to the n", "repeated multiplication", "matrix exponentiation integer", "markov chain steps"]
+example     = "mat_power(mat_from_rows([4, 7, 2, 6], 2), 3)"
+result      = "[[260, 630], [180, 440]]"
+see_also    = ["mat_expm", "mat_inverse", "mat_mul"]
+
+[[fn]]
+name        = "mat_dot"
+aliases     = ["dot", "dot_product", "inner_product"]
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(a: series, b: series) -> float"
+cpp         = "scrub::math::mat_dot"
+header      = "math/linalg.hpp"
+summary     = "Dot (inner) product of two vectors."
+formula     = "a \\cdot b = \\sum_i a_i b_i"
+description = "Both vectors must have the same non-zero length, otherwise NaN. NaN propagates. O(n)."
+keywords    = ["dot product", "inner product", "scalar product", "vector product sum"]
+example     = "mat_dot([1, 2, 3], [4, 5, 6])"
+result      = "32"
+see_also    = ["cross3", "mat_outer", "vec_norm"]
+
+[[fn]]
+name        = "mat_outer"
+aliases     = ["outer_product"]
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(a: series, b: series) -> matrix"
+cpp         = "scrub::math::mat_outer"
+header      = "math/linalg.hpp"
+summary     = "Outer product of two vectors as a matrix."
+formula     = "C_{ij} = a_i b_j"
+description = "Result is len(a) x len(b) with rank one. Empty input returns an empty matrix. O(n m)."
+keywords    = ["outer product", "vector times vector transpose", "rank one matrix", "dyadic product"]
+example     = "mat_outer([1, 2], [3, 4, 5])"
+result      = "[[3, 4, 5], [6, 8, 10]]"
+see_also    = ["mat_dot", "mat_kron"]
+
+[[fn]]
+name        = "mat_apply_vec"
+aliases     = ["matvec"]
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(m: matrix, v: series) -> series"
+cpp         = "scrub::math::mat_apply_vec"
+header      = "math/linalg.hpp"
+summary     = "Matrix-vector product M v."
+formula     = "y_i = \\sum_j M_{ij} v_j"
+description = "Treats v as a column vector; its length must equal the number of columns, otherwise an empty list is returned. O(rows cols)."
+keywords    = ["matrix times vector", "apply matrix to vector", "linear map", "M v"]
+example     = "mat_apply_vec(mat_from_rows([1, 2, 3, 4, 5, 6], 3), [1, 0, -1])"
+result      = "[-2, -2]"
+see_also    = ["vec_apply_mat", "mat_mul"]
+
+[[fn]]
+name        = "vec_apply_mat"
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(v: series, m: matrix) -> series"
+cpp         = "scrub::math::vec_apply_mat"
+header      = "math/linalg.hpp"
+summary     = "Row vector times matrix v^T M."
+formula     = "y_j = \\sum_i v_i M_{ij}"
+description = "Treats v as a row vector; its length must equal the number of rows, otherwise an empty list is returned. O(rows cols)."
+keywords    = ["row vector times matrix", "left multiply", "v transpose M", "vecmat"]
+example     = "vec_apply_mat([1, 2], mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[9, 12, 15]"
+see_also    = ["mat_apply_vec", "mat_mul"]
+
+[[fn]]
+name        = "mat_bilinear_form"
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(x: series, m: matrix, y: series) -> float"
+cpp         = "scrub::math::mat_bilinear_form"
+header      = "math/linalg.hpp"
+summary     = "Bilinear form x^T M y."
+formula     = "x^T M y = \\sum_{ij} x_i M_{ij} y_j"
+description = "x must have as many entries as M has rows and y as many as M has columns, otherwise NaN. O(rows cols)."
+keywords    = ["bilinear form", "x transpose M y", "sandwich product", "inner product with metric"]
+example     = "mat_bilinear_form([1, 2], mat_from_rows([4, 7, 2, 6], 2), [3, 4])"
+result      = "100"
+see_also    = ["mat_quadratic_form", "mat_apply_vec"]
+
+[[fn]]
+name        = "mat_quadratic_form"
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(x: series, m: matrix) -> float"
+cpp         = "scrub::math::mat_quadratic_form"
+header      = "math/linalg.hpp"
+summary     = "Quadratic form x^T M x."
+formula     = "q(x) = x^T M x"
+description = "M must be square with as many rows as x has entries, otherwise NaN. M need not be symmetric (only its symmetric part contributes). Portfolio variance is the quadratic form of the weights with the covariance matrix. O(n^2)."
+keywords    = ["quadratic form", "x transpose A x", "energy", "portfolio variance form"]
+example     = "mat_quadratic_form([1, 2, 3], mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3))"
+result      = "77"
+see_also    = ["mat_bilinear_form", "portfolio_variance"]
+
+[[fn]]
+name        = "cross3"
+aliases     = ["cross_product"]
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(a: series, b: series) -> series"
+cpp         = "scrub::math::cross3"
+header      = "math/linalg.hpp"
+summary     = "Cross product of two 3-D vectors."
+formula     = "a \\times b = (a_2 b_3 - a_3 b_2,\\; a_3 b_1 - a_1 b_3,\\; a_1 b_2 - a_2 b_1)"
+description = "Both vectors must have exactly three components, otherwise an empty list is returned. The result is orthogonal to both inputs and its length is |a||b| sin(angle). O(1)."
+keywords    = ["cross product", "vector product", "normal vector", "3d cross"]
+example     = "cross3([1, 2, 3], [4, 5, 6])"
+result      = "[-3, 6, -3]"
+see_also    = ["mat_dot", "triple_product", "vec_angle"]
+
+[[fn]]
+name        = "triple_product"
+category    = "linear_algebra/arithmetic"
+kind        = "series"
+sig         = "(a: series, b: series, c: series) -> float"
+cpp         = "scrub::math::triple_product"
+header      = "math/linalg.hpp"
+summary     = "Scalar triple product a . (b x c)."
+formula     = "a \\cdot (b \\times c) = \\det[a\\; b\\; c]"
+description = "Signed volume of the parallelepiped spanned by three 3-D vectors; zero when they are coplanar. All three need exactly three components, otherwise NaN. O(1)."
+keywords    = ["scalar triple product", "box product", "parallelepiped volume", "coplanar test"]
+example     = "triple_product([1, 2, 3], [4, 5, 6], [7, 8, 10])"
+result      = "-3"
+see_also    = ["cross3", "mat_det"]
+
+[[fn]]
+name        = "vec_norm"
+aliases     = ["norm", "vector_norm"]
+category    = "linear_algebra/vectors"
+kind        = "series"
+sig         = "(v: series, p: float = 2.0) -> float"
+cpp         = "scrub::math::vec_norm"
+header      = "math/linalg.hpp"
+summary     = "p-norm of a vector (Euclidean by default)."
+formula     = "\\|v\\|_p = \\left(\\sum_i |v_i|^p\\right)^{1/p}"
+description = "p = 2 (default) is the Euclidean length computed without overflow, p = 1 the sum of magnitudes, p = inf the largest magnitude, p = -inf the smallest, p = 0 the number of non-zero entries; other p use the formula (values of p < 1 are not true norms). Empty vector, NaN entries or NaN p give NaN. O(n)."
+keywords    = ["vector norm", "euclidean length", "magnitude", "l1 norm", "l2 norm", "max norm", "p norm"]
+example     = "vec_norm([3, 4])"
+result      = "5"
+see_also    = ["vec_normalize", "mat_norm", "vec_distance"]
+
+[[fn]]
+name        = "vec_normalize"
+aliases     = ["unit_vector"]
+category    = "linear_algebra/vectors"
+kind        = "series"
+sig         = "(v: series, p: float = 2.0) -> series"
+cpp         = "scrub::math::vec_normalize"
+header      = "math/linalg.hpp"
+summary     = "Scale a vector to unit p-norm."
+formula     = "\\hat v = v / \\|v\\|_p"
+description = "Divides by vec_norm. A zero or non-finite-norm vector returns a list of NaN of the same length (the direction is undefined); an empty list returns an empty list. O(n)."
+keywords    = ["unit vector", "normalize vector", "direction", "scale to length one"]
+example     = "vec_normalize([3, 4])"
+result      = "[0.6, 0.8]"
+see_also    = ["vec_norm", "vec_project"]
+
+[[fn]]
+name        = "vec_angle"
+category    = "linear_algebra/vectors"
+kind        = "series"
+sig         = "(a: series, b: series) -> float"
+cpp         = "scrub::math::vec_angle"
+header      = "math/linalg.hpp"
+summary     = "Angle between two vectors in radians (0 to pi)."
+formula     = "\\theta = \\arccos\\frac{a\\cdot b}{\\|a\\|\\|b\\|}"
+description = "Uses Kahan's atan2 form, accurate for nearly parallel and nearly opposite vectors where acos loses digits. Vectors of different length, empty vectors or a zero vector give NaN. O(n)."
+keywords    = ["angle between vectors", "vector angle", "radians between", "arccos of cosine"]
+example     = "vec_angle([1, 0], [0, 1])"
+result      = "1.5707963267949"
+see_also    = ["vec_cosine_similarity", "mat_dot"]
+
+[[fn]]
+name        = "vec_cosine_similarity"
+category    = "linear_algebra/vectors"
+kind        = "series"
+sig         = "(a: series, b: series) -> float"
+cpp         = "scrub::math::vec_cosine_similarity"
+header      = "math/linalg.hpp"
+summary     = "Cosine of the angle between two vectors."
+formula     = "\\cos\\theta = \\frac{a\\cdot b}{\\|a\\|\\|b\\|}"
+description = "Between -1 and 1; 1 means the same direction. Different lengths, empty vectors or a zero vector give NaN. O(n)."
+keywords    = ["cosine similarity", "cosine distance", "direction similarity", "document similarity"]
+example     = "vec_cosine_similarity([1, 2, 3], [4, 5, 6])"
+result      = "0.974631846197076"
+see_also    = ["vec_angle", "mat_dot"]
+
+[[fn]]
+name        = "vec_project"
+category    = "linear_algebra/vectors"
+kind        = "series"
+sig         = "(a: series, onto: series) -> series"
+cpp         = "scrub::math::vec_project"
+header      = "math/linalg.hpp"
+summary     = "Orthogonal projection of a onto the direction of another vector."
+formula     = "\\mathrm{proj}_b(a) = \\frac{a\\cdot b}{b\\cdot b}\\,b"
+description = "Different lengths or empty input give an empty list; projecting onto the zero vector gives NaN entries. O(n)."
+keywords    = ["vector projection", "project onto", "component along", "orthogonal projection"]
+example     = "vec_project([3, 4], [1, 0])"
+result      = "[3, 0]"
+see_also    = ["vec_normalize", "mat_dot", "hat_matrix"]
+
+[[fn]]
+name        = "vec_distance"
+aliases     = ["euclidean_distance"]
+category    = "linear_algebra/vectors"
+kind        = "series"
+sig         = "(a: series, b: series, p: float = 2.0) -> float"
+cpp         = "scrub::math::vec_distance"
+header      = "math/linalg.hpp"
+summary     = "p-norm distance between two vectors."
+formula     = "d_p(a,b) = \\|a-b\\|_p"
+description = "Euclidean distance by default; p = 1 is Manhattan, p = inf Chebyshev. Different lengths, empty vectors or NaN give NaN. O(n)."
+keywords    = ["euclidean distance", "manhattan distance", "chebyshev distance", "distance between points", "minkowski"]
+example     = "vec_distance([1, 2, 3], [4, 6, 3])"
+result      = "5"
+see_also    = ["vec_norm", "mahalanobis"]
+
+[[fn]]
+name        = "mat_trace"
+aliases     = ["trace"]
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> float"
+cpp         = "scrub::math::mat_trace"
+header      = "math/linalg.hpp"
+summary     = "Sum of the diagonal entries."
+formula     = "\\mathrm{tr}(A) = \\sum_i a_{ii}"
+description = "Defined for any shape (sums the main diagonal, like numpy.trace). Equals the sum of the eigenvalues for square matrices. An empty matrix gives NaN. O(min(rows, cols))."
+keywords    = ["trace", "diagonal sum", "sum of eigenvalues", "tr"]
+example     = "mat_trace(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3))"
+result      = "12"
+see_also    = ["mat_det", "mat_diagonal"]
+
+[[fn]]
+name        = "mat_det"
+aliases     = ["det", "determinant"]
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> float"
+cpp         = "scrub::math::mat_det"
+header      = "math/linalg.hpp"
+summary     = "Determinant of a square matrix."
+formula     = "\\det A = \\pm\\prod_i u_{ii}"
+description = "Computed from an LU factorisation with partial pivoting, O(n^3). A matrix with an exactly zero pivot returns 0; a non-square or empty matrix, or any NaN/infinite entry, returns NaN. For nearly singular matrices the result is only as accurate as the factorisation (see mat_cond); use mat_slogdet for large dimensions to avoid overflow."
+keywords    = ["determinant", "det", "volume scaling", "singular test"]
+example     = "mat_det(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "-54"
+see_also    = ["mat_slogdet", "mat_inverse", "mat_rank"]
+
+[[fn]]
+name        = "mat_slogdet"
+aliases     = ["slogdet"]
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> (sign: float, logabsdet: float)"
+cpp         = "scrub::math::mat_slogdet"
+header      = "math/linalg.hpp"
+summary     = "Sign and natural log of the absolute determinant."
+formula     = "\\det A = \\mathrm{sign}\\cdot e^{\\mathrm{logabsdet}}"
+description = "Stable for large matrices where the determinant would overflow or underflow (numpy.linalg.slogdet). A singular matrix gives (0, -inf); a non-square, empty or non-finite matrix gives (NaN, NaN). O(n^3)."
+keywords    = ["log determinant", "slogdet", "log det", "determinant without overflow", "gaussian likelihood term"]
+example     = "mat_slogdet(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "(-1, 3.98898404656427)"
+see_also    = ["mat_det"]
+
+[[fn]]
+name        = "mat_sum"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> float"
+cpp         = "scrub::math::mat_sum"
+header      = "math/linalg.hpp"
+summary     = "Sum of all entries (NaN skipped)."
+formula     = "\\sum_{ij} a_{ij}"
+description = "Compensated (Neumaier) summation. NaN entries are skipped; an all-NaN or empty matrix sums to 0, an invalid matrix gives NaN. O(n)."
+keywords    = ["sum of matrix", "total", "add all entries", "grand total"]
+example     = "mat_sum(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "12"
+see_also    = ["mat_mean", "mat_row_sums", "mat_col_sums"]
+
+[[fn]]
+name        = "mat_min"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> float"
+cpp         = "scrub::math::mat_min"
+header      = "math/linalg.hpp"
+summary     = "Smallest entry (NaN skipped)."
+formula     = "\\min_{ij} a_{ij}"
+description = "NaN entries are ignored; an empty or all-NaN matrix gives NaN. O(n)."
+keywords    = ["matrix minimum", "smallest element", "lowest entry"]
+example     = "mat_min(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "-2"
+see_also    = ["mat_max", "mat_norm_max"]
+
+[[fn]]
+name        = "mat_max"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> float"
+cpp         = "scrub::math::mat_max"
+header      = "math/linalg.hpp"
+summary     = "Largest entry (NaN skipped)."
+formula     = "\\max_{ij} a_{ij}"
+description = "NaN entries are ignored; an empty or all-NaN matrix gives NaN. O(n)."
+keywords    = ["matrix maximum", "largest element", "highest entry"]
+example     = "mat_max(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "5"
+see_also    = ["mat_min", "mat_norm_max"]
+
+[[fn]]
+name        = "mat_mean"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> float"
+cpp         = "scrub::math::mat_mean"
+header      = "math/linalg.hpp"
+summary     = "Mean of all entries (NaN skipped)."
+formula     = "\\frac{1}{mn}\\sum_{ij} a_{ij}"
+description = "Average over the non-NaN entries; an empty or all-NaN matrix gives NaN. O(n)."
+keywords    = ["matrix average", "mean of entries", "grand mean"]
+example     = "mat_mean(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "1.33333333333333"
+see_also    = ["mat_sum", "mat_col_means", "mat_row_means"]
+
+[[fn]]
+name        = "mat_row_sums"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> series"
+cpp         = "scrub::math::mat_row_sums"
+header      = "math/linalg.hpp"
+summary     = "Sum of each row (NaN skipped)."
+formula     = "r_i = \\sum_j a_{ij}"
+description = "One value per row; NaN entries are skipped (a row of only NaN sums to 0). Empty matrix gives an empty list. O(n)."
+keywords    = ["row totals", "sum across columns", "marginal sums"]
+example     = "mat_row_sums(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[6, 15]"
+see_also    = ["mat_col_sums", "mat_row_means"]
+
+[[fn]]
+name        = "mat_col_sums"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> series"
+cpp         = "scrub::math::mat_col_sums"
+header      = "math/linalg.hpp"
+summary     = "Sum of each column (NaN skipped)."
+formula     = "c_j = \\sum_i a_{ij}"
+description = "One value per column; NaN entries are skipped (a column of only NaN sums to 0). Empty matrix gives an empty list. O(n)."
+keywords    = ["column totals", "sum down rows", "marginal sums"]
+example     = "mat_col_sums(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[5, 7, 9]"
+see_also    = ["mat_row_sums", "mat_col_means"]
+
+[[fn]]
+name        = "mat_row_means"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> series"
+cpp         = "scrub::math::mat_row_means"
+header      = "math/linalg.hpp"
+summary     = "Mean of each row (NaN skipped)."
+formula     = "\\bar r_i = \\frac1n\\sum_j a_{ij}"
+description = "One value per row over its non-NaN entries; a row of only NaN gives NaN. Empty matrix gives an empty list. O(n)."
+keywords    = ["row averages", "average across columns", "row mean"]
+example     = "mat_row_means(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[2, 5]"
+see_also    = ["mat_col_means", "mat_row_sums"]
+
+[[fn]]
+name        = "mat_col_means"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> series"
+cpp         = "scrub::math::mat_col_means"
+header      = "math/linalg.hpp"
+summary     = "Mean of each column (NaN skipped)."
+formula     = "\\bar c_j = \\frac1m\\sum_i a_{ij}"
+description = "One value per column over its non-NaN entries; a column of only NaN gives NaN. Empty matrix gives an empty list. Subtract these from the columns to centre data (mat_center). O(n)."
+keywords    = ["column averages", "average of each variable", "feature means"]
+example     = "mat_col_means(mat_from_rows([1, 2, 3, 4, 5, 6], 3))"
+result      = "[2.5, 3.5, 4.5]"
+see_also    = ["mat_row_means", "mat_center"]
+
+[[fn]]
+name        = "mat_norm_fro"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> float"
+cpp         = "scrub::math::mat_norm_fro"
+header      = "math/linalg.hpp"
+summary     = "Frobenius norm."
+formula     = "\\|A\\|_F = \\sqrt{\\sum_{ij} a_{ij}^2}"
+description = "Euclidean norm of all entries, computed without overflow. Empty matrix gives NaN; NaN propagates. O(n)."
+keywords    = ["frobenius norm", "matrix euclidean norm", "root sum of squares", "hilbert schmidt norm"]
+example     = "mat_norm_fro(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "7.74596669241483"
+see_also    = ["mat_norm", "mat_norm_1", "mat_norm_inf"]
+
+[[fn]]
+name        = "mat_norm_1"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> float"
+cpp         = "scrub::math::mat_norm_1"
+header      = "math/linalg.hpp"
+summary     = "Matrix 1-norm: the largest absolute column sum."
+formula     = "\\|A\\|_1 = \\max_j \\sum_i |a_{ij}|"
+description = "Induced by the vector 1-norm. Empty matrix or any NaN entry gives NaN. O(n)."
+keywords    = ["maximum column sum", "1 norm", "induced 1 norm", "column sum norm"]
+example     = "mat_norm_1(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "9"
+see_also    = ["mat_norm_inf", "mat_cond_1"]
+
+[[fn]]
+name        = "mat_norm_inf"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> float"
+cpp         = "scrub::math::mat_norm_inf"
+header      = "math/linalg.hpp"
+summary     = "Matrix infinity-norm: the largest absolute row sum."
+formula     = "\\|A\\|_\\infty = \\max_i \\sum_j |a_{ij}|"
+description = "Induced by the vector max-norm. Empty matrix or any NaN entry gives NaN. O(n)."
+keywords    = ["maximum row sum", "infinity norm", "induced inf norm", "row sum norm"]
+example     = "mat_norm_inf(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "8"
+see_also    = ["mat_norm_1", "mat_norm"]
+
+[[fn]]
+name        = "mat_norm_max"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> float"
+cpp         = "scrub::math::mat_norm_max"
+header      = "math/linalg.hpp"
+summary     = "Largest absolute entry."
+formula     = "\\|A\\|_{\\max} = \\max_{ij} |a_{ij}|"
+description = "Not submultiplicative but cheap and useful for tolerances. Empty matrix or any NaN entry gives NaN. O(n)."
+keywords    = ["max norm", "largest magnitude", "chebyshev norm of matrix", "entrywise max"]
+example     = "mat_norm_max(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3))"
+result      = "5"
+see_also    = ["mat_norm_fro", "mat_abs"]
+
+[[fn]]
+name        = "mat_is_square"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> bool"
+cpp         = "scrub::math::mat_is_square"
+header      = "math/linalg.hpp"
+summary     = "True for a non-empty matrix with as many rows as columns."
+description = "Returns false for an empty matrix."
+keywords    = ["square matrix test", "is square", "rows equal columns"]
+example     = "mat_is_square(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3))"
+result      = "true"
+see_also    = ["mat_rows", "mat_cols"]
+
+[[fn]]
+name        = "mat_has_nan"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix) -> bool"
+cpp         = "scrub::math::mat_has_nan"
+header      = "math/linalg.hpp"
+summary     = "True if any entry is NaN."
+description = "Only NaN is detected (infinite entries are not NaN). An empty matrix has no NaN."
+keywords    = ["contains nan", "missing values in matrix", "any nan", "check for missing"]
+example     = "mat_has_nan(mat_from_rows([1, nan], 2))"
+result      = "true"
+see_also    = ["mat_sum"]
+
+[[fn]]
+name        = "mat_is_symmetric"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix, tol: float = 1e-12) -> bool"
+cpp         = "scrub::math::mat_is_symmetric"
+header      = "math/linalg.hpp"
+summary     = "True if the matrix equals its transpose within a tolerance."
+formula     = "|a_{ij}-a_{ji}| \\le tol\\,(1+\\max(|a_{ij}|,|a_{ji}|))"
+description = "Mixed absolute/relative tolerance tol; tol = 0 demands exact symmetry. Non-square, empty, NaN-containing matrices or a negative tol give false. O(n^2)."
+keywords    = ["symmetric matrix test", "is symmetric", "equals transpose", "self adjoint"]
+example     = "mat_is_symmetric(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3))"
+result      = "true"
+see_also    = ["mat_is_positive_definite", "eig_sym"]
+
+[[fn]]
+name        = "mat_is_diagonal"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix, tol: float = 0.0) -> bool"
+cpp         = "scrub::math::mat_is_diagonal"
+header      = "math/linalg.hpp"
+summary     = "True if all off-diagonal entries are within tol of zero."
+formula     = "|a_{ij}| \\le tol \\;(i \\ne j)"
+description = "Works for any shape. tol = 0 requires exact zeros. Empty, NaN-containing matrices or a negative tol give false. O(n)."
+keywords    = ["diagonal matrix test", "is diagonal", "off diagonal zero"]
+example     = "mat_is_diagonal(mat_from_rows([1, 0, 0, 0, 2, 0, 0, 0, 3], 3))"
+result      = "true"
+see_also    = ["mat_is_triangular", "mat_diag"]
+
+[[fn]]
+name        = "mat_is_triangular"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix, upper: bool = true, tol: float = 0.0) -> bool"
+cpp         = "scrub::math::mat_is_triangular"
+header      = "math/linalg.hpp"
+summary     = "True if the matrix is upper (or lower) triangular within tol."
+description = "upper = true checks that all entries below the diagonal are within tol of zero, upper = false that all entries above it are. Works for any shape. Empty or NaN-containing matrices or a negative tol give false. O(n)."
+keywords    = ["triangular matrix test", "is upper triangular", "is lower triangular", "echelon check"]
+example     = "mat_is_triangular(mat_from_rows([1, 2, 3, 0, 5, 6, 0, 0, 9], 3))"
+result      = "true"
+see_also    = ["mat_triu", "mat_tril", "mat_is_diagonal"]
+
+[[fn]]
+name        = "mat_is_orthogonal"
+category    = "linear_algebra/properties"
+kind        = "series"
+sig         = "(m: matrix, tol: float = 1e-10) -> bool"
+cpp         = "scrub::math::mat_is_orthogonal"
+header      = "math/linalg.hpp"
+summary     = "True if M^T M equals the identity within tol (square matrices)."
+formula     = "\\max|M^T M - I| \\le tol"
+description = "Orthogonal matrices (rotations, reflections, permutations) preserve lengths and have determinant +-1. Non-square, empty or NaN-containing matrices give false. O(n^3)."
+keywords    = ["orthogonal matrix test", "is orthogonal", "rotation check", "unitary real"]
+example     = "mat_is_orthogonal(mat_from_rows([0.6, -0.8, 0.8, 0.6], 2), 0.000000000001)"
+result      = "true"
+see_also    = ["mat_rotation", "qr", "mat_det"]
+
+[[fn]]
+name        = "mat_inverse"
+aliases     = ["inv", "inverse"]
+category    = "linear_algebra/solvers"
+kind        = "series"
+sig         = "(m: matrix) -> matrix"
+cpp         = "scrub::math::mat_inverse"
+header      = "math/linalg.hpp"
+summary     = "Inverse of a square matrix."
+formula     = "A A^{-1} = I"
+description = "LU factorisation with partial pivoting, O(n^3). A matrix with an exactly zero pivot is singular and returns an all-NaN matrix; non-square or empty input returns an empty matrix; NaN/infinite entries give an all-NaN matrix. Nearly singular matrices (large mat_cond) return a result with large entries and few correct digits (error about cond * 1e-16). Prefer mat_solve over forming an inverse."
+keywords    = ["matrix inverse", "invert matrix", "inv", "reciprocal matrix", "A inverse"]
+example     = "mat_inverse(mat_from_rows([4, 7, 2, 6], 2))"
+result      = "[[0.6, -0.7], [-0.2, 0.4]]"
+see_also    = ["mat_solve", "mat_pinv", "mat_det", "mat_cond"]
+
+[[fn]]
+name        = "mat_solve"
+aliases     = ["solve"]
+category    = "linear_algebra/solvers"
+kind        = "series"
+sig         = "(a: matrix, b: matrix) -> matrix"
+cpp         = "scrub::math::mat_solve"
+header      = "math/linalg.hpp"
+summary     = "Solve A X = B for square A (B may have several columns)."
+formula     = "AX = B"
+description = "LU with partial pivoting, O(n^3 + n^2 k) for k right-hand sides. A singular A (exactly zero pivot) or non-finite input gives an all-NaN matrix of B's shape; a non-square A or mismatched row counts give an empty matrix. For over- or under-determined systems use lstsq_matrix."
+keywords    = ["solve linear system", "solve equations", "A x = b", "gaussian elimination", "linear solve"]
+example     = "mat_solve(mat_from_rows([2, -1, 0, 1, 3, 4, 0, 5, -2], 3), mat_from_rows([1, 0, 2, 1, 3, -1], 2))"
+result      = "[[0.777777777777778, -0.037037037037037], [0.555555555555556, -0.0740740740740741], [-0.111111111111111, 0.314814814814815]]"
+see_also    = ["solve_vec", "mat_inverse", "lstsq_matrix", "cholesky_solve"]
+
+[[fn]]
+name        = "solve_vec"
+aliases     = ["solve_linear"]
+category    = "linear_algebra/solvers"
+kind        = "series"
+sig         = "(a: matrix, b: series) -> series"
+cpp         = "scrub::math::solve_vec"
+header      = "math/linalg.hpp"
+summary     = "Solve A x = b for a vector b."
+formula     = "Ax = b"
+description = "Same algorithm and failure modes as mat_solve: singular or non-finite input gives a list of NaN, a non-square A or wrong length of b gives an empty list."
+keywords    = ["solve linear equations", "solve A x = b", "system of equations", "linear system vector"]
+example     = "solve_vec(mat_from_rows([2, 1, 1, 3], 2), [3, 5])"
+result      = "[0.8, 1.4]"
+see_also    = ["mat_solve", "lstsq", "conjugate_gradient"]
+
+[[fn]]
+name        = "mat_solve_triangular"
+aliases     = ["solve_triangular"]
+category    = "linear_algebra/solvers"
+kind        = "series"
+sig         = "(a: matrix, b: matrix, lower: bool = true) -> matrix"
+cpp         = "scrub::math::mat_solve_triangular"
+header      = "math/linalg.hpp"
+summary     = "Solve a triangular system by substitution."
+formula     = "L x = b \\;\\text{or}\\; U x = b"
+description = "lower = true reads only the lower triangle of a (forward substitution), lower = false only the upper triangle (back substitution). O(n^2 k). A zero on the diagonal gives an all-NaN matrix, a non-square a or mismatched rows an empty matrix."
+keywords    = ["forward substitution", "back substitution", "triangular solve", "solve upper triangular"]
+example     = "mat_solve_triangular(mat_from_rows([2, 0, 0, 1, 3, 0, 4, 5, 6], 3), mat_from_rows([2, 7, 32], 1))"
+result      = "[[1], [2], [3]]"
+see_also    = ["mat_solve", "cholesky", "lu"]
+
+[[fn]]
+name        = "tridiagonal_solve"
+category    = "linear_algebra/solvers"
+kind        = "series"
+sig         = "(lower: series, diag: series, upper: series, rhs: series) -> series"
+cpp         = "scrub::math::tridiagonal_solve"
+header      = "math/linalg.hpp"
+summary     = "Solve a tridiagonal system with the Thomas algorithm."
+formula     = "T x = r"
+description = "O(n) elimination without pivoting, so it is safe for diagonally dominant and symmetric positive definite systems (splines, finite differences, implicit schemes). lower and upper have n-1 entries, diag and rhs n. A zero pivot or non-finite input gives NaN entries; wrong lengths give an empty list."
+keywords    = ["thomas algorithm", "banded solve", "tridiagonal system", "spline system", "finite difference solve"]
+example     = "tridiagonal_solve([1, 1], [4, 4, 4], [1, 1], [1, 2, 3])"
+result      = "[0.178571428571429, 0.285714285714286, 0.678571428571428]"
+see_also    = ["mat_tridiagonal", "solve_vec"]
+
+[[fn]]
+name        = "mat_rref"
+aliases     = ["rref"]
+category    = "linear_algebra/solvers"
+kind        = "series"
+sig         = "(m: matrix, tol: float = 1e-12) -> matrix"
+cpp         = "scrub::math::mat_rref"
+header      = "math/linalg.hpp"
+summary     = "Reduced row echelon form by Gauss-Jordan elimination."
+description = "Partial pivoting; a pivot candidate smaller than tol * max|a| counts as zero, so rank-deficient matrices end in zero rows. Shows the rank, pivot columns and the solution structure of linear systems (apply it to [A | b]). Empty input or a negative tol returns an empty matrix, NaN entries an all-NaN matrix. O(m n min(m, n))."
+keywords    = ["row reduction", "gauss jordan", "rref", "row echelon form", "pivot columns"]
+example     = "mat_rref(mat_from_rows([1, 2, 3, 4, 5, 6, 7, 8, 9], 3))"
+result      = "[[1, 0, -1], [0, 1, 2], [0, 0, 0]]"
+see_also    = ["mat_rank", "mat_solve", "null_space"]
+
+[[fn]]
+name        = "conjugate_gradient"
+aliases     = ["cg_solve"]
+category    = "linear_algebra/solvers"
+kind        = "series"
+sig         = "(a: matrix, b: series, tol: float = 1e-10, max_iter: int = 0) -> series"
+cpp         = "scrub::math::conjugate_gradient"
+header      = "math/linalg.hpp"
+summary     = "Solve A x = b for symmetric positive definite A by conjugate gradients."
+formula     = "r_k = b - A x_k,\\quad |r_k| \\le tol\\,|b|"
+description = "Iterative Krylov method starting from x = 0; stops when the relative residual drops below tol. max_iter <= 0 means 10 n + 100. Needs a symmetric positive definite matrix: a non-positive curvature direction or failure to converge gives a list of NaN; wrong shapes give an empty list. Each iteration costs one matrix-vector product, so it shines on large sparse-like systems."
+keywords    = ["krylov solver", "iterative solver", "cg method", "spd solve", "conjugate gradient"]
+example     = "conjugate_gradient(mat_from_rows([4, 1, 2, 1, 3, 0, 2, 0, 5], 3), [1, 2, 3], 0.000000000001)"
+result      = "[-0.302325581395349, 0.767441860465116, 0.72093023255814]"
+see_also    = ["solve_vec", "gauss_seidel", "cholesky_solve"]
+
+[[fn]]
+name        = "gauss_seidel"
+category    = "linear_algebra/solvers"
+kind        = "series"
+sig         = "(a: matrix, b: series, tol: float = 1e-12, max_iter: int = 10000) -> series"
+cpp         = "scrub::math::gauss_seidel"
+header      = "math/linalg.hpp"
+summary     = "Solve A x = b by Gauss-Seidel sweeps (diagonally dominant systems)."
+formula     = "x_i \\leftarrow \\frac{1}{a_{ii}}\\Big(b_i - \\sum_{j\\ne i} a_{ij} x_j\\Big)"
+description = "Classic stationary iteration from x = 0; converges for strictly diagonally dominant or symmetric positive definite A. Stops when the largest change is below tol * (1 + max|x|). A zero diagonal entry, divergence or no convergence within max_iter sweeps gives NaN entries; wrong shapes give an empty list."
+keywords    = ["iterative solver", "stationary iteration", "relaxation method", "diagonally dominant solve"]
+example     = "gauss_seidel(mat_from_rows([10, 1, 1, 2, 10, 1, 2, 2, 10], 3), [12, 13, 14], 0.0000000000001)"
+result      = "[1, 1, 1]"
+see_also    = ["conjugate_gradient", "solve_vec"]

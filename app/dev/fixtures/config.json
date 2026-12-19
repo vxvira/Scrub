@@ -1,0 +1,8 @@
+{
+  "ui": { "theme": "Scrub Dark", "font": "Cascadia Code", "font_size": 14, "minimap": true, "word_wrap": false },
+  "run": { "optimize": "fast", "debug": false, "max_branch_depth": 8, "max_jumps": 100000000, "cwd": "file" },
+  "cache": { "enabled": true, "dir": "auto", "max_size": "10 GB", "compile": true, "data": true, "results": true },
+  "terminal": { "shell": "auto", "args": [] },
+  "python": { "exe": "auto", "paths": [], "tables_as": "dict" },
+  "toolchain": { "cxx": "auto", "zig_version": "0.17.1" }
+}

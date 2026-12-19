@@ -1,0 +1,673 @@
+# fin_risk. Value at risk and expected shortfall (historical, parametric, Cornish-Fisher, Student-t, EWMA, delta-gamma), backtests, extreme value tools, liquidity and capital helpers; example results come from the independent Python reference. See docs/CATALOG.md.
+
+[[fn]]
+name        = "var_historical"
+aliases     = ["historical_var"]
+category    = "finance/risk"
+kind        = "series"
+sig         = "(returns: series, confidence: float = 0.95) -> float"
+cpp         = "scrub::math::fin::var_historical"
+header      = "math/fin_risk.hpp"
+summary     = "Historical-simulation VaR: the loss at the (1 - confidence) quantile of the returns."
+formula     = 'VaR_\alpha=-Q_{1-\alpha}(r)'
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). Minus the linearly interpolated quantile of the returns (numpy default, 'type 7') at probability 1 - confidence; non-finite returns are ignored. Not scaled for horizon. NaN for no data or confidence outside (0, 1)."
+keywords    = ["historical var", "value at risk", "historical simulation", "empirical quantile loss", "market risk"]
+example     = "var_historical([-0.012, 0.007, 0.003, -0.025, 0.015, -0.004, 0.009, -0.031, 0.011, 0.002, -0.006, 0.018], 0.9)"
+result      = "0.0237"
+see_also    = ["cvar_historical", "var_normal", "var_cornish_fisher"]
+
+[[fn]]
+name        = "cvar_historical"
+aliases     = ["expected_shortfall_historical", "es_historical"]
+category    = "finance/risk"
+kind        = "series"
+sig         = "(returns: series, confidence: float = 0.95) -> float"
+cpp         = "scrub::math::fin::cvar_historical"
+header      = "math/fin_risk.hpp"
+summary     = "Historical expected shortfall (CVaR): average loss over the worst (1 - confidence) share of returns."
+formula     = 'ES_\alpha=-\frac{1}{1-\alpha}\int_0^{1-\alpha}Q(u)\,du'
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). Acerbi-Tasche empirical estimator: the mean of the worst n (1 - confidence) observations with a fractional weight on the boundary observation, so it is continuous in confidence and always at least var_historical. Non-finite returns ignored. NaN for no data or invalid confidence."
+keywords    = ["expected shortfall", "cvar", "conditional value at risk", "tail loss", "average loss beyond var"]
+example     = "cvar_historical([-0.012, 0.007, 0.003, -0.025, 0.015, -0.004, 0.009, -0.031, 0.011, 0.002, -0.006, 0.018], 0.9)"
+result      = "0.03"
+see_also    = ["var_historical", "es_normal"]
+
+[[fn]]
+name        = "var_normal"
+aliases     = ["parametric_var", "normal_var"]
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(mean: float, volatility: float, confidence: float = 0.95, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::var_normal"
+header      = "math/fin_risk.hpp"
+summary     = "Parametric normal VaR: -mean*h + z * volatility * sqrt(h)."
+formula     = 'VaR=-\mu h+z_\alpha\,\sigma\sqrt{h}'
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). mean and volatility are per period; horizon is in periods (mean scales with h, volatility with sqrt(h)); z is the standard normal quantile of the confidence. May be negative if the mean gain exceeds the tail loss. NaN for a negative volatility, non-positive horizon or invalid confidence."
+keywords    = ["parametric var", "normal var", "variance covariance var", "value at risk", "gaussian var"]
+example     = "var_normal(0, 0.01, 0.99)"
+result      = "0.0232634787404084"
+see_also    = ["es_normal", "var_student_t", "var_cornish_fisher", "var_historical"]
+
+[[fn]]
+name        = "es_normal"
+aliases     = ["normal_es", "parametric_es"]
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(mean: float, volatility: float, confidence: float = 0.95, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::es_normal"
+header      = "math/fin_risk.hpp"
+summary     = "Parametric normal expected shortfall: -mean*h + volatility*sqrt(h)*phi(z)/(1 - confidence)."
+formula     = 'ES=-\mu h+\sigma\sqrt{h}\,\frac{\varphi(z_\alpha)}{1-\alpha}'
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). mean and volatility per period, horizon in periods (same scaling as var_normal). NaN for invalid input."
+keywords    = ["expected shortfall normal", "parametric es", "gaussian cvar", "tail expectation"]
+example     = "es_normal(0, 0.01, 0.99)"
+result      = "0.0266521422034582"
+see_also    = ["var_normal", "cvar_historical", "es_student_t"]
+
+[[fn]]
+name        = "var_parametric"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(returns: series, confidence: float = 0.95, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::var_parametric"
+header      = "math/fin_risk.hpp"
+summary     = "Normal VaR with mean and standard deviation estimated from a return sample."
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). Uses the sample mean and the sample standard deviation (n - 1) of the finite returns, then var_normal. Needs at least 2 observations."
+keywords    = ["sample var", "variance covariance var", "estimated normal var", "parametric value at risk"]
+example     = "var_parametric([-0.012, 0.007, 0.003, -0.025, 0.015, -0.004, 0.009, -0.031, 0.011, 0.002, -0.006, 0.018])"
+result      = "0.0262785388531896"
+see_also    = ["var_normal", "es_parametric", "var_historical"]
+
+[[fn]]
+name        = "es_parametric"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(returns: series, confidence: float = 0.95, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::es_parametric"
+header      = "math/fin_risk.hpp"
+summary     = "Normal expected shortfall with mean and standard deviation estimated from a return sample."
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). Sample mean and standard deviation (n - 1) of the finite returns, then es_normal. Needs at least 2 observations."
+keywords    = ["sample expected shortfall", "estimated normal es", "parametric cvar"]
+example     = "es_parametric([-0.012, 0.007, 0.003, -0.025, 0.015, -0.004, 0.009, -0.031, 0.011, 0.002, -0.006, 0.018])"
+result      = "0.0326791375204267"
+see_also    = ["es_normal", "var_parametric"]
+
+[[fn]]
+name        = "var_cornish_fisher"
+aliases     = ["modified_var"]
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(mean: float, volatility: float, skewness: float, excess_kurtosis: float, confidence: float = 0.95, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::var_cornish_fisher"
+header      = "math/fin_risk.hpp"
+summary     = "Cornish-Fisher (modified) VaR adjusting the normal quantile for skewness and excess kurtosis."
+formula     = 'z_{cf}=z+\tfrac{z^2-1}{6}S+\tfrac{z^3-3z}{24}K-\tfrac{2z^3-5z}{36}S^2'
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). z_cf = z + (z^2-1) S/6 + (z^3-3z) K/24 - (2z^3-5z) S^2/36 with z the normal quantile of 1 - confidence; VaR = -(mean h + volatility sqrt(h) z_cf). Skewness S and excess kurtosis K are per period and are rescaled for the horizon as for iid sums (S/sqrt(h), K/h). The expansion is only reliable for moderate S and K (it is not monotone in the tail for large values). NaN for invalid input."
+keywords    = ["cornish fisher", "modified var", "skewness kurtosis adjustment", "non normal var", "value at risk"]
+example     = "var_cornish_fisher(0, 0.01, -0.5, 1, 0.99)"
+result      = "0.0283370903533937"
+see_also    = ["var_cornish_fisher_sample", "var_normal"]
+
+[[fn]]
+name        = "var_cornish_fisher_sample"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(returns: series, confidence: float = 0.95, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::var_cornish_fisher_sample"
+header      = "math/fin_risk.hpp"
+summary     = "Cornish-Fisher VaR with moments estimated from a return sample."
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). Mean and standard deviation (n - 1) plus the biased moment skewness g1 and excess kurtosis g2 of the finite returns, then var_cornish_fisher. Needs at least 4 observations."
+keywords    = ["sample cornish fisher var", "modified var from data", "skew kurtosis var"]
+example     = "var_cornish_fisher_sample([-0.012, 0.007, 0.003, -0.025, 0.015, -0.004, 0.009, -0.031, 0.011, 0.002, -0.006, 0.018])"
+result      = "0.0294366932980053"
+see_also    = ["var_cornish_fisher", "var_parametric"]
+
+[[fn]]
+name        = "var_student_t"
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(mean: float, volatility: float, dof: float, confidence: float = 0.95, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::var_student_t"
+header      = "math/fin_risk.hpp"
+summary     = "VaR under a Student-t distribution scaled to the given volatility (dof > 2)."
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). The t distribution is rescaled so that its standard deviation equals volatility: scale = volatility sqrt((dof-2)/dof). mean and scale follow the horizon as in var_normal (mean h, sqrt(h)); a sum of t variables is not t, so this is the usual square-root-of-time approximation. NaN for dof <= 2 or invalid input."
+keywords    = ["student t var", "fat tail var", "t distribution value at risk", "heavy tails"]
+example     = "var_student_t(0, 0.01, 5, 0.99)"
+result      = "0.0260646356938428"
+see_also    = ["es_student_t", "var_normal"]
+
+[[fn]]
+name        = "es_student_t"
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(mean: float, volatility: float, dof: float, confidence: float = 0.95, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::es_student_t"
+header      = "math/fin_risk.hpp"
+summary     = "Expected shortfall under a Student-t distribution scaled to the given volatility (dof > 2)."
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). Closed form f(t_a)(nu + t_a^2)/((nu-1)(1-confidence)) for the standard t, rescaled as in var_student_t. NaN for dof <= 2 or invalid input."
+keywords    = ["student t expected shortfall", "fat tail es", "t distribution cvar"]
+example     = "es_student_t(0, 0.01, 5, 0.99)"
+result      = "0.0344883676004801"
+see_also    = ["var_student_t", "es_normal"]
+
+[[fn]]
+name        = "var_ewma"
+aliases     = ["riskmetrics_var"]
+category    = "finance/risk"
+kind        = "series"
+sig         = "(returns: series, confidence: float = 0.95, decay: float = 0.94, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::var_ewma"
+header      = "math/fin_risk.hpp"
+summary     = "RiskMetrics / EWMA VaR: normal VaR with an exponentially weighted volatility forecast, zero mean."
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). Variance forecast v_1 = r_1^2, v_t = decay v_{t-1} + (1 - decay) r_t^2 (the value after the last return is the forecast for the next period); VaR = z sqrt(v h). Non-finite returns ignored; decay in (0, 1) (0.94 daily, 0.97 monthly in RiskMetrics)."
+keywords    = ["ewma var", "riskmetrics", "exponentially weighted volatility var", "decay factor", "var forecast"]
+example     = "var_ewma([-0.012, 0.007, 0.003, -0.025, 0.015, -0.004, 0.009, -0.031, 0.011, 0.002, -0.006, 0.018])"
+result      = "0.0222738148665989"
+see_also    = ["riskmetrics_variance", "var_parametric"]
+
+[[fn]]
+name        = "scale_var_sqrt_time"
+aliases     = ["var_horizon_scaling"]
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(value_at_risk: float, base_horizon: float, target_horizon: float) -> float"
+cpp         = "scrub::math::fin::scale_var_sqrt_time"
+header      = "math/fin_risk.hpp"
+summary     = "Square-root-of-time scaling of a VaR from one horizon to another."
+formula     = 'VaR_T=VaR_1\sqrt{T}'
+description = "value_at_risk * sqrt(target_horizon / base_horizon). Exact for zero-mean iid normal returns, an approximation otherwise (it ignores autocorrelation, volatility clustering and the mean). Horizons in the same unit, for example days."
+keywords    = ["square root of time", "var horizon scaling", "multi day var", "basel 10 day var"]
+example     = "scale_var_sqrt_time(0.02, 1, 10)"
+result      = "0.0632455532033676"
+see_also    = ["var_normal"]
+
+[[fn]]
+name        = "var_delta_normal"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(exposures: series, cov: matrix, confidence: float = 0.95, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::var_delta_normal"
+header      = "math/fin_risk.hpp"
+summary     = "Delta-normal (variance-covariance) VaR of a portfolio of exposures: z sqrt(x' S x) sqrt(h)."
+formula     = 'VaR=z_\alpha\sqrt{x^\top\Sigma x}\sqrt{h}'
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). exposures are money amounts per risk factor (negative = short); cov is the covariance matrix of the factor returns for ONE period; zero mean. NaN for a shape mismatch or invalid input."
+keywords    = ["delta normal var", "variance covariance var", "portfolio var", "parametric portfolio var"]
+example     = "var_delta_normal([100, 50, 200], mat_from_rows([0.00015873015873015873, 2.380952380952381e-5, 7.936507936507936e-6, 2.380952380952381e-5, 0.00035714285714285714, 3.968253968253968e-5, 7.936507936507936e-6, 3.968253968253968e-5, 8.928571428571429e-5], 3), 0.99)"
+result      = "6.32868974939619"
+see_also    = ["es_delta_normal", "component_var", "marginal_var"]
+
+[[fn]]
+name        = "es_delta_normal"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(exposures: series, cov: matrix, confidence: float = 0.95, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::es_delta_normal"
+header      = "math/fin_risk.hpp"
+summary     = "Delta-normal expected shortfall of a portfolio: phi(z)/(1 - confidence) sqrt(x' S x) sqrt(h)."
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). Same inputs as var_delta_normal (covariance for one period, zero mean). NaN for invalid input."
+keywords    = ["delta normal expected shortfall", "portfolio es", "variance covariance es"]
+example     = "es_delta_normal([100, 50, 200], mat_from_rows([0.00015873015873015873, 2.380952380952381e-5, 7.936507936507936e-6, 2.380952380952381e-5, 0.00035714285714285714, 3.968253968253968e-5, 7.936507936507936e-6, 3.968253968253968e-5, 8.928571428571429e-5], 3), 0.99)"
+result      = "7.25055530364388"
+see_also    = ["var_delta_normal", "es_normal"]
+
+[[fn]]
+name        = "marginal_var"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(exposures: series, cov: matrix, confidence: float = 0.95, horizon: float = 1.0) -> series"
+cpp         = "scrub::math::fin::marginal_var"
+header      = "math/fin_risk.hpp"
+summary     = "Marginal VaR: the change in portfolio VaR per unit of extra exposure to each position."
+formula     = 'mVaR_i=z_\alpha\sqrt h\,\frac{(\Sigma x)_i}{\sqrt{x^\top\Sigma x}}'
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). z sqrt(h) (S x)_i / sqrt(x' S x), the derivative of var_delta_normal with respect to exposure i. Homogeneous of degree 0 in the exposures. NaN vector for zero portfolio risk or invalid input."
+keywords    = ["marginal var", "var sensitivity", "var gradient", "risk attribution"]
+example     = "marginal_var([100, 50, 200], mat_from_rows([0.00015873015873015873, 2.380952380952381e-5, 7.936507936507936e-6, 2.380952380952381e-5, 0.00035714285714285714, 3.968253968253968e-5, 7.936507936507936e-6, 3.968253968253968e-5, 8.928571428571429e-5], 3), 0.99)"
+result      = "[0.0159489768483443, 0.0240931352389882, 0.0176456765130618]"
+see_also    = ["component_var", "incremental_var"]
+
+[[fn]]
+name        = "component_var"
+aliases     = ["var_contribution"]
+category    = "finance/risk"
+kind        = "series"
+sig         = "(exposures: series, cov: matrix, confidence: float = 0.95, horizon: float = 1.0) -> series"
+cpp         = "scrub::math::fin::component_var"
+header      = "math/fin_risk.hpp"
+summary     = "Component VaR: each position's contribution to portfolio VaR (Euler allocation, sums to VaR)."
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). exposure_i times marginal_var_i; the components add up exactly to var_delta_normal. Negative components mark hedging positions. NaN vector for invalid input."
+keywords    = ["component var", "var contribution", "risk decomposition", "euler allocation"]
+example     = "component_var([100, 50, 200], mat_from_rows([0.00015873015873015873, 2.380952380952381e-5, 7.936507936507936e-6, 2.380952380952381e-5, 0.00035714285714285714, 3.968253968253968e-5, 7.936507936507936e-6, 3.968253968253968e-5, 8.928571428571429e-5], 3), 0.99)"
+result      = "[1.59489768483443, 1.20465676194941, 3.52913530261236]"
+see_also    = ["marginal_var", "var_delta_normal", "percent_risk_contributions"]
+
+[[fn]]
+name        = "incremental_var"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(exposures: series, trade: series, cov: matrix, confidence: float = 0.95, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::incremental_var"
+header      = "math/fin_risk.hpp"
+summary     = "Incremental VaR: change in delta-normal portfolio VaR caused by a trade."
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). var_delta_normal(exposures + trade) - var_delta_normal(exposures); trade holds the exposure change per position. Exact (not the marginal approximation). NaN for mismatched lengths or invalid input."
+keywords    = ["incremental var", "trade impact on var", "pre trade var", "what if var"]
+example     = "incremental_var([100, 50, 200], [10, 0, 0], mat_from_rows([0.00015873015873015873, 2.380952380952381e-5, 7.936507936507936e-6, 2.380952380952381e-5, 0.00035714285714285714, 3.968253968253968e-5, 7.936507936507936e-6, 3.968253968253968e-5, 8.928571428571429e-5], 3), 0.99)"
+result      = "0.164147808728077"
+see_also    = ["marginal_var", "component_var", "var_delta_normal"]
+
+[[fn]]
+name        = "var_delta_gamma_exact"
+aliases     = ["delta_gamma_var"]
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(dollar_delta: float, dollar_gamma: float, volatility: float, confidence: float = 0.95, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::var_delta_gamma_exact"
+header      = "math/fin_risk.hpp"
+summary     = "Delta-gamma VaR of an option position: exact quantile of P&L = Delta x + Gamma x^2 / 2, x normal."
+formula     = 'P=\Delta x+\tfrac12\Gamma x^2,\;x\sim N(0,\sigma^2h)'
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). dollar_delta = delta * spot (P&L per unit return), dollar_gamma = gamma * spot^2 (change of dollar delta per unit return); x is the underlying return over the horizon with zero mean and standard deviation volatility sqrt(h). The P&L distribution function is built exactly from the roots of the quadratic payoff (equivalent to a shifted noncentral chi-square) and inverted with Brent's method. Gamma = 0 gives the delta-normal VaR. NaN for invalid input."
+keywords    = ["delta gamma var", "option var", "quadratic approximation", "noncentral chi square", "nonlinear portfolio var"]
+example     = "var_delta_gamma_exact(1000, -50000, 0.02, 0.99)"
+result      = "100.664805299795"
+see_also    = ["var_delta_gamma_cf", "var_delta_normal"]
+
+[[fn]]
+name        = "var_delta_gamma_cf"
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(dollar_delta: float, dollar_gamma: float, volatility: float, confidence: float = 0.95, horizon: float = 1.0) -> float"
+cpp         = "scrub::math::fin::var_delta_gamma_cf"
+header      = "math/fin_risk.hpp"
+summary     = "Delta-gamma VaR by a Cornish-Fisher expansion of the exact P&L cumulants."
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). Same P&L model as var_delta_gamma_exact; mean, variance, skewness and excess kurtosis of Delta x + Gamma x^2/2 are computed in closed form and fed to the Cornish-Fisher quantile (Zangari 1996). An approximation: accurate for moderate short gamma, poor for long-gamma positions (compare with var_delta_gamma_exact). NaN for invalid input."
+keywords    = ["delta gamma cornish fisher", "option var approximation", "zangari", "quadratic var moments"]
+example     = "var_delta_gamma_cf(1000, -50000, 0.02, 0.99)"
+result      = "100.676039507512"
+see_also    = ["var_delta_gamma_exact", "var_cornish_fisher"]
+
+[[fn]]
+name        = "kupiec_pof_test"
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(exceptions: int, observations: int, confidence: float = 0.99) -> (lr: float, p_value: float)"
+cpp         = "scrub::math::fin::kupiec_pof_test"
+header      = "math/fin_risk.hpp"
+summary     = "Kupiec proportion-of-failures test of a VaR model's exception rate."
+description = "Likelihood ratio LR = -2 ln[(1-p)^(T-x) p^x] + 2 ln[(1-x/T)^(T-x) (x/T)^x] with p = 1 - confidence, x exceptions in T observations; asymptotically chi-square(1), p_value is its upper tail (a small p_value rejects the model). Terms 0 ln 0 count as 0. NaN pair for T <= 0, x outside [0, T] or invalid confidence."
+keywords    = ["kupiec", "pof test", "var backtest", "exception rate test", "unconditional coverage"]
+example     = "kupiec_pof_test(7, 250)"
+result      = "(5.49699044779268, 0.0190492308905265)"
+see_also    = ["christoffersen_independence_test", "christoffersen_conditional_coverage_test", "basel_traffic_light"]
+
+[[fn]]
+name        = "var_violations"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(returns: series, var_forecasts: series) -> series"
+cpp         = "scrub::math::fin::var_violations"
+header      = "math/fin_risk.hpp"
+summary     = "Indicator series of VaR exceptions: 1 where the return is below minus the VaR forecast."
+description = "var_forecasts are positive loss numbers (as returned by the VaR functions); output is 1.0 when return < -VaR, else 0.0, NaN where either input is NaN. Empty for different lengths. Feed it to kupiec_pof_test (via the sum) or the Christoffersen tests."
+keywords    = ["var violations", "exceptions indicator", "backtest hits", "exceedance series"]
+example     = "var_violations([-0.012, 0.007, 0.003, -0.025, 0.015, -0.004, 0.009, -0.031, 0.011, 0.002, -0.006, 0.018], [0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02])"
+result      = "[0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0]"
+see_also    = ["kupiec_pof_test", "christoffersen_independence_test"]
+
+[[fn]]
+name        = "christoffersen_independence_test"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(exceedances: series) -> (lr: float, p_value: float)"
+cpp         = "scrub::math::fin::christoffersen_independence_test"
+header      = "math/fin_risk.hpp"
+summary     = "Christoffersen test that VaR exceptions are independent over time (first-order Markov)."
+description = "exceedances is a 0/1 series (any non-zero value counts as an exception). LR_ind compares a Markov chain of exceptions with a constant exception probability; chi-square(1) p-value. Terms 0 ln 0 count as 0 (so no exceptions at all gives LR = 0). NaN pair for fewer than 2 observations or NaN input."
+keywords    = ["christoffersen", "independence test", "exception clustering", "var backtest", "markov"]
+example     = "christoffersen_independence_test([0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0])"
+result      = "(1.3358104147584, 0.247774163527891)"
+see_also    = ["christoffersen_conditional_coverage_test", "kupiec_pof_test"]
+
+[[fn]]
+name        = "christoffersen_conditional_coverage_test"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(exceedances: series, confidence: float = 0.99) -> (lr: float, p_value: float)"
+cpp         = "scrub::math::fin::christoffersen_conditional_coverage_test"
+header      = "math/fin_risk.hpp"
+summary     = "Christoffersen conditional coverage test: Kupiec frequency test plus independence, chi-square(2)."
+description = "LR_cc = LR_pof + LR_ind over the 0/1 exceedance series (non-zero = exception), p-value from chi-square(2); rejects models with the wrong exception rate or clustered exceptions. NaN pair for fewer than 2 observations, NaN input or invalid confidence."
+keywords    = ["conditional coverage", "christoffersen", "var backtest", "joint test", "exception clustering"]
+example     = "christoffersen_conditional_coverage_test([0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0], 0.9)"
+result      = "(7.48235388691034, 0.0237261623406818)"
+see_also    = ["christoffersen_independence_test", "kupiec_pof_test"]
+
+[[fn]]
+name        = "basel_traffic_light"
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(exceptions: int, observations: int = 250, confidence: float = 0.99) -> int"
+cpp         = "scrub::math::fin::basel_traffic_light"
+header      = "math/fin_risk.hpp"
+summary     = "Basel traffic-light zone of a VaR backtest: 0 green, 1 yellow, 2 red."
+description = "Zone from the binomial cumulative probability of the exception count under a correct model: green below 95 %, yellow below 99.99 %, red otherwise. For the Basel setting (250 observations, 99 %) green is 0-4 exceptions, yellow 5-9, red 10 or more. -1 for invalid input."
+keywords    = ["basel traffic light", "backtesting zones", "green yellow red", "regulatory backtest", "exception count"]
+example     = "basel_traffic_light(10)"
+result      = "2"
+see_also    = ["basel_plus_factor", "kupiec_pof_test"]
+
+[[fn]]
+name        = "basel_plus_factor"
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(exceptions: int) -> float"
+cpp         = "scrub::math::fin::basel_plus_factor"
+header      = "math/fin_risk.hpp"
+summary     = "Basel multiplier add-on for the number of VaR exceptions in 250 days at 99 %."
+description = "The Basel Committee table: 0-4 exceptions 0.00, then 0.40, 0.50, 0.65, 0.75, 0.85 for 5 to 9 and 1.00 for 10 or more (applies to a 250-day window at 99 % confidence; the capital multiplier is 3 plus this factor). NaN for a negative count."
+keywords    = ["basel plus factor", "capital multiplier add on", "backtesting multiplier", "market risk capital"]
+example     = "basel_plus_factor(5)"
+result      = "0.4"
+see_also    = ["basel_traffic_light"]
+
+[[fn]]
+name        = "es_backtest_z1"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(returns: series, var_forecasts: series, es_forecasts: series) -> float"
+cpp         = "scrub::math::fin::es_backtest_z1"
+header      = "math/fin_risk.hpp"
+summary     = "Acerbi-Szekely Z1 expected shortfall backtest: mean(loss / ES) on exception days minus 1."
+description = "Over the days with return < -VaR forecast: mean of (-return / ES forecast) - 1. About 0 for a well calibrated ES, positive when the realised tail losses exceed the forecast (ES too low). Forecasts are positive loss numbers. NaN if there is no exception, a forecast is not positive on an exception day, or input is invalid. Gives the statistic only, not a p-value."
+keywords    = ["expected shortfall backtest", "acerbi szekely", "z1 statistic", "es calibration"]
+example     = "es_backtest_z1([-0.012, 0.007, 0.003, -0.025, 0.015, -0.004, 0.009, -0.031, 0.011, 0.002, -0.006, 0.018], [0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02], [0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03])"
+result      = "-0.0666666666666667"
+see_also    = ["var_violations", "cvar_historical"]
+
+[[fn]]
+name        = "stress_pnl"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(exposures: series, shocks: series) -> float"
+cpp         = "scrub::math::fin::stress_pnl"
+header      = "math/fin_risk.hpp"
+summary     = "Stress-test P&L of a linear portfolio: the sum of exposure times shocked return."
+description = "sum(exposures_i * shocks_i); exposures are money amounts, shocks are returns of the same risk factors (a -20 % equity shock is -0.20). First-order only; use var_delta_gamma_exact for convex positions. NaN for empty, mismatched or non-finite input."
+keywords    = ["stress test", "scenario pnl", "shock", "sensitivity analysis"]
+example     = "stress_pnl([100, 50, 200], [-0.2, -0.1, 0.05])"
+result      = "-15"
+see_also    = ["var_delta_normal"]
+
+[[fn]]
+name        = "hill_estimator"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(data: series, k: int) -> float"
+cpp         = "scrub::math::fin::hill_estimator"
+header      = "math/fin_risk.hpp"
+summary     = "Hill estimator of the tail index alpha from the k largest observations."
+formula     = '\hat\alpha=\Big(\tfrac1k\sum_{i=1}^k\ln\tfrac{x_{(i)}}{x_{(k+1)}}\Big)^{-1}'
+description = "alpha = 1 / mean(ln(x_(i) / x_(k+1))) over the k largest values of the data (positive losses, for example absolute returns or losses); the tail behaves like x^-alpha, and the extreme value index is 1/alpha. Depends on k (bias versus variance: inspect a range). NaN if k < 1, fewer than k + 1 values, a non-positive threshold value or no dispersion in the tail."
+keywords    = ["hill estimator", "tail index", "extreme value", "power law tail", "pareto tail"]
+example     = "hill_estimator([5, 4, 3, 2, 1], 2)"
+result      = "2.50467216468074"
+see_also    = ["hill_var", "gpd_fit_pwm"]
+
+[[fn]]
+name        = "hill_var"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(data: series, k: int, confidence: float = 0.99) -> float"
+cpp         = "scrub::math::fin::hill_var"
+header      = "math/fin_risk.hpp"
+summary     = "Tail VaR from the Hill estimator (Weissman): x_(k+1) (k / (n (1 - confidence)))^(1/alpha)."
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). data are positive losses; the k largest observations define the tail. The confidence level must lie inside the tail used, k / n >= 1 - confidence, otherwise NaN. NaN also for the cases where hill_estimator is NaN."
+keywords    = ["hill var", "weissman estimator", "extreme quantile", "tail var", "pareto var"]
+example     = "hill_var([0.01207, 0.01149, 0.01365, 0.0133, 0.01057, 0.01039, 0.02789, 0.01217, 0.01151, 0.0291, 0.01091, 0.01017, 0.01212, 0.01091, 0.01019, 0.01963, 0.01667, 0.02032, 0.01344, 0.01147, 0.02221, 0.01545, 0.01144, 0.01093, 0.0103, 0.01249, 0.01781, 0.01856, 0.01297, 0.01118, 0.01004, 0.01071, 0.01021, 0.01281, 0.01172, 0.01179, 0.0124, 0.0218, 0.01089, 0.02962, 0.0101, 0.01128, 0.01164, 0.01029, 0.01165, 0.01394, 0.01096, 0.01075, 0.01602, 0.0137, 0.01461, 0.03716, 0.01254, 0.01221, 0.01314, 0.0105, 0.01098, 0.01068, 0.01092, 0.0144, 0.01375, 0.01251, 0.02264, 0.01213, 0.01146, 0.011, 0.01345, 0.01195, 0.01181, 0.01261, 0.01125, 0.01775, 0.01985, 0.01098, 0.01185, 0.01079, 0.01208, 0.01394, 0.02138, 0.01028, 0.01108, 0.01487, 0.01113, 0.01585, 0.01014, 0.01766, 0.01315, 0.01874, 0.01055, 0.01039, 0.01731, 0.01416, 0.01493, 0.01006, 0.01048, 0.01145, 0.01165, 0.01508, 0.01355, 0.01002, 0.01049, 0.01056, 0.01001, 0.02008, 0.01072, 0.0161, 0.01095, 0.01311, 0.01301, 0.02114, 0.01044, 0.01072, 0.01365, 0.01365, 0.01485, 0.01896, 0.0123, 0.01026, 0.01879, 0.01014, 0.01403, 0.01418, 0.0417, 0.02157, 0.01009, 0.01122, 0.02984, 0.01358, 0.01139, 0.01139, 0.01077, 0.01405, 0.01154, 0.0129, 0.01379, 0.02166, 0.01305, 0.015, 0.01039, 0.0118, 0.01694, 0.01214, 0.01047, 0.01018, 0.01482, 0.04303, 0.0132, 0.01619, 0.0108, 0.02273, 0.01309, 0.0102, 0.0123, 0.01851, 0.01098, 0.01271, 0.01268, 0.01017, 0.01444, 0.01017, 0.01168, 0.01137, 0.01161, 0.01861, 0.01014, 0.01486, 0.01662, 0.01247, 0.01192, 0.01436, 0.01078, 0.01219, 0.01072, 0.01021, 0.01184, 0.01245, 0.011, 0.01088, 0.01636, 0.01532, 0.0173, 0.01293, 0.01487, 0.01217, 0.01801, 0.01003, 0.01019, 0.01134, 0.01167, 0.01879, 0.01255, 0.01305, 0.01066, 0.01193, 0.01291, 0.02678, 0.01017, 0.02244, 0.02118, 0.0146], 40)"
+result      = "0.0375535100427792"
+see_also    = ["hill_estimator", "gpd_var"]
+
+[[fn]]
+name        = "gpd_fit_mom"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(excesses: series) -> (shape: float, scale: float)"
+cpp         = "scrub::math::fin::gpd_fit_mom"
+header      = "math/fin_risk.hpp"
+summary     = "Method-of-moments fit of the generalised Pareto distribution to threshold excesses."
+description = "excesses are the amounts by which observations exceed a threshold (all >= 0). shape = (1 - m^2/s^2)/2 and scale = m (1 + m^2/s^2)/2 from the sample mean m and variance s^2 (n - 1); consistent for shape < 0.5 only. NaN pair for fewer than 3 values, a negative or non-finite value or zero variance."
+keywords    = ["generalized pareto", "gpd fit", "peaks over threshold", "method of moments", "evt"]
+example     = "gpd_fit_mom([0.00852, 0.00256, 0.00669, 0.0028, 0.00352, 0.00693, 0.00847, 0.0003, 0.00185, 0.00078, 0.00426, 0.00169, 0.00308, 0.01758, 0.00411, 0.0243, 0.02238, 0.00168, 0.08323, 0.04974, 0.00096, 0.01039, 0.00742, 0.01222, 0.00402, 0.00712, 0.00522, 0.00098, 0.03059, 0.00164, 0.00255, 0.00015, 0.0087, 0.00767, 0.01368, 0.05119, 0.00665, 0.01328, 0.08677, 0.00093])"
+result      = "(0.291802612534832, 0.00932341860597893)"
+see_also    = ["gpd_fit_pwm", "gpd_var"]
+
+[[fn]]
+name        = "gpd_fit_pwm"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(excesses: series) -> (shape: float, scale: float)"
+cpp         = "scrub::math::fin::gpd_fit_pwm"
+header      = "math/fin_risk.hpp"
+summary     = "Probability-weighted-moments fit of the generalised Pareto distribution (Hosking-Wallis)."
+description = "excesses >= 0 over a threshold. With a0 = mean and a1 the sample estimate of E[Y (1 - F(Y))]: shape = 2 - a0/(a0 - 2 a1), scale = 2 a0 a1/(a0 - 2 a1); valid for shape < 1 and more robust than moments for small samples. NaN pair for fewer than 3 values, a negative value or a degenerate sample."
+keywords    = ["generalized pareto", "pwm", "probability weighted moments", "hosking wallis", "peaks over threshold"]
+example     = "gpd_fit_pwm([0.00852, 0.00256, 0.00669, 0.0028, 0.00352, 0.00693, 0.00847, 0.0003, 0.00185, 0.00078, 0.00426, 0.00169, 0.00308, 0.01758, 0.00411, 0.0243, 0.02238, 0.00168, 0.08323, 0.04974, 0.00096, 0.01039, 0.00742, 0.01222, 0.00402, 0.00712, 0.00522, 0.00098, 0.03059, 0.00164, 0.00255, 0.00015, 0.0087, 0.00767, 0.01368, 0.05119, 0.00665, 0.01328, 0.08677, 0.00093])"
+result      = "(0.478233163601013, 0.00686906040119267)"
+see_also    = ["gpd_fit_mom", "gpd_var", "evt_var_pwm"]
+
+[[fn]]
+name        = "gpd_var"
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(threshold: float, shape: float, scale: float, n_total: float, n_exceed: float, confidence: float = 0.99) -> float"
+cpp         = "scrub::math::fin::gpd_var"
+header      = "math/fin_risk.hpp"
+summary     = "Peaks-over-threshold VaR: u + (beta/xi)[(n/N_u (1 - confidence))^-xi - 1]."
+formula     = 'VaR_p=u+\frac\beta\xi\Big[\Big(\tfrac{n}{N_u}(1-p)\Big)^{-\xi}-1\Big]'
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). threshold u, fitted GPD shape xi and scale beta, n_total observations of which n_exceed are above u. Needs n/N_u (1 - confidence) < 1, that is a confidence level inside the tail; the xi = 0 limit (exponential tail) is used for |xi| < 1e-12. NaN for invalid input."
+keywords    = ["peaks over threshold var", "gpd var", "extreme value var", "pot", "tail quantile"]
+example     = "gpd_var(0.02, 0.2, 0.01, 400, 40)"
+result      = "0.0492446596230557"
+see_also    = ["gpd_es", "gpd_fit_pwm", "evt_var_pwm"]
+
+[[fn]]
+name        = "gpd_es"
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(threshold: float, shape: float, scale: float, n_total: float, n_exceed: float, confidence: float = 0.99) -> float"
+cpp         = "scrub::math::fin::gpd_es"
+header      = "math/fin_risk.hpp"
+summary     = "Peaks-over-threshold expected shortfall: (VaR + beta - xi u)/(1 - xi)."
+formula     = 'ES_p=\frac{VaR_p+\beta-\xi u}{1-\xi}'
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). Same parameters as gpd_var; requires shape < 1 (finite mean). NaN otherwise or when gpd_var is NaN."
+keywords    = ["peaks over threshold es", "gpd expected shortfall", "extreme value es", "tail expectation"]
+example     = "gpd_es(0.02, 0.2, 0.01, 400, 40)"
+result      = "0.0690558245288291"
+see_also    = ["gpd_var", "evt_es_pwm"]
+
+[[fn]]
+name        = "gpd_return_level"
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(threshold: float, shape: float, scale: float, exceedance_rate: float, return_period: float) -> float"
+cpp         = "scrub::math::fin::gpd_return_level"
+header      = "math/fin_risk.hpp"
+summary     = "Return level exceeded on average once every return_period observations (POT model)."
+description = "u + (beta/xi)[(m zeta_u)^xi - 1] with zeta_u = exceedance_rate = P(X > u) per observation and m = return_period in the same observation units (for example 2520 days for a 10-year level); the xi = 0 limit is used for |xi| < 1e-12. NaN unless m zeta_u > 1 (the level must lie above the threshold) or for invalid input."
+keywords    = ["return level", "return period", "once in n years loss", "extreme value", "pot"]
+example     = "gpd_return_level(0.02, 0.2, 0.01, 0.1, 2520)"
+result      = "0.121095006779282"
+see_also    = ["gpd_var", "gpd_fit_pwm"]
+
+[[fn]]
+name        = "evt_var_pwm"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(losses: series, threshold: float, confidence: float = 0.99) -> float"
+cpp         = "scrub::math::fin::evt_var_pwm"
+header      = "math/fin_risk.hpp"
+summary     = "Peaks-over-threshold VaR of a loss sample: GPD fitted by PWM to the excesses over the threshold."
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). losses are positive-for-loss numbers (a return series is passed as -returns); the excesses of the values above threshold are fitted with gpd_fit_pwm and extrapolated with gpd_var. Needs at least 3 excesses and a confidence level inside the tail. NaN otherwise."
+keywords    = ["evt var", "pot var", "extreme value var", "gpd pwm var"]
+example     = "evt_var_pwm([0.005, 0.031, -0.01, 0.024, 0.008, 0.045, 0.012, -0.004, 0.022, 0.003, 0.019, 0.06, 0.001, 0.027, -0.015, 0.009, 0.014, 0.035, 0, 0.016], 0.02, 0.9)"
+result      = "0.0378662026388591"
+see_also    = ["evt_es_pwm", "gpd_var", "gpd_fit_pwm"]
+
+[[fn]]
+name        = "evt_es_pwm"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(losses: series, threshold: float, confidence: float = 0.99) -> float"
+cpp         = "scrub::math::fin::evt_es_pwm"
+header      = "math/fin_risk.hpp"
+summary     = "Peaks-over-threshold expected shortfall of a loss sample (GPD fitted by PWM)."
+description = "Conventions: VaR / ES are positive numbers for a loss (in the units of the input: fractions for returns, money for exposures); confidence in (0, 1). Like evt_var_pwm but returns gpd_es of the fitted tail (needs fitted shape < 1)."
+keywords    = ["evt expected shortfall", "pot es", "extreme value es", "gpd pwm es"]
+example     = "evt_es_pwm([0.005, 0.031, -0.01, 0.024, 0.008, 0.045, 0.012, -0.004, 0.022, 0.003, 0.019, 0.06, 0.001, 0.027, -0.015, 0.009, 0.014, 0.035, 0, 0.016], 0.02, 0.9)"
+result      = "0.0546548268623688"
+see_also    = ["evt_var_pwm", "gpd_es"]
+
+[[fn]]
+name        = "liquidity_adjusted_var"
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(value_at_risk: float, position_value: float, mean_spread: float, spread_volatility: float, spread_multiplier: float = 3.0) -> float"
+cpp         = "scrub::math::fin::liquidity_adjusted_var"
+header      = "math/fin_risk.hpp"
+summary     = "Liquidity-adjusted VaR (Bangia et al.): VaR + half the position times (mean + k sd) spread."
+formula     = 'LVaR=VaR+\tfrac12V(\mu_s+k\sigma_s)'
+description = "value_at_risk in money; spreads are RELATIVE (ask - bid over mid, a fraction); the exogenous liquidity cost is 0.5 * position_value * (mean_spread + spread_multiplier * spread_volatility), with multiplier about 3 at 99 %. Does not model endogenous price impact. NaN for non-finite input or negative spread volatility."
+keywords    = ["liquidity adjusted var", "lvar", "bid ask spread cost", "exogenous liquidity risk", "bangia"]
+example     = "liquidity_adjusted_var(25000, 1000000, 0.002, 0.001)"
+result      = "27500"
+see_also    = ["relative_quoted_spread", "var_normal"]
+
+[[fn]]
+name        = "raroc"
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(revenue: float, costs: float, expected_loss: float, economic_capital: float) -> float"
+cpp         = "scrub::math::fin::raroc"
+header      = "math/fin_risk.hpp"
+summary     = "Risk-adjusted return on capital: (revenue - costs - expected loss) / economic capital."
+formula     = 'RAROC=\frac{R-C-EL}{EC}'
+description = "All amounts over the same period; economic_capital must be positive (for example a VaR at a high confidence level less expected loss). Compare with a hurdle rate. NaN otherwise."
+keywords    = ["raroc", "risk adjusted return on capital", "economic capital", "bank profitability", "hurdle rate"]
+example     = "raroc(120, 50, 10, 400)"
+result      = "0.15"
+see_also    = ["sharpe_ratio"]
+
+[[fn]]
+name        = "normalized_herfindahl"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(shares: series) -> float"
+cpp         = "scrub::math::fin::normalized_herfindahl"
+header      = "math/fin_risk.hpp"
+summary     = "Normalised Herfindahl index: (H - 1/n) / (1 - 1/n), 0 for equal shares and 1 for a single holder."
+formula     = 'H^*=\frac{H-1/n}{1-1/n}'
+description = "shares (exposures, weights or market shares, non-negative) are rescaled to sum to 1; H = sum of squared shares. Needs at least 2 entries and a positive total. See hhi for the unnormalised index."
+keywords    = ["herfindahl", "concentration", "normalized hhi", "exposure concentration", "market share concentration"]
+example     = "normalized_herfindahl([0.5, 0.3, 0.2])"
+result      = "0.07"
+see_also    = ["hhi", "effective_number_of_assets"]
+
+[[fn]]
+name        = "amihud_illiquidity"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(returns: series, volumes: series) -> float"
+cpp         = "scrub::math::fin::amihud_illiquidity"
+header      = "math/fin_risk.hpp"
+summary     = "Amihud (2002) illiquidity: average absolute return per unit of trading volume."
+formula     = 'ILLIQ=\frac1D\sum_t\frac{|r_t|}{V_t}'
+description = "mean(|r_t| / volume_t) over the periods with a finite return and a positive volume (volume in money, usually; the published ratio is multiplied by 10^6). Higher = less liquid. NaN for different lengths or no valid period."
+keywords    = ["amihud", "illiquidity", "price impact per volume", "liquidity measure"]
+example     = "amihud_illiquidity([0.01, -0.02, 0.005, -0.013], [2000000, 1500000, 3000000, 1000000])"
+result      = "8.25e-09"
+see_also    = ["kyle_lambda", "roll_spread"]
+
+[[fn]]
+name        = "roll_spread"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(prices: series) -> float"
+cpp         = "scrub::math::fin::roll_spread"
+header      = "math/fin_risk.hpp"
+summary     = "Roll (1984) effective bid-ask spread estimate: 2 sqrt(-cov(dp_t, dp_t-1))."
+formula     = 'S=2\sqrt{-\mathrm{Cov}(\Delta p_t,\Delta p_{t-1})}'
+description = "prices are consecutive trade or close prices (at least 4, no NaN); the covariance of successive price changes is the sample covariance (n - 1). The estimator is undefined when that covariance is not negative (no bid-ask bounce detected): NaN is returned then. Result in price units."
+keywords    = ["roll spread", "effective spread estimate", "bid ask bounce", "serial covariance", "liquidity"]
+example     = "roll_spread([100, 100.1, 100, 100.12, 100.02, 100.1, 100.01, 100.11, 100.03, 100.09])"
+result      = "0.201370305656019"
+see_also    = ["corwin_schultz_spread", "abdi_ranaldo_spread"]
+
+[[fn]]
+name        = "kyle_lambda"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(price_changes: series, signed_volume: series) -> float"
+cpp         = "scrub::math::fin::kyle_lambda"
+header      = "math/fin_risk.hpp"
+summary     = "Kyle's lambda: slope of price change on signed order flow (price impact per unit of volume)."
+formula     = '\lambda=\frac{\mathrm{Cov}(\Delta p,q)}{\mathrm{Var}(q)}'
+description = "OLS slope with intercept of price_changes on signed_volume (buys positive, sells negative) = cov(dp, q) / var(q). Needs at least 3 pairs and some variation in the signed volume. NaN otherwise."
+keywords    = ["kyle lambda", "price impact", "order flow", "market depth", "liquidity"]
+example     = "kyle_lambda([0.002, -0.001, 0.0035, -0.0042, 0.0011, 0.0006, -0.0019, 0.0027, -0.0008, 0.0031, -0.0023, 0.0004], [5000, -2000, 9000, -11000, 3000, 1000, -4000, 7000, -2500, 8000, -6000, 500])"
+result      = "3.89930413426115e-07"
+see_also    = ["amihud_illiquidity", "roll_spread"]
+
+[[fn]]
+name        = "corwin_schultz_spread"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(high: series, low: series, floor_zero: bool = true) -> series"
+cpp         = "scrub::math::fin::corwin_schultz_spread"
+header      = "math/fin_risk.hpp"
+summary     = "Corwin-Schultz (2012) two-day high-low relative spread estimates, one per pair of days."
+description = "Entry t uses days t and t + 1: beta = sum of squared ln(H/L) of both days, gamma = squared ln of the two-day high over the two-day low, alpha = (sqrt(2 beta) - sqrt(beta))/(3 - 2 sqrt 2) - sqrt(gamma/(3 - 2 sqrt 2)), spread = 2 (e^alpha - 1)/(1 + e^alpha). With floor_zero negative estimates are set to 0 as the paper recommends. NaN entries where highs/lows are invalid (need low > 0 and high >= low). Output has n - 1 entries; empty for mismatched lengths or n < 2."
+keywords    = ["corwin schultz", "high low spread", "bid ask spread estimator", "daily range spread", "liquidity"]
+example     = "corwin_schultz_spread([101.2, 101.9, 102.4, 101.8, 102.9, 103.4, 102.6, 103.1, 104, 103.5, 103.9, 104.6], [99.8, 100.6, 101.1, 100.7, 101.5, 102.2, 101.4, 101.9, 102.7, 102.3, 102.6, 103.2])"
+result      = "[0, 0.000915077713464701, 7.32005519493879e-05, 0, 0, 0, 0, 0, 0.00162188895094917, 0.0039659340470146, 0]"
+see_also    = ["abdi_ranaldo_spread", "roll_spread"]
+
+[[fn]]
+name        = "abdi_ranaldo_spread"
+category    = "finance/risk"
+kind        = "series"
+sig         = "(close: series, high: series, low: series) -> float"
+cpp         = "scrub::math::fin::abdi_ranaldo_spread"
+header      = "math/fin_risk.hpp"
+summary     = "Abdi-Ranaldo (2017) close-high-low spread estimator (relative spread)."
+formula     = 'S=\sqrt{\max\{4\,E[(c_t-\eta_t)(c_t-\eta_{t+1})],0\}}'
+description = "With c the log close and eta the log mid-range (ln H + ln L)/2: S = sqrt(max(4 mean[(c_t - eta_t)(c_t - eta_{t+1})], 0)), the mean over t = 1 .. n - 1. Needs at least 2 days; a longer window (a month or more) gives a stable estimate. NaN for invalid prices (low > 0, high >= low, close > 0) or mismatched lengths."
+keywords    = ["abdi ranaldo", "close high low spread", "bid ask spread estimator", "liquidity"]
+example     = "abdi_ranaldo_spread([100.9, 101.2, 101.4, 101.3, 102.6, 102.5, 102, 102.8, 103.1, 103, 103.5, 104.1], [101.2, 101.9, 102.4, 101.8, 102.9, 103.4, 102.6, 103.1, 104, 103.5, 103.9, 104.6], [99.8, 100.6, 101.1, 100.7, 101.5, 102.2, 101.4, 101.9, 102.7, 102.3, 102.6, 103.2])"
+result      = "0"
+see_also    = ["corwin_schultz_spread", "roll_spread"]
+
+[[fn]]
+name        = "relative_quoted_spread"
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(bid: float, ask: float) -> float"
+cpp         = "scrub::math::fin::relative_quoted_spread"
+header      = "math/fin_risk.hpp"
+summary     = "Relative quoted spread: (ask - bid) divided by the mid price."
+description = "(ask - bid) / ((ask + bid) / 2); a fraction (multiply by 10 000 for basis points). NaN unless 0 < bid <= ask."
+keywords    = ["quoted spread", "bid ask spread", "relative spread", "transaction cost", "liquidity"]
+example     = "relative_quoted_spread(99.95, 100.05)"
+result      = "0.000999999999999943"
+see_also    = ["relative_effective_spread", "liquidity_adjusted_var"]
+
+[[fn]]
+name        = "relative_effective_spread"
+category    = "finance/risk"
+kind        = "pure"
+sig         = "(trade_price: float, mid_price: float, side: float) -> float"
+cpp         = "scrub::math::fin::relative_effective_spread"
+header      = "math/fin_risk.hpp"
+summary     = "Relative effective spread of a trade: 2 side (price - mid) / mid, side +1 buy, -1 sell."
+description = "Twice the signed distance of the execution price from the prevailing mid, relative to the mid: positive when the trade paid the spread. side must be exactly 1 (buyer initiated) or -1 (seller initiated). NaN otherwise."
+keywords    = ["effective spread", "execution cost", "trade cost", "price improvement", "liquidity"]
+example     = "relative_effective_spread(100.04, 100, 1)"
+result      = "0.000800000000000125"
+see_also    = ["relative_quoted_spread"]

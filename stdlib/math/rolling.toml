@@ -1,0 +1,1162 @@
+# Generated catalog for rolling (stream functions). See docs/CATALOG.md.
+
+[[fn]]
+name = "rolling_sum"
+aliases = ["rolling_total"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingSum"
+header = "math/rolling.hpp"
+summary = "Sum of the last n values."
+formula = "S_t = \\sum_{i=0}^{n-1} x_{t-i}"
+description = "Window sum with Neumaier compensation, updated in O(1) per row and recomputed every n rows to stop drift. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["moving sum", "window sum", "trailing total", "running total over n rows"]
+example_text = """
+over nq
+  value = rolling_sum(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_mean", "cum_sum"]
+
+[[fn]]
+name = "rolling_mean"
+aliases = ["rolling_avg"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingMean"
+header = "math/rolling.hpp"
+summary = "Arithmetic mean of the last n values."
+formula = "\\bar{x}_t = \\frac{1}{n}\\sum_{i=0}^{n-1} x_{t-i}"
+description = "Equal-weight average of the window; identical to sma. Compensated O(1) update. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["moving average", "rolling average", "window mean", "simple average"]
+example_text = """
+over nq
+  value = rolling_mean(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["sma", "ewm_mean"]
+
+[[fn]]
+name = "rolling_median"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingMedian"
+header = "math/rolling.hpp"
+summary = "Median of the last n values."
+formula = "\\tilde{x}_t = \\operatorname{median}(x_{t-n+1},\\dots,x_t)"
+description = "Middle value of the sorted window (mean of the two middle values for even n). Robust to outliers. A sorted window is kept: binary search plus a short memmove per row. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["moving median", "robust average", "outlier resistant", "middle value"]
+example_text = """
+over nq
+  value = rolling_median(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_quantile", "rolling_mad"]
+
+[[fn]]
+name = "rolling_min"
+aliases = ["lowest_value"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingMin"
+header = "math/rolling.hpp"
+summary = "Minimum of the last n values."
+formula = "m_t = \\min_{0\\le i<n} x_{t-i}"
+description = "Monotonic-queue sliding minimum, amortized O(1) per row. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["lowest", "rolling low", "window minimum", "trailing minimum"]
+example_text = """
+over nq
+  value = rolling_min(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_max", "bars_since_low"]
+
+[[fn]]
+name = "rolling_max"
+aliases = ["highest_value"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingMax"
+header = "math/rolling.hpp"
+summary = "Maximum of the last n values."
+formula = "M_t = \\max_{0\\le i<n} x_{t-i}"
+description = "Monotonic-queue sliding maximum, amortized O(1) per row. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["highest", "rolling high", "window maximum", "trailing maximum"]
+example_text = """
+over nq
+  value = rolling_max(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_min", "bars_since_high"]
+
+[[fn]]
+name = "rolling_range"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingRange"
+header = "math/rolling.hpp"
+summary = "Highest minus lowest value of the last n."
+formula = "R_t = \\max_{i<n} x_{t-i} - \\min_{i<n} x_{t-i}"
+description = "Width of the window's value range, amortized O(1) per row. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["spread", "high-low range", "peak to trough", "window range"]
+example_text = """
+over nq
+  value = rolling_range(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_min", "rolling_max"]
+
+[[fn]]
+name = "rolling_prod"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingProd"
+header = "math/rolling.hpp"
+summary = "Product of the last n values."
+formula = "P_t = \\prod_{i=0}^{n-1} x_{t-i}"
+description = "Plain product of the window, O(n) per row. Feed growth factors (1 + return) to get compounded returns. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["compound", "window product", "multiply", "compounded growth"]
+example_text = """
+over nq
+  value = rolling_prod(close, 5)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["cum_prod"]
+
+[[fn]]
+name = "rolling_var"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, ddof: int = 1) -> float"
+cpp = "scrub::math::RollingVar"
+header = "math/rolling.hpp"
+summary = "Variance of the last n values."
+formula = "s^2_t = \\frac{1}{n-\\mathrm{ddof}}\\sum_{i=0}^{n-1}(x_{t-i}-\\bar{x}_t)^2"
+description = "Sample variance with delta degrees of freedom ddof (1 = sample, 0 = population). Shifted power sums with Neumaier compensation, refreshed every n rows; a constant window gives exactly 0. NaN when n <= ddof. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["variance", "dispersion", "volatility squared", "moving variance"]
+example_text = """
+over nq
+  value = rolling_var(close, 20, 1)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_std"]
+
+[[fn]]
+name = "rolling_std"
+aliases = ["rolling_stdev", "moving_std"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, ddof: int = 1) -> float"
+cpp = "scrub::math::RollingStd"
+header = "math/rolling.hpp"
+summary = "Standard deviation of the last n values."
+formula = "s_t = \\sqrt{\\frac{1}{n-\\mathrm{ddof}}\\sum_{i=0}^{n-1}(x_{t-i}-\\bar{x}_t)^2}"
+description = "Square root of rolling_var; ddof = 1 is the sample standard deviation, 0 the population one. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["stdev", "standard deviation", "volatility", "dispersion", "sigma"]
+example_text = """
+over nq
+  value = rolling_std(close, 20, 1)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_var", "hv"]
+
+[[fn]]
+name = "rolling_skew"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, bias: bool = false) -> float"
+cpp = "scrub::math::RollingSkew"
+header = "math/rolling.hpp"
+summary = "Skewness of the last n values."
+formula = "G_1 = \\frac{\\sqrt{n(n-1)}}{n-2}\\cdot\\frac{m_3}{m_2^{3/2}}"
+description = "Fisher-Pearson skewness. bias = false applies the sample correction (as pandas and scipy bias=False, needs n >= 3); bias = true returns the plain moment ratio m3/m2^1.5. NaN for a constant window. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["asymmetry", "third moment", "distribution shape", "tail direction"]
+example_text = """
+over nq
+  value = rolling_skew(close, 20, false)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_kurt"]
+
+[[fn]]
+name = "rolling_kurt"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, bias: bool = false) -> float"
+cpp = "scrub::math::RollingKurt"
+header = "math/rolling.hpp"
+summary = "Excess kurtosis of the last n values."
+formula = "G_2 = \\frac{n-1}{(n-2)(n-3)}\\left[(n+1)g_2 + 6\\right],\\quad g_2 = \\frac{m_4}{m_2^2}-3"
+description = "Excess (Fisher) kurtosis; 0 for a normal distribution. bias = false applies the sample correction (needs n >= 4). NaN for a constant window. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["fat tails", "fourth moment", "peakedness", "tail risk", "excess kurtosis"]
+example_text = """
+over nq
+  value = rolling_kurt(close, 20, false)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_skew"]
+
+[[fn]]
+name = "rolling_quantile"
+aliases = ["rolling_percentile"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, q: float) -> float"
+cpp = "scrub::math::RollingQuantile"
+header = "math/rolling.hpp"
+summary = "q-quantile (0..1) of the last n values."
+formula = "Q_q = x_{(k)} + f\\,(x_{(k+1)} - x_{(k)}),\\ k+f = q\\,(n-1)"
+description = "Linear interpolation between order statistics (numpy default). q = 0.5 equals the median, 0 the minimum, 1 the maximum. NaN for q outside [0, 1]. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["percentile", "quartile", "rolling percentile", "order statistic"]
+example_text = """
+over nq
+  value = rolling_quantile(close, 20, 0.25)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_median", "rolling_iqr"]
+
+[[fn]]
+name = "rolling_mad"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingMad"
+header = "math/rolling.hpp"
+summary = "Median absolute deviation of the last n values."
+formula = "\\mathrm{MAD}_t = \\operatorname{median}\\left(|x_i - \\tilde{x}_t|\\right)"
+description = "Median of the absolute deviations from the window median. A robust spread measure (multiply by 1.4826 to estimate a normal sigma). O(n) per row. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["robust spread", "median absolute deviation", "outlier resistant dispersion"]
+example_text = """
+over nq
+  value = rolling_mad(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_mean_abs_dev", "rolling_std"]
+
+[[fn]]
+name = "rolling_mean_abs_dev"
+aliases = ["rolling_avedev"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingMeanAbsDev"
+header = "math/rolling.hpp"
+summary = "Mean absolute deviation about the mean of the last n values."
+formula = "\\mathrm{MeanAD}_t = \\frac{1}{n}\\sum_i |x_i - \\bar{x}_t|"
+description = "Average distance from the window mean (the deviation used by the CCI). O(n) per row. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["mean deviation", "average deviation", "absolute deviation", "dispersion"]
+example_text = """
+over nq
+  value = rolling_mean_abs_dev(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_mad", "cci"]
+
+[[fn]]
+name = "rolling_iqr"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingIqr"
+header = "math/rolling.hpp"
+summary = "Interquartile range of the last n values."
+formula = "\\mathrm{IQR}_t = Q_{0.75} - Q_{0.25}"
+description = "Third minus first quartile of the window (linear interpolation). Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["quartile range", "robust spread", "middle fifty percent"]
+example_text = """
+over nq
+  value = rolling_iqr(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_quantile"]
+
+[[fn]]
+name = "rolling_zscore"
+aliases = ["rolling_standardize"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, ddof: int = 1) -> float"
+cpp = "scrub::math::RollingZscore"
+header = "math/rolling.hpp"
+summary = "Z-score of the current value against the last n values."
+formula = "z_t = \\frac{x_t - \\bar{x}_t}{s_t}"
+description = "Distance of the current value from the window mean in window standard deviations (the window includes the current row). NaN when the window is constant. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["standard score", "normalize", "outlier", "sigma distance", "standard deviations from mean"]
+example_text = """
+over nq
+  value = rolling_zscore(close, 20, 1)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["bollinger", "percent_b"]
+
+[[fn]]
+name = "rolling_cv"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, ddof: int = 1) -> float"
+cpp = "scrub::math::RollingCv"
+header = "math/rolling.hpp"
+summary = "Coefficient of variation (std / mean) of the last n values."
+formula = "\\mathrm{CV}_t = s_t / \\bar{x}_t"
+description = "Relative dispersion. NaN when the window mean is 0. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["relative dispersion", "relative standard deviation", "normalized volatility"]
+example_text = """
+over nq
+  value = rolling_cv(close, 20, 1)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_std"]
+
+[[fn]]
+name = "rolling_rms"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingRms"
+header = "math/rolling.hpp"
+summary = "Root mean square of the last n values."
+formula = "\\mathrm{RMS}_t = \\sqrt{\\frac{1}{n}\\sum_i x_i^2}"
+description = "Quadratic mean of the window; use returns as input for a volatility that ignores the mean. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["quadratic mean", "root mean square", "magnitude"]
+example_text = """
+over nq
+  value = rolling_rms(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_std"]
+
+[[fn]]
+name = "rolling_rank"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingRank"
+header = "math/rolling.hpp"
+summary = "Rank of the current value within the last n (1 = lowest)."
+formula = "\\mathrm{rank}_t = 1 + \\#\\{x_i < x_t\\} + \\tfrac12(\\#\\{x_i = x_t\\} - 1)"
+description = "Average rank, ties share the mean rank, the current value is part of the window. Result is between 1 and n. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["ordinal position", "rank in window", "ranking"]
+example_text = """
+over nq
+  value = rolling_rank(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_pct_rank"]
+
+[[fn]]
+name = "rolling_pct_rank"
+aliases = ["rolling_percent_rank"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingPctRank"
+header = "math/rolling.hpp"
+summary = "Percentile rank (0..1] of the current value within the last n."
+formula = "\\mathrm{pct}_t = \\mathrm{rank}_t / n"
+description = "rolling_rank divided by n: 1 when the current value is the window high, 1/n when it is the low. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["percentile rank", "relative position", "percent rank", "where does price sit"]
+example_text = """
+over nq
+  value = rolling_pct_rank(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_rank", "range_position"]
+
+[[fn]]
+name = "rolling_count"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingCount"
+header = "math/rolling.hpp"
+summary = "Number of non-NaN values among the last n rows."
+formula = "C_t = \\sum_{i=0}^{n-1}\\mathbf{1}[x_{t-i}\\ \\mathrm{is\\ not\\ NaN}]"
+description = "Counts valid observations in the window; never NaN once n rows have been seen. A NaN input does not poison the result. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN."
+keywords = ["count valid", "data availability", "missing values", "non-null count"]
+example_text = """
+over nq
+  value = rolling_count(gappy, 10)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["cum_count"]
+
+[[fn]]
+name = "rolling_count_true"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(cond: bool, n: int) -> float"
+cpp = "scrub::math::RollingCountTrue"
+header = "math/rolling.hpp"
+summary = "Number of true rows among the last n."
+formula = "C_t = \\sum_{i=0}^{n-1}\\mathbf{1}[\\mathrm{cond}_{t-i}]"
+description = "NaN counts as false. Use it to count how often a condition held, for example closes above a level. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN."
+keywords = ["count condition", "how many times", "occurrences", "frequency of signal"]
+example_text = """
+over nq
+  signal = close > open
+  value = rolling_count_true(signal, 10)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_all", "rolling_any"]
+
+[[fn]]
+name = "rolling_all"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(cond: bool, n: int) -> float"
+cpp = "scrub::math::RollingAll"
+header = "math/rolling.hpp"
+summary = "1 when cond was true on every one of the last n rows."
+formula = "A_t = \\prod_{i=0}^{n-1}\\mathbf{1}[\\mathrm{cond}_{t-i}]"
+description = "Persistent-condition test (for example above a moving average for n bars in a row). Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN."
+keywords = ["always true", "persistent", "for n bars in a row", "sustained condition"]
+example_text = """
+over nq
+  signal = close > open
+  value = rolling_all(signal, 3)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_any", "consecutive_true"]
+
+[[fn]]
+name = "rolling_any"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(cond: bool, n: int) -> float"
+cpp = "scrub::math::RollingAny"
+header = "math/rolling.hpp"
+summary = "1 when cond was true on at least one of the last n rows."
+formula = "A_t = \\max_{i<n}\\mathbf{1}[\\mathrm{cond}_{t-i}]"
+description = "Recent-event test (a signal fired within the last n bars). Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN."
+keywords = ["recently true", "any signal", "within last n bars", "occurred recently"]
+example_text = """
+over nq
+  signal = close > open
+  value = rolling_any(signal, 3)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_all", "bars_since"]
+
+[[fn]]
+name = "bars_since_high"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::BarsSinceHigh"
+header = "math/rolling.hpp"
+summary = "Rows since the highest value of the last n (0 = current row)."
+formula = "\\mathrm{age}_t = t - \\max\\{\\,s \\le t : x_s = \\max_{i<n} x_{t-i}\\}"
+description = "Age of the window maximum; the most recent row wins on ties. This is the building block of Aroon. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["periods since high", "time since peak", "days since high", "aroon", "argmax age"]
+example_text = """
+over nq
+  value = bars_since_high(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["bars_since_low", "aroon"]
+
+[[fn]]
+name = "bars_since_low"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::BarsSinceLow"
+header = "math/rolling.hpp"
+summary = "Rows since the lowest value of the last n (0 = current row)."
+formula = "\\mathrm{age}_t = t - \\max\\{\\,s \\le t : x_s = \\min_{i<n} x_{t-i}\\}"
+description = "Age of the window minimum; the most recent row wins on ties. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["periods since low", "time since trough", "days since low", "aroon", "argmin age"]
+example_text = """
+over nq
+  value = bars_since_low(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["bars_since_high"]
+
+[[fn]]
+name = "rolling_argmax"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingArgmax"
+header = "math/rolling.hpp"
+summary = "Position of the window maximum (0 = oldest row, n-1 = current)."
+formula = "\\mathrm{argmax}_t = n - 1 - \\mathrm{age}_t"
+description = "Index inside the window of the most recent maximum. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["index of maximum", "position of high", "argmax"]
+example_text = """
+over nq
+  value = rolling_argmax(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["bars_since_high"]
+
+[[fn]]
+name = "rolling_argmin"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingArgmin"
+header = "math/rolling.hpp"
+summary = "Position of the window minimum (0 = oldest row, n-1 = current)."
+formula = "\\mathrm{argmin}_t = n - 1 - \\mathrm{age}_t"
+description = "Index inside the window of the most recent minimum. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["index of minimum", "position of low", "argmin"]
+example_text = """
+over nq
+  value = rolling_argmin(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["bars_since_low"]
+
+[[fn]]
+name = "rolling_corr"
+aliases = ["rolling_correlation"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 2
+sig = "(x: float, y: float, n: int) -> float"
+cpp = "scrub::math::RollingCorr"
+header = "math/rolling.hpp"
+summary = "Pearson correlation of x and y over the last n rows."
+formula = "\\rho_t = \\frac{\\sum (x_i-\\bar{x})(y_i-\\bar{y})}{\\sqrt{\\sum (x_i-\\bar{x})^2 \\sum (y_i-\\bar{y})^2}}"
+description = "Both inputs are per-row series. NaN when either window is constant or contains a NaN. Result is clamped to [-1, 1]. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["correlation", "co-movement", "pearson", "relationship strength", "pairs trading"]
+example_text = """
+over nq
+  value = rolling_corr(close, other, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_beta", "rolling_cov"]
+
+[[fn]]
+name = "rolling_cov"
+aliases = ["rolling_covariance"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 2
+sig = "(x: float, y: float, n: int, ddof: int = 1) -> float"
+cpp = "scrub::math::RollingCov"
+header = "math/rolling.hpp"
+summary = "Covariance of x and y over the last n rows."
+formula = "\\mathrm{cov}_t = \\frac{1}{n-\\mathrm{ddof}}\\sum_i (x_i-\\bar{x})(y_i-\\bar{y})"
+description = "Sample covariance (ddof = 1) or population covariance (ddof = 0). Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["covariance", "joint variability", "co-variance"]
+example_text = """
+over nq
+  value = rolling_cov(close, other, 20, 1)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_corr"]
+
+[[fn]]
+name = "rolling_beta"
+aliases = ["rolling_hedge_ratio"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 2
+sig = "(y: float, x: float, n: int) -> float"
+cpp = "scrub::math::RollingBeta"
+header = "math/rolling.hpp"
+summary = "Beta of y on x over the last n rows."
+formula = "\\beta_t = \\frac{\\mathrm{cov}(y, x)}{\\mathrm{var}(x)}"
+description = "Slope of the regression of y on x; with y = asset returns and x = market returns this is the market beta. NaN when x is constant. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["market beta", "sensitivity", "hedge ratio", "regression slope", "relative volatility"]
+example_text = """
+over nq
+  value = rolling_beta(close, other, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_corr"]
+
+[[fn]]
+name = "rolling_autocorr"
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, lag: int = 1) -> float"
+cpp = "scrub::math::RollingAutocorr"
+header = "math/rolling.hpp"
+summary = "Autocorrelation at a given lag over the last n rows."
+formula = "\\rho_{\\mathrm{lag}} = \\operatorname{corr}(x_{i},\\,x_{i-\\mathrm{lag}}),\\ i \\in \\text{window}"
+description = "Correlation between the window and the same window shifted by lag rows, using the n - lag overlapping pairs. NaN when n - lag < 2 or a side is constant. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["serial correlation", "mean reversion test", "momentum persistence", "lagged correlation"]
+example_text = """
+over nq
+  value = rolling_autocorr(close, 20, 1)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_corr"]
+
+[[fn]]
+name = "rolling_slope"
+aliases = ["linreg_slope", "ols_slope"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingSlope"
+header = "math/rolling.hpp"
+summary = "Least-squares slope of the last n values against time."
+formula = "b_t = \\frac{\\sum (j-\\bar{j})(x_j-\\bar{x})}{\\sum (j-\\bar{j})^2}"
+description = "Slope per row of the ordinary-least-squares line through the window (row position 0 = oldest). O(1) per row. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["linear regression slope", "trend slope", "regression coefficient", "rate of change per bar"]
+example_text = """
+over nq
+  value = rolling_slope(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["linreg", "rolling_r2"]
+
+[[fn]]
+name = "rolling_intercept"
+aliases = ["linreg_intercept", "ols_intercept"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingIntercept"
+header = "math/rolling.hpp"
+summary = "Intercept of the least-squares line (value at the oldest row of the window)."
+formula = "a_t = \\bar{x} - b_t\\,\\bar{j}"
+description = "Value of the regression line at the oldest row of the window (position 0). Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["linear regression intercept", "regression constant", "line start"]
+example_text = """
+over nq
+  value = rolling_intercept(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_slope"]
+
+[[fn]]
+name = "rolling_r2"
+aliases = ["linreg_r2", "rsquared"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingR2"
+header = "math/rolling.hpp"
+summary = "R-squared of the least-squares line through the last n values."
+formula = "R^2 = \\frac{\\left(\\sum (j-\\bar{j})(x_j-\\bar{x})\\right)^2}{\\sum (j-\\bar{j})^2 \\sum (x_j-\\bar{x})^2}"
+description = "Share of window variance explained by a straight line in time: 1 for a perfect trend, near 0 for noise. NaN for a constant window. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["coefficient of determination", "trend quality", "goodness of fit", "trend strength", "linearity"]
+example_text = """
+over nq
+  value = rolling_r2(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_slope", "trend_strength"]
+
+[[fn]]
+name = "linreg_forecast"
+aliases = ["tsf"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int, ahead: float = 1) -> float"
+cpp = "scrub::math::LinregForecast"
+header = "math/rolling.hpp"
+summary = "Regression line extrapolated ahead rows past the current row."
+formula = "\\hat{x}_{t+h} = a_t + b_t\\,(n - 1 + h)"
+description = "Value of the least-squares line through the last n rows at row t + ahead (ahead = 0 gives the line's end point, ahead = 1 the time series forecast TSF). Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["time series forecast", "tsf", "regression projection", "extrapolate trend", "linear forecast"]
+example_text = """
+over nq
+  value = linreg_forecast(close, 20, 1.0)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["linreg", "rolling_slope"]
+
+[[fn]]
+name = "rolling_reg_stderr"
+aliases = ["linreg_stderr"]
+category = "statistics/rolling"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::RollingRegStderr"
+header = "math/rolling.hpp"
+summary = "Standard error of the least-squares line through the last n values."
+formula = "\\sigma_\\epsilon = \\sqrt{\\frac{\\sum (x_j - \\hat{x}_j)^2}{n-2}}"
+description = "Residual standard deviation about the regression line (n - 2 degrees of freedom); the width used by regression channels. Warm-up: the first valid output is at row n - 1 (0-based); earlier rows are NaN. A NaN input makes every output whose window contains it NaN; the output recovers once the NaN has left the window."
+keywords = ["standard error", "regression channel width", "residual volatility", "detrended deviation"]
+example_text = """
+over nq
+  value = rolling_reg_stderr(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_slope", "rolling_r2"]
+
+[[fn]]
+name = "ewm_mean"
+aliases = ["ewma"]
+category = "statistics/ewm"
+kind = "stream"
+inputs = 1
+sig = "(x: float, alpha: float, adjust: bool = true) -> float"
+cpp = "scrub::math::EwmMean"
+header = "math/rolling.hpp"
+summary = "Exponentially weighted mean with smoothing factor alpha."
+formula = "\\bar{x}_t = \\frac{\\sum_{i\\le t}(1-\\alpha)^{t-i}x_i}{\\sum_{i\\le t}(1-\\alpha)^{t-i}}"
+description = "pandas ewm(alpha, adjust).mean(): adjust = true normalises the decaying weights, adjust = false uses the recursion m = (1-alpha) m + alpha x started at the first value. alpha in (0, 1]; otherwise NaN. Different from ema, which starts from an SMA seed. No warm-up: the first row already has a value. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["exponential moving average", "decay", "smoothing factor", "ewma", "exponentially weighted"]
+example_text = """
+over nq
+  value = ewm_mean(close, 0.29999999999999999, true)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ema", "ema_alpha"]
+
+[[fn]]
+name = "ewm_mean_span"
+category = "statistics/ewm"
+kind = "stream"
+inputs = 1
+sig = "(x: float, span: float, adjust: bool = true) -> float"
+cpp = "scrub::math::EwmMeanSpan"
+header = "math/rolling.hpp"
+summary = "ewm_mean with alpha = 2 / (span + 1)."
+formula = "\\alpha = \\frac{2}{\\mathrm{span}+1}"
+description = "Same as ewm_mean, parametrised by span (pandas ewm(span=...)). No warm-up: the first row already has a value. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["exponential moving average span", "ewma span", "decay span"]
+example_text = """
+over nq
+  value = ewm_mean_span(close, 10.0, true)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ewm_mean"]
+
+[[fn]]
+name = "ewm_var"
+category = "statistics/ewm"
+kind = "stream"
+inputs = 1
+sig = "(x: float, alpha: float, adjust: bool = true, bias: bool = false) -> float"
+cpp = "scrub::math::EwmVar"
+header = "math/rolling.hpp"
+summary = "Exponentially weighted variance."
+formula = "s^2_t = \\frac{\\sum w_i (x_i-\\bar{x})^2}{\\sum w_i}\\Big/\\Big(1 - \\tfrac{\\sum w_i^2}{(\\sum w_i)^2}\\Big)"
+description = "Weighted variance with weights (1-alpha)^age. bias = false (default) applies the reliability-weights correction, so the first row is NaN; bias = true returns the plain weighted variance (0 on the first row). pandas ewm(...).var(bias). Warm-up: the first valid output is at row 0 when bias, otherwise at row 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["weighted variance", "volatility squared", "ewma variance", "riskmetrics"]
+example_text = """
+over nq
+  value = ewm_var(close, 0.29999999999999999, true, false)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ewm_std"]
+
+[[fn]]
+name = "ewm_std"
+category = "statistics/ewm"
+kind = "stream"
+inputs = 1
+sig = "(x: float, alpha: float, adjust: bool = true, bias: bool = false) -> float"
+cpp = "scrub::math::EwmStd"
+header = "math/rolling.hpp"
+summary = "Exponentially weighted standard deviation."
+formula = "s_t = \\sqrt{s^2_t}"
+description = "Square root of ewm_var, the RiskMetrics-style volatility estimate (alpha = 1 - lambda). Warm-up: the first valid output is at row 0 when bias, otherwise at row 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["ewma volatility", "riskmetrics", "decay volatility", "exponential standard deviation"]
+example_text = """
+over nq
+  value = ewm_std(close, 0.29999999999999999, true, false)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ewm_var", "ema_std"]
+
+[[fn]]
+name = "ewm_var_span"
+category = "statistics/ewm"
+kind = "stream"
+inputs = 1
+sig = "(x: float, span: float, adjust: bool = true, bias: bool = false) -> float"
+cpp = "scrub::math::EwmVarSpan"
+header = "math/rolling.hpp"
+summary = "ewm_var with alpha = 2 / (span + 1)."
+formula = "\\alpha = \\frac{2}{\\mathrm{span}+1}"
+description = "Same as ewm_var, parametrised by span. Warm-up: the first valid output is at row 0 when bias, otherwise at row 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["weighted variance span", "ewma variance span", "exponential variance"]
+example_text = """
+over nq
+  value = ewm_var_span(close, 10.0, true, false)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ewm_var"]
+
+[[fn]]
+name = "ewm_std_span"
+category = "statistics/ewm"
+kind = "stream"
+inputs = 1
+sig = "(x: float, span: float, adjust: bool = true, bias: bool = false) -> float"
+cpp = "scrub::math::EwmStdSpan"
+header = "math/rolling.hpp"
+summary = "ewm_std with alpha = 2 / (span + 1)."
+formula = "\\alpha = \\frac{2}{\\mathrm{span}+1}"
+description = "Same as ewm_std, parametrised by span. Warm-up: the first valid output is at row 0 when bias, otherwise at row 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["ewma volatility span", "exponential standard deviation span", "decay volatility"]
+example_text = """
+over nq
+  value = ewm_std_span(close, 10.0, true, false)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ewm_std"]
+
+[[fn]]
+name = "ema_std"
+category = "statistics/ewm"
+kind = "stream"
+inputs = 1
+sig = "(x: float, n: int) -> float"
+cpp = "scrub::math::EmaStd"
+header = "math/rolling.hpp"
+summary = "Exponential moving standard deviation (alpha = 2/(n+1))."
+formula = "v_t = (1-\\alpha)\\,(v_{t-1} + \\alpha\\,d_t^2),\\ d_t = x_t - m_{t-1}"
+description = "Population-form exponentially weighted deviation using the recursive weights of an EMA of span n. Row 0 gives 0. No warm-up: the first row already has a value. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["exponential volatility", "ema of deviation", "adaptive volatility", "ema standard deviation"]
+example_text = """
+over nq
+  value = ema_std(close, 20)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ewm_std", "ema"]
+
+[[fn]]
+name = "ewm_cov"
+category = "statistics/ewm"
+kind = "stream"
+inputs = 2
+sig = "(x: float, y: float, alpha: float, adjust: bool = true, bias: bool = false) -> float"
+cpp = "scrub::math::EwmCov"
+header = "math/rolling.hpp"
+summary = "Exponentially weighted covariance of x and y."
+formula = "\\mathrm{cov}_t = \\frac{\\sum w_i (x_i-\\bar{x})(y_i-\\bar{y})}{\\sum w_i}"
+description = "Weighted covariance with the same conventions as ewm_var (bias = false gives NaN on the first row). Warm-up: the first valid output is at row 0 when bias, otherwise at row 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["weighted covariance", "ewma covariance", "decayed covariance"]
+example_text = """
+over nq
+  value = ewm_cov(close, other, 0.29999999999999999, true, false)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ewm_corr", "rolling_cov"]
+
+[[fn]]
+name = "ewm_cov_span"
+category = "statistics/ewm"
+kind = "stream"
+inputs = 2
+sig = "(x: float, y: float, span: float, adjust: bool = true, bias: bool = false) -> float"
+cpp = "scrub::math::EwmCovSpan"
+header = "math/rolling.hpp"
+summary = "ewm_cov with alpha = 2 / (span + 1)."
+formula = "\\alpha = \\frac{2}{\\mathrm{span}+1}"
+description = "Same as ewm_cov, parametrised by span. Warm-up: the first valid output is at row 0 when bias, otherwise at row 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["weighted covariance span", "ewma covariance span", "decayed covariance"]
+example_text = """
+over nq
+  value = ewm_cov_span(close, other, 10.0, true, false)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ewm_cov"]
+
+[[fn]]
+name = "ewm_corr"
+category = "statistics/ewm"
+kind = "stream"
+inputs = 2
+sig = "(x: float, y: float, alpha: float, adjust: bool = true) -> float"
+cpp = "scrub::math::EwmCorr"
+header = "math/rolling.hpp"
+summary = "Exponentially weighted correlation of x and y."
+formula = "\\rho_t = \\frac{\\mathrm{cov}_t(x,y)}{\\sqrt{s^2_t(x)\\,s^2_t(y)}}"
+description = "Weighted Pearson correlation; the bias correction cancels out. NaN on the first row and whenever a side has zero weighted variance. Warm-up: the first valid output is at row 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["decayed correlation", "ewma correlation", "adaptive correlation"]
+example_text = """
+over nq
+  value = ewm_corr(close, other, 0.29999999999999999, true)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_corr", "ewm_cov"]
+
+[[fn]]
+name = "ewm_corr_span"
+category = "statistics/ewm"
+kind = "stream"
+inputs = 2
+sig = "(x: float, y: float, span: float, adjust: bool = true) -> float"
+cpp = "scrub::math::EwmCorrSpan"
+header = "math/rolling.hpp"
+summary = "ewm_corr with alpha = 2 / (span + 1)."
+formula = "\\alpha = \\frac{2}{\\mathrm{span}+1}"
+description = "Same as ewm_corr, parametrised by span. Warm-up: the first valid output is at row 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["decayed correlation span", "ewma correlation span", "exponential correlation"]
+example_text = """
+over nq
+  value = ewm_corr_span(close, other, 10.0, true)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["ewm_corr"]
+
+[[fn]]
+name = "expanding_median"
+category = "statistics/expanding"
+kind = "stream"
+inputs = 1
+sig = "(x: float, min_periods: int = 1) -> float"
+cpp = "scrub::math::ExpandingMedian"
+header = "math/rolling.hpp"
+summary = "Median of all values so far."
+formula = "\\tilde{x}_t = \\operatorname{median}(x_0,\\dots,x_t)"
+description = "Running median kept in a sorted array (binary search plus memmove per row). NaN rows are skipped. Warm-up: the first valid output is at row min_periods - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["running median", "cumulative median", "median so far"]
+example_text = """
+over nq
+  value = expanding_median(close, 1)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_median"]
+
+[[fn]]
+name = "expanding_quantile"
+category = "statistics/expanding"
+kind = "stream"
+inputs = 1
+sig = "(x: float, q: float, min_periods: int = 1) -> float"
+cpp = "scrub::math::ExpandingQuantile"
+header = "math/rolling.hpp"
+summary = "q-quantile of all values so far."
+formula = "Q_q(x_0,\\dots,x_t)"
+description = "Running quantile with linear interpolation (numpy default). NaN rows are skipped; NaN for q outside [0, 1]. Warm-up: the first valid output is at row min_periods - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["running percentile", "cumulative quantile", "percentile so far"]
+example_text = """
+over nq
+  value = expanding_quantile(close, 0.25, 1)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_quantile"]
+
+[[fn]]
+name = "expanding_skew"
+category = "statistics/expanding"
+kind = "stream"
+inputs = 1
+sig = "(x: float, min_periods: int = 3, bias: bool = false) -> float"
+cpp = "scrub::math::ExpandingSkew"
+header = "math/rolling.hpp"
+summary = "Skewness of all values so far."
+formula = "G_1 = \\frac{\\sqrt{n(n-1)}}{n-2}\\,\\frac{m_3}{m_2^{3/2}}"
+description = "Online (Pebay) third-moment update, O(1) per row. min_periods is at least 3. Warm-up: the first valid output is at row max(min_periods, 3) - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["running skewness", "cumulative skew", "asymmetry so far"]
+example_text = """
+over nq
+  value = expanding_skew(close, 3, false)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_skew"]
+
+[[fn]]
+name = "expanding_kurt"
+category = "statistics/expanding"
+kind = "stream"
+inputs = 1
+sig = "(x: float, min_periods: int = 4, bias: bool = false) -> float"
+cpp = "scrub::math::ExpandingKurt"
+header = "math/rolling.hpp"
+summary = "Excess kurtosis of all values so far."
+formula = "G_2 = \\frac{n-1}{(n-2)(n-3)}\\left[(n+1)g_2+6\\right]"
+description = "Online (Pebay) fourth-moment update, O(1) per row. min_periods is at least 4. Warm-up: the first valid output is at row max(min_periods, 4) - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["running kurtosis", "cumulative kurtosis", "tail weight so far"]
+example_text = """
+over nq
+  value = expanding_kurt(close, 4, false)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_kurt"]
+
+[[fn]]
+name = "expanding_zscore"
+category = "statistics/expanding"
+kind = "stream"
+inputs = 1
+sig = "(x: float, min_periods: int = 2) -> float"
+cpp = "scrub::math::ExpandingZscore"
+header = "math/rolling.hpp"
+summary = "Z-score of the current value against all values so far."
+formula = "z_t = \\frac{x_t - \\bar{x}_{0..t}}{s_{0..t}}"
+description = "Sample standard deviation (ddof = 1) of everything seen so far, current row included. NaN while the spread is 0. Warm-up: the first valid output is at row max(min_periods, 2) - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["expanding standard score", "standardize so far", "outlier versus history"]
+example_text = """
+over nq
+  value = expanding_zscore(close, 2)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_zscore"]
+
+[[fn]]
+name = "expanding_pct_rank"
+category = "statistics/expanding"
+kind = "stream"
+inputs = 1
+sig = "(x: float, min_periods: int = 2) -> float"
+cpp = "scrub::math::ExpandingPctRank"
+header = "math/rolling.hpp"
+summary = "Percentile rank (0..1] of the current value among all values so far."
+formula = "\\mathrm{pct}_t = \\mathrm{rank}(x_t)/(t+1)"
+description = "Average rank of the current value within the whole history divided by the number of values; 1 at a new all-time high. Warm-up: the first valid output is at row max(min_periods, 1) - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["historical percentile", "percentile of history", "all-time rank"]
+example_text = """
+over nq
+  value = expanding_pct_rank(close, 2)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_pct_rank"]
+
+[[fn]]
+name = "expanding_corr"
+category = "statistics/expanding"
+kind = "stream"
+inputs = 2
+sig = "(x: float, y: float, min_periods: int = 3) -> float"
+cpp = "scrub::math::ExpandingCorr"
+header = "math/rolling.hpp"
+summary = "Pearson correlation of x and y over all rows so far."
+formula = "\\rho_t = \\operatorname{corr}(x_{0..t}, y_{0..t})"
+description = "Online pair-moment update, O(1) per row. A row with a NaN in either series is skipped. Warm-up: the first valid output is at row max(min_periods, 2) - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["cumulative correlation", "running correlation", "correlation since start"]
+example_text = """
+over nq
+  value = expanding_corr(close, other, 3)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_corr"]
+
+[[fn]]
+name = "expanding_cov"
+category = "statistics/expanding"
+kind = "stream"
+inputs = 2
+sig = "(x: float, y: float, min_periods: int = 2) -> float"
+cpp = "scrub::math::ExpandingCov"
+header = "math/rolling.hpp"
+summary = "Sample covariance of x and y over all rows so far."
+formula = "\\mathrm{cov}_t = \\frac{1}{t}\\sum_{i\\le t}(x_i-\\bar{x})(y_i-\\bar{y})"
+description = "Online pair-moment update, ddof = 1. Warm-up: the first valid output is at row max(min_periods, 2) - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["cumulative covariance", "running covariance", "covariance since start"]
+example_text = """
+over nq
+  value = expanding_cov(close, other, 2)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_cov"]
+
+[[fn]]
+name = "expanding_beta"
+category = "statistics/expanding"
+kind = "stream"
+inputs = 2
+sig = "(y: float, x: float, min_periods: int = 3) -> float"
+cpp = "scrub::math::ExpandingBeta"
+header = "math/rolling.hpp"
+summary = "Beta of y on x over all rows so far."
+formula = "\\beta_t = \\frac{\\mathrm{cov}(y,x)}{\\mathrm{var}(x)}"
+description = "Online regression slope of y on x over the whole history; NaN while x is constant. Warm-up: the first valid output is at row max(min_periods, 2) - 1 (0-based); earlier rows are NaN. A row with a NaN input outputs NaN and is skipped: the running state is not updated and warm-up counts valid rows only."
+keywords = ["cumulative beta", "running beta", "hedge ratio since start"]
+example_text = """
+over nq
+  value = expanding_beta(close, other, 3)
+  say "{idx}: {value}"
+end
+"""
+see_also = ["rolling_beta"]

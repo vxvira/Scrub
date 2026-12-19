@@ -1,0 +1,13 @@
+# Histogram of one column. bins = 0 picks the number of bins automatically.
+#   plot histogram trades using pnl with bins: 30
+title "Histogram"
+takes values
+option bins = 0
+option normalize = false           # true: show density instead of counts
+stat h = histogram(values, bins)
+
+axis y is count
+
+draw each h
+    bar at mid to (normalize then density otherwise count) width (hi - lo) data
+end

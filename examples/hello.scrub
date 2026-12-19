@@ -1,0 +1,8 @@
+x = 3
+y = 4.5
+say "x plus y is {x + y}"
+total = 0
+for each n in [1, 2, 3, 4]
+    total += n
+end
+say "total = {total}"

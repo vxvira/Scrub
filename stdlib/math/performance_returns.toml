@@ -1,0 +1,753 @@
+[[fn]]
+name        = "simple_returns"
+aliases     = ["price_returns", "returns_from_equity", "pct_returns"]
+category    = "performance/returns"
+kind        = "series"
+sig         = '(prices: series) -> series'
+cpp         = "scrub::math::simple_returns"
+header      = "math/perf_returns.hpp"
+summary     = 'Period-over-period simple (arithmetic) returns of a price or equity series.'
+formula     = 'r_t = \frac{P_t}{P_{t-1}} - 1'
+description = 'Output has the same length as the input; the first element is NaN, and an element is NaN when either neighbouring price is NaN or the previous price is 0. Use it for prices, equity curves and indices alike; for P&L in currency use returns_from_pnl.'
+keywords    = ["price returns", "percent change", "pct change", "arithmetic returns", "returns from equity curve"]
+example     = 'simple_returns([100, 102, 101, 105])'
+result      = '[nan, 0.02, -0.00980392156862742, 0.0396039603960396]'
+see_also    = ["log_returns", "cum_returns"]
+
+[[fn]]
+name        = "log_returns"
+aliases     = ["continuous_returns"]
+category    = "performance/returns"
+kind        = "series"
+sig         = '(prices: series) -> series'
+cpp         = "scrub::math::log_returns"
+header      = "math/perf_returns.hpp"
+summary     = 'Continuously compounded (log) returns of a price series.'
+formula     = 'r_t = \ln\frac{P_t}{P_{t-1}}'
+description = 'ln(P_t / P_{t-1}); first element NaN; NaN where either price is not strictly positive. Log returns add across time, so the sum of log returns is the log of total growth, which makes them the natural input for volatility estimates and compounding maths.'
+keywords    = ["continuous returns", "ln returns", "logarithmic returns", "log change", "log difference"]
+example     = 'log_returns([100, 102, 101, 105])'
+result      = '[nan, 0.0198026272961797, -0.00985229644301159, 0.038839833316264]'
+see_also    = ["simple_returns", "cum_log_returns"]
+
+[[fn]]
+name        = "pnl_from_equity"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(equity: series) -> series'
+cpp         = "scrub::math::pnl_from_equity"
+header      = "math/perf_returns.hpp"
+summary     = 'Per-period profit and loss in currency: first difference of an equity curve.'
+formula     = '\mathrm{pnl}_t = E_t - E_{t-1}'
+description = 'pnl_t = equity_t - equity_{t-1}; first element NaN. Inverse of equity_from_pnl (up to the starting value).'
+keywords    = ["equity difference", "daily pnl", "change in equity", "profit and loss series"]
+example     = 'pnl_from_equity([1000, 1010, 995, 1030])'
+result      = '[nan, 10, -15, 35]'
+see_also    = ["equity_from_pnl"]
+
+[[fn]]
+name        = "cum_returns"
+aliases     = ["cumulative_returns"]
+category    = "performance/returns"
+kind        = "series"
+sig         = '(returns: series) -> series'
+cpp         = "scrub::math::cum_returns"
+header      = "math/perf_returns.hpp"
+summary     = 'Cumulative compounded return after each period.'
+formula     = 'C_t = \prod_{i \le t}(1 + r_i) - 1'
+description = 'Running product of (1 + r) minus 1. NaN returns produce NaN at that position and do not change the running value.'
+keywords    = ["cumulative return", "compounded return curve", "growth curve", "running total return"]
+example     = 'cum_returns([0.01, -0.02, 0.03])'
+result      = '[0.01, -0.0102, 0.0194940000000001]'
+see_also    = ["total_return", "equity_from_returns"]
+
+[[fn]]
+name        = "cum_log_returns"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(log_returns: series) -> series'
+cpp         = "scrub::math::cum_log_returns"
+header      = "math/perf_returns.hpp"
+summary     = 'Running sum of log returns.'
+formula     = 'L_t = \sum_{i \le t} \ln(1 + r_i)'
+description = 'Cumulative log growth after each period (exp of it is the growth factor). NaN inputs give NaN output without disturbing the sum.'
+keywords    = ["cumulative log return", "log growth curve", "running sum of log returns"]
+example     = 'cum_log_returns([0.01, -0.02, 0.03])'
+result      = '[0.01, -0.01, 0.02]'
+see_also    = ["log_returns", "cum_returns"]
+
+[[fn]]
+name        = "equity_from_returns"
+aliases     = ["growth_of_one", "wealth_index"]
+category    = "performance/returns"
+kind        = "series"
+sig         = '(returns: series, start: float = 1.0) -> series'
+cpp         = "scrub::math::equity_from_returns"
+header      = "math/perf_returns.hpp"
+summary     = 'Equity curve produced by compounding a return series from a starting value.'
+formula     = 'E_t = E_0 \prod_{i \le t}(1 + r_i)'
+description = 'equity_t = start * prod(1 + r_i). Use start = 1 for a growth-of-one curve or your account size for a dollar curve. NaN returns give NaN at that position and the curve carries on from the previous value.'
+keywords    = ["growth of a dollar", "wealth index", "equity curve from returns", "compound returns to equity", "returns to equity"]
+example     = 'equity_from_returns([0.01, -0.02, 0.03], 100)'
+result      = '[101, 98.98, 101.9494]'
+see_also    = ["returns_from_equity", "equity_from_pnl"]
+
+[[fn]]
+name        = "equity_from_log_returns"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(log_returns: series, start: float = 1.0) -> series'
+cpp         = "scrub::math::equity_from_log_returns"
+header      = "math/perf_returns.hpp"
+summary     = 'Equity curve from log returns.'
+formula     = 'E_t = E_0 \exp\Big(\sum_{i \le t} r_i\Big)'
+description = 'equity_t = start * exp(sum of log returns up to t). NaN inputs produce NaN output and are skipped in the running sum.'
+keywords    = ["log returns to equity", "exp cumulative log returns", "wealth index from log returns"]
+example     = 'equity_from_log_returns([0.01, -0.02, 0.03], 100)'
+result      = '[101.005016708417, 99.0049833749168, 102.020134002676]'
+see_also    = ["equity_from_returns"]
+
+[[fn]]
+name        = "equity_from_pnl"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(pnl: series, start: float = 0.0) -> series'
+cpp         = "scrub::math::equity_from_pnl"
+header      = "math/perf_returns.hpp"
+summary     = 'Equity curve built by cumulating per-period or per-trade profit and loss.'
+formula     = 'E_t = E_0 + \sum_{i \le t} \mathrm{pnl}_i'
+description = 'equity_t = start + sum of pnl up to t. Works for per-trade pnl lists as well as per-bar pnl. NaN entries are skipped (NaN output at their position). Use start = account size to get a dollar equity curve; start = 0 gives cumulative net profit.'
+keywords    = ["cumulative pnl", "equity curve", "running profit", "pnl to equity", "account balance curve", "cumulative profit"]
+example     = 'equity_from_pnl([100, -50, 200, -25], 1000)'
+result      = '[1100, 1050, 1250, 1225]'
+see_also    = ["pnl_from_equity", "returns_from_pnl", "drawdown_absolute"]
+
+[[fn]]
+name        = "returns_from_pnl"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(pnl: series, start_equity: float) -> series'
+cpp         = "scrub::math::returns_from_pnl"
+header      = "math/perf_returns.hpp"
+summary     = 'Convert per-period P&L in currency to percentage returns on the running account value.'
+formula     = 'r_t = \frac{\mathrm{pnl}_t}{E_{t-1}}'
+description = 'r_t = pnl_t / equity_{t-1}, where equity starts at start_equity and accumulates the pnl. NaN where the previous equity is not positive. This is the right way to turn a futures P&L stream into a return series with compounding.'
+keywords    = ["pnl to returns", "dollar pnl to percent", "account returns", "return on equity from pnl"]
+example     = 'returns_from_pnl([100, -50, 200], 1000)'
+result      = '[0.1, -0.0454545454545455, 0.19047619047619]'
+see_also    = ["equity_from_pnl"]
+
+[[fn]]
+name        = "log_return_to_simple"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(x: float) -> float'
+cpp         = "scrub::math::log_return_to_simple"
+header      = "math/perf_returns.hpp"
+summary     = 'Convert a log return to a simple return.'
+formula     = 'r = e^{x} - 1'
+description = 'exp(x) - 1, computed with expm1 for accuracy near zero.'
+keywords    = ["log to simple", "continuous to arithmetic return", "exp minus one"]
+example     = 'log_return_to_simple(0.1)'
+result      = '0.105170918075648'
+see_also    = ["simple_return_to_log"]
+
+[[fn]]
+name        = "simple_return_to_log"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(x: float) -> float'
+cpp         = "scrub::math::simple_return_to_log"
+header      = "math/perf_returns.hpp"
+summary     = 'Convert a simple return to a log return.'
+formula     = 'x = \ln(1 + r)'
+description = 'ln(1 + x) via log1p; NaN when x <= -1.'
+keywords    = ["simple to log", "arithmetic to continuous return", "ln one plus r"]
+example     = 'simple_return_to_log(0.1)'
+result      = '0.0953101798043249'
+see_also    = ["log_return_to_simple"]
+
+[[fn]]
+name        = "total_return"
+aliases     = ["compound_return", "cumulative_return"]
+category    = "performance/returns"
+kind        = "series"
+sig         = '(returns: series) -> float'
+cpp         = "scrub::math::total_return"
+header      = "math/perf_returns.hpp"
+summary     = 'Total compounded return over a series of period returns.'
+formula     = 'R = \prod_{t}(1 + r_t) - 1'
+description = 'prod(1 + r) - 1 over the non-NaN entries; NaN for an empty series.'
+keywords    = ["compound return", "cumulative return", "overall return", "holding return from returns"]
+example     = 'total_return([0.01, -0.02, 0.03])'
+result      = '0.0194940000000001'
+see_also    = ["annualized_return", "cum_returns"]
+
+[[fn]]
+name        = "annualized_return"
+aliases     = ["cagr_from_returns", "annual_return"]
+category    = "performance/returns"
+kind        = "series"
+sig         = '(returns: series, periods: float = 252.0) -> float'
+cpp         = "scrub::math::annualized_return"
+header      = "math/perf_returns.hpp"
+summary     = 'Geometric annualized return of a series of period returns.'
+formula     = 'R_{ann} = \Big(\prod_t (1 + r_t)\Big)^{P/n} - 1'
+description = '(prod(1 + r))^(periods / n) - 1 with n the number of non-NaN returns and `periods` the number of periods per year (252 for daily trading bars, 365 for 24/7 crypto, 52 weekly, 12 monthly). Returns -1 when the account was wiped out.'
+keywords    = ["CAGR from returns", "compound annual growth", "annual return", "yearly return", "geometric annual return", "annualised return"]
+example     = 'annualized_return([0.01, -0.005, 0.012, 0.003, -0.002], 252)'
+result      = '1.45994073129065'
+see_also    = ["annualized_return_arithmetic", "cagr", "total_return"]
+
+[[fn]]
+name        = "annualized_return_arithmetic"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(returns: series, periods: float = 252.0) -> float'
+cpp         = "scrub::math::annualized_return_arithmetic"
+header      = "math/perf_returns.hpp"
+summary     = 'Arithmetic annualized return: mean period return times periods per year.'
+formula     = '\bar r \cdot P'
+description = 'Simple scaling of the mean, which overstates compound growth when volatility is high (see volatility_drag).'
+keywords    = ["mean return annualized", "arithmetic annual return", "average return times periods"]
+example     = 'annualized_return_arithmetic([0.01, -0.005, 0.012, 0.003, -0.002], 252)'
+result      = '0.9072'
+see_also    = ["annualized_return", "volatility_drag"]
+
+[[fn]]
+name        = "geometric_mean_return"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(returns: series) -> float'
+cpp         = "scrub::math::geometric_mean_return"
+header      = "math/perf_returns.hpp"
+summary     = 'Geometric mean of period returns (constant per-period return with the same total growth).'
+formula     = 'g = \Big(\prod_t (1 + r_t)\Big)^{1/n} - 1'
+description = '(prod(1 + r))^(1/n) - 1. Always at most the arithmetic mean; the gap is roughly sigma^2/2.'
+keywords    = ["geometric average return", "compound average return", "average compounded return", "geomean return"]
+example     = 'geometric_mean_return([0.1, -0.1, 0.05])'
+result      = '0.012997012504073'
+see_also    = ["mean_log_growth", "volatility_drag"]
+
+[[fn]]
+name        = "mean_log_growth"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(returns: series) -> float'
+cpp         = "scrub::math::mean_log_growth"
+header      = "math/perf_returns.hpp"
+summary     = 'Average log growth rate per period: mean of ln(1 + r).'
+formula     = 'G = \frac{1}{n}\sum_t \ln(1 + r_t)'
+description = 'The quantity maximised by Kelly sizing. Returns -Inf if any return is <= -100%.'
+keywords    = ["expected log growth", "average log return", "kelly objective", "geometric growth rate"]
+example     = 'mean_log_growth([0.1, -0.1, 0.05])'
+result      = '0.0129132761053102'
+see_also    = ["kelly_optimal_leverage", "geometric_mean_return"]
+
+[[fn]]
+name        = "cagr"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(start_value: float, end_value: float, years: float) -> float'
+cpp         = "scrub::math::cagr"
+header      = "math/perf_returns.hpp"
+summary     = 'Compound annual growth rate between two values.'
+formula     = '\mathrm{CAGR} = \Big(\frac{V_{end}}{V_{start}}\Big)^{1/Y} - 1'
+description = '(end / start)^(1 / years) - 1. NaN unless start > 0, end >= 0 and years > 0.'
+keywords    = ["compound annual growth rate", "annual growth", "annualized growth", "yearly growth between two values"]
+example     = 'cagr(100, 250, 5)'
+result      = '0.201124433981431'
+see_also    = ["cagr_equity", "annualize_total_return"]
+
+[[fn]]
+name        = "cagr_equity"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(equity: series, periods: float = 252.0) -> float'
+cpp         = "scrub::math::cagr_equity"
+header      = "math/perf_returns.hpp"
+summary     = 'CAGR of an equity curve sampled `periods` times per year.'
+formula     = '\Big(\frac{E_n}{E_0}\Big)^{P/(n-1)} - 1'
+description = 'Uses the first and last non-NaN equity values and the number of intervals between them: (last/first)^(periods/(n-1)) - 1.'
+keywords    = ["annual growth of equity curve", "equity cagr", "annualized equity growth"]
+example     = 'cagr_equity([100, 101, 103, 102, 106], 252)'
+result      = '38.2888676093727'
+see_also    = ["cagr", "annualized_return"]
+
+[[fn]]
+name        = "annualize_total_return"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(total_return: float, years: float) -> float'
+cpp         = "scrub::math::annualize_total_return"
+header      = "math/perf_returns.hpp"
+summary     = 'Annualize a total return realised over a number of years.'
+formula     = '(1 + R)^{1/Y} - 1'
+description = '(1 + total)^(1/years) - 1; NaN when years <= 0 or total < -1.'
+keywords    = ["total return to annual", "yearly return from total", "annualise cumulative return"]
+example     = 'annualize_total_return(0.5, 3)'
+result      = '0.144714242553332'
+see_also    = ["cagr"]
+
+[[fn]]
+name        = "holding_period_return"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(prices: series) -> float'
+cpp         = "scrub::math::holding_period_return"
+header      = "math/perf_returns.hpp"
+summary     = 'Return from the first to the last valid price.'
+formula     = '\frac{P_{last}}{P_{first}} - 1'
+description = 'last / first - 1 over non-NaN values; NaN if the first value is 0 or the series is empty.'
+keywords    = ["buy and hold return", "price change over period", "first to last return", "total price return"]
+example     = 'holding_period_return([100, 90, 120])'
+result      = '0.2'
+see_also    = ["total_return"]
+
+[[fn]]
+name        = "percent_positive_periods"
+aliases     = ["up_period_rate"]
+category    = "performance/returns"
+kind        = "series"
+sig         = '(returns: series) -> float'
+cpp         = "scrub::math::percent_positive_periods"
+header      = "math/perf_returns.hpp"
+summary     = 'Fraction of periods with a positive return.'
+description = 'Counts r > 0 among non-NaN returns; zeros count as non-positive. Range 0..1.'
+keywords    = ["hit rate of periods", "percent up periods", "positive days fraction", "batting up days", "win rate of periods"]
+example     = 'percent_positive_periods([0.01, -0.02, 0.03, 0, 0.005])'
+result      = '0.6'
+see_also    = ["win_rate"]
+
+[[fn]]
+name        = "doubling_time"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(rate: float) -> float'
+cpp         = "scrub::math::doubling_time"
+header      = "math/perf_returns.hpp"
+summary     = 'Number of periods for an account growing at `rate` per period to double.'
+formula     = 'T_2 = \frac{\ln 2}{\ln(1 + r)}'
+description = 'ln(2) / ln(1 + rate); NaN for rate <= 0.'
+keywords    = ["time to double", "rule of 72", "periods to double money", "doubling period"]
+example     = 'doubling_time(0.07)'
+result      = '10.2447683510587'
+see_also    = ["cagr"]
+
+[[fn]]
+name        = "excess_returns"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(returns: series, rf: float = 0.0, periods: float = 252.0) -> series'
+cpp         = "scrub::math::excess_returns"
+header      = "math/perf_returns.hpp"
+summary     = 'Returns minus the per-period risk-free rate.'
+formula     = 'r_t - \frac{r_f}{P}'
+description = '`rf` is the ANNUAL risk-free rate; each period subtracts rf / periods. NaN stays NaN.'
+keywords    = ["returns over risk free", "excess over cash", "risk adjusted input", "returns minus rf"]
+example     = 'excess_returns([0.01, -0.02, 0.03], 0.0252, 252)'
+result      = '[0.0099, -0.0201, 0.0299]'
+see_also    = ["sharpe_ratio"]
+
+[[fn]]
+name        = "active_returns"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(returns: series, benchmark: series) -> series'
+cpp         = "scrub::math::active_returns"
+header      = "math/perf_returns.hpp"
+summary     = 'Per-period return minus benchmark return.'
+formula     = 'a_t = r_t - b_t'
+description = 'Element-wise difference; both series must have equal length (empty result otherwise).'
+keywords    = ["relative returns", "excess return vs benchmark", "alpha series", "difference to benchmark"]
+example     = 'active_returns([0.01, -0.02, 0.03], [0.005, -0.01, 0.02])'
+result      = '[0.005, -0.01, 0.01]'
+see_also    = ["information_ratio", "tracking_error"]
+
+[[fn]]
+name        = "active_return"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(returns: series, benchmark: series, periods: float = 252.0) -> float'
+cpp         = "scrub::math::active_return"
+header      = "math/perf_returns.hpp"
+summary     = 'Annualized return of the strategy minus annualized return of the benchmark.'
+description = 'Uses pairwise-complete observations and geometric annualization for both legs.'
+keywords    = ["annualized excess return vs benchmark", "outperformance", "relative annual return"]
+example     = 'active_return([0.01, -0.02, 0.03, 0.01], [0.005, -0.01, 0.02, 0.0], 252)'
+result      = '3.78557842662573'
+see_also    = ["active_returns", "annualized_return"]
+
+[[fn]]
+name        = "rf_per_period"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(annual_rf: float, periods: float) -> float'
+cpp         = "scrub::math::rf_per_period"
+header      = "math/perf_returns.hpp"
+summary     = 'Per-period risk-free rate from an annual rate (simple division).'
+formula     = 'r_f / P'
+description = 'annual_rf / periods.'
+keywords    = ["risk free per day", "annual to per period rate", "daily risk free rate"]
+example     = 'rf_per_period(0.0504, 252)'
+result      = '0.0002'
+see_also    = ["compound_rf_per_period"]
+
+[[fn]]
+name        = "compound_rf_per_period"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(annual_rf: float, periods: float) -> float'
+cpp         = "scrub::math::compound_rf_per_period"
+header      = "math/perf_returns.hpp"
+summary     = 'Per-period risk-free rate from an annual rate by compounding.'
+formula     = '(1 + r_f)^{1/P} - 1'
+description = '(1 + annual_rf)^(1/periods) - 1.'
+keywords    = ["compounded daily risk free", "geometric rf per period", "annual to period compounded"]
+example     = 'compound_rf_per_period(0.05, 252)'
+result      = '0.000193630506543974'
+see_also    = ["rf_per_period"]
+
+[[fn]]
+name        = "annualize_return"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(period_return: float, periods: float) -> float'
+cpp         = "scrub::math::annualize_return"
+header      = "math/perf_returns.hpp"
+summary     = 'Compound a per-period return to an annual return.'
+formula     = '(1 + r)^{P} - 1'
+description = '(1 + r)^periods - 1.'
+keywords    = ["compound daily to annual", "annualise period return", "period to annual compounding"]
+example     = 'annualize_return(0.001, 252)'
+result      = '0.286434044376152'
+see_also    = ["convert_return_period"]
+
+[[fn]]
+name        = "convert_return_period"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(r: float, from_periods: float, to_periods: float) -> float'
+cpp         = "scrub::math::convert_return_period"
+header      = "math/perf_returns.hpp"
+summary     = 'Convert a return between two sampling frequencies by compounding.'
+formula     = '(1 + r)^{P_{to}/P_{from}} - 1'
+description = '(1 + r)^(to/from) - 1, where `from_periods`/`to_periods` are periods per year of the source and target frequency (e.g. daily 252 to monthly 12 converts a daily return to its monthly equivalent).'
+keywords    = ["frequency conversion", "daily to monthly return", "resample return", "period conversion"]
+example     = 'convert_return_period(0.001, 252, 12)'
+result      = '4.75963866284346e-05'
+see_also    = ["annualize_return", "aggregate_returns"]
+
+[[fn]]
+name        = "annualize_volatility"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(period_vol: float, periods: float) -> float'
+cpp         = "scrub::math::annualize_volatility"
+header      = "math/perf_returns.hpp"
+summary     = 'Scale a per-period volatility to annual with the square-root-of-time rule.'
+formula     = '\sigma_{ann} = \sigma \sqrt{P}'
+description = 'vol * sqrt(periods); assumes uncorrelated returns.'
+keywords    = ["annual volatility from daily", "sqrt time scaling", "annualise vol", "volatility annualization"]
+example     = 'annualize_volatility(0.01, 252)'
+result      = '0.158745078663875'
+see_also    = ["deannualize_volatility", "rescale_volatility"]
+
+[[fn]]
+name        = "deannualize_volatility"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(annual_vol: float, periods: float) -> float'
+cpp         = "scrub::math::deannualize_volatility"
+header      = "math/perf_returns.hpp"
+summary     = 'Per-period volatility from an annual volatility.'
+formula     = '\sigma = \sigma_{ann} / \sqrt{P}'
+description = 'annual_vol / sqrt(periods).'
+keywords    = ["daily vol from annual", "convert annual volatility to daily", "de-annualize"]
+example     = 'deannualize_volatility(0.16, 256)'
+result      = '0.01'
+see_also    = ["annualize_volatility"]
+
+[[fn]]
+name        = "rescale_volatility"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(vol: float, from_periods: float, to_periods: float) -> float'
+cpp         = "scrub::math::rescale_volatility"
+header      = "math/perf_returns.hpp"
+summary     = 'Re-express a volatility between two sampling frequencies.'
+formula     = '\sigma\sqrt{P_{to}/P_{from}}'
+description = 'vol * sqrt(to_periods / from_periods), periods given per year.'
+keywords    = ["volatility horizon scaling", "daily to weekly vol", "change volatility horizon"]
+example     = 'rescale_volatility(0.01, 252, 52)'
+result      = '0.00454256762579498'
+see_also    = ["annualize_volatility"]
+
+[[fn]]
+name        = "annualize_sharpe"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(sharpe_per_period: float, periods: float) -> float'
+cpp         = "scrub::math::annualize_sharpe"
+header      = "math/perf_returns.hpp"
+summary     = 'Annualize a per-period Sharpe ratio.'
+formula     = 'S_{ann} = S\sqrt{P}'
+description = 'sharpe * sqrt(periods). Overstates the ratio when returns are positively autocorrelated; see lo_annualized_sharpe.'
+keywords    = ["sharpe scaling", "daily sharpe to annual", "sqrt time sharpe"]
+example     = 'annualize_sharpe(0.1, 252)'
+result      = '1.58745078663875'
+see_also    = ["sharpe_ratio", "lo_annualized_sharpe"]
+
+[[fn]]
+name        = "bars_per_year"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(bar_minutes: float, minutes_per_day: float, days_per_year: float = 252.0) -> float'
+cpp         = "scrub::math::bars_per_year"
+header      = "math/perf_returns.hpp"
+summary     = 'Number of bars of a given length in a trading year.'
+formula     = 'P = \frac{D \cdot M}{m}'
+description = 'days_per_year * minutes_per_day / bar_minutes. Use it as `periods` for intraday data: 5-minute bars on CME index futures (1380 minutes per Globex day, 252 days) give 69552; 24/7 crypto uses 1440 minutes and 365 days.'
+keywords    = ["periods for intraday bars", "annualization factor for minute bars", "bars in a year", "sampling frequency per year"]
+example     = 'bars_per_year(5, 1380, 252)'
+result      = '69552'
+see_also    = ["periods_per_year", "globex_minutes_per_day"]
+
+[[fn]]
+name        = "periods_per_year"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(frequency: text) -> float'
+cpp         = "scrub::math::periods_per_year"
+header      = "math/perf_returns.hpp"
+summary     = 'Annualization factor for a named sampling frequency.'
+description = 'Case-insensitive names: daily 252, weekly 52, monthly 12, quarterly 4, annual 1, daily_365 or crypto_daily 365, hourly_us 1638, hourly_24h 8760, hourly_globex 5796, minute_us 98280, minute_24h 525600, minute_globex 347760, 8h 1095, 4h 2190, 1h 8760, 15m 35040, 5m 105120, 1m 525600. NaN for an unknown name.'
+keywords    = ["annualization factor", "trading periods per year", "252 365 52 12", "frequency to periods"]
+example     = 'periods_per_year("weekly")'
+result      = '52'
+see_also    = ["bars_per_year", "trading_days_per_year"]
+
+[[fn]]
+name        = "time_weighted_return_series"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(values: series, cashflows: series) -> series'
+cpp         = "scrub::math::time_weighted_return_series"
+header      = "math/perf_returns.hpp"
+summary     = 'Sub-period returns that remove the effect of external deposits and withdrawals.'
+formula     = 'r_t = \frac{V_t - CF_t}{V_{t-1}} - 1'
+description = 'values[t] is the account value at the end of period t INCLUDING the external flow cashflows[t] (deposit positive, withdrawal negative) that arrived at the end of that period: r_t = (V_t - CF_t) / V_{t-1} - 1. First element NaN.'
+keywords    = ["TWR sub period returns", "cash flow adjusted returns", "deposit adjusted returns", "account returns ignoring deposits"]
+example     = 'time_weighted_return_series([1000, 1100, 1300, 1250], [0, 0, 100, 0])'
+result      = '[nan, 0.1, 0.0909090909090908, -0.0384615384615384]'
+see_also    = ["time_weighted_return", "money_weighted_return"]
+
+[[fn]]
+name        = "time_weighted_return"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(values: series, cashflows: series) -> float'
+cpp         = "scrub::math::time_weighted_return"
+header      = "math/perf_returns.hpp"
+summary     = 'Time-weighted return of an account with deposits and withdrawals.'
+formula     = '\prod_t (1 + r_t) - 1'
+description = 'Chain-links the sub-period returns from time_weighted_return_series. The standard way to measure manager skill independent of when money was added.'
+keywords    = ["TWR", "chain linked return", "manager return", "cash flow neutral return"]
+example     = 'time_weighted_return([1000, 1100, 1300, 1250], [0, 0, 100, 0])'
+result      = '0.153846153846154'
+see_also    = ["time_weighted_return_series", "money_weighted_return"]
+
+[[fn]]
+name        = "money_weighted_return"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(start_value: float, cashflows: series, end_value: float) -> float'
+cpp         = "scrub::math::money_weighted_return"
+header      = "math/perf_returns.hpp"
+summary     = 'Money-weighted return (internal rate of return per period) of an account with external flows.'
+formula     = 'V_0 (1 + r)^m + \sum_k CF_k (1 + r)^{m-1-k} = V_{end}'
+description = 'Solves V0 (1+r)^m + sum_k CF_k (1+r)^(m-1-k) = V_end for r, where flow k arrives at the end of period k+1 and m is the number of flows (periods). Bisection on (-99.99%, 1000%); NaN if no root is bracketed.'
+keywords    = ["MWR", "IRR of account", "dollar weighted return", "internal rate of return", "investor return"]
+example     = 'money_weighted_return(100, [0, 0, 50], 170)'
+result      = '0.0626585691826111'
+see_also    = ["time_weighted_return", "modified_dietz_return"]
+
+[[fn]]
+name        = "modified_dietz_return"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(start_value: float, end_value: float, flows: series, weights: series) -> float'
+cpp         = "scrub::math::modified_dietz_return"
+header      = "math/perf_returns.hpp"
+summary     = 'Modified Dietz return: approximate money-weighted return with time-weighted flows.'
+formula     = '\frac{V_1 - V_0 - \sum CF_i}{V_0 + \sum w_i CF_i}'
+description = '(V_end - V_start - sum CF) / (V_start + sum w_i CF_i), where each weight w_i is the fraction of the period remaining after flow i (1 = flow at the start, 0 = at the end). `flows` and `weights` must have equal length.'
+keywords    = ["Dietz", "approximate IRR", "period return with flows", "weighted cash flow return"]
+example     = 'modified_dietz_return(100, 160, [20, 30], [0.5, 0.25])'
+result      = '0.0851063829787234'
+see_also    = ["money_weighted_return"]
+
+[[fn]]
+name        = "volatility_drag"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(volatility: float) -> float'
+cpp         = "scrub::math::volatility_drag"
+header      = "math/perf_returns.hpp"
+summary     = 'Variance drain: how much volatility lowers the compound growth rate.'
+formula     = '\tfrac{1}{2}\sigma^2'
+description = 'sigma^2 / 2 per period (approximation for small returns).'
+keywords    = ["variance drain", "volatility tax", "geometric vs arithmetic gap", "compounding penalty"]
+example     = 'volatility_drag(0.2)'
+result      = '0.02'
+see_also    = ["geometric_mean_estimate"]
+
+[[fn]]
+name        = "geometric_mean_estimate"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(arithmetic_mean: float, volatility: float) -> float'
+cpp         = "scrub::math::geometric_mean_estimate"
+header      = "math/perf_returns.hpp"
+summary     = 'Approximate geometric mean return from the arithmetic mean and volatility.'
+formula     = 'g \approx \mu - \tfrac{1}{2}\sigma^2'
+description = 'mean - sigma^2 / 2, both per the same period.'
+keywords    = ["geometric from arithmetic", "compound growth estimate", "expected compound return"]
+example     = 'geometric_mean_estimate(0.1, 0.2)'
+result      = '0.08'
+see_also    = ["volatility_drag", "geometric_mean_return"]
+
+[[fn]]
+name        = "leveraged_returns"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(returns: series, leverage: float, financing_rate: float = 0.0, periods: float = 252.0) -> series'
+cpp         = "scrub::math::leveraged_returns"
+header      = "math/perf_returns.hpp"
+summary     = 'Returns of a position held at a fixed leverage, net of financing on the borrowed part.'
+formula     = 'r^{L}_t = L r_t - (L-1)\frac{f}{P}'
+description = 'L * r - (L - 1) * financing_rate / periods, with `financing_rate` annual. The result is a per-period constant-leverage return (daily rebalanced), so compounding it shows the volatility drag of leverage.'
+keywords    = ["levered returns", "constant leverage", "margin financing cost", "2x leverage returns", "geared returns"]
+example     = 'leveraged_returns([0.01, -0.02, 0.03], 2, 0.0504, 252)'
+result      = '[0.0198, -0.0402, 0.0598]'
+see_also    = ["volatility_drag"]
+
+[[fn]]
+name        = "aggregate_returns"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(returns: series, k: int) -> series'
+cpp         = "scrub::math::aggregate_returns"
+header      = "math/perf_returns.hpp"
+summary     = 'Compound consecutive blocks of k returns into lower-frequency returns.'
+formula     = 'R_j = \prod_{i \in \mathrm{block}\ j}(1 + r_i) - 1'
+description = 'Non-overlapping blocks starting at the first element; an incomplete final block is dropped; a block that contains NaN is NaN. Example: k = 5 turns daily returns into weekly returns (resample-free).'
+keywords    = ["resample returns", "daily to weekly returns", "block compounding", "downsample returns"]
+example     = 'aggregate_returns([0.01, 0.02, -0.01, 0.005, 0.0, 0.01], 2)'
+result      = '[0.0302, -0.00505000000000011, 0.01]'
+see_also    = ["convert_return_period"]
+
+[[fn]]
+name        = "rebase_series"
+category    = "performance/returns"
+kind        = "series"
+sig         = '(values: series, base: float = 100.0) -> series'
+cpp         = "scrub::math::rebase_series"
+header      = "math/perf_returns.hpp"
+summary     = 'Rescale a series so its first valid value equals `base` (default 100).'
+formula     = 'x_t / x_0 \cdot B'
+description = 'values / first_valid * base, handy for comparing curves of different scale.'
+keywords    = ["normalize to 100", "index to base", "rebased chart", "start at 100", "compare equity curves"]
+example     = 'rebase_series([50, 55, 60], 100)'
+result      = '[100, 110, 120]'
+
+[[fn]]
+name        = "real_return"
+category    = "performance/returns"
+kind        = "pure"
+sig         = '(nominal: float, inflation: float) -> float'
+cpp         = "scrub::math::real_return"
+header      = "math/perf_returns.hpp"
+summary     = 'Inflation-adjusted return (Fisher equation).'
+formula     = '\frac{1 + r}{1 + \pi} - 1'
+description = '(1 + nominal) / (1 + inflation) - 1.'
+keywords    = ["fisher equation", "real rate", "inflation adjusted return", "purchasing power return"]
+example     = 'real_return(0.08, 0.03)'
+result      = '0.0485436893203883'
+
+[[const]]
+name = "trading_days_per_year"
+category = "performance/returns"
+type = "float"
+value = "252.0"
+cpp = "scrub::math::trading_days_per_year"
+header = "math/perf_returns.hpp"
+summary = 'Trading days per year used for daily annualization (252).'
+keywords = ["252", "annualization", "daily periods"]
+unit = 'days'
+
+[[const]]
+name = "calendar_days_per_year"
+category = "performance/returns"
+type = "float"
+value = "365.0"
+cpp = "scrub::math::calendar_days_per_year"
+header = "math/perf_returns.hpp"
+summary = 'Calendar days per year (crypto and 24/7 markets).'
+keywords = ["365", "annualization crypto", "calendar days"]
+unit = 'days'
+
+[[const]]
+name = "weeks_per_year"
+category = "performance/returns"
+type = "float"
+value = "52.0"
+cpp = "scrub::math::weeks_per_year"
+header = "math/perf_returns.hpp"
+summary = 'Weeks per year for weekly annualization.'
+keywords = ["52", "weekly periods", "annualization weekly"]
+unit = 'weeks'
+
+[[const]]
+name = "months_per_year"
+category = "performance/returns"
+type = "float"
+value = "12.0"
+cpp = "scrub::math::months_per_year"
+header = "math/perf_returns.hpp"
+summary = 'Months per year for monthly annualization.'
+keywords = ["12", "monthly periods", "annualization monthly"]
+unit = 'months'
+
+[[const]]
+name = "funding_intervals_per_year_8h"
+category = "performance/returns"
+type = "float"
+value = "1095.0"
+cpp = "scrub::math::funding_intervals_per_year_8h"
+header = "math/perf_returns.hpp"
+summary = 'Eight-hour funding intervals per year (3 per day x 365).'
+keywords = ["perp funding intervals", "8 hour funding", "1095"]
+unit = 'intervals'
+
+[[const]]
+name = "globex_minutes_per_day"
+category = "performance/returns"
+type = "float"
+value = "1380.0"
+cpp = "scrub::math::globex_minutes_per_day"
+header = "math/perf_returns.hpp"
+summary = 'Minutes per CME Globex trading day (23 hours).'
+keywords = ["globex session minutes", "futures minutes per day", "1380"]
+unit = 'minutes'
+
+[[const]]
+name = "us_equity_minutes_per_day"
+category = "performance/returns"
+type = "float"
+value = "390.0"
+cpp = "scrub::math::us_equity_minutes_per_day"
+header = "math/perf_returns.hpp"
+summary = 'Minutes in the US regular equity session (09:30-16:00).'
+keywords = ["rth minutes", "390 minutes", "us stock session"]
+unit = 'minutes'

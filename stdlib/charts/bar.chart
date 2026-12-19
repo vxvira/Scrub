@@ -1,0 +1,12 @@
+# Bar: one bar per row, from zero up to y. x can be categories (text), numbers or time.
+#   plot bar summary using name, total
+#   plot bar pnl using day, pnl with signed: true      # negative bars use `negative`
+title "Bar"
+takes x, y
+option width = 0.8                 # fraction of the spacing between bars
+option signed = false              # color negative bars differently
+option negative = theme.down
+
+draw each row
+    bar at x to y width width color (signed and y < 0 then negative otherwise color)
+end

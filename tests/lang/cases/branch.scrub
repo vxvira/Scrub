@@ -1,0 +1,63 @@
+load "../data/mini.csv" as px
+# lookahead, walk, otherwise, outer
+over px from 0 to 4
+    future = branch at idx + 3
+        give close
+    otherwise
+        give nan
+    end
+    say "{idx}: close {close} -> {future}"
+end
+over px from 9
+    ahead = branch at idx + 5
+        give close
+    otherwise
+        give -1
+    end
+    say "{idx}: {ahead}"
+end
+# walk until a target is hit
+over px from 0 to 3
+    hit, steps_taken = branch at idx
+        walk
+            when close >= outer.close + 4
+                give idx, steps
+            end
+        end
+    otherwise
+        give -1, 0
+    end
+    say "{idx}: target at {hit} after {steps_taken} steps"
+end
+# walk limit
+over px from 0 to 2
+    r = branch at idx
+        walk limit 3
+            when high > 200
+                give 1
+            end
+        end
+    otherwise
+        give 0
+    end
+    say "limit {r}"
+end
+# outer writes
+hits = 0
+over px
+    branch at idx + 1
+        when close > outer.close
+            outer.hits += 1
+        end
+    end
+end
+say "up moves {hits}"
+# the parent cursor never moves
+over px from 0 to 3
+    x = branch at idx + 5
+        give idx
+    otherwise
+        give -1
+    end
+    say "parent idx {idx} branch saw {x}"
+end

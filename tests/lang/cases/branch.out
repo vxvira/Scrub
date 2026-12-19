@@ -1,0 +1,16 @@
+0: close 100 -> 102
+1: close 101 -> 104
+2: close 103 -> 108
+3: close 102 -> 107
+9: -1
+10: -1
+11: -1
+0: target at 4 after 5 steps
+1: target at 5 after 5 steps
+2: target at 5 after 4 steps
+limit 0
+limit 0
+up moves 7
+parent idx 0 branch saw 5
+parent idx 1 branch saw 6
+parent idx 2 branch saw 7

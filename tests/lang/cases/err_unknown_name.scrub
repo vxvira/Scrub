@@ -1,0 +1,4 @@
+load "../data/mini.csv" as px
+over px
+    x = clsoe + 1
+end

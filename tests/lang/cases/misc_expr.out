@@ -1,0 +1,11 @@
+in list
+count where 6 of 12
+row 108 60 09:35:00
+row 107 70 09:36:00
+distinct closes 12
+matrix [[99.5, 100], [100, 101], [101, 103], [103, 102], [102, 104], [104, 108], [108, 107], [107, 105], [105, 106], [106, 110], [110, 109], [109, 111]]
+abs 3 min 3 max 2.5 sqrt 4 floor -2 ceil 2
+sum 780 mean 105.5 median 105.5 stdev 3.6056
+9:30 wk4 m3 2024-03-15
+is it morning: true
+true true

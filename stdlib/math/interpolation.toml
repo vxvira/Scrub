@@ -1,0 +1,811 @@
+# Interpolation: piecewise linear and step, global polynomial, cubic splines, PCHIP, Akima, Hermite, piecewise polynomials,
+# 2-D grids, B-splines, smoothing splines, radial basis functions, resampling, gap filling.
+# Header: math/interpolation.hpp. Conventions: knots (x) strictly increasing and finite, queries are a series, indices 0-based,
+# extrap 0 = NaN outside the knots, 1 = clamp, 2 = linear extension, 3 = extend the end polynomial piece.
+
+# ---------------------------------------------------------------- piecewise linear and step
+
+[[fn]]
+name        = "interp_linear"
+aliases     = ["interp1d_linear"]
+category    = "interpolation/piecewise"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::interp_linear"
+header      = "math/interpolation.hpp"
+summary     = "Piecewise linear interpolation of (x, y) at query points."
+formula     = 'f(q) = y_i + \frac{q - x_i}{x_{i+1} - x_i}\,(y_{i+1} - y_i), \quad x_i \le q \le x_{i+1}'
+description = "Connects the data points with straight segments and evaluates the resulting polyline at each query. x must be finite and strictly increasing and the same length as y (at least 2 points), otherwise every result is NaN. Queries equal to a knot return that knot's y exactly, so a NaN in y only contaminates the segments that touch it. extrap chooses the behaviour outside [x_first, x_last]: 0 gives NaN, 1 clamps to the end value (same as numpy.interp), 2 and 3 extend the first or last segment along its slope (scipy interp1d with fill_value='extrapolate'). Cost is O(m log n) for m queries using binary search; accuracy is exact to rounding because the result is a convex combination of two y values."
+keywords    = ["linear interpolation", "interpolate between points", "lookup table", "numpy interp", "fill in between", "polyline", "resample curve", "piecewise linear"]
+example     = "interp_linear([0, 1, 2], [0, 10, 40], [0.5, 1.5, 2.5])"
+result      = "[5, 25, nan]"
+see_also    = ["interp_linear_at", "pchip", "spline_natural", "resample_uniform"]
+
+[[fn]]
+name        = "interp_linear_at"
+category    = "interpolation/piecewise"
+kind        = "series"
+sig         = "(x: series, y: series, q: float, extrap: int = 0) -> float"
+cpp         = "scrub::math::interp_linear_at"
+header      = "math/interpolation.hpp"
+summary     = "Linear interpolation of (x, y) at one query value."
+formula     = 'f(q) = y_i + \frac{q - x_i}{x_{i+1} - x_i}\,(y_{i+1} - y_i)'
+description = "Scalar-query version of interp_linear, convenient inside an over block where one value is looked up per row (for example reading a yield curve at the current maturity). The same rules apply: x strictly increasing and finite, same length as y, extrap 0 = NaN outside the range, 1 = clamp, 2 or 3 = extend the end segment. A NaN query or invalid knots give NaN. Cost O(log n) per call."
+keywords    = ["lookup value", "read curve at x", "single point interpolation", "table lookup", "interpolate one value", "yield curve lookup"]
+example     = "interp_linear_at([0, 1, 2], [0, 10, 40], 1.5)"
+result      = "25"
+see_also    = ["interp_linear", "spline_at", "pchip_at"]
+
+[[fn]]
+name        = "interp_nearest"
+category    = "interpolation/piecewise"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::interp_nearest"
+header      = "math/interpolation.hpp"
+summary     = "Nearest-neighbour interpolation: the y of the closest knot."
+formula     = 'f(q) = y_j, \quad j = \arg\min_i |q - x_i|'
+description = "Returns the y value of the knot whose x is closest to each query. A query exactly halfway between two knots takes the lower one (scipy interp1d kind='nearest'). Useful for categorical or quantised data where blending would be meaningless. x must be strictly increasing and finite; invalid knots give NaN. Outside the knot range extrap 0 gives NaN and any other value clamps to the end value (a step function has no meaningful extension). O(log n) per query."
+keywords    = ["nearest neighbor", "nearest value", "closest sample", "snap to grid", "round to nearest knot", "nearest neighbour lookup"]
+example     = "interp_nearest([0, 1, 2], [10, 20, 30], [0.4, 0.6, 1.5])"
+result      = "[10, 20, 20]"
+see_also    = ["interp_previous", "interp_next", "nearest_2d"]
+
+[[fn]]
+name        = "interp_previous"
+category    = "interpolation/piecewise"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::interp_previous"
+header      = "math/interpolation.hpp"
+summary     = "Step interpolation holding the last known value (zero-order hold)."
+formula     = 'f(q) = y_i, \quad x_i \le q < x_{i+1}'
+description = "Returns the y of the latest knot at or before each query, the standard way to align an irregular series (quotes, rates, a stepwise price) onto another clock: the value 'as of' that time. A query exactly on a knot returns that knot. x must be strictly increasing and finite. Queries before the first knot return NaN with extrap 0 and the first value otherwise; queries after the last knot hold the last value when extrap is non-zero. O(log n) per query."
+keywords    = ["step function", "last observation carried forward", "as of lookup", "zero order hold", "forward fill onto times", "previous value", "sample and hold"]
+example     = "interp_previous([0, 1, 2], [10, 20, 30], [0.5, 1, 1.9])"
+result      = "[10, 20, 20]"
+see_also    = ["interp_next", "interp_nearest", "interp_linear"]
+
+[[fn]]
+name        = "interp_next"
+category    = "interpolation/piecewise"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::interp_next"
+header      = "math/interpolation.hpp"
+summary     = "Step interpolation taking the next known value (look-ahead hold)."
+formula     = 'f(q) = y_i, \quad x_{i-1} < q \le x_i'
+description = "Returns the y of the earliest knot at or after each query: the mirror image of interp_previous. Handy for backward-looking alignment such as 'the next fixing after this time'. A query exactly on a knot returns that knot. x must be strictly increasing and finite. Queries after the last knot give NaN with extrap 0 and the last value otherwise; queries before the first knot return the first value for any extrap. O(log n) per query."
+keywords    = ["next observation", "backward fill onto times", "look ahead value", "step interpolation", "next sample", "right continuous step"]
+example     = "interp_next([0, 1, 2], [10, 20, 30], [0.5, 1, 1.9])"
+result      = "[20, 20, 30]"
+see_also    = ["interp_previous", "interp_nearest"]
+
+# ---------------------------------------------------------------- global polynomial interpolation
+
+[[fn]]
+name        = "lagrange_interp"
+aliases     = ["polynomial_interp"]
+category    = "interpolation/polynomial"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::lagrange_interp"
+header      = "math/interpolation.hpp"
+summary     = "Unique polynomial through all points (Lagrange form), evaluated at queries."
+formula     = 'P(q) = \sum_{j=0}^{n-1} y_j \prod_{k \ne j} \frac{q - x_k}{x_j - x_k}'
+description = "Evaluates the one polynomial of degree n-1 that passes through all n data points. Internally uses the numerically stable second barycentric form with weights scaled to avoid overflow, so evaluation is O(n) per query after an O(n^2) weight setup. Nodes must be finite and distinct but need not be sorted; duplicates, NaN in x or y, or size mismatches give NaN. High degree through equally spaced points oscillates wildly (Runge phenomenon): prefer chebyshev_nodes, a spline or pchip beyond roughly 10 points. extrap 0 gives NaN outside [min x, max x], 1 clamps, 2 and 3 evaluate the polynomial itself."
+keywords    = ["polynomial through points", "Lagrange polynomial", "exact polynomial fit", "interpolating polynomial", "curve through all points", "barycentric Lagrange"]
+example     = "lagrange_interp([0, 1, 2, 3], [1, 2, 5, 10], [1.5, 2.5])"
+result      = "[3.25, 7.25]"
+see_also    = ["newton_interp", "neville_interp", "barycentric_interp", "chebyshev_interp", "spline_not_a_knot"]
+
+[[fn]]
+name        = "newton_divided_differences"
+category    = "interpolation/polynomial"
+kind        = "series"
+sig         = "(x: series, y: series) -> series"
+cpp         = "scrub::math::newton_divided_differences"
+header      = "math/interpolation.hpp"
+summary     = "Newton divided-difference coefficients of the interpolating polynomial."
+formula     = 'c_j = f[x_0, \ldots, x_j], \quad P(q) = \sum_j c_j \prod_{k<j} (q - x_k)'
+description = "Returns the coefficients c_0..c_{n-1} of the Newton form of the interpolating polynomial, where c_j is the j-th divided difference f[x_0..x_j]. The table is computed in place in O(n^2). The Newton form allows cheap addition of a new point and is the basis for finite-difference style error estimates (the last non-zero coefficient shows the degree of the data: a zero tail means lower-degree data). Pass the result with the same x to newton_interp to evaluate. Nodes must be distinct and finite; otherwise NaN is returned for every coefficient."
+keywords    = ["divided differences", "Newton polynomial", "Newton form coefficients", "interpolation table", "divided difference table", "polynomial degree detection"]
+example     = "newton_divided_differences([0, 1, 2, 3], [1, 2, 5, 10])"
+result      = "[1, 1, 1, 0]"
+see_also    = ["newton_interp", "lagrange_interp", "neville_interp"]
+
+[[fn]]
+name        = "newton_interp"
+category    = "interpolation/polynomial"
+kind        = "series"
+sig         = "(x: series, coeffs: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::newton_interp"
+header      = "math/interpolation.hpp"
+summary     = "Evaluate a Newton-form polynomial (nodes + divided differences) at queries."
+formula     = 'P(q) = c_0 + (q - x_0)\,\big(c_1 + (q - x_1)(c_2 + \cdots)\big)'
+description = "Evaluates the Newton form polynomial with nodes x and coefficients coeffs (usually from newton_divided_differences) using nested Horner-style multiplication: n-1 multiplications per query, O(n) each. x and coeffs must have the same length and be finite; otherwise NaN. The nodes need not be sorted. extrap 0 returns NaN outside [min x, max x], 1 clamps, 2 and 3 evaluate the polynomial there. Accuracy matches the conditioning of the node set (equally spaced high-degree nodes lose digits)."
+keywords    = ["evaluate Newton polynomial", "nested multiplication", "Newton interpolation", "Horner Newton form", "divided difference evaluation"]
+example     = "newton_interp([0, 1, 2, 3], [1, 1, 1, 0], [1.5, 2.5])"
+result      = "[3.25, 7.25]"
+see_also    = ["newton_divided_differences", "lagrange_interp"]
+
+[[fn]]
+name        = "neville_interp"
+category    = "interpolation/polynomial"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::neville_interp"
+header      = "math/interpolation.hpp"
+summary     = "Polynomial interpolation by Neville's recursive algorithm."
+formula     = 'P_{i,m}(q) = \frac{(q - x_{i+m})\,P_{i,m-1}(q) - (q - x_i)\,P_{i+1,m-1}(q)}{x_i - x_{i+m}}'
+description = "Builds the interpolating polynomial value at each query by repeatedly combining lower-degree interpolants, the classic Neville tableau, in O(n^2) per query. It gives the same polynomial as lagrange_interp and newton_interp but needs no coefficient setup, which suits a one-off query at a single point or checking another method. Nodes must be finite and distinct (order does not matter); duplicates, NaN or size mismatches give NaN. extrap 0 returns NaN outside [min x, max x]. Prefer lagrange_interp (barycentric) when evaluating many queries."
+keywords    = ["Neville algorithm", "polynomial interpolation single point", "recursive interpolation", "interpolation tableau", "Aitken Neville"]
+example     = "neville_interp([0, 1, 2, 3], [1, 2, 5, 10], [1.5, 2.5])"
+result      = "[3.25, 7.25]"
+see_also    = ["lagrange_interp", "newton_interp"]
+
+[[fn]]
+name        = "barycentric_weights"
+category    = "interpolation/polynomial"
+kind        = "series"
+sig         = "(x: series) -> series"
+cpp         = "scrub::math::barycentric_weights"
+header      = "math/interpolation.hpp"
+summary     = "Barycentric weights of a node set (up to a common scale)."
+formula     = 'w_j = \frac{1}{\prod_{k \ne j} C\,(x_j - x_k)}, \quad C = \frac{4}{x_{\max} - x_{\min}}'
+description = "Computes the weights of the second barycentric interpolation formula for the given nodes in O(n^2). The capacity factor C = 4 / (range) only rescales all weights by a common constant, which cancels in the formula, and prevents overflow or underflow of the products for many nodes. Reuse the weights across many calls of barycentric_interp when the nodes are fixed. Nodes must be finite and distinct, otherwise every weight is NaN."
+keywords    = ["barycentric weights", "interpolation weights", "second barycentric form", "node weights", "Lagrange weights"]
+example     = "barycentric_weights([0, 1, 2])"
+result      = "[0.125, -0.25, 0.125]"
+see_also    = ["barycentric_interp", "lagrange_interp"]
+
+[[fn]]
+name        = "barycentric_interp"
+category    = "interpolation/polynomial"
+kind        = "series"
+sig         = "(x: series, y: series, w: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::barycentric_interp"
+header      = "math/interpolation.hpp"
+summary     = "Barycentric polynomial interpolation with precomputed weights."
+formula     = 'P(q) = \frac{\sum_j \frac{w_j}{q - x_j} y_j}{\sum_j \frac{w_j}{q - x_j}}'
+description = "Evaluates the interpolating polynomial in the second barycentric form: O(n) per query, backward stable for good node sets (Chebyshev, Legendre) and the recommended way to evaluate high-degree interpolants. Supply weights from barycentric_weights, or the closed-form weights of special node families. A query equal to a node returns y at that node exactly. x, y and w must be the same length and finite; otherwise NaN. extrap 0 returns NaN outside [min x, max x]; 1 clamps; 2 and 3 evaluate the polynomial."
+keywords    = ["barycentric interpolation", "stable polynomial interpolation", "evaluate with weights", "barycentric formula", "fast Lagrange evaluation"]
+example     = "barycentric_interp([0, 1, 2], [1, 2, 5], [0.125, -0.25, 0.125], [0.5, 1.5])"
+result      = "[1.25, 3.25]"
+see_also    = ["barycentric_weights", "lagrange_interp", "chebyshev_interp"]
+
+[[fn]]
+name        = "chebyshev_nodes"
+category    = "interpolation/polynomial"
+kind        = "series"
+sig         = "(n: int, lo: float, hi: float, kind: int = 1) -> series"
+cpp         = "scrub::math::chebyshev_nodes"
+header      = "math/interpolation.hpp"
+summary     = "Chebyshev nodes on [lo, hi], ascending (roots or extrema)."
+formula     = 'x_k = \frac{lo + hi}{2} - \frac{hi - lo}{2}\cos\theta_k, \quad \theta_k = \frac{(2k+1)\pi}{2n}\ (\text{kind } 1),\ \frac{k\pi}{n-1}\ (\text{kind } 2)'
+description = "Returns n Chebyshev points mapped to [lo, hi] in ascending order. kind = 1 gives the Chebyshev roots (first kind, never touching the end points); kind = 2 gives the extrema (Chebyshev-Lobatto points, including both end points, needs n >= 2). Sampling a function at these nodes makes polynomial interpolation nearly optimal and avoids the Runge phenomenon: the Lebesgue constant grows only like log n. Returns an empty series if n < 1, lo >= hi, a bound is not finite, or kind is not 1 or 2."
+keywords    = ["Chebyshev points", "Chebyshev roots", "Chebyshev-Lobatto", "optimal interpolation nodes", "avoid Runge phenomenon", "sample points for polynomial fit"]
+example     = "chebyshev_nodes(3, -1, 1)"
+result      = "[-0.866025403784439, 0, 0.866025403784439]"
+see_also    = ["chebyshev_interp", "barycentric_interp"]
+
+[[fn]]
+name        = "chebyshev_interp"
+category    = "interpolation/polynomial"
+kind        = "series"
+sig         = "(y: series, lo: float, hi: float, xq: series, kind: int = 1, extrap: int = 0) -> series"
+cpp         = "scrub::math::chebyshev_interp"
+header      = "math/interpolation.hpp"
+summary     = "Interpolate values given at Chebyshev nodes (barycentric, O(n) per query)."
+formula     = 'P(q) = \frac{\sum_k \frac{(-1)^k \delta_k}{q - x_k} y_k}{\sum_k \frac{(-1)^k \delta_k}{q - x_k}}'
+description = "y holds the function values at the n Chebyshev nodes of the chosen kind on [lo, hi] (the same ascending nodes that chebyshev_nodes returns). The polynomial interpolant is evaluated with the closed-form barycentric weights of the Chebyshev points (sines for kind 1, alternating signs with halved ends for kind 2), so no weight computation is needed and the evaluation is stable for thousands of nodes. For smooth functions the error decays geometrically in n. Returns NaN if y is empty or not finite, [lo, hi] is invalid, or kind is not 1 or 2. extrap 0 gives NaN outside [lo, hi], 1 clamps, 2 and 3 extend the polynomial."
+keywords    = ["Chebyshev interpolation", "spectral interpolation", "approximate function on interval", "function approximation", "near-minimax polynomial", "chebfun style"]
+example     = "chebyshev_interp([0.75, 0, 0.75], -1, 1, [0.5, -0.5])"
+result      = "[0.25, 0.25]"
+see_also    = ["chebyshev_nodes", "barycentric_interp", "lagrange_interp"]
+
+# ---------------------------------------------------------------- cubic splines
+
+[[fn]]
+name        = "spline_natural"
+category    = "interpolation/spline"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::spline_natural"
+header      = "math/interpolation.hpp"
+summary     = "Natural cubic spline (zero curvature at the ends) through the points."
+formula     = 'S \in C^2,\ S|_{[x_i,x_{i+1}]} \in \mathbb{P}_3,\ S(x_i) = y_i,\ S^{\prime\prime}(x_0) = S^{\prime\prime}(x_{n-1}) = 0'
+description = "Fits the C2 piecewise cubic through all points with zero second derivative at both ends (the shape a thin elastic beam takes) and evaluates it at the queries. The tridiagonal system for the knot slopes is solved with the Thomas algorithm in O(n); each query costs O(log n). x must be strictly increasing and finite and y finite, otherwise every result is NaN. extrap: 0 NaN outside the knots, 1 clamp to the end value, 2 linear extension with the end slope, 3 continue the end cubic (scipy CubicSpline default). Matches scipy CubicSpline(bc_type='natural') to rounding. Natural splines are less accurate near the ends than not-a-knot for smooth data."
+keywords    = ["cubic spline", "natural spline", "smooth curve through points", "C2 interpolation", "spline interpolation", "free spline", "zero curvature ends"]
+example     = "spline_natural([0, 1, 2, 3], [0, 1, 8, 27], [1.5])"
+result      = "[3.15]"
+see_also    = ["spline_not_a_knot", "spline_clamped", "spline_periodic", "pchip", "spline_derivative"]
+
+[[fn]]
+name        = "spline_not_a_knot"
+aliases     = ["cubic_spline"]
+category    = "interpolation/spline"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::spline_not_a_knot"
+header      = "math/interpolation.hpp"
+summary     = "Cubic spline with not-a-knot ends (scipy CubicSpline default)."
+formula     = 'S \in C^2,\ S(x_i) = y_i,\ S^{\prime\prime\prime}(x_1^-) = S^{\prime\prime\prime}(x_1^+),\ S^{\prime\prime\prime}(x_{n-2}^-) = S^{\prime\prime\prime}(x_{n-2}^+)'
+description = "Cubic spline through all points whose end conditions are that the third derivative is also continuous at the second and second-to-last knots, so the first two (and last two) pieces are the same cubic. It reproduces any cubic exactly and has fourth-order accuracy up to the ends for smooth data, which makes it the best general-purpose cubic spline when no end slopes are known. With 3 points it is the parabola through them and with 2 points a line. O(n) setup by a tridiagonal solve, O(log n) per query. Invalid knots or non-finite y give NaN. extrap: 0 NaN, 1 clamp, 2 linear extension, 3 continue the end cubic."
+keywords    = ["cubic spline", "not-a-knot spline", "default spline", "smooth interpolation", "scipy CubicSpline", "spline fit through data"]
+example     = "spline_not_a_knot([0, 1, 2, 3, 4], [0, 1, 8, 27, 64], [2.5])"
+result      = "[15.625]"
+see_also    = ["spline_natural", "spline_clamped", "spline_at", "spline_coefficients", "pchip"]
+
+[[fn]]
+name        = "spline_clamped"
+category    = "interpolation/spline"
+kind        = "series"
+sig         = "(x: series, y: series, slope_left: float, slope_right: float, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::spline_clamped"
+header      = "math/interpolation.hpp"
+summary     = "Cubic spline with prescribed first derivatives at both ends."
+formula     = 'S \in C^2,\ S(x_i) = y_i,\ S^{\prime}(x_0) = s_L,\ S^{\prime}(x_{n-1}) = s_R'
+description = "Clamped (complete) cubic spline: passes through all points and has the given slopes at the first and last knot. When the true end slopes are known it is the most accurate cubic spline (error O(h^4) everywhere) and reproduces any cubic exactly if the slopes match. Use slope 0 for a flat start and end. x must be strictly increasing and finite, y and both slopes finite; otherwise NaN. extrap: 0 NaN, 1 clamp, 2 linear extension using the end slope, 3 continue the end cubic. O(n) setup, O(log n) per query."
+keywords    = ["clamped spline", "complete cubic spline", "spline with end slopes", "boundary derivative spline", "specified slope spline", "Hermite end conditions"]
+example     = "spline_clamped([0, 1, 2, 3], [0, 1, 8, 27], 0, 27, [1.5])"
+result      = "[3.375]"
+see_also    = ["spline_natural", "spline_not_a_knot", "cubic_hermite"]
+
+[[fn]]
+name        = "spline_periodic"
+category    = "interpolation/spline"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series) -> series"
+cpp         = "scrub::math::spline_periodic"
+header      = "math/interpolation.hpp"
+summary     = "Periodic cubic spline; queries wrap around the period."
+formula     = 'S^{(k)}(x_0) = S^{(k)}(x_{n-1}),\ k = 0,1,2; \quad S(q + p) = S(q),\ p = x_{n-1} - x_0'
+description = "Fits a C2 cubic spline whose value, slope and curvature agree at the two ends, so the curve repeats with period p = x_last - x_first. Use it for cyclic data such as time of day, seasonal profiles or angles. y[0] and y[n-1] must be equal (within 1e-12 relative); otherwise NaN. Queries are wrapped into the period, so there is no extrapolation mode. The cyclic tridiagonal system is solved in O(n) by Sherman-Morrison. Matches scipy CubicSpline(bc_type='periodic') to rounding."
+keywords    = ["periodic spline", "cyclic interpolation", "seasonal curve", "wrap around", "closed curve spline", "time of day profile"]
+example     = "spline_periodic([0, 1, 2, 3, 4], [0, 1, 0, -1, 0], [0.5, 4.5])"
+result      = "[0.6875, 0.6875]"
+see_also    = ["spline_natural", "spline_not_a_knot", "spline_at"]
+
+[[fn]]
+name        = "spline_at"
+category    = "interpolation/spline"
+kind        = "series"
+sig         = "(x: series, y: series, q: float, bc: int = 1, extrap: int = 0) -> float"
+cpp         = "scrub::math::spline_at"
+header      = "math/interpolation.hpp"
+summary     = "Cubic spline value at one query (bc: 0 natural, 1 not-a-knot, 2 periodic)."
+formula     = 'S(q)'
+description = "Scalar-query convenience wrapper: fits the cubic spline with the chosen end condition (bc 0 natural, 1 not-a-knot, 2 periodic) and evaluates it once. Fitting costs O(n), so inside a loop over many queries pass all queries to spline_not_a_knot or spline_natural at once instead. Invalid knots, non-finite y, an unknown bc or a NaN query return NaN. extrap works as in the series versions (0 NaN, 1 clamp, 2 linear, 3 cubic continuation); periodic splines wrap."
+keywords    = ["spline value", "evaluate spline at point", "single spline lookup", "cubic spline scalar", "interpolate one point smoothly"]
+example     = "spline_at([0, 1, 2, 3, 4], [0, 1, 8, 27, 64], 2.5)"
+result      = "15.625"
+see_also    = ["spline_not_a_knot", "spline_natural", "interp_linear_at", "pchip_at"]
+
+[[fn]]
+name        = "spline_derivative"
+category    = "interpolation/spline"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, order: int = 1, bc: int = 1, extrap: int = 0) -> series"
+cpp         = "scrub::math::spline_derivative"
+header      = "math/interpolation.hpp"
+summary     = "First, second or third derivative of the cubic spline through the points."
+formula     = 'S^{(k)}(q),\ k \in \{1, 2, 3\}'
+description = "Differentiates the cubic spline analytically at the queries: order 1 slope, 2 curvature, 3 jerk (piecewise constant). bc selects the end condition: 0 natural, 1 not-a-knot, 2 periodic. This is much more accurate than finite differences of noisy-free samples because the spline is a smooth model of the curve: the slope error is O(h^3) for smooth data. extrap 1 gives 0 outside the range, 2 gives the end slope (order 1) or 0, 3 differentiates the continued end cubic, 0 gives NaN. Invalid order (not 1 to 3), unknown bc, invalid knots or non-finite y return NaN."
+keywords    = ["spline slope", "derivative of interpolated curve", "differentiate data", "numerical derivative from samples", "curvature of spline", "second derivative of data"]
+example     = "spline_derivative([0, 1, 2, 3, 4], [0, 1, 8, 27, 64], [2, 1.5])"
+result      = "[12, 6.75]"
+see_also    = ["spline_not_a_knot", "pchip_derivative", "spline_integral"]
+
+[[fn]]
+name        = "spline_integral"
+category    = "interpolation/spline"
+kind        = "series"
+sig         = "(x: series, y: series, lo: float, hi: float, bc: int = 1) -> float"
+cpp         = "scrub::math::spline_integral"
+header      = "math/interpolation.hpp"
+summary     = "Exact integral of the cubic spline through the points between lo and hi."
+formula     = '\int_{lo}^{hi} S(t)\,dt'
+description = "Integrates the interpolating cubic spline in closed form (each piece is a cubic, so the integral is exact for the spline) between two points inside the data range. It is a higher-order alternative to the trapezoid rule on sampled data: error O(h^4) for smooth functions. lo may exceed hi, giving a negative result. bc: 0 natural, 1 not-a-knot, 2 periodic. Returns NaN if lo or hi lies outside [x_first, x_last], is not finite, the knots are invalid, y is not finite or bc is unknown."
+keywords    = ["area under curve", "integrate sampled data", "integral of spline", "numerical integration of samples", "definite integral from data", "cubic spline quadrature"]
+example     = "spline_integral([0, 1, 2, 3, 4], [0, 1, 8, 27, 64], 0, 4)"
+result      = "64"
+see_also    = ["spline_cumulative_integral", "piecewise_poly_integral"]
+
+[[fn]]
+name        = "spline_cumulative_integral"
+category    = "interpolation/spline"
+kind        = "series"
+sig         = "(x: series, y: series, bc: int = 1) -> series"
+cpp         = "scrub::math::spline_cumulative_integral"
+header      = "math/interpolation.hpp"
+summary     = "Running integral of the cubic spline, evaluated at each knot."
+formula     = 'I_k = \int_{x_0}^{x_k} S(t)\,dt'
+description = "Returns the antiderivative of the interpolating cubic spline (zero at the first knot) at every knot, in one O(n) pass. Use it for cumulative quantities such as total volume from a flow rate or distance from a speed profile sampled at irregular times. bc: 0 natural, 1 not-a-knot, 2 periodic. Invalid knots, non-finite y or an unknown bc return NaN for every entry."
+keywords    = ["cumulative integral", "running integral", "antiderivative of data", "accumulate area", "integrate flow rate", "distance from speed"]
+example     = "spline_cumulative_integral([0, 1, 2, 3, 4], [0, 1, 8, 27, 64])"
+result      = "[0, 0.25, 4, 20.25, 64]"
+see_also    = ["spline_integral", "cumulative_trapezoid"]
+
+[[fn]]
+name        = "spline_coefficients"
+category    = "interpolation/spline"
+kind        = "series"
+sig         = "(x: series, y: series, bc: int = 1) -> matrix"
+cpp         = "scrub::math::spline_coefficients"
+header      = "math/interpolation.hpp"
+summary     = "Polynomial coefficients of each cubic spline piece as an (n-1) x 4 matrix."
+formula     = 'S(q) = c_3 t^3 + c_2 t^2 + c_1 t + c_0, \quad t = q - x_i'
+description = "Row i holds [c3, c2, c1, c0] for the interval [x_i, x_{i+1}] in powers of t = q - x_i (the layout of scipy PPoly.c transposed). Feed the matrix and the knots to piecewise_poly_eval, piecewise_poly_derivative or piecewise_poly_integral to reuse the fit. bc: 0 natural, 1 not-a-knot, 2 periodic. Invalid knots, non-finite y or an unknown bc return an empty matrix."
+keywords    = ["spline coefficients", "piecewise cubic polynomial", "export spline", "cubic pieces", "PPoly coefficients", "spline equations"]
+example     = "mat_to_list(spline_coefficients([0, 1, 2, 3, 4], [0, 1, 8, 27, 64]))"
+result      = "[1, 0, 0, 0, 1, 3, 3, 1, 1, 6, 12, 8, 1, 9, 27, 27]"
+see_also    = ["piecewise_poly_eval", "spline_not_a_knot"]
+
+# ---------------------------------------------------------------- shape preserving, Akima, Hermite
+
+[[fn]]
+name        = "pchip"
+category    = "interpolation/shape_preserving"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::pchip"
+header      = "math/interpolation.hpp"
+summary     = "Monotone shape-preserving cubic (PCHIP) interpolation, no overshoot."
+formula     = 'd_k = \frac{w_1 + w_2}{w_1/\delta_{k-1} + w_2/\delta_k}\ (\delta_{k-1}\delta_k > 0), \quad d_k = 0\ \text{otherwise}'
+description = "Piecewise cubic Hermite interpolation with slopes chosen by the Fritsch-Carlson weighted harmonic mean rule, as in scipy PchipInterpolator. Where the data is monotone the interpolant is monotone, and it never overshoots local extrema: flat stretches stay flat. That makes it the right choice for cumulative distributions, yield or discount curves, and any quantity that must not ring. It is C1 (continuous slope) but not C2 and has third-order accuracy. O(n) setup, O(log n) per query. Invalid knots or non-finite y give NaN. extrap: 0 NaN, 1 clamp, 2 linear with the end slope, 3 continue the end cubic."
+keywords    = ["monotone interpolation", "shape preserving", "no overshoot", "PCHIP", "Fritsch Carlson", "monotonic cubic", "yield curve interpolation", "avoid oscillation"]
+example     = "pchip([0, 1, 2, 3], [0, 0, 1, 1], [0.5, 1.5, 2.5])"
+result      = "[0, 0.5, 1]"
+see_also    = ["pchip_derivative", "pchip_slopes", "akima", "spline_not_a_knot", "inverse_interp"]
+
+[[fn]]
+name        = "pchip_at"
+category    = "interpolation/shape_preserving"
+kind        = "series"
+sig         = "(x: series, y: series, q: float, extrap: int = 0) -> float"
+cpp         = "scrub::math::pchip_at"
+header      = "math/interpolation.hpp"
+summary     = "PCHIP value at one query point."
+formula     = 'P(q)'
+description = "Scalar-query convenience wrapper around pchip for use inside an over block. The slope computation is O(n) per call, so evaluate many queries together with pchip when possible. Same rules as pchip: strictly increasing finite x, finite y, extrap 0 NaN / 1 clamp / 2 linear / 3 cubic continuation; NaN query or invalid knots return NaN."
+keywords    = ["monotone interpolation single value", "pchip lookup", "shape preserving lookup", "non-overshooting interpolation scalar"]
+example     = "pchip_at([0, 1, 2, 3], [0, 0, 1, 1], 1.5)"
+result      = "0.5"
+see_also    = ["pchip", "spline_at", "interp_linear_at"]
+
+[[fn]]
+name        = "pchip_derivative"
+category    = "interpolation/shape_preserving"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::pchip_derivative"
+header      = "math/interpolation.hpp"
+summary     = "Slope of the PCHIP interpolant at the query points."
+formula     = 'P^{\prime}(q)'
+description = "Analytic first derivative of the PCHIP interpolant. Because PCHIP preserves monotonicity, the slope never changes sign where the data is monotone, which makes this a safe estimate of a rate of change (for instance a density from a cumulative curve). The derivative is continuous. extrap: 1 gives 0 outside the range, 2 the end slope, 3 the end cubic's slope, 0 NaN. Invalid knots or non-finite y return NaN."
+keywords    = ["slope of monotone curve", "pchip slope", "rate of change from samples", "density from cumulative", "derivative of shape preserving interpolant"]
+example     = "pchip_derivative([0, 1, 2, 3], [0, 0, 1, 1], [1.5])"
+result      = "[1.5]"
+see_also    = ["pchip", "pchip_slopes", "spline_derivative"]
+
+[[fn]]
+name        = "pchip_slopes"
+category    = "interpolation/shape_preserving"
+kind        = "series"
+sig         = "(x: series, y: series) -> series"
+cpp         = "scrub::math::pchip_slopes"
+header      = "math/interpolation.hpp"
+summary     = "The PCHIP slope at each knot (feed to cubic_hermite)."
+formula     = 'd_k \text{ at each knot}'
+description = "Returns the Fritsch-Carlson slopes assigned to each knot: zero at local extrema and at flat segments, a weighted harmonic mean elsewhere, and a shape-preserving three-point formula at the ends. Together with cubic_hermite this lets you reuse or modify the slopes. Invalid knots or non-finite y return NaN for every entry."
+keywords    = ["knot slopes", "Hermite slopes", "tangents at knots", "pchip tangents", "monotone slopes"]
+example     = "pchip_slopes([0, 1, 2, 3], [0, 0, 1, 1])"
+result      = "[0, 0, 0, 0]"
+see_also    = ["pchip", "cubic_hermite", "akima_slopes"]
+
+[[fn]]
+name        = "akima"
+category    = "interpolation/shape_preserving"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::akima"
+header      = "math/interpolation.hpp"
+summary     = "Akima cubic interpolation: local, low overshoot, robust to outliers."
+formula     = 't_i = \frac{|m_{i+1} - m_i|\,m_{i-1} + |m_{i-1} - m_{i-2}|\,m_i}{|m_{i+1} - m_i| + |m_{i-1} - m_{i-2}|}'
+description = "Akima's 1970 method: the slope at each knot is a weighted average of the neighbouring secant slopes m, weighting by how different the surrounding slopes are, so a single outlier or kink affects only the nearby pieces and the curve wobbles far less than a global cubic spline. The result is C1, exact for linear data, and has no global dependence (each piece depends on at most 6 points). Matches scipy Akima1DInterpolator. With 2 points it is a line. Invalid knots or non-finite y give NaN. extrap: 0 NaN, 1 clamp, 2 linear with the end slope, 3 continue the end cubic."
+keywords    = ["Akima spline", "local cubic interpolation", "robust spline", "less oscillation spline", "smooth curve outliers", "Akima interpolation"]
+example     = "akima([0, 1, 2, 3, 4, 5], [0, 0, 1, 1, 0, 0], [0.5, 1.5, 2.5, 3.5])"
+result      = "[-0.125, 0.5, 1.125, 0.5]"
+see_also    = ["makima", "akima_slopes", "pchip", "spline_not_a_knot"]
+
+[[fn]]
+name        = "makima"
+category    = "interpolation/shape_preserving"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::makima"
+header      = "math/interpolation.hpp"
+summary     = "Modified Akima (makima) interpolation with less overshoot at flat spots."
+formula     = 'f_1 = |m_{i+1} - m_i| + \tfrac12 |m_{i+1} + m_i|,\ f_2 = |m_{i-1} - m_{i-2}| + \tfrac12 |m_{i-1} + m_{i-2}|'
+description = "The modified Akima algorithm used by MATLAB's makima: the weights also include the magnitude of the slopes, which removes the original method's tendency to overshoot near flat regions and to produce asymmetric results for mirrored data. Same locality, C1 smoothness and linear exactness as akima; matches scipy Akima1DInterpolator(method='makima'). Invalid knots or non-finite y give NaN. extrap: 0 NaN, 1 clamp, 2 linear with the end slope, 3 continue the end cubic."
+keywords    = ["modified Akima", "makima", "MATLAB makima", "flat region overshoot", "local cubic interpolation", "smooth without ringing"]
+example     = "makima([0, 1, 2, 3, 4, 5], [0, 0, 1, 1, 0, 0], [0.5, 1.5, 2.5, 3.5])"
+result      = "[-0.109375, 0.5, 1.125, 0.5]"
+see_also    = ["akima", "pchip", "akima_slopes"]
+
+[[fn]]
+name        = "akima_slopes"
+category    = "interpolation/shape_preserving"
+kind        = "series"
+sig         = "(x: series, y: series, modified: bool = false) -> series"
+cpp         = "scrub::math::akima_slopes"
+header      = "math/interpolation.hpp"
+summary     = "Akima (or makima) slope at each knot, for use with cubic_hermite."
+formula     = 't_i \text{ as in akima}'
+description = "Returns the knot slopes of the Akima method (modified = false) or the modified Akima method (modified = true). Pair with cubic_hermite to evaluate, or inspect the slopes to see where the method flattens. Slopes use two extrapolated secants at each end as in scipy. Invalid knots or non-finite y return NaN for every entry."
+keywords    = ["Akima slopes", "knot tangents", "local slope estimate", "Hermite tangents", "makima slopes"]
+example     = "akima_slopes([0, 1, 2, 3, 4, 5], [0, 0, 1, 1, 0, 0])"
+result      = "[-0.5, 0.5, 0.5, -0.5, -0.5, 0.5]"
+see_also    = ["akima", "makima", "cubic_hermite", "pchip_slopes"]
+
+[[fn]]
+name        = "cubic_hermite"
+category    = "interpolation/shape_preserving"
+kind        = "series"
+sig         = "(x: series, y: series, dydx: series, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::cubic_hermite"
+header      = "math/interpolation.hpp"
+summary     = "Piecewise cubic Hermite interpolation from values and slopes at the knots."
+formula     = 'p(t) = h_{00}y_i + h_{10}\,\Delta x\,m_i + h_{01}y_{i+1} + h_{11}\,\Delta x\,m_{i+1}, \quad t = \frac{q - x_i}{\Delta x}'
+description = "Evaluates the C1 piecewise cubic that matches both the value y and the slope dydx at every knot (scipy CubicHermiteSpline). Use it when you know the derivatives (physics, delta from a model) or want to supply slopes from pchip_slopes, akima_slopes or your own rule. x must be strictly increasing and finite; x, y and dydx need the same length (at least 2) and finite entries, otherwise NaN. extrap: 0 NaN, 1 clamp, 2 linear with the end slope, 3 continue the end cubic. O(log n) per query."
+keywords    = ["Hermite interpolation", "interpolate with derivatives", "match value and slope", "cubic with tangents", "Hermite spline", "given slopes"]
+example     = "cubic_hermite([0, 1], [0, 1], [0, 0], [0.5])"
+result      = "[0.5]"
+see_also    = ["hermite_scalar", "pchip_slopes", "akima_slopes", "spline_clamped"]
+
+# ---------------------------------------------------------------- piecewise polynomials
+
+[[fn]]
+name        = "piecewise_poly_eval"
+category    = "interpolation/piecewise_poly"
+kind        = "series"
+sig         = "(breaks: series, coeffs: matrix, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::piecewise_poly_eval"
+header      = "math/interpolation.hpp"
+summary     = "Evaluate a piecewise polynomial given breakpoints and local coefficients."
+formula     = 'p(q) = \sum_{j=0}^{d} c_{ij}\,(q - b_i)^{d-j}, \quad b_i \le q < b_{i+1}'
+description = "breaks has m+1 strictly increasing values; coeffs has m rows and d+1 columns, row i holding the coefficients of piece i from the highest power down in the local variable t = q - breaks[i] (the layout of spline_coefficients and of scipy PPoly transposed). Evaluation uses Horner's rule, O(d) per query plus a binary search. extrap: 0 NaN outside, 1 clamp, 2 and 3 continue the end polynomial. A shape mismatch, non-increasing or non-finite breaks, or a NaN query give NaN."
+keywords    = ["evaluate piecewise polynomial", "PPoly", "spline from coefficients", "Horner evaluation", "polynomial pieces", "ppval"]
+example     = "piecewise_poly_eval([0, 1, 2], mat_from_rows([1, 0, 0, 2, 1, 1], 3), [0.5, 1.5])"
+result      = "[0.25, 2]"
+see_also    = ["spline_coefficients", "piecewise_poly_derivative", "piecewise_poly_integral"]
+
+[[fn]]
+name        = "piecewise_poly_derivative"
+category    = "interpolation/piecewise_poly"
+kind        = "series"
+sig         = "(breaks: series, coeffs: matrix) -> matrix"
+cpp         = "scrub::math::piecewise_poly_derivative"
+header      = "math/interpolation.hpp"
+summary     = "Coefficients of the derivative of a piecewise polynomial."
+formula     = 'c^{\prime}_{ij} = (d - j)\,c_{ij}'
+description = "Differentiates every piece symbolically and returns the new coefficient matrix with one column fewer (a constant piece gives a single column of zeros). The result can be evaluated with piecewise_poly_eval on the same breakpoints. The derivative of a spline is discontinuous in the order that the spline allows. A shape mismatch or invalid breaks return an empty matrix."
+keywords    = ["differentiate piecewise polynomial", "derivative of spline coefficients", "PPoly derivative", "polyder pieces", "slope polynomial"]
+example     = "mat_to_list(piecewise_poly_derivative([0, 1, 2], mat_from_rows([1, 0, 0, 2, 1, 1], 3)))"
+result      = "[2, 0, 4, 1]"
+see_also    = ["piecewise_poly_eval", "piecewise_poly_integral", "spline_derivative"]
+
+[[fn]]
+name        = "piecewise_poly_integral"
+category    = "interpolation/piecewise_poly"
+kind        = "series"
+sig         = "(breaks: series, coeffs: matrix, lo: float, hi: float) -> float"
+cpp         = "scrub::math::piecewise_poly_integral"
+header      = "math/interpolation.hpp"
+summary     = "Exact definite integral of a piecewise polynomial between lo and hi."
+formula     = '\int_{lo}^{hi} p(t)\,dt'
+description = "Integrates each piece term by term and sums the contributions between lo and hi, so the result is exact up to rounding. lo may be larger than hi (negative result). Both limits must lie inside [breaks first, breaks last]; otherwise NaN. A shape mismatch, invalid breaks or non-finite limits also give NaN. O(m d) for m pieces of degree d."
+keywords    = ["integrate piecewise polynomial", "area under spline", "PPoly integrate", "definite integral coefficients", "exact quadrature of pieces"]
+example     = "piecewise_poly_integral([0, 1, 2], mat_from_rows([1, 0, 0, 2, 1, 1], 3), 0, 2)"
+result      = "2.5"
+see_also    = ["spline_integral", "piecewise_poly_eval", "piecewise_poly_derivative"]
+
+# ---------------------------------------------------------------- 2-D grids
+
+[[fn]]
+name        = "bilinear"
+aliases     = ["interp2d_linear"]
+category    = "interpolation/grid"
+kind        = "series"
+sig         = "(z: matrix, xs: series, ys: series, xq: series, yq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::bilinear"
+header      = "math/interpolation.hpp"
+summary     = "Bilinear interpolation on a rectilinear grid at paired (x, y) queries."
+formula     = 'f \approx (1-t_y)\big[(1-t_x) z_{00} + t_x z_{10}\big] + t_y\big[(1-t_x) z_{01} + t_x z_{11}\big]'
+description = "z is a matrix with one row per y sample and one column per x sample, z(r, c) = f(xs[c], ys[r]) (the layout of an image or of a meshgrid); xs and ys are strictly increasing grid coordinates (at least 2 each). Each query pair (xq[k], yq[k]) is interpolated linearly in x then y inside its grid cell; the result is continuous but has kinks at cell edges. xq and yq must have the same length. extrap: 0 NaN outside the grid, 1 clamp each coordinate to the grid, 2 and 3 extend the edge cell's bilinear patch. Shape mismatches or invalid axes give NaN for every query."
+keywords    = ["2D interpolation", "bilinear interpolation", "surface interpolation", "grid lookup", "volatility surface lookup", "image resize interpolation", "interp2d"]
+example     = "bilinear(mat_from_rows([0, 1, 2, 1, 2, 3], 3), [0, 1, 2], [0, 1], [0.5, 1.5], [0.5, 0.25])"
+result      = "[1, 1.75]"
+see_also    = ["bicubic", "nearest_2d", "bilinear_scalar"]
+
+[[fn]]
+name        = "bicubic"
+category    = "interpolation/grid"
+kind        = "series"
+sig         = "(z: matrix, xs: series, ys: series, xq: series, yq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::bicubic"
+header      = "math/interpolation.hpp"
+summary     = "Smooth Catmull-Rom style bicubic interpolation on a rectilinear grid."
+formula     = 'f(x, y) = \sum_{r,c} w_c(t_x)\,w_r(t_y)\,z_{rc} \ \text{(cubic Hermite with 3-point slopes)}'
+description = "Tensor-product cubic Hermite interpolation: slopes at the grid nodes come from three-point finite differences on the (possibly non-uniform) axes, one-sided at the edges. On a uniform grid it equals the Keys cubic convolution kernel with a = -0.5 (Catmull-Rom). The surface is C1, passes through every node, reproduces linear (planar) data exactly, and is smoother than bilinear without the cost of a global bicubic spline; it can overshoot slightly near sharp steps. z has one row per y sample and one column per x sample. extrap: 0 NaN, 1 clamp, 2 and 3 extend the edge cell. Invalid shapes or axes give NaN."
+keywords    = ["bicubic interpolation", "smooth surface interpolation", "Catmull-Rom surface", "2D cubic", "image upscaling", "smooth grid lookup"]
+example     = "bicubic(mat_from_rows([0, 1, 2, 1, 2, 3], 3), [0, 1, 2], [0, 1], [0.5, 1.5], [0.5, 0.25])"
+result      = "[1, 1.75]"
+see_also    = ["bilinear", "nearest_2d", "catmull_rom_scalar"]
+
+[[fn]]
+name        = "nearest_2d"
+category    = "interpolation/grid"
+kind        = "series"
+sig         = "(z: matrix, xs: series, ys: series, xq: series, yq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::nearest_2d"
+header      = "math/interpolation.hpp"
+summary     = "Nearest-node lookup on a rectilinear grid."
+formula     = 'f(x, y) = z_{r^*c^*}, \quad c^* = \arg\min |x - x_c|,\ r^* = \arg\min |y - y_r|'
+description = "Returns the grid value at the node closest to each (xq, yq) pair, choosing the nearer coordinate separately on each axis; ties go to the lower node. No blending, so values are always actual grid entries (right for labels or discrete classes). Layout and rules as for bilinear: z rows are y samples, columns x samples; xs, ys strictly increasing. extrap 0 gives NaN outside the grid and any other value clamps. Invalid shapes give NaN."
+keywords    = ["nearest grid node", "2D nearest neighbour", "grid snap", "categorical map lookup", "no blending lookup"]
+example     = "nearest_2d(mat_from_rows([0, 1, 2, 1, 2, 3], 3), [0, 1, 2], [0, 1], [0.4, 1.6], [0.4, 0.7])"
+result      = "[0, 3]"
+see_also    = ["bilinear", "interp_nearest"]
+
+# ---------------------------------------------------------------- resampling, inversion, monotonicity
+
+[[fn]]
+name        = "resample_uniform"
+category    = "interpolation/resample"
+kind        = "series"
+sig         = "(x: series, y: series, n: int) -> series"
+cpp         = "scrub::math::resample_uniform"
+header      = "math/interpolation.hpp"
+summary     = "Resample (x, y) onto n evenly spaced points by linear interpolation."
+formula     = 'q_k = x_0 + \frac{k}{n-1}(x_{last} - x_0), \quad y_k = f(q_k)'
+description = "Returns the values of the piecewise linear interpolant at n equally spaced points covering [x_first, x_last] including both ends (n = 1 returns the first value). This turns an irregularly sampled series into a regular one so that FFTs, filters and rolling indicators can be applied. The matching abscissae are x_first + k (x_last - x_first) / (n - 1). Returns an empty series for n < 1, invalid knots or size mismatch."
+keywords    = ["regular grid", "uniform sampling", "irregular to regular time series", "regrid", "evenly spaced samples", "resample to n points"]
+example     = "resample_uniform([0, 1, 3], [0, 10, 50], 4)"
+result      = "[0, 10, 30, 50]"
+see_also    = ["resample_step", "interp_linear", "pchip"]
+
+[[fn]]
+name        = "resample_step"
+category    = "interpolation/resample"
+kind        = "series"
+sig         = "(x: series, y: series, dx: float) -> series"
+cpp         = "scrub::math::resample_step"
+header      = "math/interpolation.hpp"
+summary     = "Resample (x, y) at x_first, x_first + dx, ... up to x_last by linear interpolation."
+formula     = 'q_k = x_0 + k\,dx \le x_{last}, \quad y_k = f(q_k)'
+description = "Linear interpolation onto a grid with fixed spacing dx starting at the first knot and stopping at or before the last knot (a tolerance of 1e-12 relative avoids losing the last point to rounding). Use it to regrid data to a chosen step such as 1 minute or 0.25 units. Returns an empty series if dx is not positive and finite, the knots are invalid, the sizes differ, or the grid would exceed 100 million points."
+keywords    = ["regrid fixed step", "resample every dx", "fixed interval sampling", "regular spacing", "uniform step resample", "arange interpolation"]
+example     = "resample_step([0, 1, 3], [0, 10, 50], 1.5)"
+result      = "[0, 20, 50]"
+see_also    = ["resample_uniform", "interp_linear"]
+
+[[fn]]
+name        = "inverse_interp"
+category    = "interpolation/resample"
+kind        = "series"
+sig         = "(x: series, y: series, yq: series, method: int = 0) -> series"
+cpp         = "scrub::math::inverse_interp"
+header      = "math/interpolation.hpp"
+summary     = "Find x where the interpolant of a monotone (x, y) curve equals yq."
+formula     = 'x^* : f(x^*) = y_q, \quad f \text{ strictly monotone}'
+description = "Inverse lookup for a strictly increasing or strictly decreasing y: finds the x at which the interpolant passes through each yq. method 0 inverts the piecewise linear interpolant exactly; method 1 inverts the shape-preserving PCHIP interpolant by bisection inside the bracketing piece (to about 1e-15). Typical uses: the quantile of a tabulated CDF, the maturity at which a curve hits a rate, the time a cumulative total crosses a threshold. Queries outside [min y, max y], NaN queries, non-monotone y (including ties), invalid x or an unknown method give NaN."
+keywords    = ["inverse interpolation", "solve f(x) = y from table", "quantile from CDF table", "reverse lookup", "invert curve", "find x for given y", "threshold crossing time"]
+example     = "inverse_interp([0, 1, 2], [0, 10, 40], [25])"
+result      = "[1.5]"
+see_also    = ["interp_linear", "pchip", "interp_monotone_check"]
+
+[[fn]]
+name        = "interp_monotone_check"
+category    = "interpolation/resample"
+kind        = "series"
+sig         = "(y: series) -> int"
+cpp         = "scrub::math::interp_monotone_check"
+header      = "math/interpolation.hpp"
+summary     = "Classify a series as strictly/weakly increasing or decreasing (or neither)."
+formula     = '1:\ y_{i+1} > y_i;\ -1:\ y_{i+1} < y_i;\ 2:\ y_{i+1} \ge y_i;\ -2:\ y_{i+1} \le y_i'
+description = "Returns 1 if y is strictly increasing, -1 if strictly decreasing, 2 if non-decreasing with at least one tie, -2 if non-increasing with at least one tie, and 0 otherwise. A constant series with 2 or more points returns 2. Series with fewer than 2 points or any NaN or infinite entry return 0. Use it as a precondition for inverse_interp or to decide whether pchip's monotonicity guarantee applies."
+keywords    = ["is monotonic", "check increasing", "check decreasing", "monotonicity test", "sorted ascending check", "strictly increasing"]
+example     = "interp_monotone_check([1, 2, 2, 5])"
+result      = "2"
+see_also    = ["inverse_interp", "pchip"]
+
+# ---------------------------------------------------------------- B-splines
+
+[[fn]]
+name        = "bspline_clamped_knots"
+category    = "interpolation/bspline"
+kind        = "series"
+sig         = "(ncoeffs: int, degree: int, lo: float, hi: float) -> series"
+cpp         = "scrub::math::bspline_clamped_knots"
+header      = "math/interpolation.hpp"
+summary     = "Clamped uniform knot vector for a B-spline with ncoeffs control values."
+formula     = 't = (\underbrace{lo, \ldots, lo}_{k+1},\ t_{k+1}, \ldots, t_{n-1},\ \underbrace{hi, \ldots, hi}_{k+1})'
+description = "Builds the open-uniform knot vector of length ncoeffs + degree + 1: the end knots are repeated degree + 1 times so the curve starts and ends at the first and last control values, with evenly spaced interior knots. Use the result with bspline_eval and bspline_basis. Returns an empty series unless ncoeffs > degree >= 0 and lo < hi are finite."
+keywords    = ["B-spline knots", "open uniform knot vector", "clamped knot vector", "spline knots", "knot sequence"]
+example     = "bspline_clamped_knots(5, 3, 0, 1)"
+result      = "[0, 0, 0, 0, 0.5, 1, 1, 1, 1]"
+see_also    = ["bspline_eval", "bspline_basis"]
+
+[[fn]]
+name        = "bspline_basis"
+category    = "interpolation/bspline"
+kind        = "series"
+sig         = "(knots: series, degree: int, index: int, xq: series) -> series"
+cpp         = "scrub::math::bspline_basis"
+header      = "math/interpolation.hpp"
+summary     = "Value of the B-spline basis function B_{i,k} at the query points."
+formula     = 'B_{i,0}(x) = 1_{[t_i, t_{i+1})},\quad B_{i,k} = \frac{x - t_i}{t_{i+k} - t_i}B_{i,k-1} + \frac{t_{i+k+1} - x}{t_{i+k+1} - t_{i+1}}B_{i+1,k-1}'
+description = "Cox-de Boor recursion for the single basis function with the given index and degree on a non-decreasing knot vector. Basis functions are non-negative, supported on [t_i, t_{i+k+1}], and sum to 1 across all indices inside the clamped domain. The last knot is treated as closed so the final basis function reaches 1 there. Outside the knot range the value is 0. Returns NaN for a decreasing or non-finite knot vector, a negative degree, an index outside the vector (index + degree + 1 must be less than the number of knots) and for NaN queries."
+keywords    = ["B-spline basis", "Cox de Boor", "basis function", "design matrix column", "spline basis", "blending function"]
+example     = "bspline_basis([0, 0, 0, 1, 1, 1], 2, 1, [0.5])"
+result      = "[0.5]"
+see_also    = ["bspline_eval", "bspline_clamped_knots"]
+
+[[fn]]
+name        = "bspline_eval"
+category    = "interpolation/bspline"
+kind        = "series"
+sig         = "(knots: series, coeffs: series, degree: int, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::bspline_eval"
+header      = "math/interpolation.hpp"
+summary     = "Evaluate a B-spline curve with de Boor's algorithm."
+formula     = 'S(x) = \sum_i c_i B_{i,k}(x)'
+description = "Evaluates the spline of the given degree with control values coeffs on the knot vector knots (length = number of coefficients + degree + 1, non-decreasing). The valid domain is [knots[degree], knots[ncoeffs]]; de Boor's triangular recurrence is numerically stable and costs O(k^2) per query. extrap: 0 NaN outside the domain, 1 clamp to the end, 2 and 3 continue the end polynomial piece (scipy BSpline extrapolate=True). A wrong knot count, decreasing or non-finite knots, a degree outside 0 to 64 or too few coefficients give NaN."
+keywords    = ["B-spline evaluation", "de Boor algorithm", "spline curve", "control points curve", "BSpline", "smooth curve from coefficients"]
+example     = "bspline_eval([0, 0, 0, 1, 1, 1], [0, 2, 0], 2, [0.5])"
+result      = "[1]"
+see_also    = ["bspline_basis", "bspline_clamped_knots", "piecewise_poly_eval"]
+
+# ---------------------------------------------------------------- smoothing and radial basis functions
+
+[[fn]]
+name        = "smoothing_spline"
+category    = "interpolation/smoothing"
+kind        = "series"
+sig         = "(x: series, y: series, lam: float, xq: series, extrap: int = 0) -> series"
+cpp         = "scrub::math::smoothing_spline"
+header      = "math/interpolation.hpp"
+summary     = "Reinsch cubic smoothing spline: trade fit against curvature with lam."
+formula     = '\min_f \sum_i (y_i - f(x_i))^2 + \lambda \int f^{\prime\prime}(t)^2\,dt'
+description = "Fits the natural cubic spline that minimises squared error plus lam times the integrated squared second derivative (the same objective as scipy make_smoothing_spline with unit weights). lam = 0 interpolates (natural spline), growing lam flattens the curve toward the least-squares straight line. The pentadiagonal normal system is solved by a banded Cholesky factorisation in O(n). Use it to denoise samples before differentiating or plotting a trend. x must be strictly increasing and finite, y finite and lam >= 0 and finite; otherwise NaN. extrap: 0 NaN outside, 1 clamp, 2 linear, 3 continue the end cubic."
+keywords    = ["smoothing spline", "Reinsch", "denoise curve", "smooth noisy data", "penalized spline", "trend smoothing", "curve fitting with roughness penalty"]
+example     = "smoothing_spline([0, 1, 2, 3, 4], [0, 1, 0, 1, 0], 0.5, [0.5, 2.5])"
+result      = "[0.390422077922078, 0.548701298701299]"
+see_also    = ["smoothing_spline_fit", "spline_natural", "rbf_interp_1d"]
+
+[[fn]]
+name        = "smoothing_spline_fit"
+category    = "interpolation/smoothing"
+kind        = "series"
+sig         = "(x: series, y: series, lam: float) -> series"
+cpp         = "scrub::math::smoothing_spline_fit"
+header      = "math/interpolation.hpp"
+summary     = "Smoothed values at the data points for a Reinsch smoothing spline."
+formula     = 'g = (I + \lambda K)^{-1} y, \quad K = Q R^{-1} Q^{\top}'
+description = "Returns the fitted values g_i = f(x_i) of the smoothing spline (same objective as smoothing_spline) at the original abscissae, a denoised copy of y with the same length. lam = 0 returns y; very large lam returns the least-squares line; linear data is reproduced for any lam. O(n) by a banded Cholesky solve. Invalid x, non-finite y or negative or non-finite lam give NaN for every entry."
+keywords    = ["smoothed series", "denoised values", "fitted values smoothing", "noise filter irregular samples", "spline smoother", "smooth y at x"]
+example     = "smoothing_spline_fit([0, 1, 2, 3, 4], [1, 2, 3, 4, 5], 10)"
+result      = "[1, 2, 3, 4, 5]"
+see_also    = ["smoothing_spline", "spline_natural"]
+
+[[fn]]
+name        = "rbf_interp_1d"
+aliases     = ["rbf_interpolate"]
+category    = "interpolation/smoothing"
+kind        = "series"
+sig         = "(x: series, y: series, xq: series, kernel: int = 3, epsilon: float = 1.0, extrap: int = 0) -> series"
+cpp         = "scrub::math::rbf_interp_1d"
+header      = "math/interpolation.hpp"
+summary     = "Radial basis function interpolation in one dimension."
+formula     = 'f(q) = \sum_j w_j\,\varphi(\epsilon |q - x_j|) + \text{polynomial tail}'
+description = "Interpolates with a weighted sum of radial kernels centred on the data points plus a low-degree polynomial, solving a dense (n+p) x (n+p) system with pivoted Gaussian elimination in O(n^3) (limited to n <= 4000). kernel: 0 gaussian exp(-r^2), 1 multiquadric sqrt(1+r^2), 2 inverse multiquadric 1/sqrt(1+r^2), 3 thin plate r^2 ln r, 4 linear r, 5 cubic r^3, with r scaled by epsilon; the polynomial tail follows scipy RBFInterpolator defaults (degree 1 for kernels 3 and 5, a constant otherwise). Nodes may be unsorted but must be distinct and finite. Gaussian-type kernels become ill-conditioned for small epsilon; if the system is numerically singular the result is NaN. extrap: 0 NaN outside [min x, max x], otherwise the interpolant is evaluated (1 clamps)."
+keywords    = ["radial basis function", "RBF interpolation", "scattered data interpolation", "thin plate spline", "unsorted nodes interpolation", "multiquadric", "gaussian kernel interpolation"]
+example     = "rbf_interp_1d([0, 1, 2, 3], [0, 1, 4, 9], [1.5], 3, 1)"
+result      = "[2.222995853054857]"
+see_also    = ["spline_not_a_knot", "lagrange_interp", "smoothing_spline"]
+
+# ---------------------------------------------------------------- gap filling
+
+[[fn]]
+name        = "fill_nan_linear"
+category    = "interpolation/fill"
+kind        = "series"
+sig         = "(y: series, edge: int = 0) -> series"
+cpp         = "scrub::math::fill_nan_linear"
+header      = "math/interpolation.hpp"
+summary     = "Fill NaN gaps by linear interpolation using the row index as position."
+formula     = 'y_j = y_a + \frac{j - a}{b - a}(y_b - y_a)'
+description = "Replaces each run of NaN between two valid values by points on the straight line joining them, assuming equal spacing between rows. Valid values and infinities are left untouched. edge = 0 leaves leading and trailing NaN as they are (no extrapolation), edge = 1 repeats the nearest valid value into the edges. A series with no valid value is returned unchanged. An empty series gives an empty series; an unknown edge value gives all NaN. O(n)."
+keywords    = ["fill missing values", "interpolate NaN", "gap filling", "linear fill gaps", "impute missing", "repair missing data"]
+example     = "fill_nan_linear([1, nan, nan, 4])"
+result      = "[1, 2, 3, 4]"
+see_also    = ["fill_nan_interp", "interp_linear"]
+
+[[fn]]
+name        = "fill_nan_interp"
+category    = "interpolation/fill"
+kind        = "series"
+sig         = "(x: series, y: series, edge: int = 0) -> series"
+cpp         = "scrub::math::fill_nan_interp"
+header      = "math/interpolation.hpp"
+summary     = "Fill NaN gaps in y by linear interpolation against positions x."
+formula     = 'y_j = y_a + \frac{x_j - x_a}{x_b - x_a}(y_b - y_a)'
+description = "Like fill_nan_linear but the spacing is taken from x (for example timestamps or distances), which must be strictly increasing, finite and the same length as y. Each NaN run is replaced by the straight line between the nearest valid neighbours in x. edge = 0 leaves leading and trailing NaN, edge = 1 holds the nearest valid value. Invalid x, size mismatch or an unknown edge value give all NaN. O(n)."
+keywords    = ["fill gaps irregular spacing", "interpolate missing by time", "impute with timestamps", "time aware interpolation", "repair missing samples"]
+example     = "fill_nan_interp([0, 1, 3, 4], [1, nan, 5, 6])"
+result      = "[1, 2.33333333333333, 5, 6]"
+see_also    = ["fill_nan_linear", "interp_linear"]
+
+# ---------------------------------------------------------------- scalar helpers
+
+[[fn]]
+name        = "cosine_interp"
+category    = "interpolation/scalar"
+kind        = "pure"
+sig         = "(a: float, b: float, t: float) -> float"
+cpp         = "scrub::math::cosine_interp"
+header      = "math/interpolation.hpp"
+summary     = "Cosine easing between a and b (zero slope at both ends)."
+formula     = 'f(t) = a + (b - a)\,\frac{1 - \cos(\pi t)}{2}'
+description = "Blends a to b with a half-cosine, so the transition starts and ends with zero slope: smoother than linear interpolation at the joins and cheaper than a spline. t = 0 gives a, t = 1 gives b; t outside [0, 1] continues the cosine wave (it does not clamp). NaN in any argument gives NaN."
+keywords    = ["cosine interpolation", "ease in out", "smooth blend", "sinusoidal easing", "smooth transition between values"]
+example     = "cosine_interp(0, 10, 0.25)"
+result      = "1.46446609406726"
+see_also    = ["lerp", "smoothstep", "hermite_scalar"]
+
+[[fn]]
+name        = "catmull_rom_scalar"
+category    = "interpolation/scalar"
+kind        = "pure"
+sig         = "(y0: float, y1: float, y2: float, y3: float, t: float) -> float"
+cpp         = "scrub::math::catmull_rom_scalar"
+header      = "math/interpolation.hpp"
+summary     = "Catmull-Rom cubic through y1 and y2 using neighbours y0 and y3."
+formula     = 'p(t) = \tfrac12\big[2y_1 + (y_2 - y_0)t + (2y_0 - 5y_1 + 4y_2 - y_3)t^2 + (3y_1 - y_0 - 3y_2 + y_3)t^3\big]'
+description = "Four-point cubic interpolation on a uniform grid: the curve passes through y1 at t = 0 and y2 at t = 1 with tangents (y2 - y0)/2 and (y3 - y1)/2. It reproduces linear and quadratic data exactly and is C1 across segments. Use it to resample a uniformly spaced series smoothly (audio or price curve upsampling). NaN in any argument gives NaN."
+keywords    = ["Catmull-Rom", "four point cubic", "cubic convolution", "smooth upsample", "cubic interpolation uniform", "Keys kernel"]
+example     = "catmull_rom_scalar(0, 1, 4, 9, 0.5)"
+result      = "2.25"
+see_also    = ["hermite_scalar", "bicubic", "cubic_hermite"]
+
+[[fn]]
+name        = "hermite_scalar"
+category    = "interpolation/scalar"
+kind        = "pure"
+sig         = "(p0: float, m0: float, p1: float, m1: float, t: float) -> float"
+cpp         = "scrub::math::hermite_scalar"
+header      = "math/interpolation.hpp"
+summary     = "Cubic Hermite on [0, 1] from end values p0, p1 and end slopes m0, m1."
+formula     = 'p(t) = (2t^3 - 3t^2 + 1)p_0 + (t^3 - 2t^2 + t)m_0 + (-2t^3 + 3t^2)p_1 + (t^3 - t^2)m_1'
+description = "The unique cubic with value p0 and slope m0 at t = 0 and value p1 and slope m1 at t = 1, evaluated by the Hermite basis. The building block of cubic_hermite, pchip and akima for a single segment of unit width (scale the slopes by the segment width for other widths). t outside [0, 1] extends the cubic. NaN in any argument gives NaN."
+keywords    = ["Hermite cubic", "cubic with end tangents", "match value and slope", "Hermite basis", "tangent interpolation"]
+example     = "hermite_scalar(0, 1, 1, 1, 0.5)"
+result      = "0.5"
+see_also    = ["cubic_hermite", "catmull_rom_scalar", "cosine_interp"]
+
+[[fn]]
+name        = "bilinear_scalar"
+category    = "interpolation/scalar"
+kind        = "pure"
+sig         = "(q00: float, q10: float, q01: float, q11: float, tx: float, ty: float) -> float"
+cpp         = "scrub::math::bilinear_scalar"
+header      = "math/interpolation.hpp"
+summary     = "Bilinear blend of four corner values with fractions tx and ty."
+formula     = 'f = (1-t_y)\big[(1-t_x)q_{00} + t_x q_{10}\big] + t_y\big[(1-t_x)q_{01} + t_x q_{11}\big]'
+description = "q00 is the corner at (0, 0), q10 at (1, 0), q01 at (0, 1) and q11 at (1, 1); tx and ty are the fractional position inside the cell in x and y. Fractions outside [0, 1] extend the bilinear patch. Use it for a single cell lookup such as blending four neighbouring grid values; for many points on a grid use bilinear. NaN in any argument gives NaN."
+keywords    = ["bilinear blend", "four corner interpolation", "cell interpolation", "2D lerp", "texture sampling blend"]
+example     = "bilinear_scalar(1, 2, 3, 5, 0.5, 0.5)"
+result      = "2.75"
+see_also    = ["bilinear", "lerp", "bicubic"]

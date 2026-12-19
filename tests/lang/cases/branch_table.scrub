@@ -1,0 +1,18 @@
+load "../data/mini.csv" as px
+other = first 5 of px with n = idx
+over px from 0 to 2
+    v = branch at idx + 1 in other
+        give n
+    otherwise
+        give -1
+    end
+    say "{idx}: other table row {idx + 1} has n={v}"
+end
+over px from 0 to 1
+    far = branch at 50 in other
+        give n
+    otherwise
+        give -99
+    end
+    say "far {far}"
+end

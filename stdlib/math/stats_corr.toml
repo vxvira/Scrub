@@ -1,0 +1,734 @@
+# Covariance, correlation and association catalog. Two-series functions use pairwise-complete observations. See docs/CATALOG.md.
+
+[[fn]]
+name        = "covariance"
+aliases     = ["cov", "sample_covariance"]
+category    = "statistics/covariance"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::covariance"
+header      = "math/stats_corr.hpp"
+summary     = "Sample covariance of two series (divides by n - 1)."
+formula     = "\\mathrm{cov}(x,y)=\\frac{1}{n-1}\\sum_i (x_i-\\bar x)(y_i-\\bar y)"
+description = "Average co-movement of x and y around their means: positive when they rise together. Uses a corrected two-pass algorithm. Needs at least 2 complete pairs. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN. The units are units of x times units of y, so compare series with corr instead."
+keywords    = ["cov", "how much do two series move together", "co-movement", "joint variability", "sample covariance"]
+example     = "covariance([2, 4, 5, 7, 9, 10, 12, 15], [1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16])"
+result      = "20.6714285714286"
+see_also    = ["covariance_pop", "corr", "covariance_matrix"]
+
+[[fn]]
+name        = "covariance_pop"
+aliases     = ["cov_pop", "population_covariance"]
+category    = "statistics/covariance"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::covariance_pop"
+header      = "math/stats_corr.hpp"
+summary     = "Population covariance of two series (divides by n)."
+formula     = "\\frac{1}{n}\\sum_i (x_i-\\bar x)(y_i-\\bar y)"
+description = "Like covariance but with divisor n, appropriate when the data are the whole population or when matching libraries that default to bias=True. Needs at least 1 complete pair. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["population covariance", "cov divide by n", "biased covariance", "covariance ddof 0"]
+example     = "covariance_pop([2, 4, 5, 7, 9, 10, 12, 15], [1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16])"
+result      = "18.0875"
+see_also    = ["covariance", "corr"]
+
+[[fn]]
+name        = "corr"
+aliases     = ["correlation", "pearson", "pearson_r"]
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::corr"
+header      = "math/stats_corr.hpp"
+summary     = "Pearson correlation coefficient between two series."
+formula     = "r=\\frac{\\sum (x_i-\\bar x)(y_i-\\bar y)}{\\sqrt{\\sum (x_i-\\bar x)^2\\sum (y_i-\\bar y)^2}}"
+description = "Linear association between -1 and 1: 1 means a perfect rising line, -1 a perfect falling line, 0 no linear relation. Sensitive to outliers (see spearman, biweight_midcorrelation). NaN when a series is constant or there are fewer than 2 complete pairs. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["correlation", "pearson", "pearson r", "how related are two series", "linear correlation", "correlation coefficient"]
+example     = "corr([2, 4, 5, 7, 9, 10, 12, 15], [1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16])"
+result      = "0.986842137249864"
+see_also    = ["spearman", "kendall_tau_b", "covariance", "rolling_corr"]
+
+[[fn]]
+name        = "spearman"
+aliases     = ["spearman_rho", "spearman_correlation"]
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::spearman"
+header      = "math/stats_corr.hpp"
+summary     = "Spearman rank correlation."
+formula     = "\\rho=\\mathrm{corr}(\\mathrm{rank}\\,x,\\mathrm{rank}\\,y)"
+description = "Pearson correlation of the ranks (ties get average ranks). Measures any monotonic relation, not just straight lines, and is robust to outliers. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["spearman rho", "rank correlation", "monotonic correlation", "spearman correlation coefficient", "correlation of ranks"]
+example     = "spearman([1, 2, 2, 3, 4, 4, 5], [1, 3, 2, 2, 5, 4, 7])"
+result      = "0.908295106229248"
+see_also    = ["kendall_tau_b", "corr", "spearman_matrix"]
+
+[[fn]]
+name        = "kendall_tau_b"
+aliases     = ["kendall_tau", "kendall"]
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::kendall_tau_b"
+header      = "math/stats_corr.hpp"
+summary     = "Kendall tau-b rank correlation (corrected for ties)."
+formula     = "\\tau_b=\\frac{C-D}{\\sqrt{(n_0-n_1)(n_0-n_2)}}"
+description = "(concordant - discordant) pairs divided by the geometric mean of pairs not tied in x and not tied in y. Computed in O(n log n) with Knight's algorithm. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["kendall tau", "kendall rank correlation", "concordant discordant pairs", "tau b", "ordinal association"]
+example     = "kendall_tau_b([1, 2, 2, 3, 4, 4, 5], [1, 3, 2, 2, 5, 4, 7])"
+result      = "0.820782681668123"
+see_also    = ["kendall_tau_a", "kendall_tau_c", "spearman"]
+
+[[fn]]
+name        = "kendall_tau_a"
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::kendall_tau_a"
+header      = "math/stats_corr.hpp"
+summary     = "Kendall tau-a: (concordant - discordant) / all pairs."
+formula     = "\\tau_a=\\frac{C-D}{n(n-1)/2}"
+description = "Does not adjust for ties, so it cannot reach +-1 when the data contain ties; identical to tau-b without ties. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["kendall tau a", "uncorrected kendall", "concordant minus discordant over all pairs", "rank correlation no tie correction"]
+example     = "kendall_tau_a([1, 2, 2, 3, 4, 4, 5], [1, 3, 2, 2, 5, 4, 7])"
+result      = "0.761904761904762"
+see_also    = ["kendall_tau_b", "kendall_tau_c"]
+
+[[fn]]
+name        = "kendall_tau_c"
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::kendall_tau_c"
+header      = "math/stats_corr.hpp"
+summary     = "Kendall tau-c (Stuart's tau-c) for rectangular tables of ordinal data."
+formula     = "\\tau_c=\\frac{2(C-D)}{n^2(m-1)/m}"
+description = "2 (C - D) / (n^2 (m - 1)/m) where m is the smaller number of distinct values of x and y. Can reach +-1 on non-square tables. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["stuart tau c", "kendall tau c", "ordinal association rectangular", "tau c"]
+example     = "kendall_tau_c([1, 2, 2, 3, 4, 4, 5], [1, 3, 2, 2, 5, 4, 7])"
+result      = "0.816326530612245"
+see_also    = ["kendall_tau_b", "kendall_tau_a"]
+
+[[fn]]
+name        = "goodman_kruskal_gamma"
+aliases     = ["gk_gamma"]
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::goodman_kruskal_gamma"
+header      = "math/stats_corr.hpp"
+summary     = "Goodman-Kruskal gamma: (C - D) / (C + D), ignoring ties."
+formula     = "\\gamma=\\frac{C-D}{C+D}"
+description = "Counts only pairs that are strictly concordant or discordant, so it ignores all ties and tends to be larger in magnitude than tau. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["gamma ordinal association", "goodman kruskal", "concordance ignoring ties", "gk gamma"]
+example     = "goodman_kruskal_gamma([1, 2, 2, 3, 4, 4, 5], [1, 3, 2, 2, 5, 4, 7])"
+result      = "0.888888888888889"
+see_also    = ["kendall_tau_b", "somers_d"]
+
+[[fn]]
+name        = "somers_d"
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::somers_d"
+header      = "math/stats_corr.hpp"
+summary     = "Somers' D of y given x: (C - D) / pairs not tied in x."
+formula     = "D_{Y|X}=\\frac{C-D}{n_0-n_x}"
+description = "Asymmetric ordinal association: x is the independent variable. Equals 2 AUC - 1 when x is a score and y a binary outcome (use it for scorecards). Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["somers d", "asymmetric ordinal correlation", "gini of a classifier", "2auc minus 1", "dependent independent rank association"]
+example     = "somers_d([1, 2, 2, 3, 4, 4, 5], [1, 3, 2, 2, 5, 4, 7])"
+result      = "0.842105263157895"
+see_also    = ["kendall_tau_b", "goodman_kruskal_gamma"]
+
+[[fn]]
+name        = "distance_covariance"
+aliases     = ["dcov"]
+category    = "statistics/association"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::distance_covariance"
+header      = "math/stats_corr.hpp"
+summary     = "Distance covariance of two series (zero only for independence)."
+formula     = "\\mathcal V^2(x,y)=\\frac1{n^2}\\sum_{ij}A_{ij}B_{ij}"
+description = "Szekely's distance covariance: unlike Pearson covariance it is zero if and only if x and y are statistically independent, so it detects non-linear dependence such as y = x^2. O(n^2) time, O(n) memory. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["dcov", "energy distance covariance", "nonlinear dependence", "independence measure", "szekely rizzo covariance"]
+example     = "distance_covariance([-3, -2, -1, 0, 1, 2, 3], [9, 4, 1, 0, 1, 4, 9])"
+result      = "1.05808011402577"
+see_also    = ["distance_correlation", "mutual_information"]
+
+[[fn]]
+name        = "distance_correlation"
+aliases     = ["dcor"]
+category    = "statistics/association"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::distance_correlation"
+header      = "math/stats_corr.hpp"
+summary     = "Distance correlation between 0 and 1 (0 means independent)."
+formula     = "\\mathcal R=\\frac{\\mathcal V(x,y)}{\\sqrt{\\mathcal V(x)\\mathcal V(y)}}"
+description = "Normalised distance covariance. Finds any kind of dependence: for y = x^2 on symmetric x the Pearson correlation is 0 but the distance correlation is clearly positive. NaN when either series is constant. O(n^2) time. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["dcor", "nonlinear correlation", "detect any dependence", "energy correlation", "independence test statistic"]
+example     = "distance_correlation([-3, -2, -1, 0, 1, 2, 3], [9, 4, 1, 0, 1, 4, 9])"
+result      = "0.505319749439745"
+see_also    = ["distance_covariance", "corr", "chatterjee_xi"]
+
+[[fn]]
+name        = "biweight_midcorrelation"
+aliases     = ["bicor"]
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::biweight_midcorrelation"
+header      = "math/stats_corr.hpp"
+summary     = "Biweight midcorrelation: a correlation resistant to outliers."
+description = "Weights each point with Tukey's biweight (tuning constant 9 MAD around the median), so a few wild values barely move it. In the example one gross outlier destroys the Pearson correlation but not this one. NaN when a series has zero MAD. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["bicor", "robust correlation", "outlier resistant correlation", "tukey biweight correlation", "wgcna correlation"]
+example     = "biweight_midcorrelation([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [1.2, 1.9, 3.2, 3.8, 5.1, 6.2, 6.9, 8.1, 9, -30])"
+result      = "0.802577857530427"
+see_also    = ["corr", "spearman", "winsorized_correlation"]
+
+[[fn]]
+name        = "point_biserial"
+aliases     = ["point_biserial_correlation"]
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(flags: series, values: series) -> float"
+cpp         = "scrub::math::stats::point_biserial"
+header      = "math/stats_corr.hpp"
+summary     = "Point-biserial correlation between a 0/1 variable and a numeric one."
+description = "Pearson correlation when one variable only takes the values 0 and 1 (group membership). Positive when group 1 has the higher values. NaN if flags contains anything but 0 and 1. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["binary vs continuous correlation", "point biserial r", "group indicator correlation", "dichotomous correlation", "success flag versus value"]
+example     = "point_biserial([0, 0, 1, 1, 0, 1, 1, 0], [2.1, 3, 5.5, 4.8, 2.9, 6.1, 5.2, 3.3])"
+result      = "0.941867457350726"
+see_also    = ["corr", "rank_biserial"]
+
+[[fn]]
+name        = "partial_correlation"
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series, zs: series) -> float"
+cpp         = "scrub::math::stats::partial_correlation"
+header      = "math/stats_corr.hpp"
+summary     = "Correlation of x and y after removing the linear effect of z."
+formula     = "r_{xy\\cdot z}=\\frac{r_{xy}-r_{xz}r_{yz}}{\\sqrt{(1-r_{xz}^2)(1-r_{yz}^2)}}"
+description = "Correlates the residuals of x and y after regressing each on z: the relation that is left once z is held fixed. Needs at least 3 complete triples. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["control for a third variable", "partial r", "correlation holding z constant", "remove confounder", "adjusted correlation"]
+example     = "partial_correlation([2, 4, 5, 7, 9, 10, 12, 15], [1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16], [1, 3, 2, 5, 4, 6, 8, 7])"
+result      = "0.918295627262291"
+see_also    = ["semipartial_correlation", "corr"]
+
+[[fn]]
+name        = "semipartial_correlation"
+aliases     = ["part_correlation"]
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series, zs: series) -> float"
+cpp         = "scrub::math::stats::semipartial_correlation"
+header      = "math/stats_corr.hpp"
+summary     = "Correlation of y with the part of x not explained by z (part correlation)."
+formula     = "r_{y(x\\cdot z)}=\\frac{r_{xy}-r_{xz}r_{yz}}{\\sqrt{1-r_{xz}^2}}"
+description = "Only x is purified of z, y is left as is; its square is the extra variance of y that x explains beyond z. Needs at least 3 complete triples. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["part correlation", "semi partial r", "unique contribution of x", "incremental correlation", "spcorr"]
+example     = "semipartial_correlation([2, 4, 5, 7, 9, 10, 12, 15], [1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16], [1, 3, 2, 5, 4, 6, 8, 7])"
+result      = "0.338100512378931"
+see_also    = ["partial_correlation", "corr"]
+
+[[fn]]
+name        = "lin_concordance"
+aliases     = ["concordance_correlation", "lins_ccc"]
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::lin_concordance"
+header      = "math/stats_corr.hpp"
+summary     = "Lin's concordance correlation coefficient: agreement of two measurements."
+formula     = "\\rho_c=\\frac{2s_{xy}}{s_x^2+s_y^2+(\\bar x-\\bar y)^2}"
+description = "Like Pearson r but also penalises a shift in mean or scale: 1 only when the points lie on the identity line y = x. Use it to compare a method against a reference. Variances use divisor n. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["concordance correlation coefficient", "ccc", "agreement between two raters", "bland altman agreement", "reproducibility index"]
+example     = "lin_concordance([2, 4, 5, 7, 9, 10, 12, 15], [1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16])"
+result      = "0.981149986438839"
+see_also    = ["corr", "covariance_pop"]
+
+[[fn]]
+name        = "fisher_z"
+aliases     = ["fisher_transform"]
+category    = "statistics/correlation"
+kind        = "pure"
+sig         = "(r: float) -> float"
+cpp         = "scrub::math::stats::fisher_z"
+header      = "math/stats_corr.hpp"
+summary     = "Fisher z-transform of a correlation: atanh(r)."
+formula     = "z=\\tfrac12\\ln\\frac{1+r}{1-r}=\\operatorname{atanh}(r)"
+description = "Makes the sampling distribution of a correlation approximately normal with standard error 1/sqrt(n-3): use it for confidence intervals and for comparing correlations. r = +-1 gives +-inf and |r| > 1 is NaN."
+keywords    = ["atanh correlation", "fisher transformation", "correlation confidence interval", "normalize correlation", "z transform of r"]
+example     = "fisher_z(0.5)"
+result      = "0.549306144334055"
+see_also    = ["fisher_z_inverse", "adjusted_correlation", "corr"]
+
+[[fn]]
+name        = "fisher_z_inverse"
+aliases     = ["inverse_fisher_z"]
+category    = "statistics/correlation"
+kind        = "pure"
+sig         = "(z: float) -> float"
+cpp         = "scrub::math::stats::fisher_z_inverse"
+header      = "math/stats_corr.hpp"
+summary     = "Inverse Fisher transform: tanh(z), back to a correlation."
+formula     = "r=\\tanh(z)"
+description = "Use it to turn the ends of a confidence interval computed on the z scale back into correlations."
+keywords    = ["inverse fisher", "tanh of z", "z to correlation", "back transform correlation"]
+example     = "fisher_z_inverse(0.5493061443340549)"
+result      = "0.5"
+see_also    = ["fisher_z"]
+
+[[fn]]
+name        = "adjusted_correlation"
+category    = "statistics/correlation"
+kind        = "pure"
+sig         = "(r: float, n: int) -> float"
+cpp         = "scrub::math::stats::adjusted_correlation"
+header      = "math/stats_corr.hpp"
+summary     = "Olkin-Pratt style bias-adjusted correlation."
+formula     = "r_{adj}=r\\left(1+\\frac{1-r^2}{2(n-3)}\\right)"
+description = "The sample correlation is slightly biased towards 0; r (1 + (1 - r^2) / (2 (n - 3))) is the usual first-order adjustment. Needs n > 3 and |r| <= 1, otherwise NaN."
+keywords    = ["unbiased correlation", "olkin pratt", "small sample correlation correction", "bias corrected r", "shrinkage adjusted correlation"]
+example     = "adjusted_correlation(0.5, 10)"
+result      = "0.526785714285714"
+see_also    = ["fisher_z", "corr"]
+
+[[fn]]
+name        = "rank_biserial"
+aliases     = ["cliffs_delta"]
+category    = "statistics/association"
+kind        = "series"
+sig         = "(a: series, b: series) -> float"
+cpp         = "scrub::math::stats::rank_biserial"
+header      = "math/stats_corr.hpp"
+summary     = "Rank-biserial correlation between two independent groups."
+formula     = "r_{rb}=\\frac{2U}{n_1 n_2}-1"
+description = "2U/(n1 n2) - 1 where U counts the pairs (a_i, b_j) with a_i > b_j (ties count half). Ranges from -1 (every b above every a) to 1; it is the effect size that goes with the Mann-Whitney test. NaN values are dropped from each group. Groups may have different sizes."
+keywords    = ["mann whitney effect size", "wilcoxon effect size", "probability of superiority minus", "cliffs delta", "group comparison effect size"]
+example     = "rank_biserial([3.1, 4.2, 5, 6.3, 7.7, 8.1], [2, 3.5, 4.1, 5, 5.2, 6, 9])"
+result      = "0.214285714285714"
+see_also    = ["point_biserial", "spearman"]
+
+[[fn]]
+name        = "weighted_covariance"
+category    = "statistics/covariance"
+kind        = "series"
+sig         = "(xs: series, ys: series, ws: series) -> float"
+cpp         = "scrub::math::stats::weighted_covariance"
+header      = "math/stats_corr.hpp"
+summary     = "Covariance with non-negative reliability weights."
+description = "Weighted means are used, and the divisor V1 - V2/V1 (V1 = sum of weights, V2 = sum of squared weights) makes it unbiased; with equal weights it equals the sample covariance. Negative or non-finite weights give NaN. Rows with a NaN in any of the three series are dropped."
+keywords    = ["weighted cov", "covariance with weights", "reliability weights covariance", "volume weighted covariance", "aweights"]
+example     = "weighted_covariance([2, 4, 5, 7, 9, 10, 12, 15], [1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16], [1, 2, 1, 3, 1, 2, 1, 4])"
+result      = "24.5734042553192"
+see_also    = ["weighted_correlation", "covariance"]
+
+[[fn]]
+name        = "weighted_correlation"
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series, ws: series) -> float"
+cpp         = "scrub::math::stats::weighted_correlation"
+header      = "math/stats_corr.hpp"
+summary     = "Pearson correlation with non-negative weights."
+description = "Weighted covariance divided by the weighted standard deviations. Useful when observations differ in reliability or when each row stands for several trades (weight = volume). NaN for zero variance or invalid weights."
+keywords    = ["weighted pearson", "correlation with weights", "volume weighted correlation", "weighted r"]
+example     = "weighted_correlation([2, 4, 5, 7, 9, 10, 12, 15], [1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16], [1, 2, 1, 3, 1, 2, 1, 4])"
+result      = "0.990307329545817"
+see_also    = ["weighted_covariance", "corr"]
+
+[[fn]]
+name        = "gaussian_rank_correlation"
+aliases     = ["normal_scores_correlation"]
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::gaussian_rank_correlation"
+header      = "math/stats_corr.hpp"
+summary     = "Correlation of the normal scores (van der Waerden) of two series."
+description = "Replaces each value by the standard normal quantile of rank/(n+1) and then takes the Pearson correlation. Has the efficiency of Pearson for normal data and the robustness of rank methods. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["normal scores correlation", "van der waerden correlation", "rank based gaussian correlation", "copula correlation", "normal copula parameter"]
+example     = "gaussian_rank_correlation([2, 4, 5, 7, 9, 10, 12, 15], [1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16])"
+result      = "0.982876511810856"
+see_also    = ["spearman", "corr"]
+
+[[fn]]
+name        = "winsorized_correlation"
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series, proportion: float = 0.1) -> float"
+cpp         = "scrub::math::stats::winsorized_correlation"
+header      = "math/stats_corr.hpp"
+summary     = "Pearson correlation after winsorizing both series."
+description = "Clips the lowest and highest `proportion` of each series to the nearest remaining value, then correlates. proportion must be in [0, 0.5); 0 equals plain Pearson. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["trimmed correlation", "robust pearson", "clipped outliers correlation", "winsor correlation"]
+example     = "winsorized_correlation([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], [2.5, 2, 5, 5.5, 9.5, 7, 11.5, 11, 13.8, 14.7, 17.5, 17, 21.5, 19, 23.2, 23.3, 26.5, 26, 28.5, 90], 0.1)"
+result      = "0.990289735951876"
+see_also    = ["corr", "biweight_midcorrelation"]
+
+[[fn]]
+name        = "blomqvist_beta"
+category    = "statistics/correlation"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::blomqvist_beta"
+header      = "math/stats_corr.hpp"
+summary     = "Blomqvist's beta (medial correlation): sign agreement around the medians."
+description = "(P - N) / (P + N) where P counts points in the upper-right or lower-left quadrant around the two medians and N the others. Very robust and easy to interpret; ignores the size of deviations. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["medial correlation", "quadrant correlation", "median cross correlation", "sign correlation", "blomqvist"]
+example     = "blomqvist_beta([2, 4, 5, 7, 9, 10, 12, 15], [1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16])"
+result      = "0.5"
+see_also    = ["spearman", "kendall_tau_b"]
+
+[[fn]]
+name        = "chatterjee_xi"
+aliases     = ["xi_correlation"]
+category    = "statistics/association"
+kind        = "series"
+sig         = "(xs: series, ys: series) -> float"
+cpp         = "scrub::math::stats::chatterjee_xi"
+header      = "math/stats_corr.hpp"
+summary     = "Chatterjee's xi: asymmetric rank correlation for any functional relation."
+formula     = "\\xi_n=1-\\frac{3\\sum_i|r_{i+1}-r_i|}{n^2-1}"
+description = "Close to 0 for independence and close to 1 when y is a (noisy-free) function of x, however non-linear; it is not symmetric, so chatterjee_xi(x, y) differs from chatterjee_xi(y, x). Needs at least 3 pairs. Ties in x keep input order. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["xi correlation", "functional dependence", "nonmonotone dependence", "chatterjee coefficient", "asymmetric correlation"]
+example     = "chatterjee_xi([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6], [25, 16, 9, 4, 1, 0, 1, 4, 9, 16, 25, 36])"
+result      = "0.551601423487544"
+see_also    = ["distance_correlation", "mutual_information", "spearman"]
+
+[[fn]]
+name        = "mutual_information"
+category    = "statistics/association"
+kind        = "series"
+sig         = "(xs: series, ys: series, bins: int = 10, base: float = 2.0) -> float"
+cpp         = "scrub::math::stats::mutual_information"
+header      = "math/stats_corr.hpp"
+summary     = "Mutual information between two series from an equal-width 2D histogram."
+formula     = "I(X;Y)=\\sum_{x,y}p(x,y)\\log\\frac{p(x,y)}{p(x)p(y)}"
+description = "How many bits (base 2; use e for nats) knowing x tells you about y, with any kind of dependence. Both series are cut into `bins` equal-width bins. 0 means independent; estimates are biased upwards for few observations or many bins. Output is in units of log base `base`. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["mi", "information shared by two variables", "entropy based dependence", "nonlinear association", "bits of information"]
+example     = "mutual_information([2, 4, 5, 7, 9, 10, 12, 15], [1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16], 4, 2)"
+result      = "1.40563906222957"
+see_also    = ["normalized_mutual_information", "distance_correlation", "entropy"]
+
+[[fn]]
+name        = "normalized_mutual_information"
+category    = "statistics/association"
+kind        = "series"
+sig         = "(xs: series, ys: series, bins: int = 10) -> float"
+cpp         = "scrub::math::stats::normalized_mutual_information"
+header      = "math/stats_corr.hpp"
+summary     = "Mutual information scaled to [0, 1] by the mean of the two entropies."
+formula     = "\\mathrm{NMI}=\\frac{2I(X;Y)}{H(X)+H(Y)}"
+description = "I(X;Y) / ((H(X) + H(Y)) / 2) on an equal-width 2D histogram (arithmetic normalisation as in scikit-learn). 1 means each series determines the other; 0 independence. Observations where either value is NaN are dropped (pairwise complete); unequal lengths give NaN."
+keywords    = ["nmi", "normalized mutual info", "scaled information", "clustering agreement score", "dependence between 0 and 1"]
+example     = "normalized_mutual_information([2, 4, 5, 7, 9, 10, 12, 15], [1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16], 4)"
+result      = "0.737620827621466"
+see_also    = ["mutual_information", "distance_correlation"]
+
+[[fn]]
+name        = "phi_coefficient"
+aliases     = ["matthews_correlation", "mcc_2x2"]
+category    = "statistics/association"
+kind        = "pure"
+sig         = "(a: float, b: float, c: float, d: float) -> float"
+cpp         = "scrub::math::stats::phi_coefficient"
+header      = "math/stats_corr.hpp"
+summary     = "Phi coefficient of a 2x2 table [[a, b], [c, d]] (Pearson r for two binary variables)."
+formula     = "\\phi=\\frac{ad-bc}{\\sqrt{(a+b)(c+d)(a+c)(b+d)}}"
+description = "(ad - bc) / sqrt((a+b)(c+d)(a+c)(b+d)). a, b are the first row counts and c, d the second row. Ranges from -1 to 1; NaN if a margin is empty."
+keywords    = ["mcc", "matthews correlation", "binary correlation", "2x2 table correlation", "phi", "four fold point correlation"]
+example     = "phi_coefficient(10, 20, 30, 25)"
+result      = "-0.203090598614981"
+see_also    = ["cramers_v", "yule_q", "odds_ratio"]
+
+[[fn]]
+name        = "yule_q"
+category    = "statistics/association"
+kind        = "pure"
+sig         = "(a: float, b: float, c: float, d: float) -> float"
+cpp         = "scrub::math::stats::yule_q"
+header      = "math/stats_corr.hpp"
+summary     = "Yule's Q of a 2x2 table: (ad - bc) / (ad + bc)."
+formula     = "Q=\\frac{ad-bc}{ad+bc}"
+description = "A simple association measure from -1 to 1 related to the odds ratio: Q = (OR - 1)/(OR + 1). It reaches +-1 as soon as one cell is empty."
+keywords    = ["yules q", "association 2x2", "odds ratio based correlation", "gamma for 2x2"]
+example     = "yule_q(10, 20, 30, 25)"
+result      = "-0.411764705882353"
+see_also    = ["yule_y", "odds_ratio", "phi_coefficient"]
+
+[[fn]]
+name        = "yule_y"
+category    = "statistics/association"
+kind        = "pure"
+sig         = "(a: float, b: float, c: float, d: float) -> float"
+cpp         = "scrub::math::stats::yule_y"
+header      = "math/stats_corr.hpp"
+summary     = "Yule's Y (coefficient of colligation) of a 2x2 table."
+formula     = "Y=\\frac{\\sqrt{ad}-\\sqrt{bc}}{\\sqrt{ad}+\\sqrt{bc}}"
+description = "(sqrt(ad) - sqrt(bc)) / (sqrt(ad) + sqrt(bc)); like Q but less extreme, and closer to phi for balanced tables."
+keywords    = ["coefficient of colligation", "yules y", "association measure sqrt odds", "2x2 association"]
+example     = "yule_y(10, 20, 30, 25)"
+result      = "-0.215438087881476"
+see_also    = ["yule_q", "phi_coefficient"]
+
+[[fn]]
+name        = "odds_ratio"
+category    = "statistics/association"
+kind        = "pure"
+sig         = "(a: float, b: float, c: float, d: float) -> float"
+cpp         = "scrub::math::stats::odds_ratio"
+header      = "math/stats_corr.hpp"
+summary     = "Odds ratio ad / bc of a 2x2 table."
+formula     = "\\mathrm{OR}=\\frac{a/b}{c/d}=\\frac{ad}{bc}"
+description = "Odds of the outcome in row 1 divided by the odds in row 2 for counts [[a, b], [c, d]]. 1 means no association; above 1 positive association. inf or NaN when a cell product is 0."
+keywords    = ["relative odds", "or of contingency table", "ratio of odds", "exposure outcome odds", "cross product ratio"]
+example     = "odds_ratio(10, 20, 30, 25)"
+result      = "0.416666666666667"
+see_also    = ["log_odds_ratio", "yule_q", "phi_coefficient"]
+
+[[fn]]
+name        = "log_odds_ratio"
+category    = "statistics/association"
+kind        = "pure"
+sig         = "(a: float, b: float, c: float, d: float) -> float"
+cpp         = "scrub::math::stats::log_odds_ratio"
+header      = "math/stats_corr.hpp"
+summary     = "Natural log of the odds ratio of a 2x2 table."
+formula     = "\\ln\\frac{ad}{bc}"
+description = "ln(ad/bc): symmetric around 0 (no association), approximately normal with standard error sqrt(1/a + 1/b + 1/c + 1/d) - the scale used by logistic regression coefficients."
+keywords    = ["log odds", "logistic regression coefficient 2x2", "ln of odds ratio", "log or"]
+example     = "log_odds_ratio(10, 20, 30, 25)"
+result      = "-0.8754687373539"
+see_also    = ["odds_ratio"]
+
+[[fn]]
+name        = "cramers_v"
+aliases     = ["cramer_v"]
+category    = "statistics/association"
+kind        = "series"
+sig         = "(table: matrix) -> float"
+cpp         = "scrub::math::stats::cramers_v"
+header      = "math/stats_corr.hpp"
+summary     = "Cramer's V association between two categorical variables from a count table."
+formula     = "V=\\sqrt{\\frac{\\chi^2}{n\\,(k-1)}}"
+description = "sqrt(chi2 / (n (k - 1))) with k the smaller table dimension. 0 means no association and 1 perfect association, for tables of any size. Entries must be non-negative counts and no row or column may sum to zero."
+keywords    = ["cramers v", "categorical association", "chi square effect size", "association contingency table", "nominal correlation"]
+example     = "cramers_v(mat_from_rows([12, 5, 7, 3, 14, 9], 3))"
+result      = "0.443822400529622"
+see_also    = ["cramers_v_corrected", "contingency_coefficient", "phi_coefficient"]
+
+[[fn]]
+name        = "cramers_v_corrected"
+category    = "statistics/association"
+kind        = "series"
+sig         = "(table: matrix) -> float"
+cpp         = "scrub::math::stats::cramers_v_corrected"
+header      = "math/stats_corr.hpp"
+summary     = "Bias-corrected Cramer's V (Bergsma-Wicher)."
+description = "Subtracts the chance level of chi-square so independent variables give about 0 instead of a small positive number, which matters for small samples or large tables."
+keywords    = ["bias corrected cramers v", "cramers v adjusted", "unbiased association", "bergsma correction", "small sample categorical association"]
+example     = "cramers_v_corrected(mat_from_rows([12, 5, 7, 3, 14, 9], 3))"
+result      = "0.399268545733474"
+see_also    = ["cramers_v"]
+
+[[fn]]
+name        = "contingency_coefficient"
+aliases     = ["pearson_contingency"]
+category    = "statistics/association"
+kind        = "series"
+sig         = "(table: matrix) -> float"
+cpp         = "scrub::math::stats::contingency_coefficient"
+header      = "math/stats_corr.hpp"
+summary     = "Pearson's contingency coefficient sqrt(chi2 / (chi2 + n))."
+formula     = "C=\\sqrt{\\frac{\\chi^2}{\\chi^2+n}}"
+description = "Association of a count table between 0 and an upper limit below 1 that depends on the table size, so only compare tables of the same shape (cramers_v is not limited this way)."
+keywords    = ["pearson contingency", "contingency coefficient c", "chi square based association", "table association"]
+example     = "contingency_coefficient(mat_from_rows([12, 5, 7, 3, 14, 9], 3))"
+result      = "0.405663632579567"
+see_also    = ["cramers_v"]
+
+[[fn]]
+name        = "correlation_matrix"
+aliases     = ["corr_matrix", "corrcoef"]
+category    = "statistics/covariance"
+kind        = "series"
+sig         = "(data: matrix) -> matrix"
+cpp         = "scrub::math::stats::correlation_matrix"
+header      = "math/stats_corr.hpp"
+summary     = "Pearson correlation matrix of the columns of a data matrix."
+description = "Rows are observations and columns are variables. Entry (i, j) is the correlation of column i with column j using pairwise-complete rows (so NaNs only drop the rows they touch). The diagonal is 1 for non-constant columns."
+keywords    = ["correlation table", "corr matrix", "all pairs correlation", "correlation of every column", "heatmap data"]
+example     = "correlation_matrix(mat_from_cols([2, 4, 5, 7, 9, 10, 12, 15, 1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16, 1, 3, 2, 5, 4, 6, 8, 7], 8))"
+result      = "[[1, 0.986842137249863, 0.913266025895431], [0.986842137249863, 1, 0.929753483654997], [0.913266025895431, 0.929753483654997, 1]]"
+see_also    = ["spearman_matrix", "covariance_matrix", "covariance_to_correlation"]
+
+[[fn]]
+name        = "spearman_matrix"
+aliases     = ["spearman_corr_matrix"]
+category    = "statistics/covariance"
+kind        = "series"
+sig         = "(data: matrix) -> matrix"
+cpp         = "scrub::math::stats::spearman_matrix"
+header      = "math/stats_corr.hpp"
+summary     = "Spearman rank correlation matrix of the columns."
+description = "Same layout as correlation_matrix but entry (i, j) is the Spearman rank correlation; pairwise-complete rows."
+keywords    = ["rank correlation matrix", "spearman table", "monotonic correlation matrix"]
+example     = "spearman_matrix(mat_from_cols([2, 4, 5, 7, 9, 10, 12, 15, 1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16, 1, 3, 2, 5, 4, 6, 8, 7], 8))"
+result      = "[[1, 0.976190476190476, 0.928571428571429], [0.976190476190476, 1, 0.952380952380952], [0.928571428571429, 0.952380952380952, 1]]"
+see_also    = ["correlation_matrix", "kendall_matrix"]
+
+[[fn]]
+name        = "kendall_matrix"
+aliases     = ["kendall_corr_matrix"]
+category    = "statistics/covariance"
+kind        = "series"
+sig         = "(data: matrix) -> matrix"
+cpp         = "scrub::math::stats::kendall_matrix"
+header      = "math/stats_corr.hpp"
+summary     = "Kendall tau-b matrix of the columns."
+description = "Entry (i, j) is kendall_tau_b of column i and column j with pairwise-complete rows."
+keywords    = ["kendall correlation matrix", "tau matrix", "rank concordance matrix"]
+example     = "kendall_matrix(mat_from_cols([2, 4, 5, 7, 9, 10, 12, 15, 1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16, 1, 3, 2, 5, 4, 6, 8, 7], 8))"
+result      = "[[1, 0.928571428571428, 0.785714285714286], [0.928571428571428, 1, 0.857142857142857], [0.785714285714286, 0.857142857142857, 1]]"
+see_also    = ["correlation_matrix", "spearman_matrix"]
+
+[[fn]]
+name        = "covariance_matrix"
+aliases     = ["cov_matrix", "variance_covariance_matrix"]
+category    = "statistics/covariance"
+kind        = "series"
+sig         = "(data: matrix, ddof: int = 1) -> matrix"
+cpp         = "scrub::math::stats::covariance_matrix"
+header      = "math/stats_corr.hpp"
+summary     = "Covariance matrix of the columns of a data matrix."
+formula     = "S_{ij}=\\frac{1}{n-\\mathrm{ddof}}\\sum_t (x_{ti}-\\bar x_i)(x_{tj}-\\bar x_j)"
+description = "Rows are observations and columns variables; entry (i, j) is the covariance of columns i and j over their pairwise-complete rows with divisor n - ddof (ddof = 1 sample, 0 population). Symmetric with the variances on the diagonal."
+keywords    = ["cov matrix", "variance covariance matrix", "covariance of columns", "sigma matrix", "portfolio covariance input"]
+example     = "covariance_matrix(mat_from_cols([2, 4, 5, 7, 9, 10, 12, 15, 1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16, 1, 3, 2, 5, 4, 6, 8, 7], 8))"
+result      = "[[18.8571428571429, 20.6714285714286, 9.71428571428571], [20.6714285714286, 23.2685714285714, 10.9857142857143], [9.71428571428571, 10.9857142857143, 6]]"
+see_also    = ["correlation_matrix", "covariance_to_correlation", "ledoit_wolf_covariance"]
+
+[[fn]]
+name        = "covariance_to_correlation"
+aliases     = ["cov2cor"]
+category    = "statistics/covariance"
+kind        = "series"
+sig         = "(cov: matrix) -> matrix"
+cpp         = "scrub::math::stats::covariance_to_correlation"
+header      = "math/stats_corr.hpp"
+summary     = "Convert a covariance matrix into a correlation matrix."
+formula     = "R_{ij}=\\frac{S_{ij}}{\\sqrt{S_{ii}S_{jj}}}"
+description = "Divides entry (i, j) by sqrt(cov(i,i) cov(j,j)). Rejects non-square input (all NaN) and gives NaN where a variance is 0. Use it on shrunk or model-based covariance matrices."
+keywords    = ["covariance to correlation", "normalize covariance", "cov2cor", "standardize covariance matrix", "scale covariance"]
+example     = "covariance_to_correlation(mat_from_rows([18.85714286, 20.67142857, 9.714285714, 20.67142857, 23.26857143, 10.98571429, 9.714285714, 10.98571429, 6], 3))"
+result      = "[[1, 0.986842137249863, 0.913266025895431], [0.986842137249863, 1, 0.929753483654997], [0.913266025895431, 0.929753483654997, 1]]"
+see_also    = ["correlation_matrix", "covariance_matrix"]
+
+[[fn]]
+name        = "ewma_covariance_matrix"
+aliases     = ["riskmetrics_covariance"]
+category    = "statistics/covariance"
+kind        = "series"
+sig         = "(data: matrix, decay: float = 0.94) -> matrix"
+cpp         = "scrub::math::stats::ewma_covariance_matrix"
+header      = "math/stats_corr.hpp"
+summary     = "Exponentially weighted covariance matrix (RiskMetrics style)."
+formula     = "S=\\sum_t w_t (x_t-\\mu)(x_t-\\mu)^\\top,\\ w_t\\propto\\lambda^{n-1-t}"
+description = "Row t gets weight proportional to decay^(n-1-t), so the newest row (last) counts most; decay 0.94 is the RiskMetrics daily value. Weights are normalised, weighted means are removed. decay must be in (0, 1); rows containing NaN are dropped; needs at least 2 rows."
+keywords    = ["riskmetrics covariance", "exponentially weighted covariance", "ewma cov matrix", "decay weighted covariance", "recent data heavier covariance"]
+example     = "ewma_covariance_matrix(mat_from_cols([2, 4, 5, 7, 9, 10, 12, 15, 1.5, 3.9, 4.2, 8.1, 8, 11.2, 11.9, 16, 1, 3, 2, 5, 4, 6, 8, 7], 8), 0.9)"
+result      = "[[16.452041671699, 18.053517914873, 8.20033534676], [18.053517914873, 20.3546444972568, 9.23706872475237], [8.20033534676, 9.23706872475237, 5.0447890485993]]"
+see_also    = ["covariance_matrix", "ewm_cov"]
+
+[[fn]]
+name        = "ledoit_wolf_shrinkage"
+category    = "statistics/covariance"
+kind        = "series"
+sig         = "(data: matrix) -> float"
+cpp         = "scrub::math::stats::ledoit_wolf_shrinkage"
+header      = "math/stats_corr.hpp"
+summary     = "Ledoit-Wolf shrinkage intensity (0 to 1) for the sample covariance matrix."
+description = "How far to pull the sample covariance towards a scaled identity matrix (Ledoit and Wolf 2004, as in scikit-learn): near 0 when there is plenty of data, near 1 when columns are many compared with rows. Rows with NaN are dropped."
+keywords    = ["covariance shrinkage intensity", "shrinkage coefficient", "ledoit wolf delta", "how much to shrink covariance"]
+example     = "ledoit_wolf_shrinkage(mat_from_cols([3.040919121, 0.5473507079, 0.1347869237, 0.7187125818, 1.481945389, 1.024259565, 0.8171610254, 0.7564413209, 1.882538967, -1.828162307, -0.5352054706, 0.5580781909, 3.890392979, 0.1913099448, 1.002419088, 2.557950634, 1.449105644, 1.880534262, 2.0216195, 0.6072256641, 0.6513993373, -1.084665278, 2.222686468, -0.255564455, 1.886192621, 2.008851778, 3.097245574, 0.4142341372, 1.265621708, 0.3467472854, 0.5158501632, 0.3640703965, 0.6925265283, 0.3981689125, 0.9917496115, 0.6037923689, 1.117397279, 0.5309877789, 1.688407695, -0.8605487946], 10))"
+result      = "0.689464019906594"
+see_also    = ["ledoit_wolf_covariance", "oas_shrinkage"]
+
+[[fn]]
+name        = "ledoit_wolf_covariance"
+category    = "statistics/covariance"
+kind        = "series"
+sig         = "(data: matrix) -> matrix"
+cpp         = "scrub::math::stats::ledoit_wolf_covariance"
+header      = "math/stats_corr.hpp"
+summary     = "Ledoit-Wolf shrunk covariance matrix (well conditioned estimate)."
+formula     = "\\hat\\Sigma=(1-s)S+s\\,\\frac{\\mathrm{tr}S}{p}I"
+description = "(1 - s) S + s mu I with S the empirical covariance (divisor n), mu = trace(S)/p and s the Ledoit-Wolf intensity. Always invertible, so use it for portfolio optimisation with few observations. Matches scikit-learn's LedoitWolf."
+keywords    = ["shrinkage covariance estimator", "ledoit wolf estimator", "regularized covariance", "well conditioned covariance", "portfolio covariance shrinkage"]
+example     = "ledoit_wolf_covariance(mat_from_cols([3.040919121, 0.5473507079, 0.1347869237, 0.7187125818, 1.481945389, 1.024259565, 0.8171610254, 0.7564413209, 1.882538967, -1.828162307, -0.5352054706, 0.5580781909, 3.890392979, 0.1913099448, 1.002419088, 2.557950634, 1.449105644, 1.880534262, 2.0216195, 0.6072256641, 0.6513993373, -1.084665278, 2.222686468, -0.255564455, 1.886192621, 2.008851778, 3.097245574, 0.4142341372, 1.265621708, 0.3467472854, 0.5158501632, 0.3640703965, 0.6925265283, 0.3981689125, 0.9917496115, 0.6037923689, 1.117397279, 0.5309877789, 1.688407695, -0.8605487946], 10))"
+result      = "[[1.25401663993819, -0.091164009346044, 0.058966678143633, 0.158998747076847], [-0.091164009346044, 1.27735814446054, 0.258784628731611, 0.0780315283438236], [0.058966678143633, 0.258784628731611, 1.26805352788806, 0.111951510567674], [0.158998747076847, 0.0780315283438236, 0.111951510567674, 0.935949681143378]]"
+see_also    = ["ledoit_wolf_shrinkage", "oas_covariance", "covariance_matrix"]
+
+[[fn]]
+name        = "oas_shrinkage"
+category    = "statistics/covariance"
+kind        = "series"
+sig         = "(data: matrix) -> float"
+cpp         = "scrub::math::stats::oas_shrinkage"
+header      = "math/stats_corr.hpp"
+summary     = "Oracle approximating shrinkage (OAS) intensity for the covariance matrix."
+description = "Chen et al. 2010 shrinkage coefficient; converges to the oracle value faster than Ledoit-Wolf when data are Gaussian and samples few. Rows with NaN are dropped."
+keywords    = ["oracle approximating shrinkage", "oas coefficient", "covariance regularization strength"]
+example     = "oas_shrinkage(mat_from_cols([3.040919121, 0.5473507079, 0.1347869237, 0.7187125818, 1.481945389, 1.024259565, 0.8171610254, 0.7564413209, 1.882538967, -1.828162307, -0.5352054706, 0.5580781909, 3.890392979, 0.1913099448, 1.002419088, 2.557950634, 1.449105644, 1.880534262, 2.0216195, 0.6072256641, 0.6513993373, -1.084665278, 2.222686468, -0.255564455, 1.886192621, 2.008851778, 3.097245574, 0.4142341372, 1.265621708, 0.3467472854, 0.5158501632, 0.3640703965, 0.6925265283, 0.3981689125, 0.9917496115, 0.6037923689, 1.117397279, 0.5309877789, 1.688407695, -0.8605487946], 10))"
+result      = "0.841142835134998"
+see_also    = ["oas_covariance", "ledoit_wolf_shrinkage"]
+
+[[fn]]
+name        = "oas_covariance"
+category    = "statistics/covariance"
+kind        = "series"
+sig         = "(data: matrix) -> matrix"
+cpp         = "scrub::math::stats::oas_covariance"
+header      = "math/stats_corr.hpp"
+summary     = "OAS shrunk covariance matrix."
+description = "(1 - s) S + s mu I with the OAS intensity s (scikit-learn OAS estimator). Positive definite even when rows are fewer than columns."
+keywords    = ["oracle approximating shrinkage covariance", "oas estimator", "shrunk covariance gaussian", "regularized covariance small sample"]
+example     = "oas_covariance(mat_from_cols([3.040919121, 0.5473507079, 0.1347869237, 0.7187125818, 1.481945389, 1.024259565, 0.8171610254, 0.7564413209, 1.882538967, -1.828162307, -0.5352054706, 0.5580781909, 3.890392979, 0.1913099448, 1.002419088, 2.557950634, 1.449105644, 1.880534262, 2.0216195, 0.6072256641, 0.6513993373, -1.084665278, 2.222686468, -0.255564455, 1.886192621, 2.008851778, 3.097245574, 0.4142341372, 1.265621708, 0.3467472854, 0.5158501632, 0.3640703965, 0.6925265283, 0.3981689125, 0.9917496115, 0.6037923689, 1.117397279, 0.5309877789, 1.688407695, -0.8605487946], 10))"
+result      = "[[1.2197416187513, -0.0466356782814121, 0.0301648759302771, 0.0813370810368512], [-0.0466356782814121, 1.23168215211877, 0.132383347071667, 0.0399176525665537], [0.0301648759302771, 0.132383347071667, 1.22692230107537, 0.0572696908286943], [0.0813370810368512, 0.0399176525665537, 0.0572696908286943, 1.05703192148473]]"
+see_also    = ["oas_shrinkage", "ledoit_wolf_covariance"]
+
+[[fn]]
+name        = "kendall_w"
+category    = "statistics/association"
+kind        = "series"
+sig         = "(ratings: matrix) -> float"
+cpp         = "scrub::math::stats::kendall_w"
+header      = "math/stats_corr.hpp"
+summary     = "Kendall's coefficient of concordance W among several raters."
+formula     = "W=\\frac{12S}{m^2(n^3-n)}"
+description = "Rows are the items being ranked and columns the raters (or methods). W is 1 when all raters give the same ranking and 0 for no agreement. Ties are corrected for. Rows with NaN are dropped; needs at least 2 items and 2 raters."
+keywords    = ["agreement among raters", "inter rater concordance", "kendall coefficient of concordance", "ranking agreement", "consensus of rankings"]
+example     = "kendall_w(mat_from_rows([1, 2, 1, 2, 1, 3, 3, 3, 2, 4, 4, 4, 5, 6, 5, 6, 5, 6], 3))"
+result      = "0.911111111111111"
+see_also    = ["kendall_tau_b", "cronbach_alpha"]
+
+[[fn]]
+name        = "cronbach_alpha"
+aliases     = ["cronbach"]
+category    = "statistics/association"
+kind        = "series"
+sig         = "(items: matrix) -> float"
+cpp         = "scrub::math::stats::cronbach_alpha"
+header      = "math/stats_corr.hpp"
+summary     = "Cronbach's alpha: internal consistency (reliability) of a set of items."
+formula     = "\\alpha=\\frac{k}{k-1}\\left(1-\\frac{\\sum_i\\sigma_i^2}{\\sigma_T^2}\\right)"
+description = "Rows are respondents (or observations) and columns are items (or indicators). Values near 1 mean the items measure the same thing; above 0.7 is the usual rule of thumb. Rows with NaN are dropped; needs at least 2 rows and 2 columns."
+keywords    = ["reliability coefficient", "internal consistency", "scale reliability", "questionnaire consistency", "alpha reliability"]
+example     = "cronbach_alpha(mat_from_rows([3, 4, 3, 5, 2, 3, 3, 4, 4, 5, 4, 5, 1, 2, 2, 3, 5, 5, 4, 4, 3, 3, 2, 4], 4))"
+result      = "0.913955169920463"
+see_also    = ["kendall_w", "correlation_matrix"]

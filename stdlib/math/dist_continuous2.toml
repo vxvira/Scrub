@@ -1,0 +1,1558 @@
+# dist_continuous2. Generated from the authoring scripts; expected example results come from scipy. See docs/CATALOG.md.
+
+[[fn]]
+name        = "cauchypdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::cauchypdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the Cauchy distribution at x.'
+formula     = 'f(x)=\frac{1}{\pi\gamma\left[1+\left(\frac{x-x_0}{\gamma}\right)^2\right]}'
+description = 'Probability density f(x) of the Cauchy distribution (location loc (median) and scale gamma). Defined for all real x. No mean or variance exists (hence no stats function). NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['Cauchy pdf', 'Cauchy distribution probability density', 'cauchypdf', 'probability density Cauchy', 'density of Cauchy distribution', 'cauchy distribution', 'lorentzian', 'extremely heavy tails', 'breit wigner']
+example     = 'cauchypdf(1.0)'
+result      = '0.159154943091895'
+see_also    = ['cauchylogpdf', 'cauchycdf', 'cauchysf', 'cauchyppf', 'cauchyisf']
+
+[[fn]]
+name        = "cauchylogpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::cauchylogpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Natural log of the Cauchy probability density.'
+description = 'ln of the probability density of the Cauchy distribution (location loc (median) and scale gamma); stays finite where the pdf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['Cauchy log pdf', 'log likelihood Cauchy', 'cauchylogpdf', 'ln density Cauchy', 'log probability density Cauchy', 'cauchy distribution', 'lorentzian', 'extremely heavy tails', 'breit wigner']
+example     = 'cauchylogpdf(1.0)'
+result      = '-1.83787706640935'
+see_also    = ['cauchypdf', 'cauchycdf', 'cauchysf', 'cauchyppf', 'cauchyisf']
+
+[[fn]]
+name        = "cauchycdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::cauchycdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the Cauchy distribution.'
+formula     = 'F(x)=\frac12+\frac1\pi\arctan\frac{x-x_0}{\gamma}'
+description = 'P(X <= x) for the Cauchy distribution (location loc (median) and scale gamma). Defined for all real x. No mean or variance exists (hence no stats function). NaN input or invalid parameters give NaN. Relative error about 1e-15 in both tails (computed from arctan of the reciprocal).'
+keywords    = ['Cauchy cdf', 'Cauchy cumulative probability', 'cauchycdf', 'probability less than Cauchy', 'Cauchy distribution function', 'cauchy distribution', 'lorentzian', 'extremely heavy tails', 'breit wigner']
+example     = 'cauchycdf(3.0)'
+result      = '0.897583617650433'
+see_also    = ['cauchypdf', 'cauchylogpdf', 'cauchysf', 'cauchyppf', 'cauchyisf']
+
+[[fn]]
+name        = "cauchysf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::cauchysf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the Cauchy distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the Cauchy distribution (location loc (median) and scale gamma), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Relative error about 1e-15 in both tails.'
+keywords    = ['Cauchy survival function', 'Cauchy upper tail probability', 'Cauchy p value', 'cauchysf', 'probability greater than Cauchy', 'Cauchy complementary cdf', 'cauchy distribution', 'lorentzian', 'extremely heavy tails', 'breit wigner']
+example     = 'cauchysf(3.0)'
+result      = '0.102416382349567'
+see_also    = ['cauchypdf', 'cauchylogpdf', 'cauchycdf', 'cauchyppf', 'cauchyisf']
+
+[[fn]]
+name        = "cauchyppf"
+aliases     = ['cauchyinv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::cauchyppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the Cauchy distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the Cauchy distribution (location loc (median) and scale gamma), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['Cauchy quantile', 'Cauchy inverse cdf', 'Cauchy percent point function', 'cauchyppf', 'critical value Cauchy', 'Cauchy percentile', 'cauchy distribution', 'lorentzian', 'extremely heavy tails', 'breit wigner']
+example     = 'cauchyppf(0.9)'
+result      = '3.07768353717525'
+see_also    = ['cauchypdf', 'cauchylogpdf', 'cauchycdf', 'cauchysf', 'cauchyisf']
+
+[[fn]]
+name        = "cauchyisf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(q: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::cauchyisf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Inverse survival function of the Cauchy distribution: x with P(X > x) = q.'
+formula     = 'x=\bar F^{-1}(q)'
+description = 'The x with sf(x) = q for the Cauchy distribution (location loc (median) and scale gamma), q in [0, 1]. More accurate than ppf(1 - q) for tiny q because 1 - q is never formed. NaN for q outside [0, 1] or invalid parameters. Typical relative error 1e-12 or better.'
+keywords    = ['Cauchy inverse survival function', 'Cauchy upper quantile', 'Cauchy critical value upper tail', 'cauchyisf', 'Cauchy right tail quantile', 'cauchy distribution', 'lorentzian', 'extremely heavy tails', 'breit wigner']
+example     = 'cauchyisf(0.1)'
+result      = '3.07768353717525'
+see_also    = ['cauchypdf', 'cauchylogpdf', 'cauchycdf', 'cauchysf', 'cauchyppf']
+
+[[fn]]
+name        = "laplacepdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::laplacepdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the Laplace (double exponential) distribution at x.'
+formula     = 'f(x)=\frac{1}{2b}e^{-|x-\mu|/b}'
+description = 'Probability density f(x) of the Laplace (double exponential) distribution (location loc and scale b). Defined for all real x. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['Laplace (double exponential) pdf', 'Laplace (double exponential) distribution probability density', 'laplacepdf', 'probability density Laplace (double exponential)', 'density of Laplace (double exponential) distribution', 'laplace distribution', 'double exponential', 'least absolute deviation errors', 'lasso prior']
+example     = 'laplacepdf(1.0)'
+result      = '0.183939720585721'
+see_also    = ['laplacelogpdf', 'laplacecdf', 'laplacesf', 'laplaceppf', 'laplaceisf']
+
+[[fn]]
+name        = "laplacelogpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::laplacelogpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Natural log of the Laplace (double exponential) probability density.'
+description = 'ln of the probability density of the Laplace (double exponential) distribution (location loc and scale b); stays finite where the pdf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['Laplace (double exponential) log pdf', 'log likelihood Laplace (double exponential)', 'laplacelogpdf', 'ln density Laplace (double exponential)', 'log probability density Laplace (double exponential)', 'laplace distribution', 'double exponential', 'least absolute deviation errors', 'lasso prior']
+example     = 'laplacelogpdf(1.0)'
+result      = '-1.69314718055995'
+see_also    = ['laplacepdf', 'laplacecdf', 'laplacesf', 'laplaceppf', 'laplaceisf']
+
+[[fn]]
+name        = "laplacecdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::laplacecdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the Laplace (double exponential) distribution.'
+formula     = 'F(x)=\tfrac12 e^{(x-\mu)/b}\ (x<\mu)'
+description = 'P(X <= x) for the Laplace (double exponential) distribution (location loc and scale b). Defined for all real x. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['Laplace (double exponential) cdf', 'Laplace (double exponential) cumulative probability', 'laplacecdf', 'probability less than Laplace (double exponential)', 'Laplace (double exponential) distribution function', 'laplace distribution', 'double exponential', 'least absolute deviation errors', 'lasso prior']
+example     = 'laplacecdf(1.0)'
+result      = '0.816060279414279'
+see_also    = ['laplacepdf', 'laplacelogpdf', 'laplacesf', 'laplaceppf', 'laplaceisf']
+
+[[fn]]
+name        = "laplacesf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::laplacesf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the Laplace (double exponential) distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the Laplace (double exponential) distribution (location loc and scale b), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['Laplace (double exponential) survival function', 'Laplace (double exponential) upper tail probability', 'Laplace (double exponential) p value', 'laplacesf', 'probability greater than Laplace (double exponential)', 'Laplace (double exponential) complementary cdf', 'laplace distribution', 'double exponential', 'least absolute deviation errors', 'lasso prior']
+example     = 'laplacesf(1.0)'
+result      = '0.183939720585721'
+see_also    = ['laplacepdf', 'laplacelogpdf', 'laplacecdf', 'laplaceppf', 'laplaceisf']
+
+[[fn]]
+name        = "laplaceppf"
+aliases     = ['laplaceinv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::laplaceppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the Laplace (double exponential) distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the Laplace (double exponential) distribution (location loc and scale b), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['Laplace (double exponential) quantile', 'Laplace (double exponential) inverse cdf', 'Laplace (double exponential) percent point function', 'laplaceppf', 'critical value Laplace (double exponential)', 'Laplace (double exponential) percentile', 'laplace distribution', 'double exponential', 'least absolute deviation errors', 'lasso prior']
+example     = 'laplaceppf(0.9)'
+result      = '1.6094379124341'
+see_also    = ['laplacepdf', 'laplacelogpdf', 'laplacecdf', 'laplacesf', 'laplaceisf']
+
+[[fn]]
+name        = "laplaceisf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(q: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::laplaceisf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Inverse survival function of the Laplace (double exponential) distribution: x with P(X > x) = q.'
+formula     = 'x=\bar F^{-1}(q)'
+description = 'The x with sf(x) = q for the Laplace (double exponential) distribution (location loc and scale b), q in [0, 1]. More accurate than ppf(1 - q) for tiny q because 1 - q is never formed. NaN for q outside [0, 1] or invalid parameters. Typical relative error 1e-12 or better.'
+keywords    = ['Laplace (double exponential) inverse survival function', 'Laplace (double exponential) upper quantile', 'Laplace (double exponential) critical value upper tail', 'laplaceisf', 'Laplace (double exponential) right tail quantile', 'laplace distribution', 'double exponential', 'least absolute deviation errors', 'lasso prior']
+example     = 'laplaceisf(0.1)'
+result      = '1.6094379124341'
+see_also    = ['laplacepdf', 'laplacelogpdf', 'laplacecdf', 'laplacesf', 'laplaceppf']
+
+[[fn]]
+name        = "laplacestats"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(loc: float = 0.0, scale: float = 1.0) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::laplacestats"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the Laplace (double exponential) distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the Laplace (double exponential) distribution (location loc and scale b). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['Laplace (double exponential) mean variance', 'Laplace (double exponential) moments', 'Laplace (double exponential) skewness kurtosis', 'laplacestats', 'Laplace (double exponential) summary statistics', 'laplace distribution', 'double exponential', 'least absolute deviation errors', 'lasso prior']
+example     = 'laplacestats(0, 2)'
+result      = '(0, 8, 0, 3)'
+see_also    = ['laplacepdf', 'laplacelogpdf', 'laplacecdf', 'laplacesf', 'laplaceppf']
+
+[[fn]]
+name        = "logisticpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::logisticpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the logistic distribution at x.'
+formula     = 'f(x)=\frac{e^{-(x-\mu)/s}}{s\left(1+e^{-(x-\mu)/s}\right)^2}'
+description = 'Probability density f(x) of the logistic distribution (location mu and scale s). Defined for all real x. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['logistic pdf', 'logistic distribution probability density', 'logisticpdf', 'probability density logistic', 'density of logistic distribution', 'logistic distribution', 'sigmoid cdf', 'logit link quantile', 'logistic regression error']
+example     = 'logisticpdf(1.0)'
+result      = '0.196611933241482'
+see_also    = ['logisticlogpdf', 'logisticcdf', 'logisticsf', 'logisticppf', 'logisticisf']
+
+[[fn]]
+name        = "logisticlogpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::logisticlogpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Natural log of the logistic probability density.'
+description = 'ln of the probability density of the logistic distribution (location mu and scale s); stays finite where the pdf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['logistic log pdf', 'log likelihood logistic', 'logisticlogpdf', 'ln density logistic', 'log probability density logistic', 'logistic distribution', 'sigmoid cdf', 'logit link quantile', 'logistic regression error']
+example     = 'logisticlogpdf(1.0)'
+result      = '-1.62652337503645'
+see_also    = ['logisticpdf', 'logisticcdf', 'logisticsf', 'logisticppf', 'logisticisf']
+
+[[fn]]
+name        = "logisticcdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::logisticcdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the logistic distribution.'
+formula     = 'F(x)=\frac{1}{1+e^{-(x-\mu)/s}}'
+description = 'P(X <= x) for the logistic distribution (location mu and scale s). Defined for all real x. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['logistic cdf', 'logistic cumulative probability', 'logisticcdf', 'probability less than logistic', 'logistic distribution function', 'logistic distribution', 'sigmoid cdf', 'logit link quantile', 'logistic regression error']
+example     = 'logisticcdf(1.0)'
+result      = '0.731058578630005'
+see_also    = ['logisticpdf', 'logisticlogpdf', 'logisticsf', 'logisticppf', 'logisticisf']
+
+[[fn]]
+name        = "logisticsf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::logisticsf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the logistic distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the logistic distribution (location mu and scale s), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['logistic survival function', 'logistic upper tail probability', 'logistic p value', 'logisticsf', 'probability greater than logistic', 'logistic complementary cdf', 'logistic distribution', 'sigmoid cdf', 'logit link quantile', 'logistic regression error']
+example     = 'logisticsf(1.0)'
+result      = '0.268941421369995'
+see_also    = ['logisticpdf', 'logisticlogpdf', 'logisticcdf', 'logisticppf', 'logisticisf']
+
+[[fn]]
+name        = "logisticppf"
+aliases     = ['logisticinv', 'logit_scaled']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::logisticppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the logistic distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the logistic distribution (location mu and scale s), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['logistic quantile', 'logistic inverse cdf', 'logistic percent point function', 'logisticppf', 'critical value logistic', 'logistic percentile', 'logistic distribution', 'sigmoid cdf', 'logit link quantile', 'logistic regression error']
+example     = 'logisticppf(0.9)'
+result      = '2.19722457733622'
+see_also    = ['logisticpdf', 'logisticlogpdf', 'logisticcdf', 'logisticsf', 'logisticisf']
+
+[[fn]]
+name        = "logisticisf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(q: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::logisticisf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Inverse survival function of the logistic distribution: x with P(X > x) = q.'
+formula     = 'x=\bar F^{-1}(q)'
+description = 'The x with sf(x) = q for the logistic distribution (location mu and scale s), q in [0, 1]. More accurate than ppf(1 - q) for tiny q because 1 - q is never formed. NaN for q outside [0, 1] or invalid parameters. Typical relative error 1e-12 or better.'
+keywords    = ['logistic inverse survival function', 'logistic upper quantile', 'logistic critical value upper tail', 'logisticisf', 'logistic right tail quantile', 'logistic distribution', 'sigmoid cdf', 'logit link quantile', 'logistic regression error']
+example     = 'logisticisf(0.1)'
+result      = '2.19722457733622'
+see_also    = ['logisticpdf', 'logisticlogpdf', 'logisticcdf', 'logisticsf', 'logisticppf']
+
+[[fn]]
+name        = "logisticstats"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(loc: float = 0.0, scale: float = 1.0) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::logisticstats"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the logistic distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the logistic distribution (location mu and scale s). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['logistic mean variance', 'logistic moments', 'logistic skewness kurtosis', 'logisticstats', 'logistic summary statistics', 'logistic distribution', 'sigmoid cdf', 'logit link quantile', 'logistic regression error']
+example     = 'logisticstats(0, 2)'
+result      = '(0, 13.1594725347858, 0, 1.2)'
+see_also    = ['logisticpdf', 'logisticlogpdf', 'logisticcdf', 'logisticsf', 'logisticppf']
+
+[[fn]]
+name        = "gumbelpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::gumbelpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the Gumbel (largest extreme value) distribution at x.'
+formula     = 'f(x)=\frac1\beta e^{-(z+e^{-z})},\ z=\frac{x-\mu}{\beta}'
+description = 'Probability density f(x) of the Gumbel (largest extreme value) distribution (location mu and scale beta). Defined for all real x; the right tail is heavier than the left. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['Gumbel (largest extreme value) pdf', 'Gumbel (largest extreme value) distribution probability density', 'gumbelpdf', 'probability density Gumbel (largest extreme value)', 'density of Gumbel (largest extreme value) distribution', 'gumbel distribution', 'extreme value type I', 'block maxima', 'maximum of exponential tails']
+example     = 'gumbelpdf(1.0)'
+result      = '0.254646380043582'
+see_also    = ['gumbellogpdf', 'gumbelcdf', 'gumbelsf', 'gumbelppf', 'gumbelisf']
+
+[[fn]]
+name        = "gumbellogpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::gumbellogpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Natural log of the Gumbel (largest extreme value) probability density.'
+description = 'ln of the probability density of the Gumbel (largest extreme value) distribution (location mu and scale beta); stays finite where the pdf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['Gumbel (largest extreme value) log pdf', 'log likelihood Gumbel (largest extreme value)', 'gumbellogpdf', 'ln density Gumbel (largest extreme value)', 'log probability density Gumbel (largest extreme value)', 'gumbel distribution', 'extreme value type I', 'block maxima', 'maximum of exponential tails']
+example     = 'gumbellogpdf(1.0)'
+result      = '-1.36787944117144'
+see_also    = ['gumbelpdf', 'gumbelcdf', 'gumbelsf', 'gumbelppf', 'gumbelisf']
+
+[[fn]]
+name        = "gumbelcdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::gumbelcdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the Gumbel (largest extreme value) distribution.'
+formula     = 'F(x)=e^{-e^{-(x-\mu)/\beta}}'
+description = 'P(X <= x) for the Gumbel (largest extreme value) distribution (location mu and scale beta). Defined for all real x; the right tail is heavier than the left. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['Gumbel (largest extreme value) cdf', 'Gumbel (largest extreme value) cumulative probability', 'gumbelcdf', 'probability less than Gumbel (largest extreme value)', 'Gumbel (largest extreme value) distribution function', 'gumbel distribution', 'extreme value type I', 'block maxima', 'maximum of exponential tails']
+example     = 'gumbelcdf(1.0)'
+result      = '0.692200627555346'
+see_also    = ['gumbelpdf', 'gumbellogpdf', 'gumbelsf', 'gumbelppf', 'gumbelisf']
+
+[[fn]]
+name        = "gumbelsf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::gumbelsf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the Gumbel (largest extreme value) distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the Gumbel (largest extreme value) distribution (location mu and scale beta), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['Gumbel (largest extreme value) survival function', 'Gumbel (largest extreme value) upper tail probability', 'Gumbel (largest extreme value) p value', 'gumbelsf', 'probability greater than Gumbel (largest extreme value)', 'Gumbel (largest extreme value) complementary cdf', 'gumbel distribution', 'extreme value type I', 'block maxima', 'maximum of exponential tails']
+example     = 'gumbelsf(1.0)'
+result      = '0.307799372444654'
+see_also    = ['gumbelpdf', 'gumbellogpdf', 'gumbelcdf', 'gumbelppf', 'gumbelisf']
+
+[[fn]]
+name        = "gumbelppf"
+aliases     = ['gumbelinv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::gumbelppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the Gumbel (largest extreme value) distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the Gumbel (largest extreme value) distribution (location mu and scale beta), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['Gumbel (largest extreme value) quantile', 'Gumbel (largest extreme value) inverse cdf', 'Gumbel (largest extreme value) percent point function', 'gumbelppf', 'critical value Gumbel (largest extreme value)', 'Gumbel (largest extreme value) percentile', 'gumbel distribution', 'extreme value type I', 'block maxima', 'maximum of exponential tails']
+example     = 'gumbelppf(0.9)'
+result      = '2.25036732731245'
+see_also    = ['gumbelpdf', 'gumbellogpdf', 'gumbelcdf', 'gumbelsf', 'gumbelisf']
+
+[[fn]]
+name        = "gumbelisf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(q: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::gumbelisf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Inverse survival function of the Gumbel (largest extreme value) distribution: x with P(X > x) = q.'
+formula     = 'x=\bar F^{-1}(q)'
+description = 'The x with sf(x) = q for the Gumbel (largest extreme value) distribution (location mu and scale beta), q in [0, 1]. More accurate than ppf(1 - q) for tiny q because 1 - q is never formed. NaN for q outside [0, 1] or invalid parameters. Typical relative error 1e-12 or better.'
+keywords    = ['Gumbel (largest extreme value) inverse survival function', 'Gumbel (largest extreme value) upper quantile', 'Gumbel (largest extreme value) critical value upper tail', 'gumbelisf', 'Gumbel (largest extreme value) right tail quantile', 'gumbel distribution', 'extreme value type I', 'block maxima', 'maximum of exponential tails']
+example     = 'gumbelisf(0.1)'
+result      = '2.25036732731245'
+see_also    = ['gumbelpdf', 'gumbellogpdf', 'gumbelcdf', 'gumbelsf', 'gumbelppf']
+
+[[fn]]
+name        = "gumbelstats"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(loc: float = 0.0, scale: float = 1.0) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::gumbelstats"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the Gumbel (largest extreme value) distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the Gumbel (largest extreme value) distribution (location mu and scale beta). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['Gumbel (largest extreme value) mean variance', 'Gumbel (largest extreme value) moments', 'Gumbel (largest extreme value) skewness kurtosis', 'gumbelstats', 'Gumbel (largest extreme value) summary statistics', 'gumbel distribution', 'extreme value type I', 'block maxima', 'maximum of exponential tails']
+example     = 'gumbelstats(0, 2)'
+result      = '(1.15443132980307, 6.57973626739291, 1.13954709940465, 2.4)'
+see_also    = ['gumbelpdf', 'gumbellogpdf', 'gumbelcdf', 'gumbelsf', 'gumbelppf']
+
+[[fn]]
+name        = "paretopdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float, shape: float) -> float'
+cpp         = "scrub::math::dist::paretopdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the Pareto (type I) distribution at x.'
+formula     = 'f(x)=\frac{\alpha x_m^\alpha}{x^{\alpha+1}}\ (x\ge x_m)'
+description = 'Probability density f(x) of the Pareto (type I) distribution (scale x_m (the minimum value) and tail index alpha). Zero for x < scale. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['Pareto (type I) pdf', 'Pareto (type I) distribution probability density', 'paretopdf', 'probability density Pareto (type I)', 'density of Pareto (type I) distribution', 'pareto distribution', 'power law tail', '80/20 rule', 'wealth distribution']
+example     = 'paretopdf(2.0, 1, 3)'
+result      = '0.1875'
+see_also    = ['paretologpdf', 'paretocdf', 'paretosf', 'paretoppf', 'paretoisf']
+
+[[fn]]
+name        = "paretologpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float, shape: float) -> float'
+cpp         = "scrub::math::dist::paretologpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Natural log of the Pareto (type I) probability density.'
+description = 'ln of the probability density of the Pareto (type I) distribution (scale x_m (the minimum value) and tail index alpha); stays finite where the pdf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['Pareto (type I) log pdf', 'log likelihood Pareto (type I)', 'paretologpdf', 'ln density Pareto (type I)', 'log probability density Pareto (type I)', 'pareto distribution', 'power law tail', '80/20 rule', 'wealth distribution']
+example     = 'paretologpdf(2.0, 1, 3)'
+result      = '-1.67397643357167'
+see_also    = ['paretopdf', 'paretocdf', 'paretosf', 'paretoppf', 'paretoisf']
+
+[[fn]]
+name        = "paretocdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float, shape: float) -> float'
+cpp         = "scrub::math::dist::paretocdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the Pareto (type I) distribution.'
+formula     = 'F(x)=1-\left(\frac{x_m}{x}\right)^\alpha'
+description = 'P(X <= x) for the Pareto (type I) distribution (scale x_m (the minimum value) and tail index alpha). Zero for x < scale. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['Pareto (type I) cdf', 'Pareto (type I) cumulative probability', 'paretocdf', 'probability less than Pareto (type I)', 'Pareto (type I) distribution function', 'pareto distribution', 'power law tail', '80/20 rule', 'wealth distribution']
+example     = 'paretocdf(2.0, 1, 3)'
+result      = '0.875'
+see_also    = ['paretopdf', 'paretologpdf', 'paretosf', 'paretoppf', 'paretoisf']
+
+[[fn]]
+name        = "paretosf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float, shape: float) -> float'
+cpp         = "scrub::math::dist::paretosf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the Pareto (type I) distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the Pareto (type I) distribution (scale x_m (the minimum value) and tail index alpha), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['Pareto (type I) survival function', 'Pareto (type I) upper tail probability', 'Pareto (type I) p value', 'paretosf', 'probability greater than Pareto (type I)', 'Pareto (type I) complementary cdf', 'pareto distribution', 'power law tail', '80/20 rule', 'wealth distribution']
+example     = 'paretosf(2.0, 1, 3)'
+result      = '0.125'
+see_also    = ['paretopdf', 'paretologpdf', 'paretocdf', 'paretoppf', 'paretoisf']
+
+[[fn]]
+name        = "paretoppf"
+aliases     = ['paretoinv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, scale: float, shape: float) -> float'
+cpp         = "scrub::math::dist::paretoppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the Pareto (type I) distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the Pareto (type I) distribution (scale x_m (the minimum value) and tail index alpha), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['Pareto (type I) quantile', 'Pareto (type I) inverse cdf', 'Pareto (type I) percent point function', 'paretoppf', 'critical value Pareto (type I)', 'Pareto (type I) percentile', 'pareto distribution', 'power law tail', '80/20 rule', 'wealth distribution']
+example     = 'paretoppf(0.9, 1, 3)'
+result      = '2.15443469003188'
+see_also    = ['paretopdf', 'paretologpdf', 'paretocdf', 'paretosf', 'paretoisf']
+
+[[fn]]
+name        = "paretoisf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(q: float, scale: float, shape: float) -> float'
+cpp         = "scrub::math::dist::paretoisf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Inverse survival function of the Pareto (type I) distribution: x with P(X > x) = q.'
+formula     = 'x=\bar F^{-1}(q)'
+description = 'The x with sf(x) = q for the Pareto (type I) distribution (scale x_m (the minimum value) and tail index alpha), q in [0, 1]. More accurate than ppf(1 - q) for tiny q because 1 - q is never formed. NaN for q outside [0, 1] or invalid parameters. Typical relative error 1e-12 or better.'
+keywords    = ['Pareto (type I) inverse survival function', 'Pareto (type I) upper quantile', 'Pareto (type I) critical value upper tail', 'paretoisf', 'Pareto (type I) right tail quantile', 'pareto distribution', 'power law tail', '80/20 rule', 'wealth distribution']
+example     = 'paretoisf(0.1, 1, 3)'
+result      = '2.15443469003188'
+see_also    = ['paretopdf', 'paretologpdf', 'paretocdf', 'paretosf', 'paretoppf']
+
+[[fn]]
+name        = "paretostats"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(scale: float, shape: float) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::paretostats"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the Pareto (type I) distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the Pareto (type I) distribution (scale x_m (the minimum value) and tail index alpha). Moments exist only for alpha > 1 (mean), 2 (variance), 3 (skewness), 4 (kurtosis). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['Pareto (type I) mean variance', 'Pareto (type I) moments', 'Pareto (type I) skewness kurtosis', 'paretostats', 'Pareto (type I) summary statistics', 'pareto distribution', 'power law tail', '80/20 rule', 'wealth distribution']
+example     = 'paretostats(1, 5)'
+result      = '(1.25, 0.104166666666667, 4.6475800154489, 70.8)'
+see_also    = ['paretopdf', 'paretologpdf', 'paretocdf', 'paretosf', 'paretoppf']
+
+[[fn]]
+name        = "rayleighpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::rayleighpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the Rayleigh distribution at x.'
+formula     = 'f(x)=\frac{x}{\sigma^2}e^{-x^2/(2\sigma^2)}'
+description = 'Probability density f(x) of the Rayleigh distribution (scale sigma (mode)). Zero for x < 0. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['Rayleigh pdf', 'Rayleigh distribution probability density', 'rayleighpdf', 'probability density Rayleigh', 'density of Rayleigh distribution', 'rayleigh distribution', 'magnitude of 2d gaussian', 'wind speed distribution', 'radial distance']
+example     = 'rayleighpdf(1.5, 2)'
+result      = '0.283064850745878'
+see_also    = ['rayleighcdf', 'rayleighsf', 'rayleighppf', 'rayleighisf', 'rayleighstats']
+
+[[fn]]
+name        = "rayleighcdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::rayleighcdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the Rayleigh distribution.'
+formula     = 'F(x)=1-e^{-x^2/(2\sigma^2)}'
+description = 'P(X <= x) for the Rayleigh distribution (scale sigma (mode)). Zero for x < 0. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['Rayleigh cdf', 'Rayleigh cumulative probability', 'rayleighcdf', 'probability less than Rayleigh', 'Rayleigh distribution function', 'rayleigh distribution', 'magnitude of 2d gaussian', 'wind speed distribution', 'radial distance']
+example     = 'rayleighcdf(1.5, 2)'
+result      = '0.245160398010993'
+see_also    = ['rayleighpdf', 'rayleighsf', 'rayleighppf', 'rayleighisf', 'rayleighstats']
+
+[[fn]]
+name        = "rayleighsf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::rayleighsf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the Rayleigh distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the Rayleigh distribution (scale sigma (mode)), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['Rayleigh survival function', 'Rayleigh upper tail probability', 'Rayleigh p value', 'rayleighsf', 'probability greater than Rayleigh', 'Rayleigh complementary cdf', 'rayleigh distribution', 'magnitude of 2d gaussian', 'wind speed distribution', 'radial distance']
+example     = 'rayleighsf(1.5, 2)'
+result      = '0.754839601989007'
+see_also    = ['rayleighpdf', 'rayleighcdf', 'rayleighppf', 'rayleighisf', 'rayleighstats']
+
+[[fn]]
+name        = "rayleighppf"
+aliases     = ['rayleighinv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::rayleighppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the Rayleigh distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the Rayleigh distribution (scale sigma (mode)), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['Rayleigh quantile', 'Rayleigh inverse cdf', 'Rayleigh percent point function', 'rayleighppf', 'critical value Rayleigh', 'Rayleigh percentile', 'rayleigh distribution', 'magnitude of 2d gaussian', 'wind speed distribution', 'radial distance']
+example     = 'rayleighppf(0.9, 2)'
+result      = '4.29193205257869'
+see_also    = ['rayleighpdf', 'rayleighcdf', 'rayleighsf', 'rayleighisf', 'rayleighstats']
+
+[[fn]]
+name        = "rayleighisf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(q: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::rayleighisf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Inverse survival function of the Rayleigh distribution: x with P(X > x) = q.'
+formula     = 'x=\bar F^{-1}(q)'
+description = 'The x with sf(x) = q for the Rayleigh distribution (scale sigma (mode)), q in [0, 1]. More accurate than ppf(1 - q) for tiny q because 1 - q is never formed. NaN for q outside [0, 1] or invalid parameters. Typical relative error 1e-12 or better.'
+keywords    = ['Rayleigh inverse survival function', 'Rayleigh upper quantile', 'Rayleigh critical value upper tail', 'rayleighisf', 'Rayleigh right tail quantile', 'rayleigh distribution', 'magnitude of 2d gaussian', 'wind speed distribution', 'radial distance']
+example     = 'rayleighisf(0.1, 2)'
+result      = '4.29193205257869'
+see_also    = ['rayleighpdf', 'rayleighcdf', 'rayleighsf', 'rayleighppf', 'rayleighstats']
+
+[[fn]]
+name        = "rayleighstats"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(scale: float = 1.0) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::rayleighstats"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the Rayleigh distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the Rayleigh distribution (scale sigma (mode)). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['Rayleigh mean variance', 'Rayleigh moments', 'Rayleigh skewness kurtosis', 'rayleighstats', 'Rayleigh summary statistics', 'rayleigh distribution', 'magnitude of 2d gaussian', 'wind speed distribution', 'radial distance']
+example     = 'rayleighstats(2)'
+result      = '(2.506628274631, 1.71681469282041, 0.631110657818936, 0.245089300687638)'
+see_also    = ['rayleighpdf', 'rayleighcdf', 'rayleighsf', 'rayleighppf', 'rayleighisf']
+
+[[fn]]
+name        = "triangularpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, a: float, c: float, b: float) -> float'
+cpp         = "scrub::math::dist::triangularpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the triangular distribution at x.'
+formula     = 'f(x)=\frac{2(x-a)}{(b-a)(c-a)}\ (a\le x<c)'
+description = 'Probability density f(x) of the triangular distribution (minimum a, mode c, maximum b). Zero outside [a, b]. The mode c must satisfy a <= c <= b. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['triangular pdf', 'triangular distribution probability density', 'triangularpdf', 'probability density triangular', 'density of triangular distribution', 'triangular distribution', 'three point estimate', 'pert minimum most likely maximum', 'simple risk model']
+example     = 'triangularpdf(0.5, 0, 0.3, 1)'
+result      = '1.42857142857143'
+see_also    = ['triangularcdf', 'triangularsf', 'triangularppf', 'triangularstats']
+
+[[fn]]
+name        = "triangularcdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, a: float, c: float, b: float) -> float'
+cpp         = "scrub::math::dist::triangularcdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the triangular distribution.'
+formula     = 'F(x)=\frac{(x-a)^2}{(b-a)(c-a)}\ (x\le c)'
+description = 'P(X <= x) for the triangular distribution (minimum a, mode c, maximum b). Zero outside [a, b]. The mode c must satisfy a <= c <= b. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['triangular cdf', 'triangular cumulative probability', 'triangularcdf', 'probability less than triangular', 'triangular distribution function', 'triangular distribution', 'three point estimate', 'pert minimum most likely maximum', 'simple risk model']
+example     = 'triangularcdf(0.5, 0, 0.3, 1)'
+result      = '0.642857142857143'
+see_also    = ['triangularpdf', 'triangularsf', 'triangularppf', 'triangularstats']
+
+[[fn]]
+name        = "triangularsf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, a: float, c: float, b: float) -> float'
+cpp         = "scrub::math::dist::triangularsf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the triangular distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the triangular distribution (minimum a, mode c, maximum b), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['triangular survival function', 'triangular upper tail probability', 'triangular p value', 'triangularsf', 'probability greater than triangular', 'triangular complementary cdf', 'triangular distribution', 'three point estimate', 'pert minimum most likely maximum', 'simple risk model']
+example     = 'triangularsf(0.5, 0, 0.3, 1)'
+result      = '0.357142857142857'
+see_also    = ['triangularpdf', 'triangularcdf', 'triangularppf', 'triangularstats']
+
+[[fn]]
+name        = "triangularppf"
+aliases     = ['triangularinv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, a: float, c: float, b: float) -> float'
+cpp         = "scrub::math::dist::triangularppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the triangular distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the triangular distribution (minimum a, mode c, maximum b), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['triangular quantile', 'triangular inverse cdf', 'triangular percent point function', 'triangularppf', 'critical value triangular', 'triangular percentile', 'triangular distribution', 'three point estimate', 'pert minimum most likely maximum', 'simple risk model']
+example     = 'triangularppf(0.5, 0, 0.3, 1)'
+result      = '0.408392021690038'
+see_also    = ['triangularpdf', 'triangularcdf', 'triangularsf', 'triangularstats']
+
+[[fn]]
+name        = "triangularstats"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(a: float, c: float, b: float) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::triangularstats"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the triangular distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the triangular distribution (minimum a, mode c, maximum b). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['triangular mean variance', 'triangular moments', 'triangular skewness kurtosis', 'triangularstats', 'triangular summary statistics', 'triangular distribution', 'three point estimate', 'pert minimum most likely maximum', 'simple risk model']
+example     = 'triangularstats(0, 0.3, 1)'
+result      = '(0.433333333333333, 0.0438888888888889, 0.356087412258909, -0.6)'
+see_also    = ['triangularpdf', 'triangularcdf', 'triangularsf', 'triangularppf']
+
+[[fn]]
+name        = "gevpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, shape: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::gevpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the generalised extreme value distribution at x.'
+formula     = 'f(x)=\frac1\sigma t^{\xi+1}e^{-t},\ t=(1+\xi z)^{-1/\xi}'
+description = "Probability density f(x) of the generalised extreme value distribution (shape xi, location mu and scale sigma (xi > 0 heavy tail, xi < 0 bounded above, xi = 0 Gumbel)). Convention: F(x) = exp(-(1 + xi z)^(-1/xi)) with z = (x - loc)/scale, i.e. scipy's genextreme shape c = -xi. Zero density outside the support 1 + xi z > 0. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better."
+keywords    = ['generalised extreme value pdf', 'generalised extreme value distribution probability density', 'gevpdf', 'probability density generalised extreme value', 'density of generalised extreme value distribution', 'generalized extreme value', 'gev distribution', 'block maxima fit', 'return level', 'fisher tippett']
+example     = 'gevpdf(1.0, 0.2)'
+result      = '0.224067728650863'
+see_also    = ['gevlogpdf', 'gevcdf', 'gevsf', 'gevppf', 'gevisf']
+
+[[fn]]
+name        = "gevlogpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, shape: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::gevlogpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Natural log of the generalised extreme value probability density.'
+description = 'ln of the probability density of the generalised extreme value distribution (shape xi, location mu and scale sigma (xi > 0 heavy tail, xi < 0 bounded above, xi = 0 Gumbel)); stays finite where the pdf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['generalised extreme value log pdf', 'log likelihood generalised extreme value', 'gevlogpdf', 'ln density generalised extreme value', 'log probability density generalised extreme value', 'generalized extreme value', 'gev distribution', 'block maxima fit', 'return level', 'fisher tippett']
+example     = 'gevlogpdf(1.0, 0.2)'
+result      = '-1.49580691278019'
+see_also    = ['gevpdf', 'gevcdf', 'gevsf', 'gevppf', 'gevisf']
+
+[[fn]]
+name        = "gevcdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, shape: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::gevcdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the generalised extreme value distribution.'
+formula     = 'F(x)=e^{-(1+\xi z)^{-1/\xi}}'
+description = "P(X <= x) for the generalised extreme value distribution (shape xi, location mu and scale sigma (xi > 0 heavy tail, xi < 0 bounded above, xi = 0 Gumbel)). Convention: F(x) = exp(-(1 + xi z)^(-1/xi)) with z = (x - loc)/scale, i.e. scipy's genextreme shape c = -xi. Zero density outside the support 1 + xi z > 0. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail."
+keywords    = ['generalised extreme value cdf', 'generalised extreme value cumulative probability', 'gevcdf', 'probability less than generalised extreme value', 'generalised extreme value distribution function', 'generalized extreme value', 'gev distribution', 'block maxima fit', 'return level', 'fisher tippett']
+example     = 'gevcdf(1.0, 0.2)'
+result      = '0.669062652667819'
+see_also    = ['gevpdf', 'gevlogpdf', 'gevsf', 'gevppf', 'gevisf']
+
+[[fn]]
+name        = "gevsf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, shape: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::gevsf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the generalised extreme value distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the generalised extreme value distribution (shape xi, location mu and scale sigma (xi > 0 heavy tail, xi < 0 bounded above, xi = 0 Gumbel)), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['generalised extreme value survival function', 'generalised extreme value upper tail probability', 'generalised extreme value p value', 'gevsf', 'probability greater than generalised extreme value', 'generalised extreme value complementary cdf', 'generalized extreme value', 'gev distribution', 'block maxima fit', 'return level', 'fisher tippett']
+example     = 'gevsf(1.0, 0.2)'
+result      = '0.330937347332181'
+see_also    = ['gevpdf', 'gevlogpdf', 'gevcdf', 'gevppf', 'gevisf']
+
+[[fn]]
+name        = "gevppf"
+aliases     = ['gevinv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, shape: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::gevppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the generalised extreme value distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the generalised extreme value distribution (shape xi, location mu and scale sigma (xi > 0 heavy tail, xi < 0 bounded above, xi = 0 Gumbel)), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['generalised extreme value quantile', 'generalised extreme value inverse cdf', 'generalised extreme value percent point function', 'gevppf', 'critical value generalised extreme value', 'generalised extreme value percentile', 'generalized extreme value', 'gev distribution', 'block maxima fit', 'return level', 'fisher tippett']
+example     = 'gevppf(0.99, 0.2)'
+result      = '7.54682640858578'
+see_also    = ['gevpdf', 'gevlogpdf', 'gevcdf', 'gevsf', 'gevisf']
+
+[[fn]]
+name        = "gevisf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(q: float, shape: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::gevisf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Inverse survival function of the generalised extreme value distribution: x with P(X > x) = q.'
+formula     = 'x=\bar F^{-1}(q)'
+description = 'The x with sf(x) = q for the generalised extreme value distribution (shape xi, location mu and scale sigma (xi > 0 heavy tail, xi < 0 bounded above, xi = 0 Gumbel)), q in [0, 1]. More accurate than ppf(1 - q) for tiny q because 1 - q is never formed. NaN for q outside [0, 1] or invalid parameters. Typical relative error 1e-12 or better.'
+keywords    = ['generalised extreme value inverse survival function', 'generalised extreme value upper quantile', 'generalised extreme value critical value upper tail', 'gevisf', 'generalised extreme value right tail quantile', 'generalized extreme value', 'gev distribution', 'block maxima fit', 'return level', 'fisher tippett']
+example     = 'gevisf(0.01, 0.2)'
+result      = '7.54682640858578'
+see_also    = ['gevpdf', 'gevlogpdf', 'gevcdf', 'gevsf', 'gevppf']
+
+[[fn]]
+name        = "gevstats"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(shape: float, loc: float = 0.0, scale: float = 1.0) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::gevstats"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the generalised extreme value distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the generalised extreme value distribution (shape xi, location mu and scale sigma (xi > 0 heavy tail, xi < 0 bounded above, xi = 0 Gumbel)). Mean needs xi < 1, variance xi < 1/2, skewness xi < 1/3, kurtosis xi < 1/4; infinite mean/variance are inf, undefined skewness/kurtosis NaN. Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['generalised extreme value mean variance', 'generalised extreme value moments', 'generalised extreme value skewness kurtosis', 'gevstats', 'generalised extreme value summary statistics', 'generalized extreme value', 'gev distribution', 'block maxima fit', 'return level', 'fisher tippett']
+example     = 'gevstats(0.1)'
+result      = '(0.686287021193197, 2.22624107320816, 1.91033913416926, 7.97856623934554)'
+see_also    = ['gevpdf', 'gevlogpdf', 'gevcdf', 'gevsf', 'gevppf']
+
+[[fn]]
+name        = "invgammapdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, shape: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::invgammapdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the inverse gamma distribution at x.'
+formula     = 'f(x)=\frac{b^a}{\Gamma(a)}x^{-a-1}e^{-b/x}'
+description = 'Probability density f(x) of the inverse gamma distribution (shape a and scale b). Zero for x <= 0. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['inverse gamma pdf', 'inverse gamma distribution probability density', 'invgammapdf', 'probability density inverse gamma', 'density of inverse gamma distribution', 'inverse gamma distribution', 'variance prior bayesian', 'conjugate prior for variance', 'reciprocal gamma']
+example     = 'invgammapdf(0.7, 3, 1)'
+result      = '0.499065048816693'
+see_also    = ['invgammalogpdf', 'invgammacdf', 'invgammasf', 'invgammappf', 'invgammaisf']
+
+[[fn]]
+name        = "invgammalogpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, shape: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::invgammalogpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Natural log of the inverse gamma probability density.'
+description = 'ln of the probability density of the inverse gamma distribution (shape a and scale b); stays finite where the pdf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['inverse gamma log pdf', 'log likelihood inverse gamma', 'invgammalogpdf', 'ln density inverse gamma', 'log probability density inverse gamma', 'inverse gamma distribution', 'variance prior bayesian', 'conjugate prior for variance', 'reciprocal gamma']
+example     = 'invgammalogpdf(0.7, 3, 1)'
+result      = '-0.695018833376444'
+see_also    = ['invgammapdf', 'invgammacdf', 'invgammasf', 'invgammappf', 'invgammaisf']
+
+[[fn]]
+name        = "invgammacdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, shape: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::invgammacdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the inverse gamma distribution.'
+formula     = 'F(x)=Q(a,b/x)'
+description = 'P(X <= x) for the inverse gamma distribution (shape a and scale b). Zero for x <= 0. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['inverse gamma cdf', 'inverse gamma cumulative probability', 'invgammacdf', 'probability less than inverse gamma', 'inverse gamma distribution function', 'inverse gamma distribution', 'variance prior bayesian', 'conjugate prior for variance', 'reciprocal gamma']
+example     = 'invgammacdf(0.7, 3, 1)'
+result      = '0.826551533850206'
+see_also    = ['invgammapdf', 'invgammalogpdf', 'invgammasf', 'invgammappf', 'invgammaisf']
+
+[[fn]]
+name        = "invgammasf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, shape: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::invgammasf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the inverse gamma distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the inverse gamma distribution (shape a and scale b), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['inverse gamma survival function', 'inverse gamma upper tail probability', 'inverse gamma p value', 'invgammasf', 'probability greater than inverse gamma', 'inverse gamma complementary cdf', 'inverse gamma distribution', 'variance prior bayesian', 'conjugate prior for variance', 'reciprocal gamma']
+example     = 'invgammasf(0.7, 3, 1)'
+result      = '0.173448466149794'
+see_also    = ['invgammapdf', 'invgammalogpdf', 'invgammacdf', 'invgammappf', 'invgammaisf']
+
+[[fn]]
+name        = "invgammappf"
+aliases     = ['invgammainv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, shape: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::invgammappf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the inverse gamma distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the inverse gamma distribution (shape a and scale b), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['inverse gamma quantile', 'inverse gamma inverse cdf', 'inverse gamma percent point function', 'invgammappf', 'critical value inverse gamma', 'inverse gamma percentile', 'inverse gamma distribution', 'variance prior bayesian', 'conjugate prior for variance', 'reciprocal gamma']
+example     = 'invgammappf(0.9, 3, 1)'
+result      = '0.907387225028251'
+see_also    = ['invgammapdf', 'invgammalogpdf', 'invgammacdf', 'invgammasf', 'invgammaisf']
+
+[[fn]]
+name        = "invgammaisf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(q: float, shape: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::invgammaisf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Inverse survival function of the inverse gamma distribution: x with P(X > x) = q.'
+formula     = 'x=\bar F^{-1}(q)'
+description = 'The x with sf(x) = q for the inverse gamma distribution (shape a and scale b), q in [0, 1]. More accurate than ppf(1 - q) for tiny q because 1 - q is never formed. NaN for q outside [0, 1] or invalid parameters. Typical relative error 1e-12 or better.'
+keywords    = ['inverse gamma inverse survival function', 'inverse gamma upper quantile', 'inverse gamma critical value upper tail', 'invgammaisf', 'inverse gamma right tail quantile', 'inverse gamma distribution', 'variance prior bayesian', 'conjugate prior for variance', 'reciprocal gamma']
+example     = 'invgammaisf(0.1, 3, 1)'
+result      = '0.907387225028251'
+see_also    = ['invgammapdf', 'invgammalogpdf', 'invgammacdf', 'invgammasf', 'invgammappf']
+
+[[fn]]
+name        = "invgammastats"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(shape: float, scale: float = 1.0) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::invgammastats"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the inverse gamma distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the inverse gamma distribution (shape a and scale b). Mean needs shape > 1, variance shape > 2, skewness shape > 3, kurtosis shape > 4. Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['inverse gamma mean variance', 'inverse gamma moments', 'inverse gamma skewness kurtosis', 'invgammastats', 'inverse gamma summary statistics', 'inverse gamma distribution', 'variance prior bayesian', 'conjugate prior for variance', 'reciprocal gamma']
+example     = 'invgammastats(5, 2)'
+result      = '(0.5, 0.0833333333333333, 3.46410161513775, 42)'
+see_also    = ['invgammapdf', 'invgammalogpdf', 'invgammacdf', 'invgammasf', 'invgammappf']
+
+[[fn]]
+name        = "skewnormpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, alpha: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::skewnormpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the skew normal distribution at x.'
+formula     = 'f(x)=\frac{2}{\omega}\varphi(z)\Phi(\alpha z),\ z=\frac{x-\xi}{\omega}'
+description = 'Probability density f(x) of the skew normal distribution (shape alpha (skewness; 0 is the normal), location xi and scale omega). Defined for all real x. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['skew normal pdf', 'skew normal distribution probability density', 'skewnormpdf', 'probability density skew normal', 'density of skew normal distribution', 'skew normal distribution', 'asymmetric gaussian', 'skewed returns model', 'azzalini']
+example     = 'skewnormpdf(0.5, 4)'
+result      = '0.688111588252066'
+see_also    = ['skewnormlogpdf', 'skewnormcdf', 'skewnormsf', 'skewnormppf', 'skewnormstats']
+
+[[fn]]
+name        = "skewnormlogpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, alpha: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::skewnormlogpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Natural log of the skew normal probability density.'
+description = 'ln of the probability density of the skew normal distribution (shape alpha (skewness; 0 is the normal), location xi and scale omega); stays finite where the pdf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['skew normal log pdf', 'log likelihood skew normal', 'skewnormlogpdf', 'ln density skew normal', 'log probability density skew normal', 'skew normal distribution', 'asymmetric gaussian', 'skewed returns model', 'azzalini']
+example     = 'skewnormlogpdf(0.5, 4)'
+result      = '-0.373804261973691'
+see_also    = ['skewnormpdf', 'skewnormcdf', 'skewnormsf', 'skewnormppf', 'skewnormstats']
+
+[[fn]]
+name        = "skewnormcdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, alpha: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::skewnormcdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the skew normal distribution.'
+formula     = 'F(x)=\Phi(z)-2T(z,\alpha)'
+description = "P(X <= x) for the skew normal distribution (shape alpha (skewness; 0 is the normal), location xi and scale omega). Defined for all real x. NaN input or invalid parameters give NaN. Computed as Phi(z) - 2 T(z, alpha) with Owen's T: absolute error about 1e-15, so tail probabilities below 1e-10 lose relative accuracy."
+keywords    = ['skew normal cdf', 'skew normal cumulative probability', 'skewnormcdf', 'probability less than skew normal', 'skew normal distribution function', 'skew normal distribution', 'asymmetric gaussian', 'skewed returns model', 'azzalini']
+example     = 'skewnormcdf(0.5, 4)'
+result      = '0.384349678588137'
+see_also    = ['skewnormpdf', 'skewnormlogpdf', 'skewnormsf', 'skewnormppf', 'skewnormstats']
+
+[[fn]]
+name        = "skewnormsf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, alpha: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::skewnormsf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the skew normal distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the skew normal distribution (shape alpha (skewness; 0 is the normal), location xi and scale omega), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Absolute error about 1e-15; tail probabilities below 1e-10 lose relative accuracy.'
+keywords    = ['skew normal survival function', 'skew normal upper tail probability', 'skew normal p value', 'skewnormsf', 'probability greater than skew normal', 'skew normal complementary cdf', 'skew normal distribution', 'asymmetric gaussian', 'skewed returns model', 'azzalini']
+example     = 'skewnormsf(0.5, 4)'
+result      = '0.615650321411863'
+see_also    = ['skewnormpdf', 'skewnormlogpdf', 'skewnormcdf', 'skewnormppf', 'skewnormstats']
+
+[[fn]]
+name        = "skewnormppf"
+aliases     = ['skewnorminv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, alpha: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::skewnormppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the skew normal distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the skew normal distribution (shape alpha (skewness; 0 is the normal), location xi and scale omega), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Found by bisection on the cdf; absolute accuracy of x about 1e-12.'
+keywords    = ['skew normal quantile', 'skew normal inverse cdf', 'skew normal percent point function', 'skewnormppf', 'critical value skew normal', 'skew normal percentile', 'skew normal distribution', 'asymmetric gaussian', 'skewed returns model', 'azzalini']
+example     = 'skewnormppf(0.9, 4)'
+result      = '1.64485362695066'
+see_also    = ['skewnormpdf', 'skewnormlogpdf', 'skewnormcdf', 'skewnormsf', 'skewnormstats']
+
+[[fn]]
+name        = "skewnormstats"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(alpha: float, loc: float = 0.0, scale: float = 1.0) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::skewnormstats"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the skew normal distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the skew normal distribution (shape alpha (skewness; 0 is the normal), location xi and scale omega). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['skew normal mean variance', 'skew normal moments', 'skew normal skewness kurtosis', 'skewnormstats', 'skew normal summary statistics', 'skew normal distribution', 'asymmetric gaussian', 'skewed returns model', 'azzalini']
+example     = 'skewnormstats(4)'
+result      = '(0.774061722644652, 0.400828449536394, 0.784426755382313, 0.63278475482118)'
+see_also    = ['skewnormpdf', 'skewnormlogpdf', 'skewnormcdf', 'skewnormsf', 'skewnormppf']
+
+[[fn]]
+name        = "vonmisespdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, kappa: float, mu: float = 0.0) -> float'
+cpp         = "scrub::math::dist::vonmisespdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the von Mises distribution at x.'
+formula     = 'f(x)=\frac{e^{\kappa\cos(x-\mu)}}{2\pi I_0(\kappa)}'
+description = 'Probability density f(x) of the von Mises distribution (concentration kappa >= 0 and mean direction mu (radians)). Periodic with period 2*pi; the cdf is the cdf of the unwrapped angle, so it rises by 1 per full turn and equals 0 at mu - pi and 1 at mu + pi. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['von Mises pdf', 'von Mises distribution probability density', 'vonmisespdf', 'probability density von Mises', 'density of von Mises distribution', 'von mises distribution', 'circular normal', 'directional statistics', 'angles on a circle', 'wrapped normal analogue']
+example     = 'vonmisespdf(0.5, 2)'
+result      = '0.403852533351838'
+see_also    = ['vonmiseslogpdf', 'vonmisescdf', 'vonmisessf']
+
+[[fn]]
+name        = "vonmiseslogpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, kappa: float, mu: float = 0.0) -> float'
+cpp         = "scrub::math::dist::vonmiseslogpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Natural log of the von Mises probability density.'
+description = 'ln of the probability density of the von Mises distribution (concentration kappa >= 0 and mean direction mu (radians)); stays finite where the pdf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['von Mises log pdf', 'log likelihood von Mises', 'vonmiseslogpdf', 'ln density von Mises', 'log probability density von Mises', 'von mises distribution', 'circular normal', 'directional statistics', 'angles on a circle', 'wrapped normal analogue']
+example     = 'vonmiseslogpdf(0.5, 2)'
+result      = '-0.906705484111556'
+see_also    = ['vonmisespdf', 'vonmisescdf', 'vonmisessf']
+
+[[fn]]
+name        = "vonmisescdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, kappa: float, mu: float = 0.0) -> float'
+cpp         = "scrub::math::dist::vonmisescdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the von Mises distribution.'
+description = 'P(X <= x) for the von Mises distribution (concentration kappa >= 0 and mean direction mu (radians)). Periodic with period 2*pi; the cdf is the cdf of the unwrapped angle, so it rises by 1 per full turn and equals 0 at mu - pi and 1 at mu + pi. NaN input or invalid parameters give NaN. Composite Gauss-Legendre quadrature of the density: relative error about 1e-13 for kappa up to 1e4, including the tails.'
+keywords    = ['von Mises cdf', 'von Mises cumulative probability', 'vonmisescdf', 'probability less than von Mises', 'von Mises distribution function', 'von mises distribution', 'circular normal', 'directional statistics', 'angles on a circle', 'wrapped normal analogue']
+example     = 'vonmisescdf(0.5, 2)'
+result      = '0.738192214418526'
+see_also    = ['vonmisespdf', 'vonmiseslogpdf', 'vonmisessf']
+
+[[fn]]
+name        = "vonmisessf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, kappa: float, mu: float = 0.0) -> float'
+cpp         = "scrub::math::dist::vonmisessf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the von Mises distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the von Mises distribution (concentration kappa >= 0 and mean direction mu (radians)), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Relative error about 1e-13.'
+keywords    = ['von Mises survival function', 'von Mises upper tail probability', 'von Mises p value', 'vonmisessf', 'probability greater than von Mises', 'von Mises complementary cdf', 'von mises distribution', 'circular normal', 'directional statistics', 'angles on a circle', 'wrapped normal analogue']
+example     = 'vonmisessf(0.5, 2)'
+result      = '0.261807785581474'
+see_also    = ['vonmisespdf', 'vonmiseslogpdf', 'vonmisescdf']
+
+[[fn]]
+name        = "levypdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::levypdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the Levy distribution at x.'
+formula     = 'f(x)=\sqrt{\frac{c}{2\pi}}\frac{e^{-c/(2(x-\mu))}}{(x-\mu)^{3/2}}'
+description = 'Probability density f(x) of the Levy distribution (location mu and scale c). Zero for x <= loc. Mean and variance are infinite (no stats function). NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['Levy pdf', 'Levy distribution probability density', 'levypdf', 'probability density Levy', 'density of Levy distribution', 'levy distribution', 'stable distribution alpha one half', 'first passage time brownian', 'extremely heavy tail']
+example     = 'levypdf(1.0)'
+result      = '0.241970724519143'
+see_also    = ['levylogpdf', 'levycdf', 'levysf', 'levyppf', 'levyisf']
+
+[[fn]]
+name        = "levylogpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::levylogpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Natural log of the Levy probability density.'
+description = 'ln of the probability density of the Levy distribution (location mu and scale c); stays finite where the pdf underflows to 0 in the far tails, and is -inf outside the support. NaN input or invalid parameters give NaN. Typical absolute error 1e-13 for moderate arguments (relative error 1e-12).'
+keywords    = ['Levy log pdf', 'log likelihood Levy', 'levylogpdf', 'ln density Levy', 'log probability density Levy', 'levy distribution', 'stable distribution alpha one half', 'first passage time brownian', 'extremely heavy tail']
+example     = 'levylogpdf(1.0)'
+result      = '-1.41893853320467'
+see_also    = ['levypdf', 'levycdf', 'levysf', 'levyppf', 'levyisf']
+
+[[fn]]
+name        = "levycdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::levycdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the Levy distribution.'
+formula     = 'F(x)=\operatorname{erfc}\sqrt{\frac{c}{2(x-\mu)}}'
+description = 'P(X <= x) for the Levy distribution (location mu and scale c). Zero for x <= loc. Mean and variance are infinite (no stats function). NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['Levy cdf', 'Levy cumulative probability', 'levycdf', 'probability less than Levy', 'Levy distribution function', 'levy distribution', 'stable distribution alpha one half', 'first passage time brownian', 'extremely heavy tail']
+example     = 'levycdf(3.0)'
+result      = '0.563702861650773'
+see_also    = ['levypdf', 'levylogpdf', 'levysf', 'levyppf', 'levyisf']
+
+[[fn]]
+name        = "levysf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::levysf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the Levy distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the Levy distribution (location mu and scale c), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['Levy survival function', 'Levy upper tail probability', 'Levy p value', 'levysf', 'probability greater than Levy', 'Levy complementary cdf', 'levy distribution', 'stable distribution alpha one half', 'first passage time brownian', 'extremely heavy tail']
+example     = 'levysf(3.0)'
+result      = '0.436297138349227'
+see_also    = ['levypdf', 'levylogpdf', 'levycdf', 'levyppf', 'levyisf']
+
+[[fn]]
+name        = "levyppf"
+aliases     = ['levyinv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::levyppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the Levy distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the Levy distribution (location mu and scale c), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['Levy quantile', 'Levy inverse cdf', 'Levy percent point function', 'levyppf', 'critical value Levy', 'Levy percentile', 'levy distribution', 'stable distribution alpha one half', 'first passage time brownian', 'extremely heavy tail']
+example     = 'levyppf(0.5)'
+result      = '2.19810933831773'
+see_also    = ['levypdf', 'levylogpdf', 'levycdf', 'levysf', 'levyisf']
+
+[[fn]]
+name        = "levyisf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(q: float, loc: float = 0.0, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::levyisf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Inverse survival function of the Levy distribution: x with P(X > x) = q.'
+formula     = 'x=\bar F^{-1}(q)'
+description = 'The x with sf(x) = q for the Levy distribution (location mu and scale c), q in [0, 1]. More accurate than ppf(1 - q) for tiny q because 1 - q is never formed. NaN for q outside [0, 1] or invalid parameters. Typical relative error 1e-12 or better.'
+keywords    = ['Levy inverse survival function', 'Levy upper quantile', 'Levy critical value upper tail', 'levyisf', 'Levy right tail quantile', 'levy distribution', 'stable distribution alpha one half', 'first passage time brownian', 'extremely heavy tail']
+example     = 'levyisf(0.5)'
+result      = '2.19810933831773'
+see_also    = ['levypdf', 'levylogpdf', 'levycdf', 'levysf', 'levyppf']
+
+[[fn]]
+name        = "halfnormpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::halfnormpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the half-normal distribution at x.'
+formula     = 'f(x)=\frac{\sqrt2}{\sigma\sqrt\pi}e^{-x^2/(2\sigma^2)}'
+description = 'Probability density f(x) of the half-normal distribution (scale sigma of the underlying normal). Zero for x < 0. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['half-normal pdf', 'half-normal distribution probability density', 'halfnormpdf', 'probability density half-normal', 'density of half-normal distribution', 'half normal distribution', 'folded normal at zero', 'absolute value of gaussian', 'stochastic frontier error']
+example     = 'halfnormpdf(1.0, 2)'
+result      = '0.3520653267643'
+see_also    = ['halfnormcdf', 'halfnormsf', 'halfnormppf', 'halfnormisf', 'halfnormstats']
+
+[[fn]]
+name        = "halfnormcdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::halfnormcdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the half-normal distribution.'
+formula     = 'F(x)=\operatorname{erf}\left(\frac{x}{\sigma\sqrt2}\right)'
+description = 'P(X <= x) for the half-normal distribution (scale sigma of the underlying normal). Zero for x < 0. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['half-normal cdf', 'half-normal cumulative probability', 'halfnormcdf', 'probability less than half-normal', 'half-normal distribution function', 'half normal distribution', 'folded normal at zero', 'absolute value of gaussian', 'stochastic frontier error']
+example     = 'halfnormcdf(1.0, 2)'
+result      = '0.382924922548026'
+see_also    = ['halfnormpdf', 'halfnormsf', 'halfnormppf', 'halfnormisf', 'halfnormstats']
+
+[[fn]]
+name        = "halfnormsf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::halfnormsf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the half-normal distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the half-normal distribution (scale sigma of the underlying normal), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['half-normal survival function', 'half-normal upper tail probability', 'half-normal p value', 'halfnormsf', 'probability greater than half-normal', 'half-normal complementary cdf', 'half normal distribution', 'folded normal at zero', 'absolute value of gaussian', 'stochastic frontier error']
+example     = 'halfnormsf(1.0, 2)'
+result      = '0.617075077451974'
+see_also    = ['halfnormpdf', 'halfnormcdf', 'halfnormppf', 'halfnormisf', 'halfnormstats']
+
+[[fn]]
+name        = "halfnormppf"
+aliases     = ['halfnorminv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::halfnormppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the half-normal distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the half-normal distribution (scale sigma of the underlying normal), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['half-normal quantile', 'half-normal inverse cdf', 'half-normal percent point function', 'halfnormppf', 'critical value half-normal', 'half-normal percentile', 'half normal distribution', 'folded normal at zero', 'absolute value of gaussian', 'stochastic frontier error']
+example     = 'halfnormppf(0.9, 2)'
+result      = '3.28970725390295'
+see_also    = ['halfnormpdf', 'halfnormcdf', 'halfnormsf', 'halfnormisf', 'halfnormstats']
+
+[[fn]]
+name        = "halfnormisf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(q: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::halfnormisf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Inverse survival function of the half-normal distribution: x with P(X > x) = q.'
+formula     = 'x=\bar F^{-1}(q)'
+description = 'The x with sf(x) = q for the half-normal distribution (scale sigma of the underlying normal), q in [0, 1]. More accurate than ppf(1 - q) for tiny q because 1 - q is never formed. NaN for q outside [0, 1] or invalid parameters. Typical relative error 1e-12 or better.'
+keywords    = ['half-normal inverse survival function', 'half-normal upper quantile', 'half-normal critical value upper tail', 'halfnormisf', 'half-normal right tail quantile', 'half normal distribution', 'folded normal at zero', 'absolute value of gaussian', 'stochastic frontier error']
+example     = 'halfnormisf(0.1, 2)'
+result      = '3.28970725390295'
+see_also    = ['halfnormpdf', 'halfnormcdf', 'halfnormsf', 'halfnormppf', 'halfnormstats']
+
+[[fn]]
+name        = "halfnormstats"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(scale: float = 1.0) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::halfnormstats"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the half-normal distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the half-normal distribution (scale sigma of the underlying normal). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['half-normal mean variance', 'half-normal moments', 'half-normal skewness kurtosis', 'halfnormstats', 'half-normal summary statistics', 'half normal distribution', 'folded normal at zero', 'absolute value of gaussian', 'stochastic frontier error']
+example     = 'halfnormstats(2)'
+result      = '(1.59576912160573, 1.45352091052967, 0.995271746431156, 0.869177303605974)'
+see_also    = ['halfnormpdf', 'halfnormcdf', 'halfnormsf', 'halfnormppf', 'halfnormisf']
+
+[[fn]]
+name        = "maxwellpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::maxwellpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the Maxwell-Boltzmann distribution at x.'
+formula     = 'f(x)=\sqrt{\frac2\pi}\frac{x^2}{a^3}e^{-x^2/(2a^2)}'
+description = 'Probability density f(x) of the Maxwell-Boltzmann distribution (scale a (sqrt(kT/m))). Zero for x < 0. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['Maxwell-Boltzmann pdf', 'Maxwell-Boltzmann distribution probability density', 'maxwellpdf', 'probability density Maxwell-Boltzmann', 'density of Maxwell-Boltzmann distribution', 'maxwell boltzmann', 'molecular speed distribution', 'chi distribution 3 degrees', 'gas speed']
+example     = 'maxwellpdf(1.0, 2)'
+result      = '0.0880163316910749'
+see_also    = ['maxwellcdf', 'maxwellsf', 'maxwellppf', 'maxwellstats']
+
+[[fn]]
+name        = "maxwellcdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::maxwellcdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the Maxwell-Boltzmann distribution.'
+formula     = 'F(x)=P\left(\tfrac32,\tfrac{x^2}{2a^2}\right)'
+description = 'P(X <= x) for the Maxwell-Boltzmann distribution (scale a (sqrt(kT/m))). Zero for x < 0. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['Maxwell-Boltzmann cdf', 'Maxwell-Boltzmann cumulative probability', 'maxwellcdf', 'probability less than Maxwell-Boltzmann', 'Maxwell-Boltzmann distribution function', 'maxwell boltzmann', 'molecular speed distribution', 'chi distribution 3 degrees', 'gas speed']
+example     = 'maxwellcdf(1.0, 2)'
+result      = '0.0308595957837268'
+see_also    = ['maxwellpdf', 'maxwellsf', 'maxwellppf', 'maxwellstats']
+
+[[fn]]
+name        = "maxwellsf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::maxwellsf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the Maxwell-Boltzmann distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the Maxwell-Boltzmann distribution (scale a (sqrt(kT/m))), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['Maxwell-Boltzmann survival function', 'Maxwell-Boltzmann upper tail probability', 'Maxwell-Boltzmann p value', 'maxwellsf', 'probability greater than Maxwell-Boltzmann', 'Maxwell-Boltzmann complementary cdf', 'maxwell boltzmann', 'molecular speed distribution', 'chi distribution 3 degrees', 'gas speed']
+example     = 'maxwellsf(1.0, 2)'
+result      = '0.969140404216273'
+see_also    = ['maxwellpdf', 'maxwellcdf', 'maxwellppf', 'maxwellstats']
+
+[[fn]]
+name        = "maxwellppf"
+aliases     = ['maxwellinv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, scale: float = 1.0) -> float'
+cpp         = "scrub::math::dist::maxwellppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the Maxwell-Boltzmann distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the Maxwell-Boltzmann distribution (scale a (sqrt(kT/m))), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['Maxwell-Boltzmann quantile', 'Maxwell-Boltzmann inverse cdf', 'Maxwell-Boltzmann percent point function', 'maxwellppf', 'critical value Maxwell-Boltzmann', 'Maxwell-Boltzmann percentile', 'maxwell boltzmann', 'molecular speed distribution', 'chi distribution 3 degrees', 'gas speed']
+example     = 'maxwellppf(0.9, 2)'
+result      = '5.00055542161881'
+see_also    = ['maxwellpdf', 'maxwellcdf', 'maxwellsf', 'maxwellstats']
+
+[[fn]]
+name        = "maxwellstats"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(scale: float = 1.0) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::maxwellstats"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the Maxwell-Boltzmann distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the Maxwell-Boltzmann distribution (scale a (sqrt(kT/m))). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['Maxwell-Boltzmann mean variance', 'Maxwell-Boltzmann moments', 'Maxwell-Boltzmann skewness kurtosis', 'maxwellstats', 'Maxwell-Boltzmann summary statistics', 'maxwell boltzmann', 'molecular speed distribution', 'chi distribution 3 degrees', 'gas speed']
+example     = 'maxwellstats(2)'
+result      = '(3.19153824321146, 1.8140836421187, 0.485692828049592, 0.108163842816295)'
+see_also    = ['maxwellpdf', 'maxwellcdf', 'maxwellsf', 'maxwellppf']
+
+[[fn]]
+name        = "waldpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, mean: float, shape: float) -> float'
+cpp         = "scrub::math::dist::waldpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the inverse Gaussian (Wald) distribution at x.'
+formula     = 'f(x)=\sqrt{\frac{\lambda}{2\pi x^3}}\exp\left(-\frac{\lambda(x-\mu)^2}{2\mu^2x}\right)'
+description = 'Probability density f(x) of the inverse Gaussian (Wald) distribution (mean mu and shape lambda). Zero for x <= 0. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['inverse Gaussian (Wald) pdf', 'inverse Gaussian (Wald) distribution probability density', 'waldpdf', 'probability density inverse Gaussian (Wald)', 'density of inverse Gaussian (Wald) distribution', 'inverse gaussian', 'wald distribution', 'first passage time drift', 'brownian motion hitting time']
+example     = 'waldpdf(1.5, 1, 1)'
+result      = '0.199793783133395'
+see_also    = ['waldcdf', 'waldsf', 'waldppf', 'waldstats']
+
+[[fn]]
+name        = "waldcdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, mean: float, shape: float) -> float'
+cpp         = "scrub::math::dist::waldcdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the inverse Gaussian (Wald) distribution.'
+description = 'P(X <= x) for the inverse Gaussian (Wald) distribution (mean mu and shape lambda). Zero for x <= 0. NaN input or invalid parameters give NaN. Relative error about 1e-13.'
+keywords    = ['inverse Gaussian (Wald) cdf', 'inverse Gaussian (Wald) cumulative probability', 'waldcdf', 'probability less than inverse Gaussian (Wald)', 'inverse Gaussian (Wald) distribution function', 'inverse gaussian', 'wald distribution', 'first passage time drift', 'brownian motion hitting time']
+example     = 'waldcdf(1.5, 1, 1)'
+result      = '0.810767992999979'
+see_also    = ['waldpdf', 'waldsf', 'waldppf', 'waldstats']
+
+[[fn]]
+name        = "waldsf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, mean: float, shape: float) -> float'
+cpp         = "scrub::math::dist::waldsf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the inverse Gaussian (Wald) distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the inverse Gaussian (Wald) distribution (mean mu and shape lambda), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Computed as a difference of two terms: relative error about 1e-9 deep in the upper tail.'
+keywords    = ['inverse Gaussian (Wald) survival function', 'inverse Gaussian (Wald) upper tail probability', 'inverse Gaussian (Wald) p value', 'waldsf', 'probability greater than inverse Gaussian (Wald)', 'inverse Gaussian (Wald) complementary cdf', 'inverse gaussian', 'wald distribution', 'first passage time drift', 'brownian motion hitting time']
+example     = 'waldsf(1.5, 1, 1)'
+result      = '0.189232007000021'
+see_also    = ['waldpdf', 'waldcdf', 'waldppf', 'waldstats']
+
+[[fn]]
+name        = "waldppf"
+aliases     = ['waldinv', 'invgaussinv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, mean: float, shape: float) -> float'
+cpp         = "scrub::math::dist::waldppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the inverse Gaussian (Wald) distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the inverse Gaussian (Wald) distribution (mean mu and shape lambda), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Found by bisection on the cdf; relative accuracy of x about 1e-12.'
+keywords    = ['inverse Gaussian (Wald) quantile', 'inverse Gaussian (Wald) inverse cdf', 'inverse Gaussian (Wald) percent point function', 'waldppf', 'critical value inverse Gaussian (Wald)', 'inverse Gaussian (Wald) percentile', 'inverse gaussian', 'wald distribution', 'first passage time drift', 'brownian motion hitting time']
+example     = 'waldppf(0.9, 1, 1)'
+result      = '2.14303391295715'
+see_also    = ['waldpdf', 'waldcdf', 'waldsf', 'waldstats']
+
+[[fn]]
+name        = "waldstats"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(mean: float, shape: float) -> (mean: float, variance: float, skewness: float, kurtosis: float)'
+cpp         = "scrub::math::dist::waldstats"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Mean, variance, skewness and excess kurtosis of the inverse Gaussian (Wald) distribution.'
+description = 'Returns (mean, variance, skewness, excess_kurtosis) of the inverse Gaussian (Wald) distribution (mean mu and shape lambda). Moments that do not exist are NaN and moments that exist but are infinite are inf. NaN or invalid parameters give all NaN. Closed-form formulas, relative error about 1e-14 (heavy-tailed or extreme parameters lose a few digits to cancellation).'
+keywords    = ['inverse Gaussian (Wald) mean variance', 'inverse Gaussian (Wald) moments', 'inverse Gaussian (Wald) skewness kurtosis', 'waldstats', 'inverse Gaussian (Wald) summary statistics', 'inverse gaussian', 'wald distribution', 'first passage time drift', 'brownian motion hitting time']
+example     = 'waldstats(1, 3)'
+result      = '(1, 0.333333333333333, 1.73205080756888, 5)'
+see_also    = ['waldpdf', 'waldcdf', 'waldsf', 'waldppf']
+
+[[fn]]
+name        = "loglogisticpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float, shape: float) -> float'
+cpp         = "scrub::math::dist::loglogisticpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Probability density of the log-logistic (Fisk) distribution at x.'
+formula     = 'f(x)=\frac{(\beta/\alpha)(x/\alpha)^{\beta-1}}{\left(1+(x/\alpha)^\beta\right)^2}'
+description = 'Probability density f(x) of the log-logistic (Fisk) distribution (scale alpha (the median) and shape beta). Zero for x < 0. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better.'
+keywords    = ['log-logistic (Fisk) pdf', 'log-logistic (Fisk) distribution probability density', 'loglogisticpdf', 'probability density log-logistic (Fisk)', 'density of log-logistic (Fisk) distribution', 'log logistic distribution', 'fisk distribution', 'survival analysis lifetime', 'income distribution model']
+example     = 'loglogisticpdf(1.5, 1, 2)'
+result      = '0.284023668639053'
+see_also    = ['loglogisticcdf', 'loglogisticsf', 'loglogisticppf', 'loglogisticisf']
+
+[[fn]]
+name        = "loglogisticcdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float, shape: float) -> float'
+cpp         = "scrub::math::dist::loglogisticcdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution function P(X <= x) of the log-logistic (Fisk) distribution.'
+formula     = 'F(x)=\frac{1}{1+(x/\alpha)^{-\beta}}'
+description = 'P(X <= x) for the log-logistic (Fisk) distribution (scale alpha (the median) and shape beta). Zero for x < 0. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better, including the lower tail.'
+keywords    = ['log-logistic (Fisk) cdf', 'log-logistic (Fisk) cumulative probability', 'loglogisticcdf', 'probability less than log-logistic (Fisk)', 'log-logistic (Fisk) distribution function', 'log logistic distribution', 'fisk distribution', 'survival analysis lifetime', 'income distribution model']
+example     = 'loglogisticcdf(1.5, 1, 2)'
+result      = '0.692307692307692'
+see_also    = ['loglogisticpdf', 'loglogisticsf', 'loglogisticppf', 'loglogisticisf']
+
+[[fn]]
+name        = "loglogisticsf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, scale: float, shape: float) -> float'
+cpp         = "scrub::math::dist::loglogisticsf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function P(X > x) = 1 - cdf of the log-logistic (Fisk) distribution.'
+formula     = '\bar F(x)=P(X>x)=1-F(x)'
+description = 'P(X > x) for the log-logistic (Fisk) distribution (scale alpha (the median) and shape beta), computed directly instead of as 1 - cdf so extreme upper-tail probabilities (p-values like 1e-30) keep full relative accuracy. NaN input or invalid parameters give NaN. Typical relative error 1e-13 or better in both tails.'
+keywords    = ['log-logistic (Fisk) survival function', 'log-logistic (Fisk) upper tail probability', 'log-logistic (Fisk) p value', 'loglogisticsf', 'probability greater than log-logistic (Fisk)', 'log-logistic (Fisk) complementary cdf', 'log logistic distribution', 'fisk distribution', 'survival analysis lifetime', 'income distribution model']
+example     = 'loglogisticsf(1.5, 1, 2)'
+result      = '0.307692307692308'
+see_also    = ['loglogisticpdf', 'loglogisticcdf', 'loglogisticppf', 'loglogisticisf']
+
+[[fn]]
+name        = "loglogisticppf"
+aliases     = ['loglogisticinv', 'fiskinv']
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, scale: float, shape: float) -> float'
+cpp         = "scrub::math::dist::loglogisticppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function (inverse cdf) of the log-logistic (Fisk) distribution.'
+formula     = 'x=F^{-1}(p)'
+description = 'The x with cdf(x) = p for the log-logistic (Fisk) distribution (scale alpha (the median) and shape beta), p in [0, 1]. p = 0 and p = 1 return the ends of the support (possibly infinite; for discrete laws p = 0 gives the point just below the support, as scipy does). NaN for p outside [0, 1], NaN input or invalid parameters. Typical relative error 1e-12 or better, also for p near 0 and 1.'
+keywords    = ['log-logistic (Fisk) quantile', 'log-logistic (Fisk) inverse cdf', 'log-logistic (Fisk) percent point function', 'loglogisticppf', 'critical value log-logistic (Fisk)', 'log-logistic (Fisk) percentile', 'log logistic distribution', 'fisk distribution', 'survival analysis lifetime', 'income distribution model']
+example     = 'loglogisticppf(0.9, 1, 2)'
+result      = '3'
+see_also    = ['loglogisticpdf', 'loglogisticcdf', 'loglogisticsf', 'loglogisticisf']
+
+[[fn]]
+name        = "loglogisticisf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(q: float, scale: float, shape: float) -> float'
+cpp         = "scrub::math::dist::loglogisticisf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Inverse survival function of the log-logistic (Fisk) distribution: x with P(X > x) = q.'
+formula     = 'x=\bar F^{-1}(q)'
+description = 'The x with sf(x) = q for the log-logistic (Fisk) distribution (scale alpha (the median) and shape beta), q in [0, 1]. More accurate than ppf(1 - q) for tiny q because 1 - q is never formed. NaN for q outside [0, 1] or invalid parameters. Typical relative error 1e-12 or better.'
+keywords    = ['log-logistic (Fisk) inverse survival function', 'log-logistic (Fisk) upper quantile', 'log-logistic (Fisk) critical value upper tail', 'loglogisticisf', 'log-logistic (Fisk) right tail quantile', 'log logistic distribution', 'fisk distribution', 'survival analysis lifetime', 'income distribution model']
+example     = 'loglogisticisf(0.1, 1, 2)'
+result      = '3'
+see_also    = ['loglogisticpdf', 'loglogisticcdf', 'loglogisticsf', 'loglogisticppf']
+
+[[fn]]
+name        = "nctpdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, df: float, nc: float) -> float'
+cpp         = "scrub::math::dist::nctpdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Density of the noncentral t distribution.'
+description = 'Density of the noncentral t distribution with df degrees of freedom and noncentrality nc (the distribution of a t statistic when the true effect is nc standard errors). Computed from differences of two noncentral cdf values, relative accuracy about 1e-9. Noncentrality beyond +-37.6 uses a normal approximation (less accurate). NaN for df <= 0 or NaN input.'
+keywords    = ['noncentral t density', 't statistic under alternative', 'power of t test distribution', 'nct pdf', 'effect size t distribution']
+example     = 'nctpdf(0.5, 10, 1)'
+result      = '0.343915730419954'
+see_also    = ['nctcdf', 'nctsf', 'nctppf', 'ttest_power_2samp']
+
+[[fn]]
+name        = "nctcdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, df: float, nc: float) -> float'
+cpp         = "scrub::math::dist::nctcdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution of the noncentral t distribution.'
+description = "P(T <= x) for the noncentral t distribution with df degrees of freedom and noncentrality nc, using Lenth's AS 243 series. Absolute accuracy about 1e-15 (so lower-tail values below 1e-10 lose relative accuracy); noncentrality beyond +-37.6 uses a normal approximation. This is the building block of t-test power: power = 1 - nctcdf(t_critical, df, nc). NaN for df <= 0 or NaN input."
+keywords    = ['noncentral t cdf', 't test power calculation', 'probability under alternative hypothesis', 'nct cdf', 'power of t test']
+example     = 'nctcdf(2.2281388519649385, 10, 2)'
+result      = '0.56044793641771'
+see_also    = ['nctsf', 'nctpdf', 'nctppf', 'ttest_power_2samp']
+
+[[fn]]
+name        = "nctsf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, df: float, nc: float) -> float'
+cpp         = "scrub::math::dist::nctsf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function of the noncentral t distribution.'
+description = 'P(T > x) = 1 - nctcdf(x, df, nc). Absolute accuracy about 1e-15; a probability below 1e-10 has only a few correct digits. T-test power for a one-sided test at critical value t is nctsf(t, df, nc). NaN for df <= 0 or NaN input.'
+keywords    = ['noncentral t survival', 'power of one sided t test', 'nct sf', 'probability exceeds t critical under alternative']
+example     = 'nctsf(2.2281388519649385, 10, 2)'
+result      = '0.43955206358229'
+see_also    = ['nctcdf', 'nctpdf', 'nctppf']
+
+[[fn]]
+name        = "nctppf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(p: float, df: float, nc: float) -> float'
+cpp         = "scrub::math::dist::nctppf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Quantile function of the noncentral t distribution.'
+description = 'Inverse of nctcdf found by bracketing and bisection; absolute accuracy of x about 1e-12 (relative 1e-9 or better). Used for confidence limits of a noncentrality parameter and for exact effect-size intervals. NaN for p outside [0, 1] or df <= 0.'
+keywords    = ['noncentral t quantile', 'nct inverse cdf', 'nct ppf', 'confidence interval effect size t']
+example     = 'nctppf(0.5, 10, 1)'
+result      = '1.025720922828'
+see_also    = ['nctcdf', 'tppf']
+
+[[fn]]
+name        = "ncx2pdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, df: float, nc: float) -> float'
+cpp         = "scrub::math::dist::ncx2pdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Density of the noncentral chi-square distribution.'
+description = 'Poisson mixture of central chi-square densities with weights Poisson(nc/2). df > 0 and nc >= 0; nc = 0 reduces to chi2pdf. Relative accuracy about 1e-12 for nc up to a few thousand. NaN for invalid parameters.'
+keywords    = ['noncentral chi square density', 'ncx2 pdf', 'chi square under alternative', 'power of chi square test']
+example     = 'ncx2pdf(3, 4, 2)'
+result      = '0.120836490927111'
+see_also    = ['ncx2cdf', 'ncx2sf', 'chi2pdf']
+
+[[fn]]
+name        = "ncx2cdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, df: float, nc: float) -> float'
+cpp         = "scrub::math::dist::ncx2cdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution of the noncentral chi-square distribution.'
+description = 'P(X <= x) as a Poisson mixture of central chi-square cdfs. nc = 0 reduces to chi2cdf. The building block of chi-square test power: power = ncx2sf(chi2_critical(df), df, nc). Relative accuracy about 1e-12 for moderate nc.'
+keywords    = ['noncentral chi square cdf', 'ncx2 cdf', 'power of chi square test', 'sum of squared shifted normals']
+example     = 'ncx2cdf(3, 4, 2)'
+result      = '0.246272701461981'
+see_also    = ['ncx2sf', 'ncx2pdf', 'chi2cdf']
+
+[[fn]]
+name        = "ncx2sf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, df: float, nc: float) -> float'
+cpp         = "scrub::math::dist::ncx2sf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function of the noncentral chi-square distribution.'
+description = 'P(X > x) computed directly from the upper incomplete gamma functions, so small upper tails keep relative accuracy about 1e-12. Power of a chi-square test with critical value c is ncx2sf(c, df, nc).'
+keywords    = ['noncentral chi square survival', 'ncx2 sf', 'chi square test power', 'type II error chi square']
+example     = 'ncx2sf(3.841458820694124, 1, 5)'
+result      = '0.608779484645457'
+see_also    = ['ncx2cdf', 'chi2_critical']
+
+[[fn]]
+name        = "ncfcdf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, df1: float, df2: float, nc: float) -> float'
+cpp         = "scrub::math::dist::ncfcdf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Cumulative distribution of the noncentral F distribution.'
+description = "P(F' <= x) for the noncentral F distribution with numerator df1, denominator df2 and noncentrality nc, as a Poisson mixture of incomplete beta functions. ANOVA power is ncfsf(f_critical(df1, df2), df1, df2, nc). nc = 0 reduces to fcdf."
+keywords    = ['noncentral f cdf', 'anova power distribution', 'ncf cdf', 'f test under alternative']
+example     = 'ncfcdf(2, 3, 20, 4)'
+result      = '0.479069547217033'
+see_also    = ['ncfsf', 'fcdf', 'anova_power']
+
+[[fn]]
+name        = "ncfsf"
+category    = "probability/continuous"
+kind        = "pure"
+sig         = '(x: float, df1: float, df2: float, nc: float) -> float'
+cpp         = "scrub::math::dist::ncfsf"
+header      = "math/dist_continuous2.hpp"
+summary     = 'Survival function of the noncentral F distribution.'
+description = "P(F' > x), the power of an F test when x is the critical value: for a one-way ANOVA with k groups and N observations, power = ncfsf(f_critical(k - 1, N - k), k - 1, N - k, nc) with nc = N f^2 (f = Cohen's effect size)."
+keywords    = ['noncentral f survival', 'anova power', 'ncf sf', 'statistical power f test']
+example     = 'ncfsf(3.0984, 2, 27, 8)'
+result      = '0.700759727175969'
+see_also    = ['ncfcdf', 'f_critical', 'anova_power']

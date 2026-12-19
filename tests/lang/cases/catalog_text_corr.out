@@ -1,0 +1,4 @@
+upper ABC lower abc len 5 trim [x]
+starts true contains true replace a+b+c
+split ["a", "b", "c"] join x/y
+p90 109.9 corr 0.8497

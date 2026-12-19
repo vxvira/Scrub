@@ -1,0 +1,21 @@
+7 / 2 = 3.5
+7 div 2 = 3
+-7 div 2 = -4
+7 mod 3 = 1
+-7 mod 3 = 2
+2 ^ 10 = 1024
+2 ^ 0.5 = 1.4142135623730951
+-2 ^ 2 = -4
+1_000 + 0xFF = 1255
+precedence 11
+pct 12.35%
+places 0.12
+money $1,234,567.89
+sci 1.23457e6
+int 1234568
+bool true
+text abcd
+hello world!
+escaped { braces }
+n = 20
+f = 2.5

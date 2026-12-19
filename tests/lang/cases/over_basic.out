@@ -1,0 +1,14 @@
+rows 12
+first idx 0 close 100 rows 12
+last idx 11 close 111
+total 1266
+from 4 to 8: 4
+back 10 109
+back 7 105
+back 4 104
+back 1 101
+step 0
+step 5
+step 10
+col 102 0 2024-03-15
+volume 780 high 112 low 99

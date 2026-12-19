@@ -1,0 +1,987 @@
+# Signal processing: windows, FIR / IIR filter design, filtering, frequency response, smoothing, peak finding, resampling, envelopes.
+# Windows: symmetric = true is the filter-design form (scipy sym=True); false is the periodic (DFT-even) form for spectral analysis. Cutoffs are in Hz
+# with sampling rate fs (default 2: cutoffs are fractions of Nyquist, as in scipy). IIR designs return second-order sections (rows b0 b1 b2 a0 a1 a2).
+# Expected example results come from scipy.signal / scipy.ndimage / pandas (see tests/math/signal_filters_test.cpp). See docs/CATALOG.md.
+
+[[fn]]
+name = "hann_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::hann_window"
+header = "math/signal_filters.hpp"
+summary = "Hann (raised cosine) window of n points."
+formula = "w_k=0.5-0.5\\cos\\frac{2\\pi k}{N-1}"
+description = "symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. Matches scipy.signal.windows.hann."
+keywords = ["hann window", "window function", "spectral window", "hann"]
+example = "hann_window(8, false)"
+result = "[0, 0.146446609406726, 0.5, 0.853553390593274, 1, 0.853553390593274, 0.5, 0.146446609406726]"
+see_also = ["window_function", "apply_window"]
+
+[[fn]]
+name = "hamming_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::hamming_window"
+header = "math/signal_filters.hpp"
+summary = "Hamming window of n points (0.54 - 0.46 cos)."
+formula = "w_k=0.54-0.46\\cos\\frac{2\\pi k}{N-1}"
+description = "symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. Matches scipy.signal.windows.hamming."
+keywords = ["hamming window", "window function", "spectral window", "hamming"]
+example = "hamming_window(8, false)"
+result = "[0.0800000000000001, 0.214730880654188, 0.54, 0.865269119345812, 1, 0.865269119345812, 0.54, 0.214730880654188]"
+see_also = ["window_function", "apply_window"]
+
+[[fn]]
+name = "blackman_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::blackman_window"
+header = "math/signal_filters.hpp"
+summary = "Blackman window of n points (3-term cosine)."
+formula = "w_k=0.42-0.5\\cos\\frac{2\\pi k}{N-1}+0.08\\cos\\frac{4\\pi k}{N-1}"
+description = "symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. Matches scipy.signal.windows.blackman."
+keywords = ["blackman window", "window function", "spectral window", "blackman"]
+example = "blackman_window(8, false)"
+result = "[-1.38777878078145e-17, 0.0664466094067262, 0.34, 0.773553390593274, 1, 0.773553390593274, 0.34, 0.0664466094067262]"
+see_also = ["window_function", "apply_window"]
+
+[[fn]]
+name = "blackman_harris_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::blackman_harris_window"
+header = "math/signal_filters.hpp"
+summary = "Blackman-Harris 4-term window of n points (about -92 dB sidelobes)."
+description = "symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. Matches scipy.signal.windows.blackmanharris."
+keywords = ["blackman harris window", "window function", "spectral window", "blackmanharris"]
+example = "blackman_harris_window(8, false)"
+result = "[6.0000000000001e-05, 0.0217358370186796, 0.21747, 0.69576416298132, 1, 0.69576416298132, 0.21747, 0.0217358370186796]"
+see_also = ["window_function", "apply_window"]
+
+[[fn]]
+name = "nuttall_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::nuttall_window"
+header = "math/signal_filters.hpp"
+summary = "Nuttall 4-term minimum-sidelobe window of n points."
+description = "symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. Matches scipy.signal.windows.nuttall."
+keywords = ["nuttall window", "window function", "spectral window", "nuttall"]
+example = "nuttall_window(8, false)"
+result = "[0.000362800000000038, 0.0252055665154018, 0.2269824, 0.701958233484598, 1, 0.701958233484598, 0.2269824, 0.0252055665154018]"
+see_also = ["window_function", "apply_window"]
+
+[[fn]]
+name = "flattop_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::flattop_window"
+header = "math/signal_filters.hpp"
+summary = "Flat-top window of n points (accurate amplitude, wide main lobe)."
+description = "Some values are negative. symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. Matches scipy.signal.windows.flattop."
+keywords = ["flattop window", "window function", "spectral window", "flattop"]
+example = "flattop_window(8, false)"
+result = "[-0.000421051000000001, -0.0268721932863345, -0.05473684, 0.444135357286335, 1.000000003, 0.444135357286335, -0.05473684, -0.0268721932863345]"
+see_also = ["window_function", "apply_window"]
+
+[[fn]]
+name = "bartlett_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::bartlett_window"
+header = "math/signal_filters.hpp"
+summary = "Bartlett (triangular with zero ends) window of n points."
+formula = "w_k=1-\\left|\\frac{2k}{N-1}-1\\right|"
+description = "symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. Matches scipy.signal.windows.bartlett."
+keywords = ["bartlett window", "window function", "spectral window", "bartlett"]
+example = "bartlett_window(8, false)"
+result = "[0, 0.25, 0.5, 0.75, 1, 0.75, 0.5, 0.25]"
+see_also = ["window_function", "apply_window"]
+
+[[fn]]
+name = "triangular_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::triangular_window"
+header = "math/signal_filters.hpp"
+summary = "Triangular window of n points whose ends are not zero."
+description = "symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. Matches scipy.signal.windows.triang."
+keywords = ["triangular window", "window function", "spectral window", "triang"]
+example = "triangular_window(8, false)"
+result = "[0.2, 0.4, 0.6, 0.8, 1, 0.8, 0.6, 0.4]"
+see_also = ["window_function", "apply_window"]
+
+[[fn]]
+name = "rectangular_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::rectangular_window"
+header = "math/signal_filters.hpp"
+summary = "Rectangular (boxcar) window of n points: all ones."
+formula = "w_k=1"
+description = "symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. Matches scipy.signal.windows.boxcar."
+keywords = ["rectangular window", "window function", "spectral window", "boxcar"]
+example = "rectangular_window(8, false)"
+result = "[1, 1, 1, 1, 1, 1, 1, 1]"
+see_also = ["window_function", "apply_window"]
+
+[[fn]]
+name = "cosine_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::cosine_window"
+header = "math/signal_filters.hpp"
+summary = "Cosine (sine) window of n points."
+formula = "w_k=\\sin\\frac{\\pi(k+0.5)}{N}"
+description = "symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. Matches scipy.signal.windows.cosine."
+keywords = ["cosine window", "window function", "spectral window", "cosine"]
+example = "cosine_window(8, false)"
+result = "[0.17364817766693, 0.5, 0.766044443118978, 0.939692620785908, 1, 0.939692620785908, 0.766044443118978, 0.5]"
+see_also = ["window_function", "apply_window"]
+
+[[fn]]
+name = "bohman_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::bohman_window"
+header = "math/signal_filters.hpp"
+summary = "Bohman window of n points."
+description = "symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. Matches scipy.signal.windows.bohman."
+keywords = ["bohman window", "window function", "spectral window", "bohman"]
+example = "bohman_window(8, false)"
+result = "[0, 0.0483023837426397, 0.318309886183791, 0.755409164929187, 1, 0.755409164929187, 0.318309886183791, 0.0483023837426397]"
+see_also = ["window_function", "apply_window"]
+
+[[fn]]
+name = "parzen_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::parzen_window"
+header = "math/signal_filters.hpp"
+summary = "Parzen (de la Vallee Poussin) window of n points."
+description = "symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. Matches scipy.signal.windows.parzen."
+keywords = ["parzen window", "window function", "spectral window", "parzen"]
+example = "parzen_window(8, false)"
+result = "[0.00274348422496571, 0.0740740740740741, 0.34156378600823, 0.769547325102881, 1, 0.769547325102881, 0.34156378600823, 0.0740740740740741]"
+see_also = ["window_function", "apply_window"]
+
+[[fn]]
+name = "lanczos_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::lanczos_window"
+header = "math/signal_filters.hpp"
+summary = "Lanczos (sinc) window of n points."
+formula = "w_k=\\operatorname{sinc}\\left(\\frac{2k}{N-1}-1\\right)"
+description = "symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. Matches scipy.signal.windows.lanczos."
+keywords = ["lanczos window", "window function", "spectral window", "lanczos"]
+example = "lanczos_window(8, false)"
+result = "[3.89817183251938e-17, 0.300105438719035, 0.636619772367581, 0.900316316157106, 1, 0.900316316157106, 0.636619772367581, 0.300105438719035]"
+see_also = ["window_function", "apply_window"]
+
+[[fn]]
+name = "kaiser_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, beta: float, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::kaiser_window"
+header = "math/signal_filters.hpp"
+summary = "Kaiser window of n points; beta sets the sidelobe / main-lobe trade-off."
+formula = "w_k=\\frac{I_0\\left(\\beta\\sqrt{1-\\left(\\frac{2k}{N-1}-1\\right)^2}\\right)}{I_0(\\beta)}"
+description = "w_k = I0(beta sqrt(1 - (2k/(N-1) - 1)^2)) / I0(beta); beta = 0 is rectangular, about 8.6 gives -90 dB sidelobes (see kaiser_beta). symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. beta < 0 or NaN gives an empty series. Matches scipy.signal.windows.kaiser."
+keywords = ["kaiser window", "kaiser bessel", "window beta"]
+example = "kaiser_window(8, 5.0, true)"
+result = "[0.0367108922712867, 0.270694417889417, 0.651738235245363, 0.955247316456437, 0.955247316456437, 0.651738235245363, 0.270694417889417, 0.0367108922712867]"
+see_also = ["kaiser_beta", "kaiserord", "window_function"]
+
+[[fn]]
+name = "tukey_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, alpha: float = 0.5, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::tukey_window"
+header = "math/signal_filters.hpp"
+summary = "Tukey (tapered cosine) window; alpha is the tapered fraction (0 = rectangular, 1 = Hann)."
+description = "A flat top with cosine tapers covering alpha / 2 of the window at each end. symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. NaN alpha gives an empty series. Matches scipy.signal.windows.tukey."
+keywords = ["tukey window", "tapered cosine", "cosine taper"]
+example = "tukey_window(8, 0.5, true)"
+result = "[0, 0.611260466978157, 1, 1, 1, 1, 0.611260466978158, 0]"
+see_also = ["hann_window", "window_function"]
+
+[[fn]]
+name = "gaussian_window"
+category = "signal/windows"
+kind = "pure"
+sig = "(n: int, std_dev: float, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::gaussian_window"
+header = "math/signal_filters.hpp"
+summary = "Gaussian window of n points with standard deviation std_dev in samples."
+formula = "w_k=\\exp\\left(-\\frac12\\left(\\frac{k-(N-1)/2}{\\sigma}\\right)^2\\right)"
+description = "w_k = exp(-0.5 ((k - (N-1)/2) / std_dev)^2). symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series. std_dev <= 0 gives an empty series. Matches scipy.signal.windows.gaussian."
+keywords = ["gaussian window", "normal window", "bell window"]
+example = "gaussian_window(8, 2.0, true)"
+result = "[0.216265166829887, 0.457833361771614, 0.754839601989007, 0.969233234476344, 0.969233234476344, 0.754839601989007, 0.457833361771614, 0.216265166829887]"
+see_also = ["window_function"]
+
+[[fn]]
+name = "window_function"
+category = "signal/windows"
+kind = "pure"
+sig = "(name: text, n: int, symmetric: bool = true) -> series"
+cpp = "scrub::math::sig::window_function"
+header = "math/signal_filters.hpp"
+summary = "Window by name: hann, hamming, blackman, ..., \"kaiser(8.6)\", \"gaussian(3)\", \"tukey(0.3)\"."
+description = "Names: hann (hanning), hamming, blackman, blackmanharris, nuttall, flattop, bartlett, triangular (triang), rectangular (boxcar), cosine, bohman, parzen, lanczos, and the parametrised kaiser(beta), gaussian(std), tukey(alpha) (tukey alone is 0.5); case-insensitive. Unknown names or a missing parameter give an empty series. symmetric = true gives the symmetric window used for filter design (scipy sym = True); false the periodic window, the first n points of the (n + 1)-point symmetric window, which is the right form before an FFT. n = 1 gives [1]; n < 1 gives an empty series."
+keywords = ["window by name", "get window", "window selector"]
+example = "window_function(\"kaiser(8.6)\", 8, false)"
+result = "[0.00133251399790242, 0.0674720792044085, 0.340393622440189, 0.773829381017091, 1, 0.773829381017091, 0.340393622440189, 0.0674720792044085]"
+see_also = ["apply_window", "hann_window"]
+
+[[fn]]
+name = "apply_window"
+category = "signal/windows"
+kind = "series"
+sig = "(x: series, name: text, symmetric: bool = false) -> series"
+cpp = "scrub::math::sig::apply_window"
+header = "math/signal_filters.hpp"
+summary = "Multiply a series by a named window of the same length (periodic form by default)."
+description = "x[k] * w[k] with w from window_function(name, len(x), symmetric); the periodic form (symmetric = false) is the right choice before an FFT. Unknown window name gives an empty series; NaN values stay NaN."
+keywords = ["apply window", "taper", "window the data", "spectral leakage"]
+example = "apply_window([1, 2, 3, 4, 5, 6], \"hann\", false)"
+result = "[0, 0.5, 2.25, 4, 3.75, 1.5]"
+see_also = ["window_function", "window_coherent_gain"]
+
+[[fn]]
+name = "window_coherent_gain"
+category = "signal/windows"
+kind = "series"
+sig = "(w: series) -> float"
+cpp = "scrub::math::sig::window_coherent_gain"
+header = "math/signal_filters.hpp"
+summary = "Coherent gain mean(w) of a window (amplitude scaling of a tone centred in a bin)."
+formula = "CG=\\frac1N\\sum w_k"
+description = "The sum of the window divided by its length; rectangular = 1, Hann = 0.5 (periodic). NaN for an empty or non-finite window."
+keywords = ["coherent gain", "window gain", "amplitude correction"]
+example = "window_coherent_gain(hann_window(8, false))"
+result = "0.5"
+see_also = ["window_enbw"]
+
+[[fn]]
+name = "window_enbw"
+category = "signal/windows"
+kind = "series"
+sig = "(w: series) -> float"
+cpp = "scrub::math::sig::window_enbw"
+header = "math/signal_filters.hpp"
+summary = "Equivalent noise bandwidth of a window in FFT bins: N sum(w^2) / (sum w)^2."
+formula = "\\mathrm{ENBW}=\\frac{N\\sum w_k^2}{\\left(\\sum w_k\\right)^2}"
+description = "Rectangular = 1, Hann = 1.5 (periodic), Blackman = 1.73. NaN for an empty or non-finite window or when sum(w) = 0."
+keywords = ["enbw", "noise bandwidth", "equivalent noise bandwidth", "window"]
+example = "window_enbw(hann_window(8, false))"
+result = "1.5"
+see_also = ["window_coherent_gain"]
+
+[[fn]]
+name = "firwin_lowpass"
+category = "signal/fir"
+kind = "pure"
+sig = "(numtaps: int, cutoff: float, fs: float = 2.0, window: text = \"hamming\") -> series"
+cpp = "scrub::math::sig::firwin_lowpass"
+header = "math/signal_filters.hpp"
+summary = "Windowed-sinc low-pass FIR filter coefficients (scipy firwin)."
+formula = "h_k=w_k\\,\\omega_c\\operatorname{sinc}(\\omega_c(k-\\tfrac{N-1}2))"
+description = "Linear-phase FIR from the windowed ideal response (scipy.signal.firwin, gain scaled to 1 at the pass-band reference frequency); cutoff in Hz with sampling rate fs (default 2: fraction of Nyquist); window is any window_function name (default \"hamming\"). Invalid cutoffs (<= 0 or >= fs/2), numtaps < 1 or an unknown window give an empty series. Any numtaps."
+keywords = ["fir low pass", "windowed sinc", "firwin", "fir design"]
+example = "firwin_lowpass(7, 0.3)"
+result = "[0.00329661326966836, 0.0589732320081084, 0.249209891346445, 0.377040526751557, 0.249209891346445, 0.0589732320081084, 0.00329661326966836]"
+see_also = ["firwin_highpass", "lfilter", "freqz_magnitude"]
+
+[[fn]]
+name = "firwin_highpass"
+category = "signal/fir"
+kind = "pure"
+sig = "(numtaps: int, cutoff: float, fs: float = 2.0, window: text = \"hamming\") -> series"
+cpp = "scrub::math::sig::firwin_highpass"
+header = "math/signal_filters.hpp"
+summary = "Windowed-sinc high-pass FIR filter coefficients (scipy firwin)."
+description = "Linear-phase FIR from the windowed ideal response (scipy.signal.firwin, gain scaled to 1 at the pass-band reference frequency); cutoff in Hz with sampling rate fs (default 2: fraction of Nyquist); window is any window_function name (default \"hamming\"). Invalid cutoffs (<= 0 or >= fs/2), numtaps < 1 or an unknown window give an empty series. numtaps must be odd."
+keywords = ["fir high pass", "windowed sinc", "firwin"]
+example = "firwin_highpass(7, 0.3)"
+result = "[-0.00260225844154877, -0.0465518937967367, -0.196719630246158, 0.69446001021806, -0.196719630246158, -0.0465518937967367, -0.00260225844154877]"
+see_also = ["firwin_lowpass"]
+
+[[fn]]
+name = "firwin_bandpass"
+category = "signal/fir"
+kind = "pure"
+sig = "(numtaps: int, low: float, high: float, fs: float = 2.0, window: text = \"hamming\") -> series"
+cpp = "scrub::math::sig::firwin_bandpass"
+header = "math/signal_filters.hpp"
+summary = "Windowed-sinc band-pass FIR filter coefficients (scipy firwin)."
+description = "Linear-phase FIR from the windowed ideal response (scipy.signal.firwin, gain scaled to 1 at the pass-band reference frequency); cutoff in Hz with sampling rate fs (default 2: fraction of Nyquist); window is any window_function name (default \"hamming\"). Invalid cutoffs (<= 0 or >= fs/2), numtaps < 1 or an unknown window give an empty series. Needs 0 < low < high < fs/2."
+keywords = ["fir band pass", "windowed sinc", "firwin"]
+example = "firwin_bandpass(9, 0.2, 0.5)"
+result = "[-0.00634986743223704, -0.075432600119609, -0.13870306794711, 0.192659623546406, 0.509081253704, 0.192659623546406, -0.13870306794711, -0.075432600119609, -0.00634986743223704]"
+see_also = ["firwin_bandstop"]
+
+[[fn]]
+name = "firwin_bandstop"
+category = "signal/fir"
+kind = "pure"
+sig = "(numtaps: int, low: float, high: float, fs: float = 2.0, window: text = \"hamming\") -> series"
+cpp = "scrub::math::sig::firwin_bandstop"
+header = "math/signal_filters.hpp"
+summary = "Windowed-sinc band-stop (notch) FIR filter coefficients (scipy firwin)."
+description = "Linear-phase FIR from the windowed ideal response (scipy.signal.firwin, gain scaled to 1 at the pass-band reference frequency); cutoff in Hz with sampling rate fs (default 2: fraction of Nyquist); window is any window_function name (default \"hamming\"). Invalid cutoffs (<= 0 or >= fs/2), numtaps < 1 or an unknown window give an empty series. numtaps must be odd; needs 0 < low < high < fs/2."
+keywords = ["fir band stop", "fir notch", "band reject", "firwin"]
+example = "firwin_bandstop(9, 0.2, 0.5)"
+result = "[0.00510641428178504, 0.060661125712234, 0.111541750225642, -0.154932345233877, 0.955246110028432, -0.154932345233877, 0.111541750225642, 0.060661125712234, 0.00510641428178504]"
+see_also = ["firwin_bandpass"]
+
+[[fn]]
+name = "kaiser_beta"
+category = "signal/fir"
+kind = "pure"
+sig = "(atten_db: float) -> float"
+cpp = "scrub::math::sig::kaiser_beta"
+header = "math/signal_filters.hpp"
+summary = "Kaiser window beta for a stop-band attenuation in dB (Kaiser formula)."
+description = "0.1102 (A - 8.7) for A > 50, 0.5842 (A - 21)^0.4 + 0.07886 (A - 21) for 21 <= A <= 50, else 0. NaN for negative or NaN input. Matches scipy.signal.kaiser_beta."
+keywords = ["kaiser beta", "window parameter", "attenuation to beta"]
+example = "kaiser_beta(60.0)"
+result = "5.65326"
+see_also = ["kaiserord", "kaiser_window"]
+
+[[fn]]
+name = "kaiserord"
+category = "signal/fir"
+kind = "pure"
+sig = "(ripple_db: float, width: float) -> (numtaps: int, beta: float)"
+cpp = "scrub::math::sig::kaiserord"
+header = "math/signal_filters.hpp"
+summary = "Kaiser design rule: filter length and window beta for a ripple (dB) and a transition width."
+description = "width is the transition width as a fraction of Nyquist, ripple_db the desired attenuation / ripple in dB (|value| >= 8). Returns (numtaps, beta) like scipy.signal.kaiserord; (invalid int, NaN) for bad input."
+keywords = ["kaiser order", "fir order estimate", "filter length"]
+example = "kaiserord(60.0, 0.1)"
+result = "(74, 5.65326)"
+see_also = ["kaiser_beta", "firwin_lowpass"]
+
+[[fn]]
+name = "biquad_lowpass"
+category = "signal/biquad"
+kind = "pure"
+sig = "(f0: float, fs: float, q: float = 0.7071067811865476) -> (b: series, a: series)"
+cpp = "scrub::math::sig::biquad_lowpass"
+header = "math/signal_filters.hpp"
+summary = "RBJ biquad low-pass at f0 Hz; returns (b, a)."
+description = "RBJ audio-EQ cookbook biquad; returns (b, a) with a[0] = 1 (feed to lfilter). f0 in Hz, fs sampling rate, q the quality factor (default 1/sqrt(2)). f0 must lie in (0, fs/2), fs > 0, q > 0, else (empty, empty). Gain at f0 is q."
+keywords = ["biquad low pass", "rbj", "audio eq", "second order low pass"]
+example = "biquad_lowpass(1000.0, 48000.0)"
+result = "([0.00391612666054738, 0.00783225332109477, 0.00391612666054738], [1, -1.81534108270457, 0.831005589346758])"
+see_also = ["lfilter", "freqz_magnitude"]
+
+[[fn]]
+name = "biquad_highpass"
+category = "signal/biquad"
+kind = "pure"
+sig = "(f0: float, fs: float, q: float = 0.7071067811865476) -> (b: series, a: series)"
+cpp = "scrub::math::sig::biquad_highpass"
+header = "math/signal_filters.hpp"
+summary = "RBJ biquad high-pass at f0 Hz; returns (b, a)."
+description = "RBJ audio-EQ cookbook biquad; returns (b, a) with a[0] = 1 (feed to lfilter). f0 in Hz, fs sampling rate, q the quality factor (default 1/sqrt(2)). f0 must lie in (0, fs/2), fs > 0, q > 0, else (empty, empty). Gain at f0 is q."
+keywords = ["biquad high pass", "rbj", "audio eq"]
+example = "biquad_highpass(1000.0, 48000.0)"
+result = "([0.911586668012832, -1.82317333602566, 0.911586668012832], [1, -1.81534108270457, 0.831005589346758])"
+see_also = ["lfilter", "freqz_magnitude"]
+
+[[fn]]
+name = "biquad_bandpass"
+category = "signal/biquad"
+kind = "pure"
+sig = "(f0: float, fs: float, q: float = 0.7071067811865476) -> (b: series, a: series)"
+cpp = "scrub::math::sig::biquad_bandpass"
+header = "math/signal_filters.hpp"
+summary = "RBJ biquad band-pass (constant skirt gain, peak gain q) at f0 Hz; returns (b, a)."
+description = "RBJ audio-EQ cookbook biquad; returns (b, a) with a[0] = 1 (feed to lfilter). f0 in Hz, fs sampling rate, q the quality factor (default 1/sqrt(2)). f0 must lie in (0, fs/2), fs > 0, q > 0, else (empty, empty). Peak gain at f0 equals q."
+keywords = ["biquad band pass", "rbj", "resonator"]
+example = "biquad_bandpass(1000.0, 48000.0)"
+result = "([0.0597485468777659, 0, -0.0597485468777659], [1, -1.81534108270457, 0.831005589346758])"
+see_also = ["lfilter", "freqz_magnitude"]
+
+[[fn]]
+name = "biquad_bandpass_0db"
+category = "signal/biquad"
+kind = "pure"
+sig = "(f0: float, fs: float, q: float = 0.7071067811865476) -> (b: series, a: series)"
+cpp = "scrub::math::sig::biquad_bandpass_0db"
+header = "math/signal_filters.hpp"
+summary = "RBJ biquad band-pass with 0 dB peak gain at f0 Hz; returns (b, a)."
+description = "RBJ audio-EQ cookbook biquad; returns (b, a) with a[0] = 1 (feed to lfilter). f0 in Hz, fs sampling rate, q the quality factor (default 1/sqrt(2)). f0 must lie in (0, fs/2), fs > 0, q > 0, else (empty, empty). Gain at f0 is exactly 1."
+keywords = ["biquad band pass", "constant peak gain", "rbj"]
+example = "biquad_bandpass_0db(1000.0, 48000.0)"
+result = "([0.0844972053266212, 0, -0.0844972053266212], [1, -1.81534108270457, 0.831005589346758])"
+see_also = ["lfilter", "freqz_magnitude"]
+
+[[fn]]
+name = "biquad_notch"
+category = "signal/biquad"
+kind = "pure"
+sig = "(f0: float, fs: float, q: float = 0.7071067811865476) -> (b: series, a: series)"
+cpp = "scrub::math::sig::biquad_notch"
+header = "math/signal_filters.hpp"
+summary = "RBJ biquad notch (band-reject) at f0 Hz; returns (b, a)."
+description = "RBJ audio-EQ cookbook biquad; returns (b, a) with a[0] = 1 (feed to lfilter). f0 in Hz, fs sampling rate, q the quality factor (default 1/sqrt(2)). f0 must lie in (0, fs/2), fs > 0, q > 0, else (empty, empty). Gain at f0 is zero."
+keywords = ["biquad notch", "band reject", "hum removal", "rbj"]
+example = "biquad_notch(1000.0, 48000.0)"
+result = "([0.915502794673379, -1.81534108270457, 0.915502794673379], [1, -1.81534108270457, 0.831005589346758])"
+see_also = ["lfilter", "freqz_magnitude"]
+
+[[fn]]
+name = "biquad_allpass"
+category = "signal/biquad"
+kind = "pure"
+sig = "(f0: float, fs: float, q: float = 0.7071067811865476) -> (b: series, a: series)"
+cpp = "scrub::math::sig::biquad_allpass"
+header = "math/signal_filters.hpp"
+summary = "RBJ biquad all-pass at f0 Hz (unit magnitude, phase shift); returns (b, a)."
+description = "RBJ audio-EQ cookbook biquad; returns (b, a) with a[0] = 1 (feed to lfilter). f0 in Hz, fs sampling rate, q the quality factor (default 1/sqrt(2)). f0 must lie in (0, fs/2), fs > 0, q > 0, else (empty, empty). Magnitude is 1 at all frequencies."
+keywords = ["biquad all pass", "phase shift", "rbj"]
+example = "biquad_allpass(1000.0, 48000.0)"
+result = "([0.831005589346758, -1.81534108270457, 1], [1, -1.81534108270457, 0.831005589346758])"
+see_also = ["lfilter", "freqz_magnitude"]
+
+[[fn]]
+name = "biquad_peak"
+category = "signal/biquad"
+kind = "pure"
+sig = "(f0: float, fs: float, q: float, gain_db: float) -> (b: series, a: series)"
+cpp = "scrub::math::sig::biquad_peak"
+header = "math/signal_filters.hpp"
+summary = "RBJ peaking-EQ biquad: boost or cut of gain_db at f0 Hz with quality factor q; returns (b, a)."
+description = "RBJ audio-EQ cookbook biquad; returns (b, a) with a[0] = 1 (feed to lfilter). f0 in Hz, fs sampling rate, q the quality factor (default 1/sqrt(2)). f0 must lie in (0, fs/2), fs > 0, q > 0, else (empty, empty). Gain at f0 is gain_db; far from f0 the gain is 0 dB."
+keywords = ["biquad peaking", "parametric eq", "rbj", "bell filter"]
+example = "biquad_peak(1000.0, 48000.0, 2.0, 6.0)"
+result = "([1.02247276821986, -1.93811658055722, 0.932367743910733], [1, -1.93811658055722, 0.954840512130592])"
+see_also = ["biquad_lowshelf", "biquad_highshelf"]
+
+[[fn]]
+name = "biquad_lowshelf"
+category = "signal/biquad"
+kind = "pure"
+sig = "(f0: float, fs: float, gain_db: float, q: float = 0.7071067811865476) -> (b: series, a: series)"
+cpp = "scrub::math::sig::biquad_lowshelf"
+header = "math/signal_filters.hpp"
+summary = "RBJ low-shelf biquad: gain_db below f0 Hz; returns (b, a)."
+description = "RBJ audio-EQ cookbook biquad; returns (b, a) with a[0] = 1 (feed to lfilter). f0 in Hz, fs sampling rate, q the quality factor (default 1/sqrt(2)). f0 must lie in (0, fs/2), fs > 0, q > 0, else (empty, empty). DC gain is gain_db; the high-frequency gain is 0 dB. q shapes the shelf slope."
+keywords = ["biquad low shelf", "bass boost", "rbj", "shelving filter"]
+example = "biquad_lowshelf(500.0, 44100.0, 6.0)"
+result = "([1.0176237283249, -1.91355521084672, 0.902808191795129], [1, -1.9152703060348, 0.918716824931947])"
+see_also = ["biquad_highshelf", "biquad_peak"]
+
+[[fn]]
+name = "biquad_highshelf"
+category = "signal/biquad"
+kind = "pure"
+sig = "(f0: float, fs: float, gain_db: float, q: float = 0.7071067811865476) -> (b: series, a: series)"
+cpp = "scrub::math::sig::biquad_highshelf"
+header = "math/signal_filters.hpp"
+summary = "RBJ high-shelf biquad: gain_db above f0 Hz; returns (b, a)."
+description = "RBJ audio-EQ cookbook biquad; returns (b, a) with a[0] = 1 (feed to lfilter). f0 in Hz, fs sampling rate, q the quality factor (default 1/sqrt(2)). f0 must lie in (0, fs/2), fs > 0, q > 0, else (empty, empty). The gain at Nyquist is gain_db; the low-frequency gain is 0 dB."
+keywords = ["biquad high shelf", "treble boost", "rbj", "shelving filter"]
+example = "biquad_highshelf(5000.0, 44100.0, -6.0)"
+result = "([0.592325952143621, -0.523376982174542, 0.185476425959421], [1, -1.17088437332434, 0.425309769252839])"
+see_also = ["biquad_lowshelf", "biquad_peak"]
+
+[[fn]]
+name = "butter_sos"
+category = "signal/iir"
+kind = "pure"
+sig = "(order: int, cutoff: float, fs: float = 2.0, btype: text = \"lowpass\") -> matrix"
+cpp = "scrub::math::sig::butter_sos"
+header = "math/signal_filters.hpp"
+summary = "Butterworth low-pass / high-pass filter as second-order sections (scipy butter, sos)."
+description = "Maximally flat pass band; cutoff is the -3 dB frequency; btype \"lowpass\" or \"highpass\". Returns second-order sections as an n x 6 matrix, rows [b0 b1 b2 a0 a1 a2] with a0 = 1, in the section order of scipy.signal (output = \"sos\", poles paired nearest the unit circle last): use sosfilt / sosfiltfilt. Bilinear transform with frequency pre-warping; frequencies in Hz with sampling rate fs (default 2: fractions of Nyquist). Invalid order (< 1 or > 40), frequencies outside (0, fs/2) or an unknown btype give an empty matrix. "
+keywords = ["butterworth", "iir design", "sos", "low pass filter"]
+example = "butter_sos(2, 0.3)"
+result = "[[0.131106439916626, 0.262212879833252, 0.131106439916626, 1, -0.747789178258503, 0.272214937925007]]"
+see_also = ["butter_band_sos", "sosfilt", "sosfiltfilt"]
+
+[[fn]]
+name = "butter_band_sos"
+category = "signal/iir"
+kind = "pure"
+sig = "(order: int, low: float, high: float, fs: float = 2.0, btype: text = \"bandpass\") -> matrix"
+cpp = "scrub::math::sig::butter_band_sos"
+header = "math/signal_filters.hpp"
+summary = "Butterworth band-pass / band-stop filter as second-order sections (scipy butter, sos)."
+description = "low / high are the -3 dB edges; btype \"bandpass\" or \"bandstop\"; the filter has 2 * order poles. Returns second-order sections as an n x 6 matrix, rows [b0 b1 b2 a0 a1 a2] with a0 = 1, in the section order of scipy.signal (output = \"sos\", poles paired nearest the unit circle last): use sosfilt / sosfiltfilt. Bilinear transform with frequency pre-warping; frequencies in Hz with sampling rate fs (default 2: fractions of Nyquist). Invalid order (< 1 or > 40), frequencies outside (0, fs/2) or an unknown btype give an empty matrix. "
+keywords = ["butterworth band pass", "band stop", "iir design", "sos"]
+example = "butter_band_sos(2, 0.2, 0.4)"
+result = "[[0.0674552738890719, 0.134910547778144, 0.0674552738890719, 1, -0.634448441740289, 0.591826407365537], [1, -2, 1, 1, -1.3080203348076, 0.697504526595456]]"
+see_also = ["butter_sos", "sosfilt"]
+
+[[fn]]
+name = "cheby1_sos"
+category = "signal/iir"
+kind = "pure"
+sig = "(order: int, ripple_db: float, cutoff: float, fs: float = 2.0, btype: text = \"lowpass\") -> matrix"
+cpp = "scrub::math::sig::cheby1_sos"
+header = "math/signal_filters.hpp"
+summary = "Chebyshev type I low-pass / high-pass (equiripple pass band) as second-order sections."
+description = "ripple_db > 0 is the maximum pass-band ripple; cutoff is the end of the pass band. Returns second-order sections as an n x 6 matrix, rows [b0 b1 b2 a0 a1 a2] with a0 = 1, in the section order of scipy.signal (output = \"sos\", poles paired nearest the unit circle last): use sosfilt / sosfiltfilt. Bilinear transform with frequency pre-warping; frequencies in Hz with sampling rate fs (default 2: fractions of Nyquist). Invalid order (< 1 or > 40), frequencies outside (0, fs/2) or an unknown btype give an empty matrix. "
+keywords = ["chebyshev", "chebyshev type 1", "equiripple", "iir design"]
+example = "cheby1_sos(2, 1.0, 0.3)"
+result = "[[0.13822540868747, 0.276450817374941, 0.13822540868747, 1, -0.773503049858572, 0.393868887461663]]"
+see_also = ["cheby2_sos", "butter_sos"]
+
+[[fn]]
+name = "cheby1_band_sos"
+category = "signal/iir"
+kind = "pure"
+sig = "(order: int, ripple_db: float, low: float, high: float, fs: float = 2.0, btype: text = \"bandpass\") -> matrix"
+cpp = "scrub::math::sig::cheby1_band_sos"
+header = "math/signal_filters.hpp"
+summary = "Chebyshev type I band-pass / band-stop as second-order sections."
+description = "ripple_db > 0 is the pass-band ripple; low / high are the pass-band edges; btype \"bandpass\" or \"bandstop\". Returns second-order sections as an n x 6 matrix, rows [b0 b1 b2 a0 a1 a2] with a0 = 1, in the section order of scipy.signal (output = \"sos\", poles paired nearest the unit circle last): use sosfilt / sosfiltfilt. Bilinear transform with frequency pre-warping; frequencies in Hz with sampling rate fs (default 2: fractions of Nyquist). Invalid order (< 1 or > 40), frequencies outside (0, fs/2) or an unknown btype give an empty matrix. "
+keywords = ["chebyshev band pass", "equiripple", "iir design"]
+example = "cheby1_band_sos(2, 1.0, 0.2, 0.4)"
+result = "[[0.0704224575725002, 0.140844915145, 0.0704224575725002, 1, -0.563355774626122, 0.667118675191723], [1, -2, 1, 1, -1.41415371556344, 0.773083973445257]]"
+see_also = ["cheby1_sos"]
+
+[[fn]]
+name = "cheby2_sos"
+category = "signal/iir"
+kind = "pure"
+sig = "(order: int, atten_db: float, cutoff: float, fs: float = 2.0, btype: text = \"lowpass\") -> matrix"
+cpp = "scrub::math::sig::cheby2_sos"
+header = "math/signal_filters.hpp"
+summary = "Chebyshev type II low-pass / high-pass (equiripple stop band) as second-order sections."
+description = "atten_db > 0 is the minimum stop-band attenuation; cutoff is the start of the stop band; the pass band is monotone. Returns second-order sections as an n x 6 matrix, rows [b0 b1 b2 a0 a1 a2] with a0 = 1, in the section order of scipy.signal (output = \"sos\", poles paired nearest the unit circle last): use sosfilt / sosfiltfilt. Bilinear transform with frequency pre-warping; frequencies in Hz with sampling rate fs (default 2: fractions of Nyquist). Invalid order (< 1 or > 40), frequencies outside (0, fs/2) or an unknown btype give an empty matrix. "
+keywords = ["chebyshev type 2", "inverse chebyshev", "iir design"]
+example = "cheby2_sos(2, 40.0, 0.3)"
+result = "[[0.0137289965061816, -0.00868920027050124, 0.0137289965061815, 1, -1.79797526777229, 0.816744060514149]]"
+see_also = ["cheby1_sos", "butter_sos"]
+
+[[fn]]
+name = "cheby2_band_sos"
+category = "signal/iir"
+kind = "pure"
+sig = "(order: int, atten_db: float, low: float, high: float, fs: float = 2.0, btype: text = \"bandpass\") -> matrix"
+cpp = "scrub::math::sig::cheby2_band_sos"
+header = "math/signal_filters.hpp"
+summary = "Chebyshev type II band-pass / band-stop as second-order sections."
+description = "atten_db > 0 is the stop-band attenuation; low / high are the stop-band edges; btype \"bandpass\" or \"bandstop\". Returns second-order sections as an n x 6 matrix, rows [b0 b1 b2 a0 a1 a2] with a0 = 1, in the section order of scipy.signal (output = \"sos\", poles paired nearest the unit circle last): use sosfilt / sosfiltfilt. Bilinear transform with frequency pre-warping; frequencies in Hz with sampling rate fs (default 2: fractions of Nyquist). Invalid order (< 1 or > 40), frequencies outside (0, fs/2) or an unknown btype give an empty matrix. "
+keywords = ["chebyshev type 2 band", "inverse chebyshev", "iir design"]
+example = "cheby2_band_sos(2, 40.0, 0.2, 0.4)"
+result = "[[0.0113533939345903, -0.00374234842315867, 0.0113533939345903, 1, -1.14543333175254, 0.935876739376233], [1, -1.71153125515195, 1, 1, -1.24688994727902, 0.938988583434038]]"
+see_also = ["cheby2_sos"]
+
+[[fn]]
+name = "sos_to_tf"
+category = "signal/iir"
+kind = "series"
+sig = "(sos: matrix) -> (b: series, a: series)"
+cpp = "scrub::math::sig::sos_to_tf"
+header = "math/signal_filters.hpp"
+summary = "Convert second-order sections to one transfer function (b, a) by polynomial multiplication."
+description = "Multiplies all section polynomials (scipy.signal.sos2tf) and normalises by a[0]. Beware: high-order transfer functions are numerically fragile; prefer sosfilt. A matrix without 6 columns gives (empty, empty)."
+keywords = ["sos to tf", "sos2tf", "second order sections to transfer function"]
+example = "sos_to_tf(butter_sos(2, 0.3))"
+result = "([0.131106439916626, 0.262212879833252, 0.131106439916626], [1, -0.747789178258503, 0.272214937925007])"
+see_also = ["lfilter", "sosfilt"]
+
+[[fn]]
+name = "lfilter"
+category = "signal/filtering"
+kind = "series"
+sig = "(b: series, a: series, x: series) -> series"
+cpp = "scrub::math::sig::lfilter"
+header = "math/signal_filters.hpp"
+summary = "Filter x with the transfer function b / a (direct form II transposed, zero state; scipy lfilter)."
+formula = "a_0y_n=\\sum_k b_kx_{n-k}-\\sum_{k\\ge1}a_ky_{n-k}"
+description = "y[n] = (sum b[k] x[n-k] - sum_{k>=1} a[k] y[n-k]) / a[0]. Transfer function with numerator b and denominator a (a[0] != 0, all finite), the series are normalised by a[0]. Empty or invalid coefficients give an empty series. Same length as x; NaN in x propagates through the recursion (forever for recursive filters)."
+keywords = ["lfilter", "iir filter", "fir filter", "difference equation", "filter series"]
+example = "lfilter([0.2, 0.3, 0.5], [1.0, -0.4, 0.1], [1, 2, 3, 4, 5, 6])"
+result = "[0.2, 0.78, 1.992, 3.4188, 4.86832, 6.305448]"
+see_also = ["filtfilt", "sosfilt", "impulse_response"]
+
+[[fn]]
+name = "lfilter_zi"
+category = "signal/filtering"
+kind = "series"
+sig = "(b: series, a: series) -> series"
+cpp = "scrub::math::sig::lfilter_zi"
+header = "math/signal_filters.hpp"
+summary = "Initial filter state for a steady unit-step input (scipy lfilter_zi); max(len a, len b) - 1 values."
+description = "Transfer function with numerator b and denominator a (a[0] != 0, all finite), the series are normalised by a[0]. Empty or invalid coefficients give an empty series. Scale by the first input sample to start a filter without a transient. Empty when the filter has no state (single coefficient); NaN where the filter has a pole at z = 1 (no steady state)."
+keywords = ["filter initial conditions", "steady state", "lfilter_zi", "transient removal"]
+example = "lfilter_zi([0.2, 0.3, 0.5], [1.0, -0.4, 0.1])"
+result = "[1.22857142857143, 0.357142857142857]"
+see_also = ["lfilter", "filtfilt"]
+
+[[fn]]
+name = "filtfilt"
+category = "signal/filtering"
+kind = "series"
+sig = "(b: series, a: series, x: series, padlen: int = -1) -> series"
+cpp = "scrub::math::sig::filtfilt"
+header = "math/signal_filters.hpp"
+summary = "Zero-phase forward-backward filtering with odd-extension padding (scipy filtfilt)."
+description = "Transfer function with numerator b and denominator a (a[0] != 0, all finite), the series are normalised by a[0]. Empty or invalid coefficients give an empty series. Filters forwards then backwards so the phase delay cancels and the magnitude response is squared. The series is padded at both ends by padlen reflected-odd samples (padlen < 0: 3 * max(len a, len b)) with steady-state start values; x must be longer than padlen, otherwise the result is all NaN."
+keywords = ["filtfilt", "zero phase filter", "forward backward filter", "no lag smoothing"]
+example = "filtfilt([0.25, 0.5, 0.25], [1.0], [1, 3, 2, 5, 4, 6, 5, 8, 7, 9, 8, 11])"
+result = "[1, 2.125, 3.0625, 3.9375, 4.6875, 5.3125, 6.0625, 6.9375, 7.6875, 8.3125, 9.3125, 11]"
+see_also = ["lfilter", "sosfiltfilt"]
+
+[[fn]]
+name = "sosfilt"
+category = "signal/filtering"
+kind = "series"
+sig = "(sos: matrix, x: series) -> series"
+cpp = "scrub::math::sig::sosfilt"
+header = "math/signal_filters.hpp"
+summary = "Filter x with a cascade of second-order sections (rows b0 b1 b2 a0 a1 a2; scipy sosfilt)."
+description = "Direct form II transposed per section, zero initial state, rows divided by their a0. A matrix without 6 columns, a zero or NaN a0 or non-finite entries give an empty series. Numerically safer than lfilter for high orders."
+keywords = ["sosfilt", "second order sections", "biquad cascade", "iir filter"]
+example = "sosfilt(butter_sos(2, 0.3), [1, 2, 3, 4, 5, 6])"
+result = "[0.131106439916626, 0.622465736636155, 1.47863552962276, 2.50954045478109, 3.57180355424326, 4.60995044394236]"
+see_also = ["sosfiltfilt", "butter_sos"]
+
+[[fn]]
+name = "sosfiltfilt"
+category = "signal/filtering"
+kind = "series"
+sig = "(sos: matrix, x: series, padlen: int = -1) -> series"
+cpp = "scrub::math::sig::sosfiltfilt"
+header = "math/signal_filters.hpp"
+summary = "Zero-phase forward-backward filtering with second-order sections (scipy sosfiltfilt)."
+description = "Like filtfilt but with sections; padlen < 0 uses scipy default 3 * (2 * sections + 1 - zero-order terms); x must be longer than padlen, otherwise the result is all NaN."
+keywords = ["sosfiltfilt", "zero phase", "forward backward", "butterworth smoothing"]
+example = "sosfiltfilt(butter_sos(2, 0.3), [1, 3, 2, 5, 4, 6, 5, 8, 7, 9, 8, 11, 10, 12, 11, 14, 13, 15, 14, 17, 16, 18, 17, 20, 19, 21])"
+result = "[0.999176439747105, 2.09700118169196, 3.08778981809615, 3.94614350945723, 4.68801317065201, 5.37945974739099, 6.11149727914406, 6.88698468951898, 7.63732930287297, 8.35767578590588, 9.10901068414923, 9.89102484062987, 10.6409209030991, 11.3590806608996, 12.1089771910077, 12.8909904664064, 13.6423199472123, 14.362654417966, 15.1129860080284, 15.8884819257016, 16.6205907652826, 17.3122020058343, 18.0542620492577, 18.9125338161949, 19.9023980126022, 20.9979842203742]"
+see_also = ["sosfilt", "filtfilt"]
+
+[[fn]]
+name = "impulse_response"
+category = "signal/filtering"
+kind = "series"
+sig = "(b: series, a: series, n: int) -> series"
+cpp = "scrub::math::sig::impulse_response"
+header = "math/signal_filters.hpp"
+summary = "First n samples of the impulse response of the filter b / a."
+description = "Transfer function with numerator b and denominator a (a[0] != 0, all finite), the series are normalised by a[0]. Empty or invalid coefficients give an empty series. Equivalent to lfilter applied to [1, 0, 0, ...]. n < 0 gives an empty series."
+keywords = ["impulse response", "filter response", "kernel"]
+example = "impulse_response([1.0], [1.0, -0.5], 6)"
+result = "[1, 0.5, 0.25, 0.125, 0.0625, 0.03125]"
+see_also = ["lfilter", "freqz"]
+
+[[fn]]
+name = "freqz"
+category = "signal/response"
+kind = "series"
+sig = "(b: series, a: series, n: int = 512) -> (w: series, re: series, im: series)"
+cpp = "scrub::math::sig::freqz"
+header = "math/signal_filters.hpp"
+summary = "Frequency response H(e^jw) of b / a at n points w = pi k / n (scipy freqz); returns (w, re, im)."
+formula = "H(e^{j\\omega})=\\frac{\\sum b_ke^{-j\\omega k}}{\\sum a_ke^{-j\\omega k}}"
+description = "Transfer function with numerator b and denominator a (a[0] != 0, all finite), the series are normalised by a[0]. Empty or invalid coefficients give an empty series. w runs from 0 up to (not including) pi rad/sample; multiply by fs / (2 pi) for Hz. n < 1 gives empty series."
+keywords = ["frequency response", "freqz", "bode", "transfer function"]
+example = "freqz([0.5, 0.5], [1.0], 4)"
+result = "([0, 0.785398163397448, 1.5707963267949, 2.35619449019234], [1, 0.853553390593274, 0.5, 0.146446609406726], [0, -0.353553390593274, -0.5, -0.353553390593274])"
+see_also = ["freqz_magnitude", "freqz_phase", "group_delay"]
+
+[[fn]]
+name = "freqz_magnitude"
+category = "signal/response"
+kind = "series"
+sig = "(b: series, a: series, n: int = 512) -> series"
+cpp = "scrub::math::sig::freqz_magnitude"
+header = "math/signal_filters.hpp"
+summary = "Magnitude |H| of the frequency response of b / a on w = pi k / n."
+description = "Transfer function with numerator b and denominator a (a[0] != 0, all finite), the series are normalised by a[0]. Empty or invalid coefficients give an empty series. Linear gain, not dB: use 20 log10 for decibels."
+keywords = ["magnitude response", "filter gain", "amplitude response"]
+example = "freqz_magnitude([0.5, 0.5], [1.0], 4)"
+result = "[1, 0.923879532511287, 0.707106781186548, 0.38268343236509]"
+see_also = ["freqz", "freqz_phase"]
+
+[[fn]]
+name = "freqz_phase"
+category = "signal/response"
+kind = "series"
+sig = "(b: series, a: series, n: int = 512) -> series"
+cpp = "scrub::math::sig::freqz_phase"
+header = "math/signal_filters.hpp"
+summary = "Phase angle (radians, principal value) of the frequency response of b / a on w = pi k / n."
+description = "Transfer function with numerator b and denominator a (a[0] != 0, all finite), the series are normalised by a[0]. Empty or invalid coefficients give an empty series. Wrapped to (-pi, pi]; use phase_unwrap for a continuous phase."
+keywords = ["phase response", "filter phase", "phase shift"]
+example = "freqz_phase([0.5, 0.5], [1.0], 4)"
+result = "[0, -0.392699081698724, -0.785398163397448, -1.17809724509617]"
+see_also = ["freqz", "phase_unwrap"]
+
+[[fn]]
+name = "group_delay"
+category = "signal/response"
+kind = "series"
+sig = "(b: series, a: series, n: int = 512) -> series"
+cpp = "scrub::math::sig::group_delay"
+header = "math/signal_filters.hpp"
+summary = "Group delay in samples of b / a on w = pi k / n (scipy group_delay)."
+formula = "\\tau(\\omega)=-\\frac{d\\phi}{d\\omega}"
+description = "Transfer function with numerator b and denominator a (a[0] != 0, all finite), the series are normalised by a[0]. Empty or invalid coefficients give an empty series. A linear-phase FIR has constant delay (numtaps - 1) / 2. Points where the response is numerically singular give 0."
+keywords = ["group delay", "filter delay", "phase delay", "latency"]
+example = "group_delay([1.0, 2.0, 3.0], [1.0], 4)"
+result = "[1.33333333333333, 1.42776929050836, 2, 2.92517188596223]"
+see_also = ["freqz", "firwin_lowpass"]
+
+[[fn]]
+name = "sos_freqz_magnitude"
+category = "signal/response"
+kind = "series"
+sig = "(sos: matrix, n: int = 512) -> series"
+cpp = "scrub::math::sig::sos_freqz_magnitude"
+header = "math/signal_filters.hpp"
+summary = "Magnitude of the frequency response of a second-order-section cascade on w = pi k / n."
+description = "Product of the section responses (scipy sosfreqz). A malformed matrix or n < 1 gives an empty series."
+keywords = ["sos frequency response", "sosfreqz", "filter gain"]
+example = "sos_freqz_magnitude(butter_sos(2, 0.3), 4)"
+result = "[1, 0.834275081700959, 0.251285858006668, 0.0444989720488621]"
+see_also = ["butter_sos", "freqz_magnitude"]
+
+[[fn]]
+name = "median_filter"
+category = "signal/smoothing"
+kind = "series"
+sig = "(x: series, window: int) -> series"
+cpp = "scrub::math::sig::median_filter"
+header = "math/signal_filters.hpp"
+summary = "Sliding median over window samples; edges replicate the end values (scipy ndimage, mode nearest)."
+description = "Removes spikes while keeping edges. Even windows take one more sample on the left. NaN values inside a window are ignored; an all-NaN window gives NaN. window < 1 gives an empty series. Unlike rolling_median, this is centred and has no warm-up NaN."
+keywords = ["median filter", "despike", "impulse noise", "outlier removal", "denoise"]
+example = "median_filter([1, 9, 3, 4, 5, 20, 7], 3)"
+result = "[1, 3, 4, 4, 5, 7, 7]"
+see_also = ["rolling_median", "gaussian_smooth"]
+
+[[fn]]
+name = "gaussian_smooth"
+category = "signal/smoothing"
+kind = "series"
+sig = "(x: series, sigma: float, truncate: float = 4.0) -> series"
+cpp = "scrub::math::sig::gaussian_smooth"
+header = "math/signal_filters.hpp"
+summary = "Gaussian smoothing with standard deviation sigma samples; edges replicate (scipy gaussian_filter1d)."
+description = "Convolves with a normalised Gaussian truncated at truncate * sigma samples (radius int(truncate * sigma + 0.5)). sigma = 0 returns the input; sigma < 0 or truncate <= 0 give an empty series; NaN spreads to the neighbours inside the kernel."
+keywords = ["gaussian smoothing", "gaussian blur", "smooth", "low pass"]
+example = "gaussian_smooth([1, 5, 2, 8, 3, 9, 4], 1.0)"
+result = "[2.05316760263656, 3.2256175832629, 4.20446801125421, 5.18010922824488, 5.67484765645809, 5.95998051819126, 5.1733258860932]"
+see_also = ["gaussian_filter", "median_filter"]
+
+[[fn]]
+name = "wiener_filter"
+category = "signal/smoothing"
+kind = "series"
+sig = "(x: series, window: int, noise: float = -1.0) -> series"
+cpp = "scrub::math::sig::wiener_filter"
+header = "math/signal_filters.hpp"
+summary = "Adaptive Wiener noise filter over an odd window of samples (scipy wiener)."
+formula = "y=m+(x-m)\\left(1-\\frac{\\sigma_n^2}{\\sigma^2}\\right)"
+description = "Local mean m and variance v over the window (zero padded at the ends); output m + (x - m) (1 - noise / v) where v >= noise, else m. noise < 0 estimates the noise power as the mean of the local variances. window must be odd; where the local variance is zero the local mean is returned."
+keywords = ["wiener filter", "adaptive denoise", "noise reduction"]
+example = "wiener_filter([1, 5, 2, 8, 3, 9, 4], 3)"
+result = "[2, 2.66666666666667, 5, 4.36712749615976, 6.63287250384025, 5.36712749615976, 4.16783762685402]"
+see_also = ["median_filter", "gaussian_smooth"]
+
+[[fn]]
+name = "matched_filter"
+category = "signal/smoothing"
+kind = "series"
+sig = "(x: series, tmpl: series) -> series"
+cpp = "scrub::math::sig::matched_filter"
+header = "math/signal_filters.hpp"
+summary = "Matched filter: correlation of x with the unit-energy template, n - m + 1 values."
+description = "Output[i] = sum_j x[i + j] tmpl[j] / ||tmpl||; maximal where the template best fits (peak = template energy fit). Empty if the template is empty or longer than x; NaN if the template is all zeros."
+keywords = ["matched filter", "template matching", "signal detection", "correlation detector"]
+example = "matched_filter([0, 1, 2, 1, 0, 0, 1, 2, 1], [1, 2, 1])"
+result = "[1.63299316185545, 2.44948974278318, 1.63299316185545, 0.408248290463863, 0.408248290463863, 1.63299316185545, 2.44948974278318]"
+see_also = ["correlate_direct", "find_peaks"]
+
+[[fn]]
+name = "find_peaks"
+category = "signal/peaks"
+kind = "series"
+sig = "(x: series, min_height: float = -1.0e300, min_distance: int = 1, min_prominence: float = 0.0) -> ints"
+cpp = "scrub::math::sig::find_peaks"
+header = "math/signal_filters.hpp"
+summary = "Indices (0-based) of local maxima with height, distance and prominence filters (scipy find_peaks)."
+description = "A peak is a sample strictly greater than its neighbours; a flat top counts once at its middle (rounded down); the end points are never peaks. Filters apply in order: x >= min_height; min_distance (higher peaks win; between equal peaks the later one is kept first); prominence >= min_prominence (height above the higher of the two surrounding minima). NaN neighbours prevent detection."
+keywords = ["find peaks", "local maxima", "peak detection", "prominence", "peak finder"]
+example = "find_peaks([0, 2, 1, 3, 0, 1, 0.5, 4, 0], 0.0, 1, 1.5)"
+result = "[3, 7]"
+see_also = ["find_valleys", "peak_prominences", "peak_widths"]
+
+[[fn]]
+name = "find_valleys"
+category = "signal/peaks"
+kind = "series"
+sig = "(x: series, min_depth: float = 0.0, min_distance: int = 1) -> ints"
+cpp = "scrub::math::sig::find_valleys"
+header = "math/signal_filters.hpp"
+summary = "Indices of local minima (peaks of -x) with optional depth (prominence) and distance filters."
+description = "Same rules as find_peaks applied to -x; min_depth is the minimum prominence of the valley; min_distance the minimum spacing in samples."
+keywords = ["find valleys", "local minima", "troughs", "valley detection"]
+example = "find_valleys([3, 1, 2, 0, 5, 2, 4])"
+result = "[1, 3, 5]"
+see_also = ["find_peaks"]
+
+[[fn]]
+name = "peak_prominences"
+category = "signal/peaks"
+kind = "series"
+sig = "(x: series, peaks: ints) -> (prominences: series, left_bases: ints, right_bases: ints)"
+cpp = "scrub::math::sig::peak_prominences"
+header = "math/signal_filters.hpp"
+summary = "Prominence of each listed peak plus its left and right base indices (scipy peak_prominences)."
+description = "Prominence = peak height minus the higher of the lowest points on each side before a higher sample is met. Indices outside the series give NaN and -1. Returns three series of the same length as peaks."
+keywords = ["peak prominence", "topographic prominence", "peak bases"]
+example = "peak_prominences([0, 2, 1, 3, 0, 1, 0.5, 4, 0], [1, 3, 7])"
+result = "([1, 3, 4], [0, 0, 4], [2, 4, 8])"
+see_also = ["find_peaks", "peak_widths"]
+
+[[fn]]
+name = "peak_widths"
+category = "signal/peaks"
+kind = "series"
+sig = "(x: series, peaks: ints, rel_height: float = 0.5) -> (widths: series, heights: series, left_ips: series, right_ips: series)"
+cpp = "scrub::math::sig::peak_widths"
+header = "math/signal_filters.hpp"
+summary = "Width of each listed peak at rel_height of its prominence below the top (scipy peak_widths)."
+description = "rel_height = 0.5 is the half-prominence width, 1.0 measures at the lowest contour. Edge positions are linearly interpolated (fractional sample indices). Returns (widths, evaluation heights, left edge, right edge). rel_height < 0 or an invalid peak index gives NaN."
+keywords = ["peak width", "fwhm", "half width", "peak extent"]
+example = "peak_widths([0, 2, 1, 3, 0, 1, 0.5, 4, 0], [3, 7], 0.5)"
+result = "([1.25, 1.07142857142857], [1.5, 2], [2.25, 6.42857142857143], [3.5, 7.5])"
+see_also = ["find_peaks", "peak_prominences"]
+
+[[fn]]
+name = "sign_change_indices"
+category = "signal/peaks"
+kind = "series"
+sig = "(x: series) -> ints"
+cpp = "scrub::math::sig::sign_change_indices"
+header = "math/signal_filters.hpp"
+summary = "Indices i where the sign changes between x[i-1] and x[i] (zero counts as non-negative)."
+description = "Pairs involving NaN are skipped; the crossing lies between samples i-1 and i. Use zero_crossing_rate for the fraction."
+keywords = ["zero crossings", "sign change", "crossing indices", "oscillation"]
+example = "sign_change_indices([1, 2, -1, -2, 3, 0, -1])"
+result = "[2, 4, 6]"
+see_also = ["zero_crossing_rate", "find_peaks"]
+
+[[fn]]
+name = "zero_crossing_rate"
+category = "signal/peaks"
+kind = "series"
+sig = "(x: series) -> float"
+cpp = "scrub::math::sig::zero_crossing_rate"
+header = "math/signal_filters.hpp"
+summary = "Fraction of consecutive sample pairs whose sign changes: crossings / (n - 1)."
+description = "NaN for fewer than 2 samples. Multiply by fs / 2 for a rough frequency estimate in Hz of a narrow-band signal."
+keywords = ["zero crossing rate", "zcr", "frequency estimate", "noisiness"]
+example = "zero_crossing_rate([1, 2, -1, -2, 3, 0, -1])"
+result = "0.5"
+see_also = ["sign_change_indices"]
+
+[[fn]]
+name = "decimate"
+category = "signal/resample"
+kind = "series"
+sig = "(x: series, q: int) -> series"
+cpp = "scrub::math::sig::decimate"
+header = "math/signal_filters.hpp"
+summary = "Downsample by an integer factor q after an order-8 Chebyshev-I anti-alias filter (scipy decimate)."
+description = "Applies cheby1(8, 0.05 dB, cutoff 0.8 / q of Nyquist) forward-backward (zero phase, sosfiltfilt) and keeps every q-th sample starting at the first; q = 1 returns x; q < 1 gives an empty series. Series not longer than the filter padding (27 samples) give NaN. Use downsample to skip the filter."
+keywords = ["decimate", "downsample with antialias", "sample rate reduction"]
+example = "decimate([0.0, 0.754, 1.437, 1.983, 2.344, 1.991, 1.919, 1.646, 1.215, 0.682, -0.381, -0.903, -1.314, -1.558, -1.598, -1.918, -1.527, -0.956, -0.259, 0.5, 0.748, 1.414, 1.935, 2.265, 2.379, 1.775, 1.475, 1.024, 0.483, -0.079, -1.088, -1.477, -1.693, -1.7, -1.487, -1.566, -0.973, -0.262, 0.5, 1.24], 2)"
+result = "[-0.00617834778955331, 1.47449866088146, 2.20043641716242, 1.89377365656571, 1.24251683578634, -0.264525834077955, -1.31491393317682, -1.71268819283898, -1.56655130583161, -0.221647283473912, 0.859600317202544, 1.93100244745162, 2.25802368230553, 1.44040107605803, 0.505782682620329, -0.9620010776009, -1.70953933652275, -1.61200894326067, -0.996739725498639, 0.458157591084115]"
+see_also = ["downsample", "resample_linear"]
+
+[[fn]]
+name = "downsample"
+category = "signal/resample"
+kind = "series"
+sig = "(x: series, q: int, offset: int = 0) -> series"
+cpp = "scrub::math::sig::downsample"
+header = "math/signal_filters.hpp"
+summary = "Keep every q-th sample starting at offset (no filtering; may alias)."
+description = "x[offset], x[offset + q], ...; q < 1 or offset < 0 give an empty series."
+keywords = ["downsample", "every nth", "subsample", "thin"]
+example = "downsample([1, 2, 3, 4, 5, 6, 7], 3, 1)"
+result = "[2, 5]"
+see_also = ["decimate", "upsample_zeros"]
+
+[[fn]]
+name = "upsample_zeros"
+category = "signal/resample"
+kind = "series"
+sig = "(x: series, q: int) -> series"
+cpp = "scrub::math::sig::upsample_zeros"
+header = "math/signal_filters.hpp"
+summary = "Zero stuffing: insert q - 1 zeros after every sample (length n * q)."
+description = "The first step of interpolation: follow with a low-pass FIR (firwin_lowpass) scaled by q. q < 1 gives an empty series."
+keywords = ["upsample", "zero stuffing", "interpolation", "expander"]
+example = "upsample_zeros([1, 2, 3], 3)"
+result = "[1, 0, 0, 2, 0, 0, 3, 0, 0]"
+see_also = ["downsample", "resample_linear"]
+
+[[fn]]
+name = "resample_linear"
+category = "signal/resample"
+kind = "series"
+sig = "(x: series, m: int) -> series"
+cpp = "scrub::math::sig::resample_linear"
+header = "math/signal_filters.hpp"
+summary = "Linear interpolation onto m equally spaced points spanning the same interval (ends kept)."
+description = "Point i of the output sits at i (n - 1) / (m - 1) in the input index; m = 1 returns the first sample; m < 1 or an empty input give an empty series. No anti-alias filtering."
+keywords = ["resample", "linear interpolation", "change sample count", "stretch"]
+example = "resample_linear([0, 1, 4, 9], 7)"
+result = "[0, 0.5, 1, 2.5, 4, 6.5, 9]"
+see_also = ["decimate", "upsample_zeros", "resample_uniform"]
+
+[[fn]]
+name = "envelope_rms"
+category = "signal/resample"
+kind = "series"
+sig = "(x: series, window: int) -> series"
+cpp = "scrub::math::sig::envelope_rms"
+header = "math/signal_filters.hpp"
+summary = "Trailing RMS envelope sqrt(mean(x^2)) over the last window samples (shorter at the start)."
+formula = "e_t=\\sqrt{\\frac1w\\sum_{k=0}^{w-1}x_{t-k}^2}"
+description = "Output has the input length with no NaN warm-up (min_periods = 1). NaN in the window gives NaN. window < 1 gives an empty series."
+keywords = ["rms envelope", "rolling rms", "signal level", "power envelope"]
+example = "envelope_rms([1, -2, 3, -4, 5], 3)"
+result = "[1, 1.58113883008419, 2.16024689946929, 3.1091263510296, 4.08248290463863]"
+see_also = ["envelope_peak", "hilbert_envelope"]
+
+[[fn]]
+name = "envelope_peak"
+category = "signal/resample"
+kind = "series"
+sig = "(x: series, window: int) -> series"
+cpp = "scrub::math::sig::envelope_peak"
+header = "math/signal_filters.hpp"
+summary = "Trailing peak envelope max(|x|) over the last window samples (shorter at the start)."
+description = "Output has the input length (min_periods = 1). NaN in the window gives NaN. window < 1 gives an empty series."
+keywords = ["peak envelope", "rolling max abs", "amplitude envelope"]
+example = "envelope_peak([1, -2, 3, -4, 5], 3)"
+result = "[1, 2, 3, 4, 5]"
+see_also = ["envelope_rms", "hilbert_envelope"]
