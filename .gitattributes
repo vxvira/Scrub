@@ -1,0 +1,5 @@
+* text=auto
+
+# hooks and shell scripts must stay LF or sh fails on the carriage return
+.githooks/* text eol=lf
+*.sh text eol=lf
