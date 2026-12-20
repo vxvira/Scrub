@@ -1,12 +1,12 @@
 # Charts
 
 ```scrub nocheck
-plot candles px from 1000 to 1400
-plot line trades using time_, entry with title: "Entries"
+plot candles px from 1000 to 1400;
+plot line trades using time_, entry with title: "Entries";
 
 chart "Breakouts"
-    plot candles px from 1000 to 1400
-    plot dots trades using time_, entry with color: "#ff9900"
+    plot candles px from 1000 to 1400;
+    plot dots trades using time_, entry with color: "#ff9900";
 end
 ```
 
@@ -49,10 +49,10 @@ Columns column below; columns in brackets are optional.
 | `waterfall` | step, change | `up`, `down` (theme), `width` (0.7) | each step adds `change` to the running total (pnl by month, attribution) |
 
 ```scrub nocheck
-plot histogram trades using pnl with bins: 30
-plot box trades using pnl, side
-plot heatmap grid using hour, weekday, pnl with palette: "coolwarm"
-plot equity curve using time_, equity
+plot histogram trades using pnl with bins: 30;
+plot box trades using pnl, side;
+plot heatmap grid using hour, weekday, pnl with palette: "coolwarm";
+plot equity curve using time_, equity;
 ```
 
 Options every chart type understands (set with `with name: value`):
@@ -71,6 +71,18 @@ Options every chart type understands (set with `with name: value`):
 | `padding` | inner padding of the plot in pixels |
 
 An option a chart does not know produces a warning with a "did you mean" suggestion instead of being ignored silently.
+
+## Very large tables
+
+A plot of a table with millions of rows does not load every row. When a layer of type `line`, `step`, `area`, `band`, `equity`,
+`candles`, `ohlc` or `volume` has at least `[plots] window_rows` rows (100,000 by default, see
+[Configuration](configuration.md)), the Plots panel reads only the rows of the visible range from disk and thins them to about
+one point per pixel: a line keeps the lowest and highest value of every pixel column, candles and volume bars are combined
+per pixel column. When you pan or zoom (and the view settles) it reads the new range. Memory use stays small however large the table is.
+
+Conditions: the x column must be sorted ascending (time columns are), the layer's columns must be numbers, and the plot must
+not use `compress_gaps` (its positions depend on all the data). Other chart types, and smaller layers, load whole as before.
+The hover tooltip snaps to the thinned points when zoomed out, and to the real rows once you zoom in far enough.
 
 ## Your own chart types
 

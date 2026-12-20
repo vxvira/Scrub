@@ -20,8 +20,8 @@ DOCS = ROOT / "docs" / "user"
 SCRUB = Path(os.environ.get("SCRUB_BIN", ROOT / "target" / "dev" / "debug" / "scrub.exe"))
 SCRATCH = ROOT / "target" / "docs_test"
 
-PRELUDE = '''load "prices.csv" as px
-use python "helpers.py" as helpers
+PRELUDE = '''load "prices.csv" as px;
+use python "helpers.py" as helpers;
 '''
 
 

@@ -17,6 +17,7 @@ interface Entry {
   title: string;
   file: string;
   at: number;
+  runId: string;
 }
 
 let nextId = 1;
@@ -30,7 +31,10 @@ export function registerPlots(): Disposable {
   store.add(bus.on('run.output', (e: { runId: string; output: RunOutput }) => {
     const o = e.output;
     if (o.kind !== 'plot' || typeof o.file !== 'string') return;
-    history.unshift({ id: nextId++, title: o.title || 'Plot', file: o.file, at: Date.now() });
+    const title = o.title || 'Plot';
+    // running again replaces the plot of the same title from an earlier run (several plots of one run all stay)
+    for (let i = history.length - 1; i >= 0; i--) if (history[i]!.title === title && history[i]!.runId !== e.runId) history.splice(i, 1);
+    history.unshift({ id: nextId++, title, file: o.file, at: Date.now(), runId: e.runId });
     if (history.length > MAX_HISTORY) history.length = MAX_HISTORY;
     changed(true);
     // the workbench's own Plots panel is replaced by this one, so the reveal it did on plot output happens here
@@ -60,6 +64,13 @@ export function registerPlots(): Disposable {
         main.appendChild(view.element);
         void view.load();
       };
+      const remove = (id: number) => {
+        const i = history.findIndex((x) => x.id === id);
+        if (i < 0) return;
+        history.splice(i, 1);
+        if (selected === id) selected = (history[i] ?? history[i - 1])?.id ?? null;
+        refresh();
+      };
       const refresh = (follow = false) => {
         if (follow && history[0]) selected = history[0].id;
         clear(list);
@@ -72,7 +83,8 @@ export function registerPlots(): Disposable {
             title: `${entry.title} (${new Date(entry.at).toLocaleTimeString()})`,
             onclick: () => { selected = entry.id; refresh(); },
             ondblclick: () => void openPath(viewPath('plot', entry.file), { preview: false }),
-          }, icon('graph'), h('span.fx-plots-title', null, entry.title));
+          }, icon('graph'), h('span.fx-plots-title', null, entry.title),
+            h('span.fx-plots-del', { role: 'button', title: 'Delete this plot', 'aria-label': 'Delete this plot', onclick: (ev: Event) => { ev.stopPropagation(); remove(entry.id); } }, icon('close')));
           if (entry.id === selected) item.classList.add('selected');
           list.appendChild(item);
         }
@@ -85,9 +97,14 @@ export function registerPlots(): Disposable {
       local.add(bus.on('theme.changed', ({ theme }) => view?.setTheme(theme)));
       ctx.setActions([
         { icon: 'link-external', title: 'Open the selected plot in an editor tab', run: () => { const e = history.find((x) => x.id === selected); if (e) void openPath(viewPath('plot', e.file), { preview: false }); } },
-        { icon: 'clear-all', title: 'Clear the plot history', run: () => { history.length = 0; selected = null; refresh(); } },
+        { icon: 'clear-all', title: 'Delete all plots', run: () => { history.length = 0; selected = null; refresh(); } },
       ]);
       list.addEventListener('keydown', (e) => {
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          const cur = history.find((x) => x.id === selected);
+          if (cur) { e.preventDefault(); const i = history.indexOf(cur); remove(cur.id); (list.children[Math.min(i, history.length - 1)] as HTMLElement | undefined)?.focus(); }
+          return;
+        }
         if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
         const i = history.findIndex((x) => x.id === selected);
         const n = Math.max(0, Math.min(history.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));

@@ -17,18 +17,28 @@ use crate::lexer::{self, StrTok, Tok, Token};
 pub struct ParseResult {
     pub program: Program,
     pub diagnostics: Vec<Diagnostic>,
+    /// legacy mode only: byte offsets where a `;` is missing (right after the last token of the statement)
+    pub missing_semis: Vec<usize>,
 }
 
 /// Parse a whole source text. Recovers from errors and reports as many as it reasonably can.
+/// Every statement that is not a block must end with `;`.
 pub fn parse(source: &str) -> ParseResult {
+    parse_with(source, false)
+}
+
+/// `legacy`: accept the old syntax where a statement simply ends at the end of its line, and record where a `;`
+/// would go (`ParseResult::missing_semis`). Only used to migrate old sources.
+pub fn parse_with(source: &str, legacy: bool) -> ParseResult {
     let lx = lexer::lex(source);
     let mut p = Parser::new(source, lx.tokens);
+    p.legacy = legacy;
     let program = p.parse_program();
     let mut diagnostics = lx.diagnostics;
     diagnostics.extend(p.diags);
     diagnostics.sort_by_key(|d| (d.line, d.col));
     diagnostics.truncate(500);
-    ParseResult { program, diagnostics }
+    ParseResult { program, diagnostics, missing_semis: p.missing_semis }
 }
 
 const MAX_DEPTH: u32 = 100;
@@ -83,6 +93,13 @@ struct Parser<'a> {
     no_fmt_as: bool,
     /// inside the condition of `where`: a further `where` / `with` belongs to the enclosing table expression
     in_where: bool,
+    /// accept statements without `;` (migration only)
+    legacy: bool,
+    /// byte offset just after the last real token consumed
+    prev_end: usize,
+    /// the token just consumed closed a `branch ... end` block
+    after_block_end: bool,
+    missing_semis: Vec<usize>,
 }
 
 fn fmt_word(w: &str) -> Option<FmtSpec> {
@@ -250,6 +267,10 @@ impl<'a> Parser<'a> {
             no_as: false,
             no_fmt_as: false,
             in_where: false,
+            legacy: false,
+            prev_end: 0,
+            after_block_end: false,
+            missing_semis: Vec::new(),
         }
     }
 
@@ -271,7 +292,13 @@ impl<'a> Parser<'a> {
         self.toks[self.pos].span
     }
 
+    /// The statement (or the part of it being parsed) is over: end of line, end of file or `;`.
     fn at_eol(&self) -> bool {
+        matches!(self.tok(), Tok::Newline | Tok::Eof | Tok::Semi)
+    }
+
+    /// The line is over (a `;` does not count).
+    fn at_line_end(&self) -> bool {
         matches!(self.tok(), Tok::Newline | Tok::Eof)
     }
 
@@ -305,7 +332,9 @@ impl<'a> Parser<'a> {
         let t = &self.toks[self.pos];
         if !matches!(t.tok, Tok::Newline | Tok::Eof) {
             self.prev_span = t.span;
+            self.prev_end = t.end;
         }
+        self.after_block_end = false;
         if self.pos + 1 < self.toks.len() {
             self.pos += 1;
         }
@@ -319,7 +348,7 @@ impl<'a> Parser<'a> {
 
     /// Skip to the end of the current line (does not consume the newline).
     fn sync_line(&mut self) {
-        while !self.at_eol() {
+        while !self.at_line_end() {
             self.advance();
         }
     }
@@ -472,9 +501,28 @@ impl<'a> Parser<'a> {
         self.expected(what, None)
     }
 
-    /// The statement must end here.
-    fn expect_eol(&mut self) -> PResult<()> {
-        if self.at_eol() {
+    /// A simple statement (anything that is not a block) must end with `;`.
+    fn end_stmt(&mut self) -> PResult<()> {
+        if matches!(self.tok(), Tok::Semi) {
+            self.advance();
+            return Ok(());
+        }
+        if self.after_block_end {
+            return Ok(()); // `x = branch at ... end` already ended with its block
+        }
+        if self.at_line_end() {
+            if self.legacy {
+                self.missing_semis.push(self.prev_end);
+                return Ok(());
+            }
+            let p = self.prev_span;
+            let at = Span::new(p.end_line, p.end_col, p.end_line, p.end_col + 1);
+            self.report(
+                "E_PARSE_SEMI",
+                "missing `;` at the end of this statement".to_string(),
+                Some("every statement that is not a block (`over`, `when`, `end` ...) ends with `;`".to_string()),
+                at,
+            );
             return Ok(());
         }
         if matches!(self.tok(), Tok::Assign) {
@@ -482,14 +530,38 @@ impl<'a> Parser<'a> {
                 "to compare two values write `==` or `is`; a single `=` assigns to a name",
             ));
         }
-        self.unexpected(Some("a statement ends at the end of its line; put the next statement on its own line"))
+        self.unexpected(Some("a statement ends with `;`"))
+    }
+
+    /// A line that opens or closes a block must end here (blocks take no `;`).
+    fn expect_eol(&mut self) -> PResult<()> {
+        if self.at_line_end() {
+            return Ok(());
+        }
+        if matches!(self.tok(), Tok::Semi) {
+            let span = self.span();
+            self.report(
+                "E_PARSE_SEMI_BLOCK",
+                "a line that opens or closes a block does not end with `;`".to_string(),
+                Some("only statements that are not blocks take `;`".to_string()),
+                span,
+            );
+            self.advance();
+            return Ok(());
+        }
+        if matches!(self.tok(), Tok::Assign) {
+            return self.unexpected(Some(
+                "to compare two values write `==` or `is`; a single `=` assigns to a name",
+            ));
+        }
+        self.unexpected(Some("put the next statement after a `;`, or on its own line"))
     }
 
     /// After a block header: record trailing junk and skip it, never abort.
     fn finish_header<T>(&mut self, r: PResult<T>, fallback: T) -> T {
         match r {
             Ok(v) => {
-                if !self.at_eol() {
+                if !self.at_line_end() {
                     let _ = self.expect_eol();
                     self.sync_line();
                 }
@@ -553,7 +625,11 @@ impl<'a> Parser<'a> {
     fn expect_end(&mut self, op: &Opener) {
         if self.at_word("end") {
             self.advance();
-            if !self.at_eol() {
+            let was_branch = op.name == "branch";
+            self.after_block_end = was_branch;
+            if !was_branch && matches!(self.tok(), Tok::Semi) {
+                let _ = self.expect_eol();
+            } else if !(self.at_line_end() || (was_branch && matches!(self.tok(), Tok::Semi))) {
                 let span = self.span();
                 let d = self.desc_here();
                 self.report(
@@ -611,6 +687,14 @@ impl<'a> Parser<'a> {
 
     fn parse_statement_inner(&mut self) -> PResult<Stmt> {
         let start = self.span();
+        if matches!(self.tok(), Tok::Semi) {
+            return self.fail(
+                "E_PARSE_SEMI",
+                "this `;` ends nothing".to_string(),
+                Some("remove it, or check that the statement before it is complete"),
+                start,
+            );
+        }
         if matches!(self.tok(), Tok::Pinned(_)) {
             return self.parse_assign(start);
         }
@@ -633,12 +717,12 @@ impl<'a> Parser<'a> {
             "jmp" => self.parse_jmp(start),
             "skip" => {
                 self.advance();
-                self.expect_eol()?;
+                self.end_stmt()?;
                 Ok(self.stmt(start, StmtKind::Skip))
             }
             "stop" => {
                 self.advance();
-                self.expect_eol()?;
+                self.end_stmt()?;
                 Ok(self.stmt(start, StmtKind::Stop))
             }
             "give" => self.parse_give(start),
@@ -650,7 +734,7 @@ impl<'a> Parser<'a> {
             "save" => self.parse_save(start),
             "plot" => {
                 let p = self.parse_plot()?;
-                self.expect_eol()?;
+                self.end_stmt()?;
                 Ok(self.stmt(start, StmtKind::Plot(p)))
             }
             "chart" => self.parse_chart(start),
@@ -695,7 +779,7 @@ impl<'a> Parser<'a> {
             }
         }
         let e = self.parse_expr()?;
-        self.expect_eol()?;
+        self.end_stmt()?;
         Ok(self.stmt(start, StmtKind::ExprStmt(e)))
     }
 
@@ -812,7 +896,7 @@ impl<'a> Parser<'a> {
             );
         }
         let value = self.parse_expr()?;
-        self.expect_eol()?;
+        self.end_stmt()?;
         Ok(self.stmt(start, StmtKind::Assign { targets, decl, op, value }))
     }
 
@@ -832,9 +916,57 @@ impl<'a> Parser<'a> {
         let mut alias: Option<String> = None;
         let mut tz: Option<String> = None;
         let mut using: Option<Expr> = None;
+        let mut roll: Option<String> = None;
+        let mut book: Option<String> = None;
         loop {
             let sp = self.span();
             match self.word() {
+                Some("book") => {
+                    self.advance();
+                    if self.at_eol() {
+                        return self.fail(
+                            "E_PARSE_EXPECTED",
+                            "`book` needs the name of a rule set in quotes".to_string(),
+                            Some("write it like `book \"mbo\"`, with a [mbo] section in mbo.toml"),
+                            sp,
+                        );
+                    }
+                    let e = self.with_flags(true, false, |p| p.parse_postfix())?;
+                    match plain_text(&e) {
+                        Some(s) => book = Some(s),
+                        None => {
+                            return self.fail(
+                                "E_PARSE_EXPECTED",
+                                "`book` needs a plain rule set name in quotes".to_string(),
+                                Some("write it like `book \"mbo\"`"),
+                                e.span,
+                            )
+                        }
+                    }
+                }
+                Some("roll") => {
+                    self.advance();
+                    if self.at_eol() {
+                        return self.fail(
+                            "E_PARSE_EXPECTED",
+                            "`roll` needs the name of a rollover rule set in quotes".to_string(),
+                            Some("write it like `roll \"nq\"`, with a [nq] section in rollover.toml"),
+                            sp,
+                        );
+                    }
+                    let e = self.with_flags(true, false, |p| p.parse_postfix())?;
+                    match plain_text(&e) {
+                        Some(s) => roll = Some(s),
+                        None => {
+                            return self.fail(
+                                "E_PARSE_EXPECTED",
+                                "`roll` needs a plain rule set name in quotes".to_string(),
+                                Some("write it like `roll \"nq\"`"),
+                                e.span,
+                            )
+                        }
+                    }
+                }
                 Some("as") => {
                     self.advance();
                     let (n, nspan) = self.expect_name("a name after `as`")?;
@@ -882,7 +1014,7 @@ impl<'a> Parser<'a> {
                 _ => break,
             }
         }
-        self.expect_eol()?;
+        self.end_stmt()?;
         let alias = match alias {
             Some(a) => a,
             None => match plain_text(&path) {
@@ -897,7 +1029,7 @@ impl<'a> Parser<'a> {
                 }
             },
         };
-        Ok(self.stmt(start, StmtKind::Load { path, alias, tz, using }))
+        Ok(self.stmt(start, StmtKind::Load { path, alias, tz, using, roll, book }))
     }
 
     fn parse_use(&mut self, start: Span) -> PResult<Stmt> {
@@ -937,7 +1069,7 @@ impl<'a> Parser<'a> {
         } else {
             alias_from_path(&target)
         };
-        self.expect_eol()?;
+        self.end_stmt()?;
         Ok(self.stmt(start, StmtKind::UsePython { target, is_module, alias }))
     }
 
@@ -1082,7 +1214,7 @@ impl<'a> Parser<'a> {
             let s = self.parse_simple_statement()?;
             return Ok(self.stmt(start, StmtKind::When { arms: vec![(cond, vec![s])], otherwise: None }));
         }
-        if !self.at_eol() {
+        if !self.at_line_end() {
             let _ = self.expect_eol();
             self.sync_line();
         }
@@ -1111,14 +1243,14 @@ impl<'a> Parser<'a> {
                             tsp,
                         );
                         self.sync_line();
-                    } else if !self.at_eol() {
+                    } else if !self.at_line_end() {
                         let _ = self.expect_eol();
                         self.sync_line();
                     }
                     cur_cond = c;
                     continue;
                 }
-                if !self.at_eol() {
+                if !self.at_line_end() {
                     let sp = self.span();
                     self.report(
                         "E_PARSE_UNEXPECTED",
@@ -1352,7 +1484,7 @@ impl<'a> Parser<'a> {
         } else {
             JmpForm::Abs(self.parse_expr()?)
         };
-        self.expect_eol()?;
+        self.end_stmt()?;
         Ok(self.stmt(start, StmtKind::Jmp(form)))
     }
 
@@ -1369,7 +1501,7 @@ impl<'a> Parser<'a> {
                 }
             }
         }
-        self.expect_eol()?;
+        self.end_stmt()?;
         Ok(self.stmt(start, StmtKind::Give(vals)))
     }
 
@@ -1385,7 +1517,7 @@ impl<'a> Parser<'a> {
         }
         let (name, nspan) = self.expect_name("a table name after `record`")?;
         if name == "row" && self.at_eol() {
-            self.expect_eol()?;
+            self.end_stmt()?;
             return Ok(self.stmt(start, StmtKind::RecordRow { table: "records".to_string() }));
         }
         self.check_name(&name, nspan);
@@ -1396,9 +1528,9 @@ impl<'a> Parser<'a> {
             );
         }
         self.advance();
-        if self.at_word("row") && matches!(self.peek_n(1), Tok::Newline | Tok::Eof) {
+        if self.at_word("row") && matches!(self.peek_n(1), Tok::Newline | Tok::Eof | Tok::Semi) {
             self.advance();
-            self.expect_eol()?;
+            self.end_stmt()?;
             return Ok(self.stmt(start, StmtKind::RecordRow { table: name }));
         }
         if self.at_eol() {
@@ -1435,7 +1567,7 @@ impl<'a> Parser<'a> {
                 break;
             }
         }
-        self.expect_eol()?;
+        self.end_stmt()?;
         Ok(self.stmt(start, StmtKind::Record { table: name, fields }))
     }
 
@@ -1450,7 +1582,7 @@ impl<'a> Parser<'a> {
             return self.fail("E_PARSE_EXPECTED", format!("`{}` needs something to print", kw), Some(hint), start);
         }
         let e = self.parse_expr()?;
-        self.expect_eol()?;
+        self.end_stmt()?;
         let kind = match kw {
             "say" => StmtKind::Say(e),
             "show" => StmtKind::Show(e),
@@ -1480,7 +1612,7 @@ impl<'a> Parser<'a> {
             );
         }
         let path = self.parse_expr()?;
-        self.expect_eol()?;
+        self.end_stmt()?;
         Ok(self.stmt(start, StmtKind::Save { table, path }))
     }
 
@@ -2440,7 +2572,7 @@ impl<'a> Parser<'a> {
         let mut otherwise = None;
         if self.at_word("otherwise") {
             self.advance();
-            if !self.at_eol() {
+            if !self.at_line_end() {
                 let sp = self.span();
                 let d = self.desc_here();
                 self.report(

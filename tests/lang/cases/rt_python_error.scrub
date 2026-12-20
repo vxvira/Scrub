@@ -1,2 +1,2 @@
-use python "../data/helpers.py" as helpers
-x = helpers.boom()
+use python "../data/helpers.py" as helpers;
+x = helpers.boom();

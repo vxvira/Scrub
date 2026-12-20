@@ -15,15 +15,15 @@ editor in the middle, and a panel at the bottom with **Terminal**, **Output**, *
 Create `hello.scrub`:
 
 ```scrub
-x = 3
-y = 4.5
-say "x plus y is {x + y}"
+x = 3;
+y = 4.5;
+say "x plus y is {x + y}";
 
-total = 0
+total = 0;
 for each n in [1, 2, 3, 4]
-    total += n
+    total += n;
 end
-say "total = {total}"
+say "total = {total}";
 ```
 
 Press `F5` (or **Run > Run File**). The output panel shows:
@@ -41,13 +41,13 @@ Put `prices.csv` next to your script. It needs a header row; Scrub also reads fi
 [Data and column maps](data.md)).
 
 ```scrub
-load "prices.csv" as px
+load "prices.csv" as px;
 
-say "rows: {count(px)}"
+say "rows: {count(px)}";
 
 over px from 20
     when close crosses above sma(close, 5)
-        say "{time_}  cross above the 5-bar average at {close}"
+        say "{time_}  cross above the 5-bar average at {close}";
     end
 end
 ```

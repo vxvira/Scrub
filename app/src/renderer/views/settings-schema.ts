@@ -44,6 +44,8 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: 'cache.data', store: 'toml', group: 'Cache', label: 'Cache Loaded Data', description: 'Keep a memory-mappable columnar copy of loaded files.', type: 'bool', default: true },
   { key: 'cache.results', store: 'toml', group: 'Cache', label: 'Cache Results', description: 'Reuse results of unchanged runs.', type: 'bool', default: true },
 
+  { key: 'plots.window_rows', store: 'toml', group: 'Plots', label: 'Windowed Plot Threshold (rows)', description: 'Line, step, area, band, equity, candles, ohlc and volume layers with at least this many rows are read window by window while you pan and zoom, instead of whole. 0 turns it off.', type: 'number', default: 100000, min: 0, note: 'Plots with compress_gaps always load whole.' },
+
   { key: 'terminal.shell', store: 'toml', group: 'Terminal', label: 'Shell', description: '"auto" prefers Git Bash if installed, else the system shell. Or give a path.', type: 'string', default: 'auto', note: 'Applies to new terminals.' },
   { key: 'terminal.args', store: 'toml', group: 'Terminal', label: 'Shell Arguments', description: 'One argument per line.', type: 'list', default: [], note: 'Applies to new terminals.' },
 

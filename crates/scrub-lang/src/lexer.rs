@@ -1,6 +1,7 @@
 //! Scrub lexer (docs/SPEC.md section 1).
 //!
-//! Produces a flat token vector. Statement boundaries are `Tok::Newline` tokens: the lexer applies the
+//! Produces a flat token vector. Lines that open or close a block end at `Tok::Newline` tokens; every other
+//! statement ends with `;` (`Tok::Semi`). Newline handling: the lexer applies the
 //! continuation rules (a line that ends with an operator, `,`, `(`, `[` or `:` continues, and so does a line
 //! whose next line starts with `and`, `or`, `where`, `by`, `on` or a closing bracket), so the parser never has
 //! to think about physical lines. Strings carry their interpolations as nested token vectors that the parser
@@ -63,6 +64,8 @@ pub enum Tok {
     Comma,
     Colon,
     Dot,
+    /// ends a statement that is not a block
+    Semi,
     /// end of a (possibly multi-line) statement
     Newline,
     Eof,
@@ -483,11 +486,11 @@ impl<'a> Lx<'a> {
             ']' => Tok::RBracket,
             ',' => Tok::Comma,
             ':' => Tok::Colon,
+            ';' => Tok::Semi,
             other => {
                 let span = Span::new(st.0, st.1, self.line, self.col);
                 let hint = match other {
                     '\'' => Some("text uses double quotes: \"like this\"".to_string()),
-                    ';' => Some("statements end at the end of the line; there is no `;`".to_string()),
                     '{' | '}' => Some("braces only appear inside text, as in \"value: {x}\"".to_string()),
                     '&' => Some("use `and`".to_string()),
                     '|' => Some("use `or`".to_string()),

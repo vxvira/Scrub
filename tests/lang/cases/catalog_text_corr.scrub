@@ -1,5 +1,5 @@
-load "../data/mini.csv" as px
-say "upper {upper("abc")} lower {lower("ABC")} len {len("héllo")} trim [{trim("  x ")}]"
-say "starts {starts_with("scrub", "sc")} contains {contains("scrub", "ru")} replace {replace("a-b-c", "-", "+")}"
-say "split {split("a,b,c", ",")} join {join_texts(["x", "y"], "/")}"
-say "p90 {percentile(px.close, 90)} corr {corr(px.open, px.close) to 4 places}"
+load "../data/mini.csv" as px;
+say "upper {upper("abc")} lower {lower("ABC")} len {len("héllo")} trim [{trim("  x ")}]";
+say "starts {starts_with("scrub", "sc")} contains {contains("scrub", "ru")} replace {replace("a-b-c", "-", "+")}";
+say "split {split("a,b,c", ",")} join {join_texts(["x", "y"], "/")}";
+say "p90 {percentile(px.close, 90)} corr {corr(px.open, px.close) to 4 places}";

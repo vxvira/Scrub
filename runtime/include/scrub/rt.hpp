@@ -771,7 +771,16 @@ struct PlotColumn {
   std::vector<double> f;
   std::vector<std::int64_t> i;
   std::vector<std::string> s;
+  std::string spill;  // very large columns are streamed to this file instead of being copied into f / i
 };
+
+// Columns with at least this many rows go straight to disk, so plotting a huge table does not copy it into memory.
+constexpr std::int64_t kPlotSpillRows = 2000000;
+
+inline std::string plot_spill_path() {
+  static int n = 0;
+  return out_path("spill_" + std::to_string(++n) + ".tmp");
+}
 
 struct PlotLayer {
   std::string type;
@@ -791,6 +800,35 @@ struct PlotLayer {
       pc.name = rc.first;
       pc.source = rc.second;
       pc.dt = c.dtype;
+      if (structured() && (b - a) >= kPlotSpillRows && c.dtype != Dtype::Text) {
+        std::string path = plot_spill_path();
+        if (std::FILE* f = std::fopen(path.c_str(), "wb")) {
+          std::vector<double> bd;
+          std::vector<std::int64_t> bi;
+          std::vector<unsigned char> bb;
+          const std::size_t kBuf = 1 << 18;
+          auto flush = [&]() {
+            if (!bd.empty()) std::fwrite(bd.data(), 8, bd.size(), f), bd.clear();
+            if (!bi.empty()) std::fwrite(bi.data(), 8, bi.size(), f), bi.clear();
+            if (!bb.empty()) std::fwrite(bb.data(), 1, bb.size(), f), bb.clear();
+          };
+          for (std::int64_t r = a; r < b; ++r) {
+            switch (c.dtype) {
+              case Dtype::F64: case Dtype::F32: bd.push_back(c.get_f64(r)); break;
+              case Dtype::Bool: bb.push_back(c.get_i64(r) ? 1 : 0); break;
+              default: bi.push_back(c.get_i64(r));
+            }
+            if (bd.size() >= kBuf || bi.size() >= kBuf || bb.size() >= kBuf) flush();
+          }
+          flush();
+          std::fclose(f);
+          pc.spill = path;
+          if (c.dtype == Dtype::F32) pc.dt = Dtype::F64;
+          if (c.dtype == Dtype::I32) pc.dt = Dtype::I64;
+          cols.push_back(std::move(pc));
+          continue;
+        }
+      }
       for (std::int64_t r = a; r < b; ++r) {
         switch (c.dtype) {
           case Dtype::F64: case Dtype::F32: pc.f.push_back(c.get_f64(r)); break;
@@ -851,6 +889,12 @@ inline std::string write_layer(const PlotLayer& l, const std::string& dir, int l
       std::string fname = base + ".col";
       for (int dup = 1; std::find(used.begin(), used.end(), fname) != used.end(); ++dup) fname = base + std::to_string(dup) + ".col";
       used.push_back(fname);
+      if (!c.spill.empty()) {
+        std::remove((dir + "/" + fname).c_str());
+        if (std::rename(c.spill.c_str(), (dir + "/" + fname).c_str()) != 0) throw std::runtime_error("cannot move the plot column file " + c.spill);
+        cols += ",\"file\":" + json_str(fname) + "}";
+        continue;
+      }
       std::string bytes;
       if (c.dt == Dtype::F64) bytes.assign(reinterpret_cast<const char*>(c.f.data()), c.f.size() * 8);
       else if (c.dt == Dtype::Bool) {

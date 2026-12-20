@@ -133,6 +133,7 @@ fn read_file(sb: &Sandbox, p: &Json) -> Result<Json, FsErr> {
     let utf8 = p.get("encoding").and_then(|v| v.as_str()) == Some("utf8");
     let max = p.get("maxBytes").and_then(|v| v.as_u64()).unwrap_or(if utf8 { DEFAULT_TEXT_MAX } else { 256 * 1024 * 1024 });
     let limit = p.get("limit").and_then(|v| v.as_u64());
+    let offset = p.get("offset").and_then(|v| v.as_u64()).unwrap_or(0);
     let md = std::fs::metadata(&path).map_err(|e| io_err(&e, &path))?;
     if !md.is_file() {
         return Err(fe("EISDIR", format!("Not a file: {}", path.display())));
@@ -142,9 +143,16 @@ fn read_file(sb: &Sandbox, p: &Json) -> Result<Json, FsErr> {
     }
     let bytes = match limit {
         Some(n) => {
-            use std::io::Read;
+            use std::io::{Read, Seek, SeekFrom};
             let mut buf = Vec::new();
-            std::fs::File::open(&path).and_then(|f| f.take(n).read_to_end(&mut buf)).map_err(|e| io_err(&e, &path))?;
+            std::fs::File::open(&path)
+                .and_then(|mut f| {
+                    if offset > 0 {
+                        f.seek(SeekFrom::Start(offset))?;
+                    }
+                    f.take(n).read_to_end(&mut buf)
+                })
+                .map_err(|e| io_err(&e, &path))?;
             buf
         }
         None => std::fs::read(&path).map_err(|e| io_err(&e, &path))?,

@@ -1,43 +1,43 @@
 # when / otherwise / comparisons
-fn_test = 0
+fn_test = 0;
 for each x in [-5, 0, 5, 50]
     when x < 0
-        say "{x} negative"
+        say "{x} negative";
     otherwise when x == 0
-        say "{x} zero"
+        say "{x} zero";
     otherwise when x is between 1 and 10
-        say "{x} small"
+        say "{x} small";
     otherwise
-        say "{x} big"
+        say "{x} big";
     end
 end
 when 3 in [1, 2, 3]
-    say "member"
+    say "member";
 end
 when 4 not in [1, 2, 3]
-    say "not member"
+    say "not member";
 end
 when 5 is not between 1 and 4 and true or false
-    say "outside"
+    say "outside";
 end
-when 2 > 1 then say "inline when"
-nanv = nan
+when 2 > 1 then say "inline when";
+nanv = nan;
 when nanv is nan
-    say "is nan"
+    say "is nan";
 end
 when 1 is not nan
-    say "1 is not nan"
+    say "1 is not nan";
 end
 when nanv > 1 or nanv < 1 or nanv == nanv
-    say "nan compares true (wrong)"
+    say "nan compares true (wrong)";
 otherwise
-    say "nan compares false"
+    say "nan compares false";
 end
 when 09:45 is between 09:30 and 16:00
-    say "in session"
+    say "in session";
 end
 when 2024-03-15 is before 2024-03-16
-    say "date before"
+    say "date before";
 end
-t = 2024-03-15 09:30
-say "{t as date} {t as clock} {t.hour} {t.minute} {t.weekday} {t.month} {t.year} {t.day}"
+t = 2024-03-15 09:30;
+say "{t as date} {t as clock} {t.hour} {t.minute} {t.weekday} {t.month} {t.year} {t.day}";

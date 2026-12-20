@@ -457,6 +457,11 @@ mod tests {
         let (v, wv) = connect(&srv, "view", "Wall display");
         assert_eq!(wa.host["roots"][0], s(&share).as_str());
         assert_eq!(wv.role, scrub_sync::pair::Role::View);
+        // the host registers a connection a moment after it told the device it is ready
+        let t = Instant::now();
+        while srv.host_rpc("host.status", &json!({})).ok().unwrap()["connections"].as_array().unwrap().len() < 3 && t.elapsed() < Duration::from_secs(3) {
+            std::thread::sleep(Duration::from_millis(20));
+        }
         assert_eq!(srv.host_rpc("host.status", &json!({})).ok().unwrap()["connections"].as_array().unwrap().len(), 3);
 
         // hello works for a device; files come back through the sandbox

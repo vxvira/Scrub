@@ -990,8 +990,8 @@ mod tests {
         call("scrub_write_file", json!({"path": "a.scrub", "content": "z = 3\n", "save": false})).unwrap();
         assert_eq!(std::fs::read_to_string(root.join("a.scrub")).unwrap(), "x=10\r\ny=2\r\n");
         // new files, also in new folders
-        assert!(call("scrub_write_file", json!({"path": "sub/deep/new.scrub", "content": "say \"hi\"\n"})).unwrap().starts_with("created"));
-        assert_eq!(std::fs::read_to_string(root.join("sub/deep/new.scrub")).unwrap(), "say \"hi\"\n");
+        assert!(call("scrub_write_file", json!({"path": "sub/deep/new.scrub", "content": "say \"hi\";\n"})).unwrap().starts_with("created"));
+        assert_eq!(std::fs::read_to_string(root.join("sub/deep/new.scrub")).unwrap(), "say \"hi\";\n");
 
         // nothing outside the working folder
         let err = call("scrub_read_file", json!({"path": "../outside.txt"})).unwrap_err();
@@ -1000,8 +1000,8 @@ mod tests {
         assert_eq!(std::fs::read_to_string(work.path().join("outside.txt")).unwrap(), "secret");
 
         // the type checker, the math library and the docs
-        assert_eq!(call("scrub_check", json!({"code": "say \"hi\"\n"})).unwrap(), "no problems");
-        let bad = call("scrub_check", json!({"code": "say nope\n"})).unwrap();
+        assert_eq!(call("scrub_check", json!({"code": "say \"hi\";\n"})).unwrap(), "no problems");
+        let bad = call("scrub_check", json!({"code": "say nope;\n"})).unwrap();
         assert!(bad.contains("error[") && bad.contains("program.scrub:1:"), "{bad}");
         let found = call("scrub_math_search", json!({"query": "moving average", "limit": 5})).unwrap();
         assert!(found.lines().next().unwrap().starts_with("sma") || found.contains("\nema") || found.contains("sma "), "{found}");

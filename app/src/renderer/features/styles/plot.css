@@ -29,5 +29,8 @@
 .fx-plots-item:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
 .fx-plots-item.selected { background: var(--list-active); }
 .fx-plots-item .fx-plots-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-plots-item .fx-plots-del { display: inline-flex; align-items: center; padding: 1px 3px; border-radius: 3px; opacity: 0; }
+.fx-plots-item:hover .fx-plots-del, .fx-plots-item:focus-visible .fx-plots-del, .fx-plots-item.selected .fx-plots-del { opacity: .7; }
+.fx-plots-item .fx-plots-del:hover { opacity: 1; background: var(--hover); }
 .fx-plots-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .fx-plots-main .fx-plot { flex: 1; }

@@ -212,7 +212,7 @@ test('settings schema: keys unique, defaults match types, enums have options, ap
     if (s.type === 'number' && s.min !== undefined && s.max !== undefined) {
       assert.ok(s.default >= s.min && s.default <= s.max, `${s.key} default in range`);
     }
-    if (s.store === 'toml') assert.match(s.key, /^(ui|run|cache|terminal|python|toolchain)\.\w+$/, 'only documented scrub.toml sections');
+    if (s.store === 'toml') assert.match(s.key, /^(ui|run|cache|terminal|python|toolchain|plots)\.\w+$/, 'only documented scrub.toml sections');
     else assert.match(s.key, /^pref\./);
   }
 });

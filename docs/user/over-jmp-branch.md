@@ -6,16 +6,16 @@ somewhere else, branch there, take the answer and come back.**
 ## over: the logic block
 
 ```scrub
-load "prices.csv" as px
+load "prices.csv" as px;
 
-total = 0.0
+total = 0.0;
 over px
-    total += close
+    total += close;
     when first
-        say "first row: idx {idx}, close {close}, {rows} rows in total"
+        say "first row: idx {idx}, close {close}, {rows} rows in total";
     end
 end
-say "sum of closes: {total}"
+say "sum of closes: {total}";
 ```
 
 `over px` runs its body once per row. Inside the body:
@@ -43,7 +43,7 @@ over px from 10 step -3      # rows 10, 7, 4, 1 (walking backwards)
 
 ```scrub
 over px from 3
-    say "{close}  {close 3 ago}  {close at idx + 3}  {px.close at 0}"
+    say "{close}  {close 3 ago}  {close at idx + 3}  {px.close at 0}";
 end
 ```
 
@@ -55,9 +55,9 @@ is only a read). `px.close at 0` is element 0 of the column. Reading outside the
 
 ```scrub
 over px
-    ma = sma(close, 5)
+    ma = sma(close, 5);
     when close crosses above ma
-        say "{idx}: crossed the average"
+        say "{idx}: crossed the average";
     end
 end
 ```
@@ -83,10 +83,10 @@ get an error asking you to give each value its own name.
 ```scrub
 over px
     when idx == 1
-        jmp 5                              # visit 0, 1, then 5, 6, ...
+        jmp 5;                              # visit 0, 1, then 5, 6, ...
     end
     when close crosses above sma(close, 5)
-        jmp +20                            # a cooldown of 20 rows
+        jmp +20;                            # a cooldown of 20 rows
     end
 end
 ```
@@ -104,11 +104,11 @@ Rules:
 ```scrub
 over px from 0 to 4
     future = branch at idx + 3
-        give close
+        give close;
     otherwise
-        give nan
+        give nan;
     end
-    say "{idx}: close {close}, three rows later {future}"
+    say "{idx}: close {close}, three rows later {future}";
 end
 ```
 
@@ -125,13 +125,13 @@ over px from 0 to 3
     hit, steps_taken = branch at idx
         walk
             when close >= outer.close + 4
-                give idx, steps
+                give idx, steps;
             end
         end
     otherwise
-        give -1, 0
+        give -1, 0;
     end
-    say "{idx}: target at {hit} after {steps_taken} steps"
+    say "{idx}: target at {hit} after {steps_taken} steps";
 end
 ```
 
@@ -142,17 +142,17 @@ without writing any index arithmetic:
 ```scrub
 over px from 50
     when close crosses above sma(close, 50)
-        entry = close
+        entry = close;
         outcome, held = branch at idx + 1
             walk limit 300
-                when high >= entry + 10 then give "win", steps
-                when low  <= entry - 5  then give "loss", steps
+                when high >= entry + 10 then give "win", steps;
+                when low  <= entry - 5  then give "loss", steps;
             end
         otherwise
-            give "timeout", 300
+            give "timeout", 300;
         end
-        record trades: time_, entry, outcome, held
-        jmp +held
+        record trades: time_, entry, outcome, held;
+        jmp +held;
     end
 end
 ```
@@ -162,15 +162,15 @@ end
 A branch can read any outer variable. To change one it must say so with `outer.`:
 
 ```scrub
-hits = 0
+hits = 0;
 over px
     branch at idx + 1
         when close > outer.close
-            outer.hits += 1
+            outer.hits += 1;
         end
     end
 end
-say "up moves: {hits}"
+say "up moves: {hits}";
 ```
 
 A plain `hits += 1` in the branch would change a branch-local copy, so Scrub tells you to write `outer.hits += 1`.

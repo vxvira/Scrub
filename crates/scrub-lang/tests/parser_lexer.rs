@@ -62,6 +62,7 @@ fn kinds(src: &str) -> String {
             Tok::RBracket => "]".into(),
             Tok::Comma => ",".into(),
             Tok::Colon => ":".into(),
+            Tok::Semi => ";".into(),
             Tok::Dot => ".".into(),
             Tok::Newline => "NL".into(),
             Tok::Eof => "EOF".into(),
@@ -314,7 +315,7 @@ fn error_unknown_escape() {
 
 #[test]
 fn error_unexpected_character() {
-    assert_eq!(lex_errs("x = 1 ; y"), vec!["1:7 [E_PARSE_CHAR] unexpected character `;`"]);
+    assert_eq!(lex_errs("x = 1 @ y"), vec!["1:7 [E_PARSE_CHAR] unexpected character `@`"]);
 }
 
 #[test]

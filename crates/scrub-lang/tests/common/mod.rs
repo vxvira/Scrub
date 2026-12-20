@@ -4,7 +4,13 @@
 
 use scrub_lang::api::Diagnostic;
 use scrub_lang::ast::*;
-use scrub_lang::parser::{parse, ParseResult};
+use scrub_lang::parser::{parse_with, ParseResult};
+
+/// These tests are about the shape of the syntax tree, so they use the legacy mode where `;` is optional.
+/// The `;` rule itself is tested in semicolons.rs.
+fn parse(src: &str) -> ParseResult {
+    parse_with(src, true)
+}
 use std::path::PathBuf;
 
 // ---- repository paths ---------------------------------------------------------------------------------
@@ -207,13 +213,19 @@ fn plot_sx(p: &PlotStmt) -> String {
 pub fn sxs(s: &Stmt) -> String {
     use StmtKind::*;
     match &s.kind {
-        Load { path, alias, tz, using } => {
+        Load { path, alias, tz, using, roll, book } => {
             let mut o = format!("(load {} as:{}", sx(path), alias);
             if let Some(t) = tz {
                 o += &format!(" tz:{:?}", t);
             }
             if let Some(u) = using {
                 o += &format!(" using:{}", sx(u));
+            }
+            if let Some(r) = roll {
+                o += &format!(" roll:{:?}", r);
+            }
+            if let Some(r) = book {
+                o += &format!(" book:{:?}", r);
             }
             o + ")"
         }

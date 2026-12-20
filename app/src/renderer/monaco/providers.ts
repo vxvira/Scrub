@@ -7,6 +7,7 @@ import { callSnippet, fnParams, fullSignature } from '../../lib/search/sig.ts';
 import type { Diag } from '../services/diagnostics.ts';
 import { findCallContext } from './call-context.ts';
 import { fnMarkdown } from './catalog.ts';
+import { chartHelpMarkdown, chartTypeAt } from './chart-help.ts';
 import { KEYWORDS, TYPES } from './scrub-language.ts';
 import { monaco, type TextModel } from './setup.ts';
 
@@ -40,6 +41,9 @@ export function registerProviders(): Disposable {
       if (!w) return null;
       const cat = services.catalog;
       const range = new monaco.Range(pos.lineNumber, w.startColumn, pos.lineNumber, w.endColumn);
+      const ct = chartTypeAt(model.getLineContent(pos.lineNumber), w.word, w.startColumn);
+      const chartMd = ct ? chartHelpMarkdown(ct) : null;
+      if (chartMd) return { range, contents: [{ value: chartMd }] };
       const f = cat.fn(w.word);
       if (f) return { range, contents: [{ value: fnMarkdown(f) }] };
       const c = cat.constant(w.word);

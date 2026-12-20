@@ -1,4 +1,4 @@
-load "../data/mini.csv" as px
+load "../data/mini.csv" as px;
 over px from 2
-    jmp to prev close > 500
+    jmp to prev close > 500;
 end

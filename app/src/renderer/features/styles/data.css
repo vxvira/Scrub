@@ -48,3 +48,8 @@
 .fx-row-item .fx-vname { font-family: var(--font-mono, Consolas, monospace); color: var(--syntax-variable, var(--foreground)); }
 .fx-row-item .fx-vtype { color: var(--syntax-type, var(--info)); font-size: 11px; }
 .fx-row-item .codicon { flex: none; color: var(--muted); }
+
+.fx-row-act { display: none; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 3px; background: transparent; color: inherit; cursor: pointer; }
+.fx-row-item:hover .fx-row-act, .fx-row-item:focus-within .fx-row-act { display: inline-flex; }
+.fx-row-act:hover { background: var(--hover-strong, rgba(127, 127, 127, 0.25)); }
+.fx-row-act:focus-visible { outline: 1px solid var(--focus); }

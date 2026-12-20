@@ -7,7 +7,7 @@ import {
   rawLabel, rawTable,
 } from '../../src/renderer/features/data/excerpt-model.ts';
 import { entryKey, findColumnLine, formatKey, insertColumnLine, suggestName } from '../../src/renderer/features/data/map-edit.ts';
-import { describeDataset, filterVars, isTableVar, normalizeSessionVars, showProgram } from '../../src/renderer/features/data/vars-model.ts';
+import { cleanDatasetPath, datasetAlias, isAbsolutePath, loadLine, describeDataset, filterVars, isTableVar, normalizeSessionVars, showProgram } from '../../src/renderer/features/data/vars-model.ts';
 import { sessions } from '../../src/renderer/features/notebook/sessions.ts';
 
 const EXCERPT = {
@@ -183,7 +183,7 @@ test('session vars: normalization, table detection, filtering', () => {
   assert.equal(describeDataset(sv.datasets[1]), '');
   assert.equal(sv.datasets[1].path, '');
   assert.deepEqual(normalizeSessionVars(undefined), { vars: [], datasets: [] });
-  assert.equal(showProgram('trades'), 'show trades\n');
+  assert.equal(showProgram('trades'), 'show trades;\n');
 });
 
 test('session registry follows the active notebook', () => {
@@ -203,3 +203,16 @@ test('session registry follows the active notebook', () => {
   assert.ok(changes >= 4);
   sub.dispose();
 });
+
+test('dataset paths: quotes are stripped, absolute paths recognised, aliases and load lines are valid code', () => {
+  assert.equal(cleanDatasetPath('  "C:\\Data\\a b.csv" '), 'C:\\Data\\a b.csv');
+  assert.equal(cleanDatasetPath("'/tmp/x.parquet'"), '/tmp/x.parquet');
+  assert.ok(isAbsolutePath('C:\\Data\\x.csv') && isAbsolutePath('D:/x.csv') && isAbsolutePath('/home/me/x.csv') && isAbsolutePath('\\\\nas\\share\\x.csv'));
+  assert.ok(!isAbsolutePath('data/x.csv') && !isAbsolutePath('x.csv') && !isAbsolutePath('..\\x.csv'));
+  assert.equal(datasetAlias('C:\\Data\\nq-ohlcv-1m\\glbx-mdp3-20211210.ohlcv-1m.csv'), 'glbx_mdp3_20211210_ohlcv_1m');
+  assert.equal(datasetAlias('/d/2024 prices.parquet'), 'd_2024_prices');
+  assert.equal(datasetAlias('C:\\Data\\.csv'), 'data');
+  assert.equal(loadLine('C:\\Data\\nq 1m.csv'), 'load "C:/Data/nq 1m.csv" as nq_1m;');
+  assert.equal(loadLine('/a/b.csv', 'px'), 'load "/a/b.csv" as px;');
+}
+);

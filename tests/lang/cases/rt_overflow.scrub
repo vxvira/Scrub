@@ -1,5 +1,5 @@
-load "../data/mini.csv" as px
-big = 4611686018427387904
+load "../data/mini.csv" as px;
+big = 4611686018427387904;
 over px
-    big = big * 2
+    big = big * 2;
 end

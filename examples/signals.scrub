@@ -1,23 +1,23 @@
-load "data/prices.csv" as px
+load "data/prices.csv" as px;
 
-say "rows: {count(px)}"
+say "rows: {count(px)}";
 
 over px from 20
-    ma = sma(close, 5)
+    ma = sma(close, 5);
     when close crosses above sma(close, 5)
         future = branch at idx + 3
-            give close
+            give close;
         otherwise
-            give nan
+            give nan;
         end
-        record signals: time_, close, ma, future
+        record signals: time_, close, ma, future;
     end
 end
 
-show signals
+show signals;
 
-big = px where volume > 1500
-say "big volume rows: {count(big)}"
+big = px where volume > 1500;
+say "big volume rows: {count(big)}";
 
-s = summarize px: n = count(), avg_close = mean(close), hi = max(high)
-show s
+s = summarize px: n = count(), avg_close = mean(close), hi = max(high);
+show s;

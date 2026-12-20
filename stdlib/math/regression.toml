@@ -895,9 +895,9 @@ description = "Least-squares slope of y on x over the last n rows, cov(x, y) / v
 keywords = ["rolling regression slope", "rolling hedge ratio", "moving beta", "windowed ols"]
 example_text = """
 over nq
-  v = rolling_ols_slope(close, other, 20)
+  v = rolling_ols_slope(close, other, 20);
   when idx mod 50 == 0
-    say "{idx}: {v}"
+    say "{idx}: {v}";
   end
 end
 """
@@ -916,9 +916,9 @@ description = "mean(y) - slope mean(x) over the last n rows. Row layout: the dep
 keywords = ["rolling alpha", "rolling intercept regression", "moving intercept", "windowed ols intercept"]
 example_text = """
 over nq
-  v = rolling_ols_intercept(close, other, 20)
+  v = rolling_ols_intercept(close, other, 20);
   when idx mod 50 == 0
-    say "{idx}: {v}"
+    say "{idx}: {v}";
   end
 end
 """
@@ -937,9 +937,9 @@ description = "Squared correlation of x and y over the last n rows. NaN when y i
 keywords = ["rolling r squared", "moving fit quality", "windowed correlation squared", "regression strength"]
 example_text = """
 over nq
-  v = rolling_ols_r2(close, other, 20)
+  v = rolling_ols_r2(close, other, 20);
   when idx mod 50 == 0
-    say "{idx}: {v}"
+    say "{idx}: {v}";
   end
 end
 """
@@ -958,9 +958,9 @@ description = "y_t - (a + b x_t) with the line fitted on the n rows ending at t 
 keywords = ["rolling residual", "spread to regression line", "moving regression error", "pairs spread residual"]
 example_text = """
 over nq
-  v = rolling_ols_residual(close, other, 20)
+  v = rolling_ols_residual(close, other, 20);
   when idx mod 50 == 0
-    say "{idx}: {v}"
+    say "{idx}: {v}";
   end
 end
 """
@@ -979,9 +979,9 @@ description = "e_t / s with s = sqrt(RSS / (n - 2)) of the rolling fit, a standa
 keywords = ["rolling z score regression", "pairs trading z score", "residual z score", "spread signal"]
 example_text = """
 over nq
-  v = rolling_ols_zscore(close, other, 20)
+  v = rolling_ols_zscore(close, other, 20);
   when idx mod 50 == 0
-    say "{idx}: {v}"
+    say "{idx}: {v}";
   end
 end
 """
@@ -1000,9 +1000,9 @@ description = "sqrt(RSS / (n - 2)) of the line fitted on the last n rows (0 for 
 keywords = ["rolling residual standard error", "moving regression sigma", "windowed fit error", "tracking error regression"]
 example_text = """
 over nq
-  v = rolling_ols_stderr(close, other, 20)
+  v = rolling_ols_stderr(close, other, 20);
   when idx mod 50 == 0
-    say "{idx}: {v}"
+    say "{idx}: {v}";
   end
 end
 """
@@ -1021,9 +1021,9 @@ description = "slope / (s / sqrt(Sxx)) over the last n rows (n - 2 degrees of fr
 keywords = ["rolling t statistic", "moving slope significance", "windowed t value", "trend strength"]
 example_text = """
 over nq
-  v = rolling_ols_tstat(close, other, 20)
+  v = rolling_ols_tstat(close, other, 20);
   when idx mod 50 == 0
-    say "{idx}: {v}"
+    say "{idx}: {v}";
   end
 end
 """
@@ -1042,9 +1042,9 @@ description = "Same values as rolling_ols_intercept, rolling_ols_slope and rolli
 keywords = ["rolling regression", "moving linear fit", "windowed regression", "rolling beta alpha"]
 example_text = """
 over nq
-  a, b, r2 = rolling_ols(close, other, 20)
+  a, b, r2 = rolling_ols(close, other, 20);
   when idx mod 50 == 0
-    say "{idx}: alpha {a} beta {b} r2 {r2}"
+    say "{idx}: alpha {a} beta {b} r2 {r2}";
   end
 end
 """
@@ -1063,9 +1063,9 @@ description = "cov(x, y) / var(x) over all rows so far. Row layout: the dependen
 keywords = ["expanding regression", "cumulative regression slope", "growing window ols", "full history regression"]
 example_text = """
 over nq
-  v = expanding_ols_slope(close, other, 10)
+  v = expanding_ols_slope(close, other, 10);
   when idx mod 50 == 0
-    say "{idx}: {v}"
+    say "{idx}: {v}";
   end
 end
 """
@@ -1084,9 +1084,9 @@ description = "mean(y) - slope mean(x) over all rows so far. Row layout: the dep
 keywords = ["expanding regression", "cumulative regression intercept", "growing window ols", "full history regression"]
 example_text = """
 over nq
-  v = expanding_ols_intercept(close, other, 10)
+  v = expanding_ols_intercept(close, other, 10);
   when idx mod 50 == 0
-    say "{idx}: {v}"
+    say "{idx}: {v}";
   end
 end
 """
@@ -1105,9 +1105,9 @@ description = "Squared correlation of x and y over all rows so far. Row layout: 
 keywords = ["expanding regression", "cumulative regression r2", "growing window ols", "full history regression"]
 example_text = """
 over nq
-  v = expanding_ols_r2(close, other, 10)
+  v = expanding_ols_r2(close, other, 10);
   when idx mod 50 == 0
-    say "{idx}: {v}"
+    say "{idx}: {v}";
   end
 end
 """
@@ -1126,9 +1126,9 @@ description = "y_t - (a + b x_t) with the line fitted on all rows up to and incl
 keywords = ["expanding regression", "cumulative regression residual", "growing window ols", "full history regression"]
 example_text = """
 over nq
-  v = expanding_ols_residual(close, other, 10)
+  v = expanding_ols_residual(close, other, 10);
   when idx mod 50 == 0
-    say "{idx}: {v}"
+    say "{idx}: {v}";
   end
 end
 """
@@ -1147,9 +1147,9 @@ description = "e_t / sqrt(RSS / (n - 2)) with the fit on all rows so far; needs 
 keywords = ["expanding regression", "cumulative regression zscore", "growing window ols", "full history regression"]
 example_text = """
 over nq
-  v = expanding_ols_zscore(close, other, 10)
+  v = expanding_ols_zscore(close, other, 10);
   when idx mod 50 == 0
-    say "{idx}: {v}"
+    say "{idx}: {v}";
   end
 end
 """

@@ -28,15 +28,15 @@ editor to see the same card, and press `Ctrl+Space` for completions with signatu
 | **stream** | `sma(close, 20)`, `rsi(close, 14)`, `atr(high, low, close, 14)` | used on every row inside `over`: gives a value per row |
 
 ```scrub
-load "prices.csv" as px
+load "prices.csv" as px;
 
-say "mean {mean(px.close)}  stdev {stdev(px.close)}  median {median(px.close)}"
-say "return {(px.close at 299) / (px.close at 0) - 1 as percent}"
+say "mean {mean(px.close)}  stdev {stdev(px.close)}  median {median(px.close)}";
+say "return {(px.close at 299) / (px.close at 0) - 1 as percent}";
 
 over px from 14
-    r = rsi(close, 14)
+    r = rsi(close, 14);
     when r < 30 and close crosses above sma(close, 5)
-        say "{idx}: oversold bounce, rsi {r to 1 places}"
+        say "{idx}: oversold bounce, rsi {r to 1 places}";
     end
 end
 ```
@@ -61,7 +61,7 @@ column. `rolling_mean(close, 20)` or `sma(close, 20)` is the per-row rolling ver
 `pi`, `e`, `tau`, `nan`, `inf` and a set of physical and financial constants are available everywhere:
 
 ```scrub
-say "circle of radius 2: {pi * 2 ^ 2}"
+say "circle of radius 2: {pi * 2 ^ 2}";
 ```
 
 ## Adding your own functions

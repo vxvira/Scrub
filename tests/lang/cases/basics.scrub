@@ -1,31 +1,31 @@
 # arithmetic and formatting
-say "7 / 2 = {7 / 2}"
-say "7 div 2 = {7 div 2}"
-say "-7 div 2 = {-7 div 2}"
-say "7 mod 3 = {7 mod 3}"
-say "-7 mod 3 = {-7 mod 3}"
-say "2 ^ 10 = {2 ^ 10}"
-say "2 ^ 0.5 = {2 ^ 0.5}"
-say "-2 ^ 2 = {-2 ^ 2}"
-say "1_000 + 0xFF = {1_000 + 0xFF}"
-say "precedence {2 + 3 * 4 - 6 / 2}"
-x = 0.123456
-say "pct {x as percent}"
-say "places {x to 2 places}"
-big = 1234567.891
-say "money {big as money}"
-say "sci {big as sci}"
-say "int {big as int}"
-say "bool {3 > 2 and not 2 > 3}"
-say "text {"ab" + "cd"}"
-name = "world"
-say "hello {name}!"
-say "escaped \{ braces \}"
-n = 5
-n += 2
-n *= 3
-n -= 1
-say "n = {n}"
-float f = 10
-f /= 4
-say "f = {f}"
+say "7 / 2 = {7 / 2}";
+say "7 div 2 = {7 div 2}";
+say "-7 div 2 = {-7 div 2}";
+say "7 mod 3 = {7 mod 3}";
+say "-7 mod 3 = {-7 mod 3}";
+say "2 ^ 10 = {2 ^ 10}";
+say "2 ^ 0.5 = {2 ^ 0.5}";
+say "-2 ^ 2 = {-2 ^ 2}";
+say "1_000 + 0xFF = {1_000 + 0xFF}";
+say "precedence {2 + 3 * 4 - 6 / 2}";
+x = 0.123456;
+say "pct {x as percent}";
+say "places {x to 2 places}";
+big = 1234567.891;
+say "money {big as money}";
+say "sci {big as sci}";
+say "int {big as int}";
+say "bool {3 > 2 and not 2 > 3}";
+say "text {"ab" + "cd"}";
+name = "world";
+say "hello {name}!";
+say "escaped \{ braces \}";
+n = 5;
+n += 2;
+n *= 3;
+n -= 1;
+say "n = {n}";
+float f = 10;
+f /= 4;
+say "f = {f}";

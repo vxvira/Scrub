@@ -270,9 +270,9 @@ description = "Regresses dx_t = x_t - x_{t-1} on x_{t-1} (with intercept) over t
 keywords = ["half life", "mean reversion speed", "ornstein uhlenbeck", "pairs trading", "ar1"]
 example_text = """
 over nq
-  hl = rolling_half_life(close, 60)
+  hl = rolling_half_life(close, 60);
   when hl < 10
-    say "{idx}: fast mean reversion, half-life {hl} rows"
+    say "{idx}: fast mean reversion, half-life {hl} rows";
   end
 end
 """

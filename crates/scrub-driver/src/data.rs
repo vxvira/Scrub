@@ -80,6 +80,22 @@ pub fn scol_to_parquet(dir: &Path, out: &Path) -> Result<(), String> {
 pub fn cache_key(path: &Path, m: &MapHandle) -> Result<String, String> {
     backend::cache_key(path, m)
 }
+/// Builds the tick table of an order-book (market-by-order) parquet file with one section of an mbo.toml.
+pub fn book(path: &Path, rules_text: &str, rule_name: &str, needed: &[String], cache_dir: &Path) -> Result<Ingested, String> {
+    let r = backend::book(path, rules_text, rule_name, needed, cache_dir)?;
+    let _ = std::fs::write(r.dir.join(".used"), crate::util::now_ms().to_string());
+    Ok(r)
+}
+/// Stitches already ingested contract caches (name, scol dir) into one continuous dataset using one section of a rollover.toml.
+pub fn roll(contracts: &[(String, PathBuf)], rules_text: &str, rule_name: &str, cache_dir: &Path) -> Result<Ingested, String> {
+    let r = backend::roll(contracts, rules_text, rule_name, cache_dir)?;
+    let _ = std::fs::write(r.dir.join(".used"), crate::util::now_ms().to_string());
+    Ok(r)
+}
+/// Output columns of the order-book loader.
+pub fn book_columns() -> Vec<ColInfo> {
+    backend::schema_columns()
+}
 pub fn available() -> bool {
     backend::AVAILABLE
 }
@@ -124,6 +140,15 @@ mod backend {
         Err(NA.into())
     }
     pub fn cache_key(_p: &Path, _m: &MapHandle) -> Result<String, String> {
+        Err(NA.into())
+    }
+    pub fn schema_columns() -> Vec<ColInfo> {
+        vec![]
+    }
+    pub fn book(_p: &Path, _t: &str, _n: &str, _c: &[String], _d: &Path) -> Result<Ingested, String> {
+        Err(NA.into())
+    }
+    pub fn roll(_c: &[(String, PathBuf)], _t: &str, _n: &str, _d: &Path) -> Result<Ingested, String> {
         Err(NA.into())
     }
 }
@@ -188,5 +213,19 @@ mod backend {
     }
     pub fn cache_key(p: &Path, m: &MapHandle) -> Result<String, String> {
         sd::cache_key(p, &m.inner.to_text()).map_err(|e| format!("{e:#}"))
+    }
+    pub fn book(path: &Path, rules_text: &str, rule_name: &str, needed: &[String], cache_dir: &Path) -> Result<Ingested, String> {
+        let rules = sd::book::BookRules::parse(rules_text, rule_name).map_err(|e| format!("{e:#}"))?;
+        let e = sd::book::build(path, &rules, needed, cache_dir).map_err(|e| format!("{e:#}"))?;
+        Ok(Ingested { dir: e.dir, rows: e.rows, key: e.key, hit: e.hit, schema: conv(e.schema) })
+    }
+    pub fn schema_columns() -> Vec<ColInfo> {
+        sd::book::schema_columns().into_iter().map(|(n, d)| ColInfo { name: n.to_string(), dtype: d.as_str().to_string(), source: "order book".into() }).collect()
+    }
+    pub fn roll(contracts: &[(String, PathBuf)], rules_text: &str, rule_name: &str, cache_dir: &Path) -> Result<Ingested, String> {
+        let rules = sd::roll::RollRules::parse(rules_text, rule_name).map_err(|e| format!("{e:#}"))?;
+        let cs: Vec<sd::roll::Contract> = contracts.iter().map(|(n, d)| sd::roll::Contract { name: n.clone(), dir: d.clone() }).collect();
+        let e = sd::roll::roll(&cs, &rules, cache_dir).map_err(|e| format!("{e:#}"))?;
+        Ok(Ingested { dir: e.dir, rows: e.rows, key: e.key, hit: e.hit, schema: conv(e.schema) })
     }
 }

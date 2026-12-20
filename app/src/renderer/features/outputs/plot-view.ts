@@ -3,6 +3,8 @@
 // Geometry and zoom math: plot-model.ts. Painting: plot-draw.ts.
 
 import { loadPlotData } from '../../../lib/charts/data.ts';
+import { extentOf, fetchWindow, planWindowed, type RangeReader, type WinLayer } from '../../../lib/charts/windowed.ts';
+import { services } from '../../api.ts';
 import { preparePlot, type LayerInput, type PreparedPlot } from '../../../lib/charts/prepare.ts';
 import { invertScale, sceneFromPrepared } from '../../../lib/charts/scene.ts';
 import type { AxisScene, ChartTheme, PlotJson, Scene, Viewport } from '../../../lib/charts/types.ts';
@@ -53,6 +55,20 @@ function toAxisSpace(a: AxisScene, v: number): number {
   return a.kind === 'log' ? Math.log10(v) : v;
 }
 
+/** State of a plot whose big layers are read window by window (see lib/charts/windowed.ts). */
+interface WindowState {
+  layers: Map<number, WinLayer>;
+  extent: [number, number];
+  covered: { d0: number; d1: number; span: number; width: number } | null;
+  token: number;
+  timer: ReturnType<typeof setTimeout> | null;
+}
+
+const fileReader: RangeReader = {
+  size: async (f) => (await window.scrub.fs.stat(f)).size,
+  read: (f, offset, length) => window.scrub.fs.readFile(f, null, { limit: length, offset }),
+};
+
 export class PlotView implements Disposable {
   readonly element: HTMLElement;
   private readonly store = new DisposableStore();
@@ -82,6 +98,7 @@ export class PlotView implements Disposable {
   private raf = 0;
   private disposed = false;
   private title = '';
+  private win: WindowState | null = null;
 
   constructor(file: string, opts: PlotViewOptions = {}) {
     this.file = file;
@@ -118,13 +135,33 @@ export class PlotView implements Disposable {
   async load(): Promise<void> {
     try {
       const plot = await readJson<PlotJson>(this.file);
-      const loaded = await loadPlotData(plot, async (f) => readBytes(columnPath(this.file, f)));
+      const threshold = services.config.get<number>('plots.window_rows', 100_000);
+      const plan = await planWindowed(plot, threshold, (f) => columnPath(this.file, f), fileReader);
+      // layers with millions of rows are read window by window; the rest load whole
+      const eager = plan.size ? { ...plot, layers: (plot.layers ?? []).filter((_, i) => !plan.has(i)) } : plot;
+      const loaded = await loadPlotData(eager, async (f) => readBytes(columnPath(this.file, f)));
+      let extent: [number, number] = [Infinity, -Infinity];
+      for (const wl of plan.values()) {
+        const [a, b] = await extentOf(fileReader, wl);
+        extent = [Math.min(extent[0], a), Math.max(extent[1], b)];
+      }
       const inputs: LayerInput[] = [];
-      for (let i = 0; i < loaded.length; i++) {
-        const l = loaded[i]!;
+      let nextEager = 0;
+      const nLayers = (plot.layers ?? []).length;
+      for (let i = 0; i < nLayers; i++) {
+        const wl = plan.get(i);
+        const layer = plot.layers[i]!;
+        if (wl) {
+          const first = await fetchWindow(fileReader, wl, extent[0], extent[1], Math.max(400, this.width || 1000));
+          const def = await chartDef(layer.type || plot.type);
+          inputs.push({ def, data: first.data, options: { ...(layer.options ?? {}) }, ...(layer.title ? { title: layer.title } : {}) });
+          continue;
+        }
+        const l = loaded[nextEager++]!;
         const def = await chartDef(l.type || plot.type);
         inputs.push({ def, data: l.data, options: l.options, ...(l.title ? { title: l.title } : {}) });
       }
+      this.win = plan.size ? { layers: plan, extent, covered: { d0: extent[0], d1: extent[1], span: extent[1] - extent[0], width: Math.max(400, this.width || 1000) }, token: 0, timer: null } : null;
       if (this.disposed) return;
       if (inputs.length === 0) throw new Error('the plot has no layers');
       this.plot = plot;
@@ -183,11 +220,47 @@ export class PlotView implements Disposable {
   reset(): void {
     this.view = resetView(this.view);
     this.schedule();
+    this.scheduleWindow();
   }
 
   private touchView(): void {
     this.resetBtn.disabled = !isZoomed(this.view);
     this.schedule();
+    this.scheduleWindow();
+  }
+
+  /** After the view settles, read the rows of the new visible range (plots of very large tables only). */
+  private scheduleWindow(): void {
+    const w = this.win;
+    if (!w || this.disposed) return;
+    if (w.timer) clearTimeout(w.timer);
+    w.timer = setTimeout(() => { w.timer = null; void this.refetchWindow(); }, 100);
+  }
+
+  private async refetchWindow(): Promise<void> {
+    const w = this.win;
+    if (!w || this.disposed || this.width < 40) return;
+    const [v0, v1] = this.view.x ?? w.extent;
+    const span = v1 - v0;
+    if (!(span > 0)) return;
+    const c = w.covered;
+    const insideLo = !c || v0 >= c.d0 || c.d0 <= w.extent[0];
+    const insideHi = !c || v1 <= c.d1 || c.d1 >= w.extent[1];
+    if (c && insideLo && insideHi && span >= c.span * 0.6 && span <= c.span * 1.5 && this.width === c.width) return;
+    const token = ++w.token;
+    const d0 = Math.max(w.extent[0], v0 - span);
+    const d1 = Math.min(w.extent[1], v1 + span);
+    const buckets = Math.max(400, Math.ceil((this.width * (d1 - d0)) / span));
+    try {
+      const got = await Promise.all([...w.layers.values()].map(async (wl) => [wl.index, await fetchWindow(fileReader, wl, d0, d1, buckets)] as const));
+      if (this.disposed || token !== w.token) return;
+      for (const [i, res] of got) if (this.inputs[i]) this.inputs[i]!.data = res.data;
+      w.covered = { d0, d1, span, width: this.width };
+      this.prepare();
+      this.schedule();
+    } catch (e) {
+      this.opts.onError?.((e as Error).message ?? String(e));
+    }
   }
 
   private schedule(): void {
@@ -211,6 +284,7 @@ export class PlotView implements Disposable {
       c.style.height = `${hgt}px`;
     }
     this.schedule();
+    this.scheduleWindow();
   }
 
   // ------------------------------------------------------------------ rendering
@@ -538,6 +612,7 @@ export class PlotView implements Disposable {
   }
 
   dispose(): void {
+    if (this.win?.timer) clearTimeout(this.win.timer);
     if (this.disposed) return;
     this.disposed = true;
     if (this.raf) cancelAnimationFrame(this.raf);

@@ -649,7 +649,7 @@ impl<'a> Gen<'a> {
         }
         let code = match &s.kind {
             StmtKind::Define { .. } => String::new(),
-            StmtKind::Load { path, alias, tz, using } => self.st_load(s.span, path, alias, tz, using),
+            StmtKind::Load { path, alias, tz, using, roll, book } => self.st_load(s.span, path, alias, tz, using, roll, book),
             StmtKind::UsePython { target, is_module, alias } => self.st_use_python(s.span, target, *is_module, alias),
             StmtKind::Assign { targets, decl, op, value } => self.st_assign(s.span, targets, decl, *op, value),
             StmtKind::Over { table, from, to, step, body } => self.st_over(s.span, table, from, to, step, body),
@@ -713,7 +713,7 @@ impl<'a> Gen<'a> {
 
     // ───────── load / python ─────────
 
-    fn st_load(&mut self, span: Span, path: &Expr, alias: &str, tz: &Option<String>, using: &Option<Expr>) -> String {
+    fn st_load(&mut self, span: Span, path: &Expr, alias: &str, tz: &Option<String>, using: &Option<Expr>, roll: &Option<String>, book: &Option<String>) -> String {
         let p = match &path.kind {
             ExprKind::Text(parts) if parts.iter().all(|x| matches!(x, StrPart::Lit(_))) => {
                 parts.iter().map(|x| if let StrPart::Lit(s) = x { s.as_str() } else { "" }).collect::<String>()
@@ -734,7 +734,7 @@ impl<'a> Gen<'a> {
         if self.datasets.contains_key(alias) && self.req.mode == Mode::Script {
             self.error(span, "E_DUP_NAME", format!("`{alias}` is already a dataset"), None);
         }
-        let schema = match self.req.resolver.dataset_schema(&p, using_s.as_deref(), tz.as_deref()) {
+        let schema = match self.req.resolver.dataset_schema(&p, using_s.as_deref(), tz.as_deref(), roll.as_deref(), book.as_deref()) {
             Ok(s) => s,
             Err(e) => {
                 self.error(path.span, "E_LOAD_FAILED", format!("cannot read `{p}`: {e}"), None);
@@ -750,7 +750,7 @@ impl<'a> Gen<'a> {
         self.globals.push((cpp.clone(), Ty::Table(sch.clone())));
         self.datasets.insert(alias.to_string(), DatasetInfo { cpp: cpp.clone(), schema: sch, used: BTreeSet::new() });
         self.dataset_uses.retain(|d| d.alias != alias);
-        self.dataset_uses.push(DatasetUse { alias: alias.to_string(), path: p, using: using_s, tz: tz.clone(), columns: vec![] });
+        self.dataset_uses.push(DatasetUse { alias: alias.to_string(), path: p, using: using_s, tz: tz.clone(), roll: roll.clone(), book: book.clone(), columns: vec![] });
         format!("{cpp} = scrub::rt::load_dataset({});\n", cpp_str(alias))
     }
 

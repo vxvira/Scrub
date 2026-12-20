@@ -76,9 +76,9 @@ def test_file(path: Path, streams: bool):
         lines, where = [], {}
         for k in live:
             e = entries[k]
-            lines.append(f'r_{k} = {e["example"]}')
+            lines.append(f'r_{k} = {e["example"]};')
             where[len(lines)] = k
-            lines.append(f'say "{k}|{{r_{k}}}"')
+            lines.append(f'say "{k}|{{r_{k}}}";')
             where[len(lines)] = k
         script.write_text("\n".join(lines) + "\n", encoding="utf-8")
         rc, out, err = run(script)
@@ -147,7 +147,7 @@ def test_streams(path: Path, fns):
     live = list(range(len(snippets)))
     for attempt in range(6):
         script = OUT / f"{path.stem}_streams.scrub"
-        body, where, n = [f'load "{data_csv.as_posix()}" as nq'], {}, 1
+        body, where, n = [f'load "{data_csv.as_posix()}" as nq;'], {}, 1
         for k in live:
             text = snippets[k]["example_text"].strip("\n")
             text = re.sub(r"\bsay\b[^\n]*", "total_rows += 1", text) if False else text

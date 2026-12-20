@@ -4,17 +4,21 @@
 import { bus, registerView, type ViewContext } from '../../api.ts';
 import { DisposableStore, toDisposable } from '../../lib/disposable.ts';
 import { clear, debounce, h, icon } from '../../lib/dom.ts';
-import { basename, dirname, extname } from '../../lib/paths.ts';
+import { basename, dirname, extname, samePath } from '../../lib/paths.ts';
 import { errMessage } from '../common/files.ts';
 import { notifyError, openPath, rpc, svc } from '../host.ts';
 import { sessions } from '../notebook/sessions.ts';
 import { viewPath } from '../common/view-paths.ts';
-import { describeDataset, filterVars, isTableVar, normalizeSessionVars, showProgram, type SessionVars, type VarInfo } from './vars-model.ts';
+import { cleanDatasetPath, datasetAlias, describeDataset, filterVars, isAbsolutePath, isTableVar, loadLine, normalizeSessionVars, showProgram, type SessionVars, type VarInfo } from './vars-model.ts';
+import { pickFiles } from '../../services/path-picker.ts';
 import '../styles/base.css';
 import '../styles/data.css';
 
 const DATA_EXT = new Set(['.csv', '.tsv', '.parquet', '.scol', '.scrubmap']);
 const MAX_FILES_SHOWN = 400;
+/** Datasets the user added by path (anywhere on the machine, or on the host); kept per host. */
+const EXTRA_KEY = 'datasets.extra';
+const DATA_FILE = /\.(csv|tsv|parquet)$/i;
 
 /** `session.vars` of the active notebook, refreshed after each run; shared by both views. */
 class VarsFeed {
@@ -132,6 +136,56 @@ export function registerDatasetsView() {
       container.appendChild(root);
       let files: string[] = [];
       let gone = false;
+      let extra: string[] = svc().storage.get<string[]>(EXTRA_KEY, []).filter((p) => typeof p === 'string');
+      const missing = new Set<string>();
+
+      const saveExtra = () => svc().storage.set(EXTRA_KEY, extra);
+      const checkExtra = async () => {
+        const gone0 = missing.size;
+        missing.clear();
+        await Promise.all(extra.map(async (p) => { try { const st = await window.scrub.fs.stat(p); if (st.isDirectory) missing.add(p); } catch { missing.add(p); } }));
+        if (!gone && (missing.size || gone0)) draw();
+      };
+
+      /** Validates one typed or picked path and remembers it. Returns false (after telling the user) when it is not usable. */
+      const addPath = async (raw: string): Promise<boolean> => {
+        let p = cleanDatasetPath(raw);
+        if (!p) return false;
+        if (!isAbsolutePath(p)) {
+          const root = svc().workspace.root;
+          if (!root) { notifyError('Give the full path of the file (for example C:/Data/prices.csv), or open a folder to use a path relative to it.'); return false; }
+          p = svc().workspace.resolve(p);
+        }
+        if (!DATA_FILE.test(p)) { notifyError(`${basename(p)} is not a data file.`, 'Scrub reads .csv, .tsv and .parquet files.'); return false; }
+        try {
+          const st = await window.scrub.fs.stat(p);
+          if (st.isDirectory) { notifyError(`${basename(p)} is a folder.`, 'Add a single .csv or .parquet file.'); return false; }
+        } catch (e) {
+          notifyError(`Cannot find ${p}`, errMessage(e));
+          return false;
+        }
+        if (!extra.some((x) => samePath(x, p))) { extra = [...extra, p]; saveExtra(); }
+        void checkExtra();
+        draw();
+        return true;
+      };
+
+      const addByTyping = async () => {
+        const v = await svc().quickInput.input({
+          prompt: 'Path of a CSV or Parquet file', placeholder: 'C:/Users/me/Data/prices.csv',
+          validate: (t) => (cleanDatasetPath(t) ? null : 'Type or paste a file path.'),
+        });
+        if (v) await addPath(v);
+      };
+      const addByBrowsing = async () => {
+        for (const p of await pickFiles('Add datasets')) await addPath(p);
+      };
+      const copyLoad = async (p: string) => {
+        try {
+          await navigator.clipboard.writeText(loadLine(p));
+          svc().notifications.info(`Copied: ${loadLine(p)}`, { id: 'datasets:copy', timeout: 4000 });
+        } catch { notifyError('Could not copy to the clipboard.'); }
+      };
 
       const openFile = (p: string) => void openPath(p, { preview: true });
 
@@ -150,6 +204,26 @@ export function registerDatasetsView() {
             }, icon('database'), h('span.fx-vname.fx-grow', null, d.name), h('span.fx-sub', null, describeDataset(d))));
           }
         }
+        const ex = extra.filter((p) => hit(p));
+        if (ex.length) {
+          body.appendChild(h('div.fx-side-head', null, 'Added by path'));
+          for (const p of ex) {
+            const bad = missing.has(p);
+            const act = (ic: string, title: string, run: () => void) => h<HTMLButtonElement>('button.fx-row-act', {
+              type: 'button', title, 'aria-label': title, onclick: (e: Event) => { e.stopPropagation(); run(); },
+            }, icon(ic));
+            const dir = dirname(p);
+            const row = h('div.fx-row-item', {
+              role: 'button', tabindex: '0', title: bad ? `${p}\nThis file cannot be found any more.` : `${p}\nAs ${datasetAlias(p)} in code`,
+              onclick: () => { if (!bad) openFile(p); },
+              onkeydown: (e: KeyboardEvent) => { if ((e.key === 'Enter' || e.key === ' ') && !bad) { e.preventDefault(); openFile(p); } },
+            }, icon(bad ? 'warning' : 'table'), h('span.fx-grow', null, basename(p)), h('span.fx-sub', null, bad ? 'missing' : dir),
+              act('copy', 'Copy the load statement', () => void copyLoad(p)),
+              act('close', 'Remove from this list', () => { extra = extra.filter((x) => x !== p); saveExtra(); draw(); }));
+            if (bad) row.style.opacity = '0.6';
+            body.appendChild(row);
+          }
+        }
         const fs = files.filter(hit);
         if (fs.length) {
           body.appendChild(h('div.fx-side-head', null, 'Data files in this folder'));
@@ -162,10 +236,11 @@ export function registerDatasetsView() {
           }
           if (fs.length > MAX_FILES_SHOWN) body.appendChild(h('div.fx-empty', null, `${fs.length - MAX_FILES_SHOWN} more. Type in the filter to narrow the list.`));
         }
-        if (!ds.length && !fs.length) {
-          body.appendChild(h('div.fx-empty', null, !svc().workspace.root ? 'Open a folder to see its data files.' : q ? 'Nothing matches the filter.' : 'No data files (.csv, .tsv, .parquet) in this folder. Datasets loaded by a notebook appear here too.'));
+        if (!ds.length && !fs.length && !ex.length) {
+          body.appendChild(h('div.fx-empty', null, q ? 'Nothing matches the filter.' : 'No data files here yet. Data files in the open folder, datasets loaded by a notebook and files you add by path appear in this list.'));
+          if (!q) body.appendChild(h<HTMLButtonElement>('button.fx-link', { type: 'button', onclick: () => void addByTyping() }, 'Add a dataset by path...'));
         }
-        ctx.setBadge(ds.length + files.length || null);
+        ctx.setBadge(ds.length + files.length + extra.length || null);
       };
 
       const loadFiles = async () => {
@@ -184,7 +259,12 @@ export function registerDatasetsView() {
       store.add(feed.onChange(draw));
       wireFeed(ctx, store);
       filter.addEventListener('input', draw);
-      ctx.setActions([{ icon: 'refresh', title: 'Refresh', run: () => { void loadFiles(); void feed.refresh(); } }]);
+      ctx.setActions([
+        { icon: 'add', title: 'Add a dataset by path...', run: () => { void addByTyping(); } },
+        { icon: 'folder-opened', title: 'Browse for datasets...', run: () => { void addByBrowsing(); } },
+        { icon: 'refresh', title: 'Refresh', run: () => { void loadFiles(); void feed.refresh(); void checkExtra(); } },
+      ]);
+      void checkExtra();
       void loadFiles();
       return toDisposable(() => { gone = true; store.dispose(); root.remove(); });
     },

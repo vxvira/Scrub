@@ -1,2 +1,2 @@
-say "{sqrt(1, 2)}"
-say "{sqrt("a")}"
+say "{sqrt(1, 2)}";
+say "{sqrt("a")}";

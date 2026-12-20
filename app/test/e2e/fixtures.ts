@@ -9,7 +9,7 @@ import path from 'node:path';
 // Playwright loads these files as CommonJS (the app package is not "type": "module"), so __dirname is available.
 const APP_DIR = path.resolve(__dirname, '..', '..');
 
-export const ANALYSIS_SCRUB = '# prices analysis\nclose_avg = mean(close)\n';
+export const ANALYSIS_SCRUB = '# prices analysis\nclose_avg = mean(close);\n';
 
 export class Scrub {
   readonly app: ElectronApplication;

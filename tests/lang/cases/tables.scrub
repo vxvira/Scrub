@@ -1,30 +1,30 @@
-load "../data/mini.csv" as px
-big = px where volume > 80
-say "big {count(big)}"
-sorted = sort px by close desc
-say "top {first 3 of sorted}"
-small = first 2 of px
-say "{small}"
-tail = last 2 of px
-say "{tail}"
-w = px with range = high - low, up = close > open
-say "{first 3 of w}"
-s = select px: time_, c2 = close * 2
-say "{first 2 of s}"
-d = drop px: open, high, low
-say "{first 2 of d}"
-r = rename px: close to px_close
-say "{first 1 of r}"
-g = summarize px: n = count(), avg = mean(close), hi = max(high), v = sum(volume)
-say "{g}"
-by_hour = px with up = close > open
-ups = summarize by_hour by up: n = count(), v = sum(volume), p50 = p50(close)
-say "{ups}"
-lhs = first 3 of select px: time_, close
-rhs = select px: time_, vol = volume
-j = join lhs with rhs on time_
-say "{j}"
-st = stack first 2 of lhs and last 2 of lhs
-say "{count(st)} rows stacked"
-ds = describe select px: close, volume
-say "{ds}"
+load "../data/mini.csv" as px;
+big = px where volume > 80;
+say "big {count(big)}";
+sorted = sort px by close desc;
+say "top {first 3 of sorted}";
+small = first 2 of px;
+say "{small}";
+tail = last 2 of px;
+say "{tail}";
+w = px with range = high - low, up = close > open;
+say "{first 3 of w}";
+s = select px: time_, c2 = close * 2;
+say "{first 2 of s}";
+d = drop px: open, high, low;
+say "{first 2 of d}";
+r = rename px: close to px_close;
+say "{first 1 of r}";
+g = summarize px: n = count(), avg = mean(close), hi = max(high), v = sum(volume);
+say "{g}";
+by_hour = px with up = close > open;
+ups = summarize by_hour by up: n = count(), v = sum(volume), p50 = p50(close);
+say "{ups}";
+lhs = first 3 of select px: time_, close;
+rhs = select px: time_, vol = volume;
+j = join lhs with rhs on time_;
+say "{j}";
+st = stack first 2 of lhs and last 2 of lhs;
+say "{count(st)} rows stacked";
+ds = describe select px: close, volume;
+say "{ds}";

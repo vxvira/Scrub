@@ -20,6 +20,8 @@ pub mod proc;
 pub mod pty;
 pub mod python;
 pub mod results;
+pub mod bookload;
+pub mod rollover;
 pub mod run;
 pub mod serve;
 pub mod session;

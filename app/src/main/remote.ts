@@ -328,8 +328,8 @@ export class RemoteBackend extends EventEmitter {
     const a = args;
     switch (op) {
       case 'readFile': {
-        const [p, encoding, opts] = a as [string, 'utf8' | null | undefined, { maxBytes?: number; limit?: number } | undefined];
-        const r = await this.request<{ encoding: string; data: string }>('fs.readFile', { path: p, ...(encoding === 'utf8' ? { encoding: 'utf8' } : {}), ...(opts?.maxBytes !== undefined ? { maxBytes: opts.maxBytes } : {}), ...(opts?.limit !== undefined ? { limit: opts.limit } : {}) });
+        const [p, encoding, opts] = a as [string, 'utf8' | null | undefined, { maxBytes?: number; limit?: number; offset?: number } | undefined];
+        const r = await this.request<{ encoding: string; data: string }>('fs.readFile', { path: p, ...(encoding === 'utf8' ? { encoding: 'utf8' } : {}), ...(opts?.maxBytes !== undefined ? { maxBytes: opts.maxBytes } : {}), ...(opts?.limit !== undefined ? { limit: opts.limit } : {}), ...(opts?.offset ? { offset: opts.offset } : {}) });
         return r.encoding === 'utf8' ? r.data : new Uint8Array(Buffer.from(r.data, 'base64'));
       }
       case 'writeFile': {

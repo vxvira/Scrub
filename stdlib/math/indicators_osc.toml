@@ -14,9 +14,9 @@ description = "RSI = 100 * avgGain / (avgGain + avgLoss) where both averages are
 keywords = ["relative strength index", "rsi", "overbought oversold", "wilder rsi", "momentum oscillator", "rsi 14"]
 example_text = """
 over nq
-  r = rsi(close, 14)
+  r = rsi(close, 14);
   when r crosses above 70
-    say "{idx}: overbought, RSI {r}"
+    say "{idx}: overbought, RSI {r}";
   end
 end
 """
@@ -36,9 +36,9 @@ description = "Returns (macd, signal, hist). The line is EMA(fast) - EMA(slow), 
 keywords = ["macd", "moving average convergence divergence", "signal line", "macd histogram", "trend momentum", "ema crossover"]
 example_text = """
 over nq
-  m, s, h = macd(close, 12, 26, 9)
+  m, s, h = macd(close, 12, 26, 9);
   when m crosses above s
-    say "{idx}: bullish MACD cross, histogram {h}"
+    say "{idx}: bullish MACD cross, histogram {h}";
   end
 end
 """
@@ -58,9 +58,9 @@ description = "The first output of macd without the signal line (also known as t
 keywords = ["macd line", "ema difference", "fast minus slow ema", "trend momentum line"]
 example_text = """
 over nq
-  m = macd_line(close, 12, 26)
+  m = macd_line(close, 12, 26);
   when m crosses above 0
-    say "{idx}: MACD line turned positive"
+    say "{idx}: MACD line turned positive";
   end
 end
 """
@@ -79,9 +79,9 @@ description = "The second output of macd as a single value; first valid at row m
 keywords = ["macd signal line", "macd signal", "smoothed macd", "ema of macd"]
 example_text = """
 over nq
-  s = macd_signal(close, 12, 26, 9)
+  s = macd_signal(close, 12, 26, 9);
   when idx mod 75 == 0
-    say "{idx}: MACD signal {s}"
+    say "{idx}: MACD signal {s}";
   end
 end
 """
@@ -101,9 +101,9 @@ description = "The third output of macd as a single value; positive while the li
 keywords = ["macd histogram", "macd hist", "macd bars", "momentum of macd"]
 example_text = """
 over nq
-  h = macd_hist(close, 12, 26, 9)
+  h = macd_hist(close, 12, 26, 9);
   when h crosses above 0
-    say "{idx}: histogram turned positive"
+    say "{idx}: histogram turned positive";
   end
 end
 """
@@ -122,9 +122,9 @@ description = "Difference of two SMA-seeded EMAs in price units (the TA-Lib APO 
 keywords = ["absolute price oscillator", "apo", "ema difference", "price momentum"]
 example_text = """
 over nq
-  a = apo(close, 12, 26)
+  a = apo(close, 12, 26);
   when idx mod 75 == 0
-    say "{idx}: APO {a}"
+    say "{idx}: APO {a}";
   end
 end
 """
@@ -144,9 +144,9 @@ description = "MACD expressed as a percentage of the slow EMA so values are comp
 keywords = ["percentage price oscillator", "ppo", "relative macd", "normalized macd"]
 example_text = """
 over nq
-  p = ppo(close, 12, 26)
+  p = ppo(close, 12, 26);
   when p crosses above 0
-    say "{idx}: PPO turned positive"
+    say "{idx}: PPO turned positive";
   end
 end
 """
@@ -165,9 +165,9 @@ description = "Returns (ppo, signal, hist): the percentage price oscillator, its
 keywords = ["ppo signal", "ppo histogram", "percentage macd", "percentage price oscillator signal"]
 example_text = """
 over nq
-  p, s, h = ppo_full(close, 12, 26, 9)
+  p, s, h = ppo_full(close, 12, 26, 9);
   when p crosses above s
-    say "{idx}: PPO crossed its signal, histogram {h}"
+    say "{idx}: PPO crossed its signal, histogram {h}";
   end
 end
 """
@@ -187,9 +187,9 @@ description = "100 (close - lowest low) / (highest high - lowest low) over the l
 keywords = ["stochastic k", "raw stochastic", "percent k", "close location in range", "fast stochastic k"]
 example_text = """
 over nq
-  k = stoch_k(high, low, close, 14)
+  k = stoch_k(high, low, close, 14);
   when k crosses below 20
-    say "{idx}: oversold, %K {k}"
+    say "{idx}: oversold, %K {k}";
   end
 end
 """
@@ -209,9 +209,9 @@ description = "Returns (k, d): the raw %K of the last k rows and its d-row simpl
 keywords = ["fast stochastic", "stochf", "stochastic oscillator fast", "%k %d"]
 example_text = """
 over nq
-  k, d = stoch_fast(high, low, close, 14, 3)
+  k, d = stoch_fast(high, low, close, 14, 3);
   when k crosses above d
-    say "{idx}: %K above %D"
+    say "{idx}: %K above %D";
   end
 end
 """
@@ -231,9 +231,9 @@ description = "Returns (k, d), the classic slow stochastic oscillator (TA-Lib ST
 keywords = ["stochastic oscillator", "slow stochastic", "stoch", "%k %d", "overbought oversold", "lane stochastic"]
 example_text = """
 over nq
-  k, d = stochastic(high, low, close, 14, 3, 3)
+  k, d = stochastic(high, low, close, 14, 3, 3);
   when k crosses above d and k < 20
-    say "{idx}: bullish stochastic cross from oversold"
+    say "{idx}: bullish stochastic cross from oversold";
   end
 end
 """
@@ -252,9 +252,9 @@ description = "First output of stochastic: SMA(raw %K, smooth). The parameter d 
 keywords = ["slow stochastic k", "stochastic k line", "slow %k"]
 example_text = """
 over nq
-  k = stoch_slow_k(high, low, close, 14, 3, 3)
+  k = stoch_slow_k(high, low, close, 14, 3, 3);
   when k > 80
-    say "{idx}: overbought {k}"
+    say "{idx}: overbought {k}";
   end
 end
 """
@@ -273,9 +273,9 @@ description = "Second output of stochastic: SMA(%K, d). First valid row is k + s
 keywords = ["slow stochastic d", "stochastic signal line", "slow %d"]
 example_text = """
 over nq
-  d = stoch_slow_d(high, low, close, 14, 3, 3)
+  d = stoch_slow_d(high, low, close, 14, 3, 3);
   when d < 20
-    say "{idx}: oversold {d}"
+    say "{idx}: oversold {d}";
   end
 end
 """
@@ -294,9 +294,9 @@ description = "Applies the stochastic formula to the Wilder RSI(rsi_n) over stoc
 keywords = ["stochastic rsi unsmoothed", "stoch rsi raw", "rsi stochastic", "rsi position in range"]
 example_text = """
 over nq
-  s = stoch_rsi_raw(close, 14, 14)
+  s = stoch_rsi_raw(close, 14, 14);
   when s > 95
-    say "{idx}: RSI at its range high"
+    say "{idx}: RSI at its range high";
   end
 end
 """
@@ -316,9 +316,9 @@ description = "Returns (k, d): the raw stochastic of the RSI smoothed with SMA(k
 keywords = ["stochastic rsi", "stoch rsi", "stochrsi", "rsi oscillator", "overbought oversold rsi"]
 example_text = """
 over nq
-  k, d = stoch_rsi(close, 14, 14, 3, 3)
+  k, d = stoch_rsi(close, 14, 14, 3, 3);
   when k crosses above d and k < 20
-    say "{idx}: StochRSI bullish cross"
+    say "{idx}: StochRSI bullish cross";
   end
 end
 """
@@ -339,9 +339,9 @@ description = "Close position within the last n rows' range on an inverted scale
 keywords = ["williams percent r", "%r", "williams r", "overbought oversold", "inverse stochastic"]
 example_text = """
 over nq
-  w = williams_r(high, low, close, 14)
+  w = williams_r(high, low, close, 14);
   when w crosses below -80
-    say "{idx}: oversold, %R {w}"
+    say "{idx}: oversold, %R {w}";
   end
 end
 """
@@ -361,9 +361,9 @@ description = "Lambert's CCI on the typical price TP = (H + L + C) / 3. The mean
 keywords = ["commodity channel index", "cci", "lambert cci", "typical price deviation", "cyclical turning points"]
 example_text = """
 over nq
-  c = cci(high, low, close, 20)
+  c = cci(high, low, close, 20);
   when c crosses above 100
-    say "{idx}: CCI strong, {c}"
+    say "{idx}: CCI strong, {c}";
   end
 end
 """
@@ -384,9 +384,9 @@ description = "Plain difference between the current value and the value n rows e
 keywords = ["momentum", "price momentum", "n bar change", "mom", "price difference over n bars"]
 example_text = """
 over nq
-  m = momentum(close, 10)
+  m = momentum(close, 10);
   when m crosses above 0
-    say "{idx}: momentum turned up"
+    say "{idx}: momentum turned up";
   end
 end
 """
@@ -406,9 +406,9 @@ description = "100 (E3_t - E3_{t-1}) / E3_{t-1} where E3 is EMA(EMA(EMA(x, n), n
 keywords = ["trix", "triple exponential average", "triple ema rate of change", "cycle filter", "trix oscillator"]
 example_text = """
 over nq
-  t = trix(close, 15)
+  t = trix(close, 15);
   when t crosses above 0
-    say "{idx}: TRIX turned positive"
+    say "{idx}: TRIX turned positive";
   end
 end
 """
@@ -428,9 +428,9 @@ description = "100 (4 A1 + 2 A2 + A3) / 7 with A_k = sum(close - min(low, prev c
 keywords = ["ultimate oscillator", "williams ultimate", "multi timeframe momentum", "buying pressure"]
 example_text = """
 over nq
-  u = ultimate_oscillator(high, low, close, 7, 14, 28)
+  u = ultimate_oscillator(high, low, close, 7, 14, 28);
   when u < 30
-    say "{idx}: oversold, UO {u}"
+    say "{idx}: oversold, UO {u}";
   end
 end
 """
@@ -450,9 +450,9 @@ description = "Bill Williams' AO on the median price (H + L) / 2. First valid ro
 keywords = ["awesome oscillator", "ao", "median price momentum", "bill williams", "saucer twin peaks"]
 example_text = """
 over nq
-  ao = awesome_oscillator(high, low, 5, 34)
+  ao = awesome_oscillator(high, low, 5, 34);
   when ao crosses above 0
-    say "{idx}: AO turned positive"
+    say "{idx}: AO turned positive";
   end
 end
 """
@@ -472,9 +472,9 @@ description = "Bill Williams' AC, the rate of change of the awesome oscillator. 
 keywords = ["accelerator oscillator", "ac", "acceleration deceleration", "awesome oscillator momentum"]
 example_text = """
 over nq
-  ac = accelerator_oscillator(high, low, 5, 34, 5)
+  ac = accelerator_oscillator(high, low, 5, 34, 5);
   when ac crosses above 0
-    say "{idx}: AC turned positive"
+    say "{idx}: AC turned positive";
   end
 end
 """
@@ -494,9 +494,9 @@ description = "Sums of the up moves and down moves of the last n 1-row changes (
 keywords = ["chande momentum oscillator", "cmo", "momentum oscillator", "up down sum ratio"]
 example_text = """
 over nq
-  c = cmo(close, 14)
+  c = cmo(close, 14);
   when c > 50
-    say "{idx}: strong up momentum {c}"
+    say "{idx}: strong up momentum {c}";
   end
 end
 """
@@ -516,9 +516,9 @@ description = "x[t - (n / 2 + 1)] - SMA(x, n)_t with integer division: removes t
 keywords = ["detrended price oscillator", "dpo", "cycle detection", "trend removal"]
 example_text = """
 over nq
-  d = dpo(close, 20)
+  d = dpo(close, 20);
   when d crosses above 0
-    say "{idx}: DPO turned positive"
+    say "{idx}: DPO turned positive";
   end
 end
 """
@@ -537,9 +537,9 @@ description = "KST = 1 * SMA(ROC(r1), s1) + 2 * SMA(ROC(r2), s2) + 3 * SMA(ROC(r
 keywords = ["know sure thing", "kst", "pring kst", "rate of change blend", "long term momentum"]
 example_text = """
 over nq
-  k, s = kst(close, 10, 15, 20, 30, 10, 10, 10, 15, 9)
+  k, s = kst(close, 10, 15, 20, 30, 10, 10, 10, 15, 9);
   when k crosses above s
-    say "{idx}: KST bullish cross"
+    say "{idx}: KST bullish cross";
   end
 end
 """
@@ -558,9 +558,9 @@ description = "100 EMA(EMA(m, long_n), short_n) / EMA(EMA(|m|, long_n), short_n)
 keywords = ["true strength index", "tsi", "double smoothed momentum", "blau tsi"]
 example_text = """
 over nq
-  t, s = tsi(close, 25, 13, 13)
+  t, s = tsi(close, 25, 13, 13);
   when t crosses above s
-    say "{idx}: TSI bullish cross"
+    say "{idx}: TSI bullish cross";
   end
 end
 """
@@ -579,9 +579,9 @@ description = "100 U / (U + D) where U and D are the EMA(smooth) of the n-row po
 keywords = ["relative volatility index", "rvi", "dorsey volatility index", "volatility direction"]
 example_text = """
 over nq
-  v = rvi(close, 10, 14)
+  v = rvi(close, 10, 14);
   when v > 60
-    say "{idx}: upward volatility dominates, RVI {v}"
+    say "{idx}: upward volatility dominates, RVI {v}";
   end
 end
 """
@@ -600,9 +600,9 @@ description = "rvgi = SMA(SWMA(close - open), n) / SMA(SWMA(high - low), n), sig
 keywords = ["relative vigor index", "rvgi", "ehlers vigor", "close open range ratio"]
 example_text = """
 over nq
-  v, s = rvgi(open, high, low, close, 10)
+  v, s = rvgi(open, high, low, close, 10);
   when v crosses above s
-    say "{idx}: vigor up cross"
+    say "{idx}: vigor up cross";
   end
 end
 """
@@ -622,9 +622,9 @@ description = "Counts consecutive rises (positive) or falls (negative) of x; an 
 keywords = ["streak", "consecutive up days", "consecutive down closes", "run length", "up down streak"]
 example_text = """
 over nq
-  s = up_down_streak(close)
+  s = up_down_streak(close);
   when s >= 4
-    say "{idx}: {s} higher closes in a row"
+    say "{idx}: {s} higher closes in a row";
   end
 end
 """
@@ -643,9 +643,9 @@ description = "Wilder RSI(n) applied to up_down_streak(x). First valid row is n 
 keywords = ["streak rsi", "connors streak", "rsi of streak length"]
 example_text = """
 over nq
-  s = streak_rsi(close, 2)
+  s = streak_rsi(close, 2);
   when s > 90
-    say "{idx}: extended streak, {s}"
+    say "{idx}: extended streak, {s}";
   end
 end
 """
@@ -664,9 +664,9 @@ description = "100 * count(previous n changes <= current change) / n for the 1-r
 keywords = ["percent rank roc", "connors percent rank", "return percentile", "rank of one day change"]
 example_text = """
 over nq
-  p = roc_percent_rank(close, 100)
+  p = roc_percent_rank(close, 100);
   when p > 95
-    say "{idx}: unusually strong day, rank {p}"
+    say "{idx}: unusually strong day, rank {p}";
   end
 end
 """
@@ -686,9 +686,9 @@ description = "(RSI(x, rsi_n) + RSI(up_down_streak(x), streak_n) + roc_percent_r
 keywords = ["connors rsi", "crsi", "short term mean reversion", "streak rsi percent rank", "oversold pullback"]
 example_text = """
 over nq
-  c = connors_rsi(close, 3, 2, 100)
+  c = connors_rsi(close, 3, 2, 100);
   when c < 10
-    say "{idx}: Connors RSI {c}: oversold"
+    say "{idx}: Connors RSI {c}: oversold";
   end
 end
 """
@@ -722,9 +722,9 @@ description = "SMA(bop(open, high, low, close), n); the usual way BOP is plotted
 keywords = ["smoothed balance of power", "bop sma", "buyers sellers pressure"]
 example_text = """
 over nq
-  b = bop_smooth(open, high, low, close, 14)
+  b = bop_smooth(open, high, low, close, 14);
   when b crosses above 0
-    say "{idx}: buyers in control"
+    say "{idx}: buyers in control";
   end
 end
 """
@@ -760,9 +760,9 @@ description = "Normalises the median price into -1 to 1 over n rows (TradingView
 keywords = ["fisher transform", "ehlers fisher", "fisher indicator", "gaussian price transform", "turning points"]
 example_text = """
 over nq
-  f, t = ehlers_fisher(high, low, 10)
+  f, t = ehlers_fisher(high, low, 10);
   when f crosses above t
-    say "{idx}: Fisher turned up"
+    say "{idx}: Fisher turned up";
   end
 end
 """
@@ -781,9 +781,9 @@ description = "Linearly weighted average (weights 1..wma_n, newest heaviest) of 
 keywords = ["coppock curve", "coppock", "long term buy signal", "rate of change wma"]
 example_text = """
 over nq
-  c = coppock(close, 14, 11, 10)
+  c = coppock(close, 14, 11, 10);
   when c crosses above 0
-    say "{idx}: Coppock turned positive"
+    say "{idx}: Coppock turned positive";
   end
 end
 """
@@ -802,9 +802,9 @@ description = "Returns (bull, bear) relative to the SMA-seeded EMA(close, n): bu
 keywords = ["elder ray", "bull power", "bear power", "elder impulse", "ema distance of high low"]
 example_text = """
 over nq
-  bull, bear = elder_ray(high, low, close, 13)
+  bull, bear = elder_ray(high, low, close, 13);
   when bear crosses above 0
-    say "{idx}: bear power positive, {bear}"
+    say "{idx}: bear power positive, {bear}";
   end
 end
 """
@@ -823,9 +823,9 @@ description = "First output of elder_ray as a single value. First valid row is n
 keywords = ["bull power", "elder bull power", "buyer strength", "high above ema"]
 example_text = """
 over nq
-  b = bull_power(high, low, close, 13)
+  b = bull_power(high, low, close, 13);
   when b > 5
-    say "{idx}: strong bulls {b}"
+    say "{idx}: strong bulls {b}";
   end
 end
 """
@@ -844,9 +844,9 @@ description = "Second output of elder_ray as a single value. First valid row is 
 keywords = ["bear power", "elder bear power", "seller strength", "low below ema"]
 example_text = """
 over nq
-  b = bear_power(high, low, close, 13)
+  b = bear_power(high, low, close, 13);
   when b < -5
-    say "{idx}: strong bears {b}"
+    say "{idx}: strong bears {b}";
   end
 end
 """
@@ -865,9 +865,9 @@ description = "Chande's Qstick: the average candle body, positive when closes te
 keywords = ["qstick", "average candle body", "close minus open average", "candle momentum"]
 example_text = """
 over nq
-  q = qstick(open, close, 8)
+  q = qstick(open, close, 8);
   when q crosses above 0
-    say "{idx}: bodies turned bullish"
+    say "{idx}: bodies turned bullish";
   end
 end
 """
@@ -886,9 +886,9 @@ description = "VI+ = sum |H_t - L_{t-1}| / sum TR and VI- = sum |L_t - H_{t-1}| 
 keywords = ["vortex indicator", "vi plus vi minus", "trend start", "botes siepman"]
 example_text = """
 over nq
-  vp, vm = vortex(high, low, close, 14)
+  vp, vm = vortex(high, low, close, 14);
   when vp crosses above vm
-    say "{idx}: vortex uptrend"
+    say "{idx}: vortex uptrend";
   end
 end
 """
@@ -907,9 +907,9 @@ description = "First output of vortex as a single value. First valid row is n. A
 keywords = ["vortex plus", "vi plus", "upward vortex movement"]
 example_text = """
 over nq
-  v = vortex_plus(high, low, close, 14)
+  v = vortex_plus(high, low, close, 14);
   when v > 1.2
-    say "{idx}: VI+ {v}"
+    say "{idx}: VI+ {v}";
   end
 end
 """
@@ -928,9 +928,9 @@ description = "Second output of vortex as a single value. First valid row is n. 
 keywords = ["vortex minus", "vi minus", "downward vortex movement"]
 example_text = """
 over nq
-  v = vortex_minus(high, low, close, 14)
+  v = vortex_minus(high, low, close, 14);
   when v > 1.2
-    say "{idx}: VI- {v}"
+    say "{idx}: VI- {v}";
   end
 end
 """
@@ -949,9 +949,9 @@ description = "up = 100 (n - rows since the highest high of the last n + 1 rows)
 keywords = ["aroon", "aroon up down", "time since high", "trend age", "chande aroon"]
 example_text = """
 over nq
-  up, down = aroon(high, low, 25)
+  up, down = aroon(high, low, 25);
   when up crosses above down
-    say "{idx}: Aroon up crossed above down"
+    say "{idx}: Aroon up crossed above down";
   end
 end
 """
@@ -970,9 +970,9 @@ description = "First output of aroon computed from the highs only. First valid r
 keywords = ["aroon up", "rows since high", "new high recency"]
 example_text = """
 over nq
-  a = aroon_up(high, 25)
+  a = aroon_up(high, 25);
   when a == 100
-    say "{idx}: fresh n-row high"
+    say "{idx}: fresh n-row high";
   end
 end
 """
@@ -991,9 +991,9 @@ description = "Second output of aroon computed from the lows only. First valid r
 keywords = ["aroon down", "rows since low", "new low recency"]
 example_text = """
 over nq
-  a = aroon_down(low, 25)
+  a = aroon_down(low, 25);
   when a == 100
-    say "{idx}: fresh n-row low"
+    say "{idx}: fresh n-row low";
   end
 end
 """
@@ -1012,9 +1012,9 @@ description = "Positive when the n-row high is more recent than the n-row low. F
 keywords = ["aroon oscillator", "aroon difference", "trend direction by recency"]
 example_text = """
 over nq
-  a = aroon_oscillator(high, low, 25)
+  a = aroon_oscillator(high, low, 25);
   when a crosses above 0
-    say "{idx}: uptrend by Aroon"
+    say "{idx}: uptrend by Aroon";
   end
 end
 """
@@ -1035,9 +1035,9 @@ description = "100 log10(sum of true range over n rows / (highest high - lowest 
 keywords = ["choppiness index", "chop", "trending or ranging", "market regime", "sideways filter"]
 example_text = """
 over nq
-  c = choppiness_index(high, low, close, 14)
+  c = choppiness_index(high, low, close, 14);
   when c > 61.8
-    say "{idx}: choppy market, {c}"
+    say "{idx}: choppy market, {c}";
   end
 end
 """
@@ -1056,9 +1056,9 @@ description = "Sum over sum_n rows of EMA(high - low, ema_n) / EMA(EMA(high - lo
 keywords = ["mass index", "reversal bulge", "range expansion", "dorsey mass index"]
 example_text = """
 over nq
-  m = mass_index(high, low, 9, 25)
+  m = mass_index(high, low, 9, 25);
   when m > 27
-    say "{idx}: mass index bulge {m}"
+    say "{idx}: mass index bulge {m}";
   end
 end
 """

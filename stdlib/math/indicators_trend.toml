@@ -15,9 +15,9 @@ description = "100 * smoothed(+DM) / smoothed(TR) with Wilder's directional move
 keywords = ["plus di", "+di", "positive directional indicator", "upward movement", "directional movement index"]
 example_text = """
 over nq
-  p = plus_di(high, low, close, 14)
+  p = plus_di(high, low, close, 14);
   when p > 25
-    say "{idx}: +DI {p}"
+    say "{idx}: +DI {p}";
   end
 end
 """
@@ -37,9 +37,9 @@ description = "100 * smoothed(-DM) / smoothed(TR) with Wilder's directional move
 keywords = ["minus di", "-di", "negative directional indicator", "downward movement", "directional movement index"]
 example_text = """
 over nq
-  m = minus_di(high, low, close, 14)
+  m = minus_di(high, low, close, 14);
   when m > 25
-    say "{idx}: -DI {m}"
+    say "{idx}: -DI {m}";
   end
 end
 """
@@ -59,9 +59,9 @@ description = "The unsmoothed trend-strength reading that ADX averages. Wilder s
 keywords = ["dx", "directional movement index", "trend strength raw", "di spread"]
 example_text = """
 over nq
-  d = dx(high, low, close, 14)
+  d = dx(high, low, close, 14);
   when d > 40
-    say "{idx}: strong directional move, DX {d}"
+    say "{idx}: strong directional move, DX {d}";
   end
 end
 """
@@ -80,9 +80,9 @@ description = "ADX = Wilder average of DX: the first value (row 2n - 1) is the m
 keywords = ["average directional index", "adx", "trend strength", "wilder adx", "trending or ranging"]
 example_text = """
 over nq
-  a = adx(high, low, close, 14)
+  a = adx(high, low, close, 14);
   when a crosses above 25
-    say "{idx}: trend strength building, ADX {a}"
+    say "{idx}: trend strength building, ADX {a}";
   end
 end
 """
@@ -101,9 +101,9 @@ description = "(ADX_t + ADX_{t-(n-1)}) / 2 (TA-Lib ADXR), a smoother trend-stren
 keywords = ["adx rating", "adxr", "smoothed adx", "trend strength rating"]
 example_text = """
 over nq
-  a = adxr(high, low, close, 14)
+  a = adxr(high, low, close, 14);
   when idx mod 75 == 0
-    say "{idx}: ADXR {a}"
+    say "{idx}: ADXR {a}";
   end
 end
 """
@@ -122,9 +122,9 @@ description = "Returns (plus_di, minus_di, adx) with the Wilder/TA-Lib conventio
 keywords = ["dmi", "directional movement", "adx di lines", "plus minus di adx"]
 example_text = """
 over nq
-  p, m, a = dmi(high, low, close, 14)
+  p, m, a = dmi(high, low, close, 14);
   when p crosses above m and a > 20
-    say "{idx}: +DI crossed above -DI with ADX {a}"
+    say "{idx}: +DI crossed above -DI with ADX {a}";
   end
 end
 """
@@ -143,9 +143,9 @@ description = "TradingView formulation: bands = (H + L) / 2 +/- mult * Wilder AT
 keywords = ["supertrend", "atr trailing stop", "trend following line", "trend direction", "atr bands"]
 example_text = """
 over nq
-  line, dir = supertrend(high, low, close, 10, 3.0)
+  line, dir = supertrend(high, low, close, 10, 3.0);
   when dir crosses above 0
-    say "{idx}: supertrend flipped up, line {line}"
+    say "{idx}: supertrend flipped up, line {line}";
   end
 end
 """
@@ -164,9 +164,9 @@ description = "First output of supertrend. First valid row is n. A row with a Na
 keywords = ["supertrend line", "atr trailing stop line", "supertrend value"]
 example_text = """
 over nq
-  s = supertrend_line(high, low, close, 10, 3.0)
+  s = supertrend_line(high, low, close, 10, 3.0);
   when close < s
-    say "{idx}: close below the supertrend line {s}"
+    say "{idx}: close below the supertrend line {s}";
   end
 end
 """
@@ -185,9 +185,9 @@ description = "Second output of supertrend. First valid row is n. A row with a N
 keywords = ["supertrend direction", "supertrend trend flag", "trend sign"]
 example_text = """
 over nq
-  d = supertrend_direction(high, low, close, 10, 3.0)
+  d = supertrend_direction(high, low, close, 10, 3.0);
   when d crosses below 0
-    say "{idx}: supertrend turned down"
+    say "{idx}: supertrend turned down";
   end
 end
 """
@@ -207,9 +207,9 @@ description = "Wilder's SAR following the TA-Lib algorithm: the acceleration fac
 keywords = ["parabolic sar", "sar", "stop and reverse", "wilder stop", "trailing stop", "acceleration factor"]
 example_text = """
 over nq
-  sar = parabolic_sar(high, low, 0.02, 0.2)
+  sar = parabolic_sar(high, low, 0.02, 0.2);
   when close crosses above sar
-    say "{idx}: SAR flipped below price at {sar}"
+    say "{idx}: SAR flipped below price at {sar}";
   end
 end
 """
@@ -229,9 +229,9 @@ description = "tenkan = (highest high + lowest low) / 2 over `tenkan` rows, kiju
 keywords = ["ichimoku", "ichimoku kinko hyo", "cloud", "tenkan kijun", "senkou span", "japanese trend system"]
 example_text = """
 over nq
-  tenkan, kijun, span_a, span_b = ichimoku(high, low, 9, 26, 52, 26)
+  tenkan, kijun, span_a, span_b = ichimoku(high, low, 9, 26, 52, 26);
   when tenkan crosses above kijun
-    say "{idx}: tenkan crossed above kijun"
+    say "{idx}: tenkan crossed above kijun";
   end
 end
 """
@@ -250,9 +250,9 @@ description = "Single-output form of ichimoku (same parameters). The spans are t
 keywords = ["tenkan sen", "conversion line", "ichimoku fast line", "ichimoku"]
 example_text = """
 over nq
-  v = ichimoku_tenkan(high, low, 9, 26, 52, 26)
+  v = ichimoku_tenkan(high, low, 9, 26, 52, 26);
   when idx mod 75 == 0
-    say "{idx}: ichimoku_tenkan {v}"
+    say "{idx}: ichimoku_tenkan {v}";
   end
 end
 """
@@ -271,9 +271,9 @@ description = "Single-output form of ichimoku (same parameters). The spans are t
 keywords = ["kijun sen", "base line", "ichimoku slow line", "ichimoku"]
 example_text = """
 over nq
-  v = ichimoku_kijun(high, low, 9, 26, 52, 26)
+  v = ichimoku_kijun(high, low, 9, 26, 52, 26);
   when idx mod 75 == 0
-    say "{idx}: ichimoku_kijun {v}"
+    say "{idx}: ichimoku_kijun {v}";
   end
 end
 """
@@ -292,9 +292,9 @@ description = "Single-output form of ichimoku (same parameters). The spans are t
 keywords = ["senkou span a", "leading span a", "cloud edge a", "ichimoku"]
 example_text = """
 over nq
-  v = ichimoku_span_a(high, low, 9, 26, 52, 26)
+  v = ichimoku_span_a(high, low, 9, 26, 52, 26);
   when idx mod 75 == 0
-    say "{idx}: ichimoku_span_a {v}"
+    say "{idx}: ichimoku_span_a {v}";
   end
 end
 """
@@ -313,9 +313,9 @@ description = "Single-output form of ichimoku (same parameters). The spans are t
 keywords = ["senkou span b", "leading span b", "cloud edge b", "ichimoku"]
 example_text = """
 over nq
-  v = ichimoku_span_b(high, low, 9, 26, 52, 26)
+  v = ichimoku_span_b(high, low, 9, 26, 52, 26);
   when idx mod 75 == 0
-    say "{idx}: ichimoku_span_b {v}"
+    say "{idx}: ichimoku_span_b {v}";
   end
 end
 """
@@ -334,9 +334,9 @@ description = "atan(slope) * 180 / pi of the least-squares line fitted to the la
 keywords = ["linear regression angle", "regression slope angle", "trend angle", "linreg angle", "slope in degrees"]
 example_text = """
 over nq
-  a = linreg_angle(close, 14)
+  a = linreg_angle(close, 14);
   when a crosses above 0
-    say "{idx}: regression slope turned up"
+    say "{idx}: regression slope turned up";
   end
 end
 """
@@ -355,9 +355,9 @@ description = "Returns (upper, middle, lower): the least-squares line over the l
 keywords = ["regression channel", "linear regression bands", "standard error channel", "trend channel", "linreg bands"]
 example_text = """
 over nq
-  upper, middle, lower = linreg_channel(close, 20, 2.0)
+  upper, middle, lower = linreg_channel(close, 20, 2.0);
   when close crosses above upper
-    say "{idx}: close above the regression channel"
+    say "{idx}: close above the regression channel";
   end
 end
 """
@@ -377,9 +377,9 @@ description = "|x_t - x_{t-n}| / sum |x_i - x_{i-1}| over the last n rows: 1 for
 keywords = ["efficiency ratio", "kaufman efficiency", "er", "noise ratio", "trend efficiency", "fractal efficiency"]
 example_text = """
 over nq
-  er = efficiency_ratio(close, 10)
+  er = efficiency_ratio(close, 10);
   when er > 0.6
-    say "{idx}: efficient trend, ER {er}"
+    say "{idx}: efficient trend, ER {er}";
   end
 end
 """
@@ -398,9 +398,9 @@ description = "Adam White's VHF: net range of the last n rows over the total pat
 keywords = ["vertical horizontal filter", "vhf", "trending versus ranging", "range or trend filter"]
 example_text = """
 over nq
-  v = vhf(close, 28)
+  v = vhf(close, 28);
   when v > 0.4
-    say "{idx}: trending, VHF {v}"
+    say "{idx}: trending, VHF {v}";
   end
 end
 """
@@ -419,9 +419,9 @@ description = "Returns (long_exit, short_exit) = (highest high(n) - mult * ATR(n
 keywords = ["chandelier exit", "atr trailing stop", "volatility stop", "lebeau stop"]
 example_text = """
 over nq
-  long_exit, short_exit = chandelier_exit(high, low, close, 22, 3.0)
+  long_exit, short_exit = chandelier_exit(high, low, close, 22, 3.0);
   when close crosses below long_exit
-    say "{idx}: long stop hit at {long_exit}"
+    say "{idx}: long stop hit at {long_exit}";
   end
 end
 """
@@ -441,9 +441,9 @@ description = "The high of the row `right` rows back is a swing high when it is 
 keywords = ["swing high", "pivot high", "fractal high", "local maximum", "market structure", "resistance point"]
 example_text = """
 over nq
-  s = swing_high(high, 2, 2)
+  s = swing_high(high, 2, 2);
   when s > 0
-    say "{idx}: confirmed swing high at {s}"
+    say "{idx}: confirmed swing high at {s}";
   end
 end
 """
@@ -463,9 +463,9 @@ description = "Mirror image of swing_high: strictly below the `left` rows before
 keywords = ["swing low", "pivot low", "fractal low", "local minimum", "market structure", "support point"]
 example_text = """
 over nq
-  s = swing_low(low, 2, 2)
+  s = swing_low(low, 2, 2);
   when s > 0
-    say "{idx}: confirmed swing low at {s}"
+    say "{idx}: confirmed swing low at {s}";
   end
 end
 """

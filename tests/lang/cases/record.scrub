@@ -1,12 +1,12 @@
-load "../data/mini.csv" as px
+load "../data/mini.csv" as px;
 over px
     when close > open and volume >= 60
-        win = close - open
-        record big_up: time_, close, win, label = "up", n = idx
+        win = close - open;
+        record big_up: time_, close, win, label = "up", n = idx;
     end
 end
-show big_up
-say "rows {count(big_up)} total {sum(big_up.win)}"
-record notes: id = 1, txt = "a"
-record notes: id = 2, txt = "b"
-show notes
+show big_up;
+say "rows {count(big_up)} total {sum(big_up.win)}";
+record notes: id = 1, txt = "a";
+record notes: id = 2, txt = "b";
+show notes;

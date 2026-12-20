@@ -226,6 +226,22 @@ fn ingest_all(env: &Env, sink: &dyn Sink, run_id: &str, uses: &[DatasetUse]) -> 
     let mut keys = vec![];
     let mut all_hit = true;
     for du in uses {
+        if let Some(b) = du.book.as_deref() {
+            progress(sink, run_id, "loading", Some(&format!("building tick prices of {}", du.alias)));
+            let (ing, file) = crate::bookload::ingest(env, &du.path, b, &du.columns).map_err(|e| format!("dataset '{}': {e}", du.alias))?;
+            all_hit &= ing.hit;
+            keys.push(ing.key.clone());
+            map.insert(du.alias.clone(), json!({"dir": path_str(&ing.dir), "path": path_str(&file)}));
+            continue;
+        }
+        if let Some(r) = du.roll.as_deref() {
+            progress(sink, run_id, "loading", Some(&format!("rolling contracts of {}", du.alias)));
+            let (rolled, first, ks) = crate::rollover::ingest(env, &du.path, du.using.as_deref(), du.tz.as_deref(), r).map_err(|e| format!("dataset '{}': {e}", du.alias))?;
+            all_hit &= rolled.hit;
+            keys.extend(ks);
+            map.insert(du.alias.clone(), json!({"dir": path_str(&rolled.dir), "path": path_str(&first)}));
+            continue;
+        }
         let path = env.resolve_path(&du.path);
         if !path.is_file() {
             return Err(format!("dataset '{}': file not found: {}", du.alias, path.display()));

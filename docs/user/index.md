@@ -5,11 +5,11 @@ language. You write what should happen to each row, and Scrub turns it into C++,
 at native speed.
 
 ```scrub
-load "prices.csv" as px
+load "prices.csv" as px;
 
 over px from 20
     when close crosses above sma(close, 5)
-        say "{time_}  cross at {close}"
+        say "{time_}  cross at {close}";
     end
 end
 ```
@@ -21,6 +21,8 @@ end
 | Run your first program | [Getting started](getting-started.md) |
 | Learn the language in ten minutes | [Language tour](language-tour.md) |
 | Load CSV or Parquet files and rename columns | [Data and column maps](data.md) |
+| Stitch futures contracts into one series | [Contract rollover](rollover.md) |
+| Build tick prices from market-by-order data | [Order-book data](order-book.md) |
 | Loop over rows, jump around and look ahead | [over, jmp and branch](over-jmp-branch.md) |
 | Filter, sort, join and summarize tables | [Tables](tables.md) |
 | Find a formula or an indicator | [The math library](math.md) |

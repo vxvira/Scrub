@@ -509,6 +509,8 @@ impl Server {
                                     path: d.get("path")?.as_str()?.to_string(),
                                     using: d.get("using").and_then(|x| x.as_str()).map(String::from),
                                     tz: d.get("tz").and_then(|x| x.as_str()).map(String::from),
+                                    roll: d.get("roll").and_then(|x| x.as_str()).map(String::from),
+                                    book: d.get("book").and_then(|x| x.as_str()).map(String::from),
                                     columns: d.get("columns").and_then(|x| x.as_array()).map(|c| c.iter().filter_map(|s| s.as_str().map(String::from)).collect()).unwrap_or_default(),
                                 })
                             })

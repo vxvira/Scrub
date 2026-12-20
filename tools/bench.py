@@ -26,19 +26,19 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 SCRUB = Path(os.environ.get("SCRUB_BIN", ROOT / "target" / "release" / "scrub.exe"))
 
-SCRIPT = """load "ticks.csv" as px
+SCRIPT = """load "ticks.csv" as px;
 
-total = 0.0
-signals = 0
+total = 0.0;
+signals = 0;
 over px from 20
-    fast = sma(close, 5)
-    slow = sma(close, 20)
+    fast = sma(close, 5);
+    slow = sma(close, 20);
     when fast crosses above slow
-        signals += 1
+        signals += 1;
     end
-    total += close * volume
+    total += close * volume;
 end
-say "rows {count(px)}  signals {signals}  turnover {total}"
+say "rows {count(px)}  signals {signals}  turnover {total}";
 """
 
 

@@ -132,7 +132,9 @@ export class DataViewerEditor implements Editor {
         await writeText(mapPath, draft.text);
         this.hasMap = true;
       }
-      await this.ctx.open(mapPath, { preview: false });
+      const ctx = this.ctx;
+      ctx.close();
+      await ctx.open(mapPath, { preview: false });
     } catch (e) {
       notifyError(`Cannot create the column map: ${errMessage(e)}`, (e as { hint?: string }).hint);
     }

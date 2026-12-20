@@ -14,9 +14,9 @@ description = "Granville's OBV with the TA-Lib start: the first row equals its v
 keywords = ["on balance volume", "obv", "volume flow", "granville", "volume divergence", "accumulation"]
 example_text = """
 over nq
-  o = obv(close, volume)
+  o = obv(close, volume);
   when idx mod 75 == 0
-    say "{idx}: OBV {o}"
+    say "{idx}: OBV {o}";
   end
 end
 """
@@ -37,9 +37,9 @@ description = "Chaikin's A/D: cumulative sum of CLV * volume where CLV = ((C - L
 keywords = ["accumulation distribution", "ad line", "chaikin a/d", "money flow multiplier", "volume accumulation"]
 example_text = """
 over nq
-  ad = ad_line(high, low, close, volume)
+  ad = ad_line(high, low, close, volume);
   when idx mod 75 == 0
-    say "{idx}: A/D line {ad}"
+    say "{idx}: A/D line {ad}";
   end
 end
 """
@@ -59,9 +59,9 @@ description = "Volume-weighted average of the close location value over n rows: 
 keywords = ["chaikin money flow", "cmf", "buying selling pressure", "volume weighted close location"]
 example_text = """
 over nq
-  c = chaikin_money_flow(high, low, close, volume, 20)
+  c = chaikin_money_flow(high, low, close, volume, 20);
   when c crosses above 0
-    say "{idx}: money flow turned positive"
+    say "{idx}: money flow turned positive";
   end
 end
 """
@@ -80,9 +80,9 @@ description = "MACD of the accumulation/distribution line; crossing zero marks a
 keywords = ["chaikin oscillator", "ad oscillator", "accumulation distribution momentum", "volume momentum"]
 example_text = """
 over nq
-  c = chaikin_oscillator(high, low, close, volume, 3, 10)
+  c = chaikin_oscillator(high, low, close, volume, 3, 10);
   when c crosses above 0
-    say "{idx}: accumulation momentum turned up"
+    say "{idx}: accumulation momentum turned up";
   end
 end
 """
@@ -101,9 +101,9 @@ description = "100 * positive flow / (positive flow + negative flow) over n rows
 keywords = ["money flow index", "mfi", "volume weighted rsi", "overbought oversold volume", "money flow"]
 example_text = """
 over nq
-  m = mfi(high, low, close, volume, 14)
+  m = mfi(high, low, close, volume, 14);
   when m crosses above 80
-    say "{idx}: overbought, MFI {m}"
+    say "{idx}: overbought, MFI {m}";
   end
 end
 """
@@ -123,9 +123,9 @@ description = "sum(typical price * volume) / sum(volume) from row 0 on, with typ
 keywords = ["vwap", "volume weighted average price", "session vwap", "average price paid", "execution benchmark"]
 example_text = """
 over nq
-  v = vwap(high, low, close, volume)
+  v = vwap(high, low, close, volume);
   when idx mod 75 == 0
-    say "{idx}: VWAP {v}"
+    say "{idx}: VWAP {v}";
   end
 end
 """
@@ -144,9 +144,9 @@ description = "sum(price * volume) / sum(volume) from the first row. Same as vwa
 keywords = ["volume weighted average of price", "vwap of trades", "cumulative vwap close", "average price weighted by volume"]
 example_text = """
 over nq
-  v = vwap_price(close, volume)
+  v = vwap_price(close, volume);
   when idx mod 75 == 0
-    say "{idx}: VWAP of closes {v}"
+    say "{idx}: VWAP of closes {v}";
   end
 end
 """
@@ -166,9 +166,9 @@ description = "sum(typical price * volume) / sum(volume) accumulated since the m
 keywords = ["anchored vwap", "session vwap reset", "vwap from event", "vwap restart", "avwap"]
 example_text = """
 over nq
-  v = vwap_anchored(high, low, close, volume, flag)
+  v = vwap_anchored(high, low, close, volume, flag);
   when idx mod 75 == 0
-    say "{idx}: anchored VWAP {v}"
+    say "{idx}: anchored VWAP {v}";
   end
 end
 """
@@ -187,9 +187,9 @@ description = "Returns (upper, middle, lower): VWAP of the typical price and VWA
 keywords = ["vwap bands", "vwap standard deviation bands", "vwap envelope", "volume weighted bands"]
 example_text = """
 over nq
-  upper, middle, lower = vwap_bands(high, low, close, volume, 2.0)
+  upper, middle, lower = vwap_bands(high, low, close, volume, 2.0);
   when close crosses below lower
-    say "{idx}: close below the lower VWAP band {lower}"
+    say "{idx}: close below the lower VWAP band {lower}";
   end
 end
 """
@@ -208,9 +208,9 @@ description = "sum(typical price * volume) / sum(volume) over a sliding window o
 keywords = ["rolling vwap", "moving vwap", "windowed vwap", "volume weighted moving average"]
 example_text = """
 over nq
-  v = rolling_vwap(high, low, close, volume, 20)
+  v = rolling_vwap(high, low, close, volume, 20);
   when close crosses above v
-    say "{idx}: close above the 20-row VWAP {v}"
+    say "{idx}: close above the 20-row VWAP {v}";
   end
 end
 """
@@ -229,9 +229,9 @@ description = "Raw force = (C_t - C_{t-1}) * V_t, smoothed with an SMA-seeded EM
 keywords = ["force index", "elder force index", "price volume force", "buying selling force"]
 example_text = """
 over nq
-  f = force_index(close, volume, 13)
+  f = force_index(close, volume, 13);
   when f crosses above 0
-    say "{idx}: force turned positive"
+    say "{idx}: force turned positive";
   end
 end
 """
@@ -251,9 +251,9 @@ description = "Midpoint move (the change of (H + L) / 2) times the bar range (H 
 keywords = ["ease of movement", "emv", "arms emv", "price move per volume"]
 example_text = """
 over nq
-  e = ease_of_movement(high, low, volume, 14, 10000.0)
+  e = ease_of_movement(high, low, volume, 14, 10000.0);
   when e crosses above 0
-    say "{idx}: easy upward movement"
+    say "{idx}: easy upward movement";
   end
 end
 """
@@ -273,9 +273,9 @@ description = "VPT_t = VPT_{t-1} + V_t * (C_t - C_{t-1}) / C_{t-1}; like OBV but
 keywords = ["volume price trend", "vpt", "price volume trend", "pvt", "volume weighted trend"]
 example_text = """
 over nq
-  v = volume_price_trend(close, volume)
+  v = volume_price_trend(close, volume);
   when idx mod 75 == 0
-    say "{idx}: VPT {v}"
+    say "{idx}: VPT {v}";
   end
 end
 """
@@ -294,9 +294,9 @@ description = "Starts at `start`; on each row where volume is below the previous
 keywords = ["negative volume index", "nvi", "quiet day price change", "smart money index"]
 example_text = """
 over nq
-  n = nvi(close, volume, 1000.0)
+  n = nvi(close, volume, 1000.0);
   when idx mod 75 == 0
-    say "{idx}: NVI {n}"
+    say "{idx}: NVI {n}";
   end
 end
 """
@@ -315,9 +315,9 @@ description = "Mirror of nvi: starts at `start` and follows the close's percenta
 keywords = ["positive volume index", "pvi", "high volume day price change", "crowd index"]
 example_text = """
 over nq
-  p = pvi(close, volume, 1000.0)
+  p = pvi(close, volume, 1000.0);
   when idx mod 75 == 0
-    say "{idx}: PVI {p}"
+    say "{idx}: PVI {p}";
   end
 end
 """
@@ -336,9 +336,9 @@ description = "Percentage difference between a fast and a slow EMA of volume (SM
 keywords = ["volume oscillator", "volume momentum", "volume trend", "pvo like"]
 example_text = """
 over nq
-  v = volume_oscillator(volume, 5, 10)
+  v = volume_oscillator(volume, 5, 10);
   when v > 20
-    say "{idx}: volume surge, oscillator {v}"
+    say "{idx}: volume surge, oscillator {v}";
   end
 end
 """
@@ -357,9 +357,9 @@ description = "Volume force VF = V * |2 dm / cm - 1| * trend * 100 with dm = H -
 keywords = ["klinger oscillator", "klinger volume oscillator", "kvo", "long term money flow", "volume force"]
 example_text = """
 over nq
-  kvo, sig = klinger(high, low, close, volume, 34, 55, 13)
+  kvo, sig = klinger(high, low, close, volume, 34, 55, 13);
   when kvo crosses above sig
-    say "{idx}: Klinger bullish cross"
+    say "{idx}: Klinger bullish cross";
   end
 end
 """
@@ -379,9 +379,9 @@ description = "Today's volume as a multiple of its n-row average (the average in
 keywords = ["relative volume", "rvol", "volume ratio", "volume spike", "unusual volume"]
 example_text = """
 over nq
-  r = relative_volume(volume, 20)
+  r = relative_volume(volume, 20);
   when r > 2
-    say "{idx}: volume spike, {r} times normal"
+    say "{idx}: volume spike, {r} times normal";
   end
 end
 """
@@ -401,9 +401,9 @@ description = "Running sum of (close - min(low, previous close)) on up closes an
 keywords = ["williams accumulation distribution", "williams ad", "wad", "true range accumulation"]
 example_text = """
 over nq
-  w = williams_ad(high, low, close)
+  w = williams_ad(high, low, close);
   when idx mod 75 == 0
-    say "{idx}: Williams A/D {w}"
+    say "{idx}: Williams A/D {w}";
   end
 end
 """

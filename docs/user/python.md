@@ -4,15 +4,15 @@ Scrub can call functions from your own Python files, or from any installed Pytho
 return: a number, text, a list, a table, a tuple.
 
 ```scrub
-load "prices.csv" as px
-use python "helpers.py" as helpers
-use python module "scipy.stats" as st
+load "prices.csv" as px;
+use python "helpers.py" as helpers;
+use python module "scipy.stats" as st;
 
-say "score {helpers.score(px.close, 3)}"
-z = helpers.zscores(px.close)
-lo, hi = helpers.spread(px.close)
-say "z of the first row {z at 0}, spread {lo} to {hi}"
-say "skew {st.skew(px.close)}"
+say "score {helpers.score(px.close, 3)}";
+z = helpers.zscores(px.close);
+lo, hi = helpers.spread(px.close);
+say "z of the first row {z at 0}, spread {lo} to {hi}";
+say "skew {st.skew(px.close)}";
 ```
 
 `helpers.py`:

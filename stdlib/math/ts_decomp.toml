@@ -295,9 +295,9 @@ description = "Row-by-row version of local_level_filter: level = level + gain (x
 keywords = ["online kalman filter", "streaming level estimate", "adaptive ewma", "signal extraction", "local level stream"]
 example_text = """
 over nq
-  lvl = local_level_running(close, 4.0, 1.0)
+  lvl = local_level_running(close, 4.0, 1.0);
   when idx mod 100 == 0
-    say "{idx}: filtered level {lvl}"
+    say "{idx}: filtered level {lvl}";
   end
 end
 """
@@ -316,9 +316,9 @@ description = "Row-by-row version of local_linear_trend_filter: returns the filt
 keywords = ["online kalman filter", "streaming trend slope", "adaptive trend", "trend following", "local linear trend stream"]
 example_text = """
 over nq
-  lvl, slope = local_linear_trend_running(close, 4.0, 0.5, 0.001)
+  lvl, slope = local_linear_trend_running(close, 4.0, 0.5, 0.001);
   when idx mod 100 == 0
-    say "{idx}: level {lvl} slope {slope}"
+    say "{idx}: level {lvl} slope {slope}";
   end
 end
 """

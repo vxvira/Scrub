@@ -169,9 +169,9 @@ description = "TA-Lib rules on two bars: bullish (+1) when a down bar is followe
 keywords = ["engulfing", "bullish engulfing", "bearish engulfing", "reversal candle pair", "two candle pattern"]
 example_text = """
 over nq
-  p = engulfing(open, high, low, close)
+  p = engulfing(open, high, low, close);
   when p != 0
-    say "{idx}: engulfing signal {p}"
+    say "{idx}: engulfing signal {p}";
   end
 end
 """
@@ -190,9 +190,9 @@ description = "+1 when a down bar is followed by an up bar whose open and close 
 keywords = ["harami", "inside body candle", "bullish harami", "bearish harami", "pregnant candle"]
 example_text = """
 over nq
-  p = harami(open, high, low, close)
+  p = harami(open, high, low, close);
   when p != 0
-    say "{idx}: harami signal {p}"
+    say "{idx}: harami signal {p}";
   end
 end
 """
@@ -211,9 +211,9 @@ description = "1 when the bar's range lies strictly inside the previous bar's ra
 keywords = ["inside bar", "mother bar", "range contraction", "price action setup", "nr bar"]
 example_text = """
 over nq
-  p = inside_bar(high, low)
+  p = inside_bar(high, low);
   when p == 1
-    say "{idx}: inside bar"
+    say "{idx}: inside bar";
   end
 end
 """
@@ -232,9 +232,9 @@ description = "1 when the bar's range strictly contains the previous bar's range
 keywords = ["outside bar", "engulfing range", "range expansion bar", "key reversal range"]
 example_text = """
 over nq
-  p = outside_bar(high, low)
+  p = outside_bar(high, low);
   when p == 1
-    say "{idx}: outside bar"
+    say "{idx}: outside bar";
   end
 end
 """
@@ -253,9 +253,9 @@ description = "After a down bar, an up bar that opens below the previous low and
 keywords = ["piercing line", "bullish reversal pair", "two candle bullish pattern", "midpoint recovery"]
 example_text = """
 over nq
-  p = piercing_line(open, high, low, close)
+  p = piercing_line(open, high, low, close);
   when p == 1
-    say "{idx}: piercing line"
+    say "{idx}: piercing line";
   end
 end
 """
@@ -274,9 +274,9 @@ description = "After an up bar, a down bar that opens above the previous high an
 keywords = ["dark cloud cover", "bearish reversal pair", "two candle bearish pattern", "midpoint rejection"]
 example_text = """
 over nq
-  p = dark_cloud_cover(open, high, low, close)
+  p = dark_cloud_cover(open, high, low, close);
   when p == -1
-    say "{idx}: dark cloud cover"
+    say "{idx}: dark cloud cover";
   end
 end
 """
@@ -295,9 +295,9 @@ description = "Three bars: a down bar with body >= 60% of its range, a small bod
 keywords = ["morning star", "three candle reversal", "bullish star pattern", "bottom reversal"]
 example_text = """
 over nq
-  p = morning_star(open, high, low, close)
+  p = morning_star(open, high, low, close);
   when p == 1
-    say "{idx}: morning star"
+    say "{idx}: morning star";
   end
 end
 """
@@ -316,9 +316,9 @@ description = "Three bars: an up bar with body >= 60% of its range, a small body
 keywords = ["evening star", "three candle reversal", "bearish star pattern", "top reversal"]
 example_text = """
 over nq
-  p = evening_star(open, high, low, close)
+  p = evening_star(open, high, low, close);
   when p == -1
-    say "{idx}: evening star"
+    say "{idx}: evening star";
   end
 end
 """
@@ -337,9 +337,9 @@ description = "Three up bars with bodies >= 60% of their ranges, each opening in
 keywords = ["three white soldiers", "three advancing soldiers", "bullish continuation reversal", "strong up trend candles"]
 example_text = """
 over nq
-  p = three_white_soldiers(open, high, low, close)
+  p = three_white_soldiers(open, high, low, close);
   when p == 1
-    say "{idx}: three white soldiers"
+    say "{idx}: three white soldiers";
   end
 end
 """
@@ -358,9 +358,9 @@ description = "Mirror image of three_white_soldiers: three down bars with bodies
 keywords = ["three black crows", "three falling crows", "bearish continuation reversal", "strong down trend candles"]
 example_text = """
 over nq
-  p = three_black_crows(open, high, low, close)
+  p = three_black_crows(open, high, low, close);
   when p == -1
-    say "{idx}: three black crows"
+    say "{idx}: three black crows";
   end
 end
 """

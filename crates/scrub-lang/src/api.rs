@@ -70,7 +70,8 @@ pub struct PyFunc {
 /// Supplied by the driver: everything the compiler needs from the outside world.
 pub trait Resolver {
     /// Schema of the dataset at `path` (already resolved by the driver relative to the file/project) with the mapping applied.
-    fn dataset_schema(&self, path: &str, using: Option<&str>, tz: Option<&str>) -> Result<DatasetSchema, String>;
+    /// `roll` names a rule set of rollover.toml: `path` is then a folder or a pattern like `data/NQ*.parquet` of contract files.
+    fn dataset_schema(&self, path: &str, using: Option<&str>, tz: Option<&str>, roll: Option<&str>, book: Option<&str>) -> Result<DatasetSchema, String>;
     /// Describe python callables of a file (`is_module == false`) or installed module.
     fn python_describe(&self, target: &str, is_module: bool) -> Result<Vec<PyFunc>, String>;
     /// Columns a chart type requires (from its `takes` line); `None` if the type does not exist.
@@ -88,6 +89,12 @@ pub struct DatasetUse {
     pub path: String,
     pub using: Option<String>,
     pub tz: Option<String>,
+    /// rollover rule set (`load ... roll "nq"`)
+    #[serde(default)]
+    pub roll: Option<String>,
+    /// order-book loader rule set (`load ... book "mbo"`): tick prices built from market-by-order data
+    #[serde(default)]
+    pub book: Option<String>,
     /// columns the program touches (for projection pushdown); empty = all
     pub columns: Vec<String>,
 }

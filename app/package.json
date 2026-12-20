@@ -1,6 +1,6 @@
 {
   "name": "scrub-app",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Scrub: notebook-style data app with a plain-English language that compiles to C++",
   "main": "dist/main/main.js",

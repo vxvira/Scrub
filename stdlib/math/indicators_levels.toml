@@ -197,9 +197,9 @@ description = "close = (O + H + L + C) / 4; open = average of the previous Heiki
 keywords = ["heikin ashi", "heiken ashi", "smoothed candles", "ha candles", "trend candles"]
 example_text = """
 over nq
-  o, h, l, c = heikin_ashi(open, high, low, close)
+  o, h, l, c = heikin_ashi(open, high, low, close);
   when c crosses above o
-    say "{idx}: Heikin-Ashi turned green"
+    say "{idx}: Heikin-Ashi turned green";
   end
 end
 """
@@ -218,9 +218,9 @@ description = "Single-output form of heikin_ashi: the open of the Heikin-Ashi ca
 keywords = ["heikin ashi open", "ha open", "smoothed candle open"]
 example_text = """
 over nq
-  v = ha_open(open, high, low, close)
+  v = ha_open(open, high, low, close);
   when idx mod 75 == 0
-    say "{idx}: ha_open {v}"
+    say "{idx}: ha_open {v}";
   end
 end
 """
@@ -239,9 +239,9 @@ description = "Single-output form of heikin_ashi: the high of the Heikin-Ashi ca
 keywords = ["heikin ashi high", "ha high", "smoothed candle high"]
 example_text = """
 over nq
-  v = ha_high(open, high, low, close)
+  v = ha_high(open, high, low, close);
   when idx mod 75 == 0
-    say "{idx}: ha_high {v}"
+    say "{idx}: ha_high {v}";
   end
 end
 """
@@ -260,9 +260,9 @@ description = "Single-output form of heikin_ashi: the low of the Heikin-Ashi can
 keywords = ["heikin ashi low", "ha low", "smoothed candle low"]
 example_text = """
 over nq
-  v = ha_low(open, high, low, close)
+  v = ha_low(open, high, low, close);
   when idx mod 75 == 0
-    say "{idx}: ha_low {v}"
+    say "{idx}: ha_low {v}";
   end
 end
 """
@@ -281,9 +281,9 @@ description = "Single-output form of heikin_ashi: the close of the Heikin-Ashi c
 keywords = ["heikin ashi close", "ha close", "smoothed candle close"]
 example_text = """
 over nq
-  v = ha_close(open, high, low, close)
+  v = ha_close(open, high, low, close);
   when idx mod 75 == 0
-    say "{idx}: ha_close {v}"
+    say "{idx}: ha_close {v}";
   end
 end
 """

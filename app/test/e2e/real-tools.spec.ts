@@ -37,7 +37,7 @@ test.describe('real engine: tools', () => {
     await scrub.reset();
     fs.writeFileSync(scrub.file('prices.csv'), MINI);
     fs.writeFileSync(scrub.file('vars.scrubnb'), [
-      '#%% scrub-notebook v1', '#%% code', 'load "prices.csv" as px', 'cap = 42', 'say "cap {cap}"', '',
+      '#%% scrub-notebook v1', '#%% code', 'load "prices.csv" as px;', 'cap = 42;', 'say "cap {cap}";', '',
     ].join('\n'));
 
     await page.locator('.activitybar [aria-label="Datasets"]').click();
@@ -97,13 +97,13 @@ test.describe('real engine: tools', () => {
     fs.writeFileSync(scrub.file('py.scrubnb'), [
       '#%% scrub-notebook v1',
       '#%% code',
-      'load "prices.csv" as px',
-      'use python "helpers.py" as helpers',
-      'lo, hi = helpers.spread(px.close)',
-      'say "spread {lo} to {hi}"',
-      'd = helpers.doubled(px.close)',
-      'say "first doubled {d at 0}"',
-      'say "gap {helpers.mean_gap(px.close, 3)}"',
+      'load "prices.csv" as px;',
+      'use python "helpers.py" as helpers;',
+      'lo, hi = helpers.spread(px.close);',
+      'say "spread {lo} to {hi}";',
+      'd = helpers.doubled(px.close);',
+      'say "first doubled {d at 0}";',
+      'say "gap {helpers.mean_gap(px.close, 3)}";',
       '',
     ].join('\n'));
     await quickOpen(page, 'py.scrubnb');

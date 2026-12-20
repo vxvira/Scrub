@@ -1,7 +1,7 @@
 // localStorage wrapper for workbench state (layout sizes, recent folders, open tabs). Settings live in scrub.toml, not here.
 
 /** State that belongs to a workspace, so a window working on a host keeps its own (the paths mean different files). */
-const WORKSPACE_KEYS = /^(recent|lastFolder|mru|session\b)/;
+const WORKSPACE_KEYS = /^(recent|lastFolder|mru|datasets|session\b)/;
 
 export class StorageService {
   private readonly prefix = 'scrub.';

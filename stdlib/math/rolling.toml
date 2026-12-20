@@ -15,8 +15,8 @@ description = "Window sum with Neumaier compensation, updated in O(1) per row an
 keywords = ["moving sum", "window sum", "trailing total", "running total over n rows"]
 example_text = """
 over nq
-  value = rolling_sum(close, 20)
-  say "{idx}: {value}"
+  value = rolling_sum(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_mean", "cum_sum"]
@@ -36,8 +36,8 @@ description = "Equal-weight average of the window; identical to sma. Compensated
 keywords = ["moving average", "rolling average", "window mean", "simple average"]
 example_text = """
 over nq
-  value = rolling_mean(close, 20)
-  say "{idx}: {value}"
+  value = rolling_mean(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["sma", "ewm_mean"]
@@ -56,8 +56,8 @@ description = "Middle value of the sorted window (mean of the two middle values 
 keywords = ["moving median", "robust average", "outlier resistant", "middle value"]
 example_text = """
 over nq
-  value = rolling_median(close, 20)
-  say "{idx}: {value}"
+  value = rolling_median(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_quantile", "rolling_mad"]
@@ -77,8 +77,8 @@ description = "Monotonic-queue sliding minimum, amortized O(1) per row. Warm-up:
 keywords = ["lowest", "rolling low", "window minimum", "trailing minimum"]
 example_text = """
 over nq
-  value = rolling_min(close, 20)
-  say "{idx}: {value}"
+  value = rolling_min(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_max", "bars_since_low"]
@@ -98,8 +98,8 @@ description = "Monotonic-queue sliding maximum, amortized O(1) per row. Warm-up:
 keywords = ["highest", "rolling high", "window maximum", "trailing maximum"]
 example_text = """
 over nq
-  value = rolling_max(close, 20)
-  say "{idx}: {value}"
+  value = rolling_max(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_min", "bars_since_high"]
@@ -118,8 +118,8 @@ description = "Width of the window's value range, amortized O(1) per row. Warm-u
 keywords = ["spread", "high-low range", "peak to trough", "window range"]
 example_text = """
 over nq
-  value = rolling_range(close, 20)
-  say "{idx}: {value}"
+  value = rolling_range(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_min", "rolling_max"]
@@ -138,8 +138,8 @@ description = "Plain product of the window, O(n) per row. Feed growth factors (1
 keywords = ["compound", "window product", "multiply", "compounded growth"]
 example_text = """
 over nq
-  value = rolling_prod(close, 5)
-  say "{idx}: {value}"
+  value = rolling_prod(close, 5);
+  say "{idx}: {value}";
 end
 """
 see_also = ["cum_prod"]
@@ -158,8 +158,8 @@ description = "Sample variance with delta degrees of freedom ddof (1 = sample, 0
 keywords = ["variance", "dispersion", "volatility squared", "moving variance"]
 example_text = """
 over nq
-  value = rolling_var(close, 20, 1)
-  say "{idx}: {value}"
+  value = rolling_var(close, 20, 1);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_std"]
@@ -179,8 +179,8 @@ description = "Square root of rolling_var; ddof = 1 is the sample standard devia
 keywords = ["stdev", "standard deviation", "volatility", "dispersion", "sigma"]
 example_text = """
 over nq
-  value = rolling_std(close, 20, 1)
-  say "{idx}: {value}"
+  value = rolling_std(close, 20, 1);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_var", "hv"]
@@ -199,8 +199,8 @@ description = "Fisher-Pearson skewness. bias = false applies the sample correcti
 keywords = ["asymmetry", "third moment", "distribution shape", "tail direction"]
 example_text = """
 over nq
-  value = rolling_skew(close, 20, false)
-  say "{idx}: {value}"
+  value = rolling_skew(close, 20, false);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_kurt"]
@@ -219,8 +219,8 @@ description = "Excess (Fisher) kurtosis; 0 for a normal distribution. bias = fal
 keywords = ["fat tails", "fourth moment", "peakedness", "tail risk", "excess kurtosis"]
 example_text = """
 over nq
-  value = rolling_kurt(close, 20, false)
-  say "{idx}: {value}"
+  value = rolling_kurt(close, 20, false);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_skew"]
@@ -240,8 +240,8 @@ description = "Linear interpolation between order statistics (numpy default). q 
 keywords = ["percentile", "quartile", "rolling percentile", "order statistic"]
 example_text = """
 over nq
-  value = rolling_quantile(close, 20, 0.25)
-  say "{idx}: {value}"
+  value = rolling_quantile(close, 20, 0.25);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_median", "rolling_iqr"]
@@ -260,8 +260,8 @@ description = "Median of the absolute deviations from the window median. A robus
 keywords = ["robust spread", "median absolute deviation", "outlier resistant dispersion"]
 example_text = """
 over nq
-  value = rolling_mad(close, 20)
-  say "{idx}: {value}"
+  value = rolling_mad(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_mean_abs_dev", "rolling_std"]
@@ -281,8 +281,8 @@ description = "Average distance from the window mean (the deviation used by the 
 keywords = ["mean deviation", "average deviation", "absolute deviation", "dispersion"]
 example_text = """
 over nq
-  value = rolling_mean_abs_dev(close, 20)
-  say "{idx}: {value}"
+  value = rolling_mean_abs_dev(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_mad", "cci"]
@@ -301,8 +301,8 @@ description = "Third minus first quartile of the window (linear interpolation). 
 keywords = ["quartile range", "robust spread", "middle fifty percent"]
 example_text = """
 over nq
-  value = rolling_iqr(close, 20)
-  say "{idx}: {value}"
+  value = rolling_iqr(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_quantile"]
@@ -322,8 +322,8 @@ description = "Distance of the current value from the window mean in window stan
 keywords = ["standard score", "normalize", "outlier", "sigma distance", "standard deviations from mean"]
 example_text = """
 over nq
-  value = rolling_zscore(close, 20, 1)
-  say "{idx}: {value}"
+  value = rolling_zscore(close, 20, 1);
+  say "{idx}: {value}";
 end
 """
 see_also = ["bollinger", "percent_b"]
@@ -342,8 +342,8 @@ description = "Relative dispersion. NaN when the window mean is 0. Warm-up: the 
 keywords = ["relative dispersion", "relative standard deviation", "normalized volatility"]
 example_text = """
 over nq
-  value = rolling_cv(close, 20, 1)
-  say "{idx}: {value}"
+  value = rolling_cv(close, 20, 1);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_std"]
@@ -362,8 +362,8 @@ description = "Quadratic mean of the window; use returns as input for a volatili
 keywords = ["quadratic mean", "root mean square", "magnitude"]
 example_text = """
 over nq
-  value = rolling_rms(close, 20)
-  say "{idx}: {value}"
+  value = rolling_rms(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_std"]
@@ -382,8 +382,8 @@ description = "Average rank, ties share the mean rank, the current value is part
 keywords = ["ordinal position", "rank in window", "ranking"]
 example_text = """
 over nq
-  value = rolling_rank(close, 20)
-  say "{idx}: {value}"
+  value = rolling_rank(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_pct_rank"]
@@ -403,8 +403,8 @@ description = "rolling_rank divided by n: 1 when the current value is the window
 keywords = ["percentile rank", "relative position", "percent rank", "where does price sit"]
 example_text = """
 over nq
-  value = rolling_pct_rank(close, 20)
-  say "{idx}: {value}"
+  value = rolling_pct_rank(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_rank", "range_position"]
@@ -423,8 +423,8 @@ description = "Counts valid observations in the window; never NaN once n rows ha
 keywords = ["count valid", "data availability", "missing values", "non-null count"]
 example_text = """
 over nq
-  value = rolling_count(gappy, 10)
-  say "{idx}: {value}"
+  value = rolling_count(gappy, 10);
+  say "{idx}: {value}";
 end
 """
 see_also = ["cum_count"]
@@ -443,9 +443,9 @@ description = "NaN counts as false. Use it to count how often a condition held, 
 keywords = ["count condition", "how many times", "occurrences", "frequency of signal"]
 example_text = """
 over nq
-  signal = close > open
-  value = rolling_count_true(signal, 10)
-  say "{idx}: {value}"
+  signal = close > open;
+  value = rolling_count_true(signal, 10);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_all", "rolling_any"]
@@ -464,9 +464,9 @@ description = "Persistent-condition test (for example above a moving average for
 keywords = ["always true", "persistent", "for n bars in a row", "sustained condition"]
 example_text = """
 over nq
-  signal = close > open
-  value = rolling_all(signal, 3)
-  say "{idx}: {value}"
+  signal = close > open;
+  value = rolling_all(signal, 3);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_any", "consecutive_true"]
@@ -485,9 +485,9 @@ description = "Recent-event test (a signal fired within the last n bars). Warm-u
 keywords = ["recently true", "any signal", "within last n bars", "occurred recently"]
 example_text = """
 over nq
-  signal = close > open
-  value = rolling_any(signal, 3)
-  say "{idx}: {value}"
+  signal = close > open;
+  value = rolling_any(signal, 3);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_all", "bars_since"]
@@ -506,8 +506,8 @@ description = "Age of the window maximum; the most recent row wins on ties. This
 keywords = ["periods since high", "time since peak", "days since high", "aroon", "argmax age"]
 example_text = """
 over nq
-  value = bars_since_high(close, 20)
-  say "{idx}: {value}"
+  value = bars_since_high(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["bars_since_low", "aroon"]
@@ -526,8 +526,8 @@ description = "Age of the window minimum; the most recent row wins on ties. Warm
 keywords = ["periods since low", "time since trough", "days since low", "aroon", "argmin age"]
 example_text = """
 over nq
-  value = bars_since_low(close, 20)
-  say "{idx}: {value}"
+  value = bars_since_low(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["bars_since_high"]
@@ -546,8 +546,8 @@ description = "Index inside the window of the most recent maximum. Warm-up: the 
 keywords = ["index of maximum", "position of high", "argmax"]
 example_text = """
 over nq
-  value = rolling_argmax(close, 20)
-  say "{idx}: {value}"
+  value = rolling_argmax(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["bars_since_high"]
@@ -566,8 +566,8 @@ description = "Index inside the window of the most recent minimum. Warm-up: the 
 keywords = ["index of minimum", "position of low", "argmin"]
 example_text = """
 over nq
-  value = rolling_argmin(close, 20)
-  say "{idx}: {value}"
+  value = rolling_argmin(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["bars_since_low"]
@@ -587,8 +587,8 @@ description = "Both inputs are per-row series. NaN when either window is constan
 keywords = ["correlation", "co-movement", "pearson", "relationship strength", "pairs trading"]
 example_text = """
 over nq
-  value = rolling_corr(close, other, 20)
-  say "{idx}: {value}"
+  value = rolling_corr(close, other, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_beta", "rolling_cov"]
@@ -608,8 +608,8 @@ description = "Sample covariance (ddof = 1) or population covariance (ddof = 0).
 keywords = ["covariance", "joint variability", "co-variance"]
 example_text = """
 over nq
-  value = rolling_cov(close, other, 20, 1)
-  say "{idx}: {value}"
+  value = rolling_cov(close, other, 20, 1);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_corr"]
@@ -629,8 +629,8 @@ description = "Slope of the regression of y on x; with y = asset returns and x =
 keywords = ["market beta", "sensitivity", "hedge ratio", "regression slope", "relative volatility"]
 example_text = """
 over nq
-  value = rolling_beta(close, other, 20)
-  say "{idx}: {value}"
+  value = rolling_beta(close, other, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_corr"]
@@ -649,8 +649,8 @@ description = "Correlation between the window and the same window shifted by lag
 keywords = ["serial correlation", "mean reversion test", "momentum persistence", "lagged correlation"]
 example_text = """
 over nq
-  value = rolling_autocorr(close, 20, 1)
-  say "{idx}: {value}"
+  value = rolling_autocorr(close, 20, 1);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_corr"]
@@ -670,8 +670,8 @@ description = "Slope per row of the ordinary-least-squares line through the wind
 keywords = ["linear regression slope", "trend slope", "regression coefficient", "rate of change per bar"]
 example_text = """
 over nq
-  value = rolling_slope(close, 20)
-  say "{idx}: {value}"
+  value = rolling_slope(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["linreg", "rolling_r2"]
@@ -691,8 +691,8 @@ description = "Value of the regression line at the oldest row of the window (pos
 keywords = ["linear regression intercept", "regression constant", "line start"]
 example_text = """
 over nq
-  value = rolling_intercept(close, 20)
-  say "{idx}: {value}"
+  value = rolling_intercept(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_slope"]
@@ -712,8 +712,8 @@ description = "Share of window variance explained by a straight line in time: 1 
 keywords = ["coefficient of determination", "trend quality", "goodness of fit", "trend strength", "linearity"]
 example_text = """
 over nq
-  value = rolling_r2(close, 20)
-  say "{idx}: {value}"
+  value = rolling_r2(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_slope", "trend_strength"]
@@ -733,8 +733,8 @@ description = "Value of the least-squares line through the last n rows at row t 
 keywords = ["time series forecast", "tsf", "regression projection", "extrapolate trend", "linear forecast"]
 example_text = """
 over nq
-  value = linreg_forecast(close, 20, 1.0)
-  say "{idx}: {value}"
+  value = linreg_forecast(close, 20, 1.0);
+  say "{idx}: {value}";
 end
 """
 see_also = ["linreg", "rolling_slope"]
@@ -754,8 +754,8 @@ description = "Residual standard deviation about the regression line (n - 2 degr
 keywords = ["standard error", "regression channel width", "residual volatility", "detrended deviation"]
 example_text = """
 over nq
-  value = rolling_reg_stderr(close, 20)
-  say "{idx}: {value}"
+  value = rolling_reg_stderr(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_slope", "rolling_r2"]
@@ -775,8 +775,8 @@ description = "pandas ewm(alpha, adjust).mean(): adjust = true normalises the de
 keywords = ["exponential moving average", "decay", "smoothing factor", "ewma", "exponentially weighted"]
 example_text = """
 over nq
-  value = ewm_mean(close, 0.29999999999999999, true)
-  say "{idx}: {value}"
+  value = ewm_mean(close, 0.29999999999999999, true);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ema", "ema_alpha"]
@@ -795,8 +795,8 @@ description = "Same as ewm_mean, parametrised by span (pandas ewm(span=...)). No
 keywords = ["exponential moving average span", "ewma span", "decay span"]
 example_text = """
 over nq
-  value = ewm_mean_span(close, 10.0, true)
-  say "{idx}: {value}"
+  value = ewm_mean_span(close, 10.0, true);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ewm_mean"]
@@ -815,8 +815,8 @@ description = "Weighted variance with weights (1-alpha)^age. bias = false (defau
 keywords = ["weighted variance", "volatility squared", "ewma variance", "riskmetrics"]
 example_text = """
 over nq
-  value = ewm_var(close, 0.29999999999999999, true, false)
-  say "{idx}: {value}"
+  value = ewm_var(close, 0.29999999999999999, true, false);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ewm_std"]
@@ -835,8 +835,8 @@ description = "Square root of ewm_var, the RiskMetrics-style volatility estimate
 keywords = ["ewma volatility", "riskmetrics", "decay volatility", "exponential standard deviation"]
 example_text = """
 over nq
-  value = ewm_std(close, 0.29999999999999999, true, false)
-  say "{idx}: {value}"
+  value = ewm_std(close, 0.29999999999999999, true, false);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ewm_var", "ema_std"]
@@ -855,8 +855,8 @@ description = "Same as ewm_var, parametrised by span. Warm-up: the first valid o
 keywords = ["weighted variance span", "ewma variance span", "exponential variance"]
 example_text = """
 over nq
-  value = ewm_var_span(close, 10.0, true, false)
-  say "{idx}: {value}"
+  value = ewm_var_span(close, 10.0, true, false);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ewm_var"]
@@ -875,8 +875,8 @@ description = "Same as ewm_std, parametrised by span. Warm-up: the first valid o
 keywords = ["ewma volatility span", "exponential standard deviation span", "decay volatility"]
 example_text = """
 over nq
-  value = ewm_std_span(close, 10.0, true, false)
-  say "{idx}: {value}"
+  value = ewm_std_span(close, 10.0, true, false);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ewm_std"]
@@ -895,8 +895,8 @@ description = "Population-form exponentially weighted deviation using the recurs
 keywords = ["exponential volatility", "ema of deviation", "adaptive volatility", "ema standard deviation"]
 example_text = """
 over nq
-  value = ema_std(close, 20)
-  say "{idx}: {value}"
+  value = ema_std(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ewm_std", "ema"]
@@ -915,8 +915,8 @@ description = "Weighted covariance with the same conventions as ewm_var (bias = 
 keywords = ["weighted covariance", "ewma covariance", "decayed covariance"]
 example_text = """
 over nq
-  value = ewm_cov(close, other, 0.29999999999999999, true, false)
-  say "{idx}: {value}"
+  value = ewm_cov(close, other, 0.29999999999999999, true, false);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ewm_corr", "rolling_cov"]
@@ -935,8 +935,8 @@ description = "Same as ewm_cov, parametrised by span. Warm-up: the first valid o
 keywords = ["weighted covariance span", "ewma covariance span", "decayed covariance"]
 example_text = """
 over nq
-  value = ewm_cov_span(close, other, 10.0, true, false)
-  say "{idx}: {value}"
+  value = ewm_cov_span(close, other, 10.0, true, false);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ewm_cov"]
@@ -955,8 +955,8 @@ description = "Weighted Pearson correlation; the bias correction cancels out. Na
 keywords = ["decayed correlation", "ewma correlation", "adaptive correlation"]
 example_text = """
 over nq
-  value = ewm_corr(close, other, 0.29999999999999999, true)
-  say "{idx}: {value}"
+  value = ewm_corr(close, other, 0.29999999999999999, true);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_corr", "ewm_cov"]
@@ -975,8 +975,8 @@ description = "Same as ewm_corr, parametrised by span. Warm-up: the first valid 
 keywords = ["decayed correlation span", "ewma correlation span", "exponential correlation"]
 example_text = """
 over nq
-  value = ewm_corr_span(close, other, 10.0, true)
-  say "{idx}: {value}"
+  value = ewm_corr_span(close, other, 10.0, true);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ewm_corr"]
@@ -995,8 +995,8 @@ description = "Running median kept in a sorted array (binary search plus memmove
 keywords = ["running median", "cumulative median", "median so far"]
 example_text = """
 over nq
-  value = expanding_median(close, 1)
-  say "{idx}: {value}"
+  value = expanding_median(close, 1);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_median"]
@@ -1015,8 +1015,8 @@ description = "Running quantile with linear interpolation (numpy default). NaN r
 keywords = ["running percentile", "cumulative quantile", "percentile so far"]
 example_text = """
 over nq
-  value = expanding_quantile(close, 0.25, 1)
-  say "{idx}: {value}"
+  value = expanding_quantile(close, 0.25, 1);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_quantile"]
@@ -1035,8 +1035,8 @@ description = "Online (Pebay) third-moment update, O(1) per row. min_periods is 
 keywords = ["running skewness", "cumulative skew", "asymmetry so far"]
 example_text = """
 over nq
-  value = expanding_skew(close, 3, false)
-  say "{idx}: {value}"
+  value = expanding_skew(close, 3, false);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_skew"]
@@ -1055,8 +1055,8 @@ description = "Online (Pebay) fourth-moment update, O(1) per row. min_periods is
 keywords = ["running kurtosis", "cumulative kurtosis", "tail weight so far"]
 example_text = """
 over nq
-  value = expanding_kurt(close, 4, false)
-  say "{idx}: {value}"
+  value = expanding_kurt(close, 4, false);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_kurt"]
@@ -1075,8 +1075,8 @@ description = "Sample standard deviation (ddof = 1) of everything seen so far, c
 keywords = ["expanding standard score", "standardize so far", "outlier versus history"]
 example_text = """
 over nq
-  value = expanding_zscore(close, 2)
-  say "{idx}: {value}"
+  value = expanding_zscore(close, 2);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_zscore"]
@@ -1095,8 +1095,8 @@ description = "Average rank of the current value within the whole history divide
 keywords = ["historical percentile", "percentile of history", "all-time rank"]
 example_text = """
 over nq
-  value = expanding_pct_rank(close, 2)
-  say "{idx}: {value}"
+  value = expanding_pct_rank(close, 2);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_pct_rank"]
@@ -1115,8 +1115,8 @@ description = "Online pair-moment update, O(1) per row. A row with a NaN in eith
 keywords = ["cumulative correlation", "running correlation", "correlation since start"]
 example_text = """
 over nq
-  value = expanding_corr(close, other, 3)
-  say "{idx}: {value}"
+  value = expanding_corr(close, other, 3);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_corr"]
@@ -1135,8 +1135,8 @@ description = "Online pair-moment update, ddof = 1. Warm-up: the first valid out
 keywords = ["cumulative covariance", "running covariance", "covariance since start"]
 example_text = """
 over nq
-  value = expanding_cov(close, other, 2)
-  say "{idx}: {value}"
+  value = expanding_cov(close, other, 2);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_cov"]
@@ -1155,8 +1155,8 @@ description = "Online regression slope of y on x over the whole history; NaN whi
 keywords = ["cumulative beta", "running beta", "hedge ratio since start"]
 example_text = """
 over nq
-  value = expanding_beta(close, other, 3)
-  say "{idx}: {value}"
+  value = expanding_beta(close, other, 3);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_beta"]

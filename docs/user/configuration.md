@@ -10,6 +10,8 @@ can read them, share them and keep them in git.
 | `charts/*.chart` | config folder, project folder | your own chart types, see [Charts](charts.md) |
 | `keybindings.toml` | config folder, project folder | keyboard shortcuts |
 | `snippets.toml` | config folder | code snippets |
+| `rollover.toml` | project folder, config folder | futures contract roll rules, see [Rollover](rollover.md) |
+| `mbo.toml` | project folder, config folder | order-book loader windows, see [Order-book data](order-book.md) |
 | `<data>.scrubmap` | next to a data file, or `<project>/mappings/` | column maps, see [Data](data.md) |
 
 The config folder is `%APPDATA%\Scrub` on Windows and `~/Library/Application Support/Scrub` on macOS. The command
@@ -40,6 +42,9 @@ max_size = "10 GB"
 compile = true             # keep compiled programs
 data = true                # keep converted datasets
 results = true             # keep cell and script outputs
+
+[plots]
+window_rows = 100_000   # layers with at least this many rows are read window by window (0 = never)
 
 [terminal]
 shell = "auto"             # Git Bash if it is installed, otherwise the system shell, or a path

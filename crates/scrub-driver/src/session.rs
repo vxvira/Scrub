@@ -222,7 +222,7 @@ mod tests {
         sym.tables.insert("trades".into(), vec![ColumnSchema { name: "pnl".into(), dtype: "f64".into() }]);
         sym.datasets.insert(
             "nq".into(),
-            (DatasetUse { alias: "nq".into(), path: "nq.csv".into(), using: None, tz: None, columns: vec![] }, DatasetSchema { columns: vec![], primary_time: None, rows: Some(10) }),
+            (DatasetUse { alias: "nq".into(), path: "nq.csv".into(), using: None, tz: None, roll: None, book: None, columns: vec![] }, DatasetSchema { columns: vec![], primary_time: None, rows: Some(10) }),
         );
         sym.defs = "define f(a)\nend".into();
         s.save_symbols(&sym).unwrap();

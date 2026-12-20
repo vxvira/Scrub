@@ -27,7 +27,7 @@ function wrap(e: unknown): never {
   throw new FsError(typeof err.code === 'string' ? err.code : 'E_IO', err.message ?? String(e));
 }
 
-export interface ReadOpts { maxBytes?: number; limit?: number }
+export interface ReadOpts { maxBytes?: number; limit?: number; offset?: number }
 
 async function readFile(p: string, encoding: 'utf8' | null | undefined, opts: ReadOpts | undefined): Promise<string | Uint8Array> {
   const file = assertAbsolute(p);
@@ -43,9 +43,10 @@ async function readFile(p: string, encoding: 'utf8' | null | undefined, opts: Re
       if (limit !== undefined) {
         const fh = await fsp.open(file, 'r');
         try {
-          const len = Math.min(limit, st.size);
+          const offset = Math.max(0, opts?.offset ?? 0);
+          const len = Math.max(0, Math.min(limit, st.size - offset));
           const buf = Buffer.alloc(len);
-          const { bytesRead } = await fh.read(buf, 0, len, 0);
+          const { bytesRead } = len > 0 ? await fh.read(buf, 0, len, offset) : { bytesRead: 0 };
           const slice = buf.subarray(0, bytesRead);
           return encoding === 'utf8' ? slice.toString('utf8') : new Uint8Array(slice);
         } finally {

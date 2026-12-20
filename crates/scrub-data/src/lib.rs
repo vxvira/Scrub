@@ -20,6 +20,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use anyhow::{Context, Result};
 
+pub mod book;
 pub mod coldata;
 pub mod csv;
 pub mod csv_ingest;
@@ -30,6 +31,7 @@ pub mod mapping;
 pub mod names;
 pub mod plan;
 pub mod pq;
+pub mod roll;
 pub mod scol;
 pub mod time;
 pub mod types;

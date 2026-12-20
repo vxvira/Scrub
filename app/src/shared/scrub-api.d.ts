@@ -32,6 +32,8 @@ interface ScrubReadOptions {
   maxBytes?: number;
   /** Read only the first `limit` bytes (no error when the file is larger). */
   limit?: number;
+  /** With `limit`: start reading at this byte (a range read). Default 0. */
+  offset?: number;
 }
 
 interface ScrubFs {

@@ -63,6 +63,13 @@ enum Cmd {
         #[arg(long)]
         write: bool,
     },
+    /// Add the `;` that old sources lack (reads stdin when no file is given)
+    #[command(hide = true)]
+    DevSemi {
+        file: Option<PathBuf>,
+        #[arg(long)]
+        write: bool,
+    },
     /// JSON-RPC sidecar for the app (NDJSON on stdin/stdout)
     Serve,
     /// Share folders with paired devices from this machine (headless; the desktop app can do this too)
@@ -405,6 +412,45 @@ fn cmd_check(file: PathBuf, as_json: bool) -> i32 {
     if errors > 0 { 1 } else { 0 }
 }
 
+fn cmd_dev_semi(file: Option<PathBuf>, write: bool) -> i32 {
+    use std::io::Read;
+    let (name, text) = match &file {
+        Some(f) => match read_source(f) {
+            Ok(t) => (path_str(f), t),
+            Err(e) => {
+                eprintln!("scrub: {e}");
+                return 2;
+            }
+        },
+        None => {
+            let mut t = String::new();
+            if std::io::stdin().read_to_string(&mut t).is_err() {
+                return 2;
+            }
+            ("<stdin>".to_string(), t)
+        }
+    };
+    match scrub_lang::add_semicolons(&text) {
+        Ok(out) => {
+            match (&file, write) {
+                (Some(f), true) => {
+                    if out != text && std::fs::write(f, &out).is_err() {
+                        return 2;
+                    }
+                }
+                _ => print!("{out}"),
+            }
+            0
+        }
+        Err(diags) => {
+            for d in &diags {
+                eprintln!("{}", format_diag(&name, d));
+            }
+            1
+        }
+    }
+}
+
 fn cmd_fmt(file: PathBuf, write: bool) -> i32 {
     let text = match read_source(&file) {
         Ok(t) => t,
@@ -632,6 +678,7 @@ pub fn main_with_args() -> i32 {
         Cmd::Build { file, out, debug, opt, cwd } => cmd_build(file, out, debug, opt, cwd),
         Cmd::Check { file, json } => cmd_check(file, json),
         Cmd::Fmt { file, write } => cmd_fmt(file, write),
+        Cmd::DevSemi { file, write } => cmd_dev_semi(file, write),
         Cmd::Serve => serve::serve_stdio(),
         Cmd::Host { roots, bind, port, name, role, no_pair } => crate::hostcli::run_host(crate::hostcli::HostArgs { roots, bind, port, name, role, no_pair }),
         Cmd::Mcp { root, connect, device_name } => crate::mcp::serve_mcp(crate::mcp::McpOpts { root, connect, device_name }),

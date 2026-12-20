@@ -15,8 +15,8 @@ description = "Neumaier-compensated sum of all values so far, so long series do 
 keywords    = ["running total", "cumulative sum", "cumsum", "sum so far", "accumulate", "running sum of volume"]
 example_text = """
 over nq
-  value = cum_sum(volume)
-  say "{idx}: {value}"
+  value = cum_sum(volume);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_prod", "cum_mean", "rolling_sum"]
@@ -36,8 +36,8 @@ description = "Product of all values so far (for example growth factors 1 + r). 
 keywords    = ["cumulative product", "cumprod", "running product", "compound growth factors", "product so far"]
 example_text = """
 over nq
-  value = cum_prod(1 + close / 1000)
-  say "{idx}: {value}"
+  value = cum_prod(1 + close / 1000);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_sum", "cum_return"]
@@ -57,8 +57,8 @@ description = "Running maximum since the first row; never decreases. The base of
 keywords    = ["running maximum", "cummax", "highest so far", "all time high", "expanding max", "high water mark"]
 example_text = """
 over nq
-  value = cum_max(close)
-  say "{idx}: {value}"
+  value = cum_max(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_min", "running_drawdown", "cum_argmax"]
@@ -78,8 +78,8 @@ description = "Running minimum since the first row; never increases. NaN policy:
 keywords    = ["running minimum", "cummin", "lowest so far", "all time low", "expanding min"]
 example_text = """
 over nq
-  value = cum_min(close)
-  say "{idx}: {value}"
+  value = cum_min(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_max", "run_up", "cum_argmin"]
@@ -99,8 +99,8 @@ description = "Expanding mean: compensated running sum divided by the count of v
 keywords    = ["expanding mean", "running average", "average so far", "cumulative average", "mean since start"]
 example_text = """
 over nq
-  value = cum_mean(close)
-  say "{idx}: {value}"
+  value = cum_mean(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_sum", "cum_std", "rolling_mean"]
@@ -120,8 +120,8 @@ description = "Expanding variance by Welford's online algorithm, divisor n - ddo
 keywords    = ["expanding variance", "running variance", "variance so far", "cumulative variance", "online variance"]
 example_text = """
 over nq
-  value = cum_var(close)
-  say "{idx}: {value}"
+  value = cum_var(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_std", "cum_mean", "rolling_var"]
@@ -140,8 +140,8 @@ description = "Square root of cum_var: expanding standard deviation with divisor
 keywords    = ["expanding standard deviation", "running stdev", "volatility so far", "cumulative std", "std since start"]
 example_text = """
 over nq
-  value = cum_std(close)
-  say "{idx}: {value}"
+  value = cum_std(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_var", "cum_mean", "rolling_std"]
@@ -160,8 +160,8 @@ description = "Counts rows with a real value, so it grows by 1 on every non-NaN 
 keywords    = ["running count", "how many values so far", "count non missing so far", "expanding count", "rows seen"]
 example_text = """
 over nq
-  value = cum_count(gappy)
-  say "{idx}: {value}"
+  value = cum_count(gappy);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_count_if", "rolling_count"]
@@ -180,9 +180,9 @@ description = "Counts true rows (nonzero and not NaN) since the first row; never
 keywords    = ["count true so far", "running count of signals", "how many times condition happened", "number of up days so far", "cumulative count of true"]
 example_text = """
 over nq
-  signal = close > open
-  value = cum_count_if(signal)
-  say "{idx}: {value}"
+  signal = close > open;
+  value = cum_count_if(signal);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_count", "consecutive_true", "rolling_count_true"]
@@ -201,9 +201,9 @@ description = "Adds x on every row whose condition is true and carries the total
 keywords    = ["conditional running total", "cumulative sum where", "sumif so far", "sum of x when condition", "running sum filtered"]
 example_text = """
 over nq
-  signal = close > open
-  value = cum_sum_if(volume, signal)
-  say "{idx}: {value}"
+  signal = close > open;
+  value = cum_sum_if(volume, signal);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_sum", "cum_count_if"]
@@ -222,8 +222,8 @@ description = "|x[0]| + ... + |x[t]|: total movement or total turnover so far. N
 keywords    = ["cumulative absolute value", "total absolute change so far", "path length", "running turnover", "sum of absolute"]
 example_text = """
 over nq
-  value = cum_abs_sum(close - open)
-  say "{idx}: {value}"
+  value = cum_abs_sum(close - open);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_sum", "cum_sum_sq"]
@@ -243,8 +243,8 @@ description = "x[0]^2 + ... + x[t]^2, the quantity behind realised variance and 
 keywords    = ["cumulative sum of squares", "realized variance so far", "running energy", "sum x squared so far"]
 example_text = """
 over nq
-  value = cum_sum_sq(close - open)
-  say "{idx}: {value}"
+  value = cum_sum_sq(close - open);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_sum", "cum_var"]
@@ -263,8 +263,8 @@ description = "Running maximum minus running minimum: an expanding high-low rang
 keywords    = ["expanding range", "running high minus low", "max minus min so far", "range since start"]
 example_text = """
 over nq
-  value = cum_range(close)
-  say "{idx}: {value}"
+  value = cum_range(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_max", "cum_min", "rolling_range"]
@@ -283,8 +283,8 @@ description = "Index of the first occurrence of the highest value so far; NaN ro
 keywords    = ["when was the high", "index of running maximum", "row of all time high", "argmax so far"]
 example_text = """
 over nq
-  value = cum_argmax(close)
-  say "{idx}: {value}"
+  value = cum_argmax(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_max", "cum_argmin", "bars_since_high"]
@@ -303,8 +303,8 @@ description = "Index of the first occurrence of the lowest value so far; NaN row
 keywords    = ["when was the low", "index of running minimum", "row of all time low", "argmin so far"]
 example_text = """
 over nq
-  value = cum_argmin(close)
-  say "{idx}: {value}"
+  value = cum_argmin(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_min", "cum_argmax", "bars_since_low"]
@@ -324,8 +324,8 @@ description = "0 at a new high, -0.1 when 10 percent below the highest value so 
 keywords    = ["drawdown from peak", "percent below high", "underwater curve", "distance from all time high", "drawdown so far", "equity drawdown"]
 example_text = """
 over nq
-  value = running_drawdown(close)
-  say "{idx}: {value}"
+  value = running_drawdown(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["running_max_drawdown", "running_drawdown_abs", "drawdown_series"]
@@ -345,8 +345,8 @@ description = "Zero at a new high and negative below it, in price points or curr
 keywords    = ["drawdown in dollars", "points below the high", "absolute drawdown from peak", "pnl drawdown", "currency drawdown"]
 example_text = """
 over nq
-  value = running_drawdown_abs(close)
-  say "{idx}: {value}"
+  value = running_drawdown_abs(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["running_drawdown", "drawdown_absolute"]
@@ -365,8 +365,8 @@ description = "The maximum drawdown of the series up to this row, as a negative 
 keywords    = ["max drawdown so far", "worst drawdown to date", "maximum drawdown running", "mdd so far"]
 example_text = """
 over nq
-  value = running_max_drawdown(close)
-  say "{idx}: {value}"
+  value = running_max_drawdown(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["running_drawdown", "max_drawdown"]
@@ -386,8 +386,8 @@ description = "The mirror image of running_drawdown: 0 at a new low, 0.2 when 20
 keywords    = ["rise from low", "percent above the low", "gain from trough", "runup from bottom", "distance from all time low"]
 example_text = """
 over nq
-  value = run_up(close)
-  say "{idx}: {value}"
+  value = run_up(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["running_drawdown", "cum_min"]
@@ -406,8 +406,8 @@ description = "0 on a new or equal high and then counts up while the series stay
 keywords    = ["bars in drawdown", "time under water", "how long since the high", "bars underwater", "days since peak"]
 example_text = """
 over nq
-  value = drawdown_duration(close)
-  say "{idx}: {value}"
+  value = drawdown_duration(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["running_drawdown", "drawdown_duration_series", "bars_since_high"]
@@ -426,9 +426,9 @@ description = "NaN until the condition has been true once. A NaN condition count
 keywords    = ["rows since event", "bars since signal", "days since condition", "time since last true", "how long ago did it happen"]
 example_text = """
 over nq
-  signal = close > open
-  value = bars_since(signal)
-  say "{idx}: {value}"
+  signal = close > open;
+  value = bars_since(signal);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["bars_since_change", "consecutive_true", "bars_since_high"]
@@ -447,8 +447,8 @@ description = "Counts rows in a row where x was greater than on the previous val
 keywords    = ["consecutive up days", "winning streak", "number of higher closes in a row", "up streak length", "rising run"]
 example_text = """
 over nq
-  value = streak_up(close)
-  say "{idx}: {value}"
+  value = streak_up(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["streak_down", "streak", "consecutive_true"]
@@ -467,8 +467,8 @@ description = "Counts rows in a row where x was lower than on the previous valid
 keywords    = ["consecutive down days", "losing streak", "number of lower closes in a row", "down streak length", "falling run"]
 example_text = """
 over nq
-  value = streak_down(close)
-  say "{idx}: {value}"
+  value = streak_down(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["streak_up", "streak"]
@@ -487,8 +487,8 @@ description = "Combines streak_up and streak_down into one series that is positi
 keywords    = ["signed run length", "up and down streak", "consecutive moves", "run of rises and falls", "momentum streak"]
 example_text = """
 over nq
-  value = streak(close)
-  say "{idx}: {value}"
+  value = streak(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["streak_up", "streak_down", "current_streak"]
@@ -507,9 +507,9 @@ description = "Resets to 0 on any false row; a NaN condition counts as false. Us
 keywords    = ["consecutive true", "run of true values", "how many bars in a row", "streak of signals", "in a row condition"]
 example_text = """
 over nq
-  signal = close > open
-  value = consecutive_true(signal)
-  say "{idx}: {value}"
+  signal = close > open;
+  value = consecutive_true(signal);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["consecutive_false", "streak", "cum_count_if"]
@@ -528,9 +528,9 @@ description = "Counts rows in a row where the condition was false or NaN; resets
 keywords    = ["consecutive false", "rows without signal", "quiet period length", "bars in a row not true", "gap since last true run"]
 example_text = """
 over nq
-  signal = close > open
-  value = consecutive_false(signal)
-  say "{idx}: {value}"
+  signal = close > open;
+  value = consecutive_false(signal);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["consecutive_true", "bars_since"]
@@ -550,8 +550,8 @@ description = "Feed it period returns (0.01 for 1 percent) to get the total retu
 keywords    = ["compounded return", "total return so far", "cumulative performance", "growth since start", "running return", "chain linked return"]
 example_text = """
 over nq
-  value = cum_return(close / open - 1)
-  say "{idx}: {value}"
+  value = cum_return(close / open - 1);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["equity_curve", "cum_returns", "cum_prod"]
@@ -571,8 +571,8 @@ description = "With start = 1 it is the growth of one unit; with start = 10000 t
 keywords    = ["account balance from returns", "growth of 1", "equity from returns", "wealth curve", "portfolio value path"]
 example_text = """
 over nq
-  value = equity_curve(close / open - 1, 10000)
-  say "{idx}: {value}"
+  value = equity_curve(close / open - 1, 10000);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_return", "equity_from_returns"]
@@ -591,8 +591,8 @@ description = "Outputs x when it is valid and otherwise the most recent valid va
 keywords    = ["forward fill", "fill missing with previous", "last observation carried forward", "locf", "carry forward gaps", "fill gaps"]
 example_text = """
 over nq
-  value = ffill(gappy)
-  say "{idx}: {value}"
+  value = ffill(gappy);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["cum_first", "fill_nan_linear"]
@@ -611,8 +611,8 @@ description = "NaN before the first valid value, then that value forever. Handy 
 keywords    = ["first value anchor", "initial value", "starting value of series", "base value", "first observation repeated"]
 example_text = """
 over nq
-  value = cum_first(close)
-  say "{idx}: {value}"
+  value = cum_first(close);
+  say "{idx}: {value}";
 end
 """
 see_also    = ["normalize_first", "ffill"]

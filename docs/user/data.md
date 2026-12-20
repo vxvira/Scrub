@@ -3,14 +3,26 @@
 ## Loading
 
 ```scrub nocheck
-load "prices.csv" as px
-load "ticks.parquet" as ticks
-load "nq_1m.csv" as nq tz "America/New_York"
-load "odd.csv" as odd using "odd.scrubmap"
+load "prices.csv" as px;
+load "ticks.parquet" as ticks;
+load "nq_1m.csv" as nq tz "America/New_York";
+load "odd.csv" as odd using "odd.scrubmap";
 ```
 
 `load` picks the reader from the file extension (`.csv` or `.parquet`). Paths are relative to the script (or to the
 project folder, see `[run] cwd` in [Configuration](configuration.md)). The alias after `as` is the table's name.
+
+A path can also be absolute and point anywhere on the machine. In text, `\` starts an escape, so write Windows paths
+with forward slashes (`"C:/Users/me/Data/nq.csv"`) or double every backslash (`"C:\\Users\\me\\Data\\nq.csv"`).
+
+## Adding datasets by path
+
+The **Datasets** view lists the data files of the open folder and the tables a notebook has loaded. To see a file
+that lives somewhere else, use **Add a dataset by path...** (the `+` in the view's title bar) and type or paste its
+path, or **Browse for datasets...** to pick files. The files appear under *Added by path*, and the list is
+remembered (per host, when you work on a synced host). Click a file to open it in the data viewer. The copy button
+puts a ready `load "..." as name;` statement on the clipboard, and the `x` removes the file from the list (it never
+touches the file). A file that has moved or been deleted stays in the list marked *missing*.
 
 The first time a file is loaded, Scrub converts it into a column cache next to its other caches. Later runs
 memory-map that cache, so a 5 GB file opens in milliseconds and never has to fit in RAM. The cache is keyed on the
@@ -98,8 +110,8 @@ scrub data draft prices.csv
 ## Saving
 
 ```scrub nocheck
-save big "big_rows.csv"
-save big "big_rows.parquet"
+save big "big_rows.csv";
+save big "big_rows.parquet";
 ```
 
 The extension chooses the format.

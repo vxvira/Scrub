@@ -47,7 +47,13 @@ pub fn to_dataset_schema(s: &data::SchemaInfo) -> DatasetSchema {
 }
 
 impl Resolver for DriverResolver<'_> {
-    fn dataset_schema(&self, path: &str, using: Option<&str>, tz: Option<&str>) -> Result<DatasetSchema, String> {
+    fn dataset_schema(&self, path: &str, using: Option<&str>, tz: Option<&str>, roll: Option<&str>, book: Option<&str>) -> Result<DatasetSchema, String> {
+        if let Some(b) = book {
+            return crate::bookload::probe(self.env, path, b).map(|i| to_dataset_schema(&i));
+        }
+        if let Some(r) = roll {
+            return crate::rollover::probe(self.env, path, using, r).map(|i| to_dataset_schema(&i));
+        }
         let data_path = self.env.resolve_path(path);
         if !data_path.is_file() {
             return Err(format!("dataset file not found: {}", data_path.display()));

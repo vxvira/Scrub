@@ -1,3 +1,3 @@
-load "../data/mini.csv" as px
+load "../data/mini.csv" as px;
 over px
-    say "{close}"
+    say "{close}";

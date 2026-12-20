@@ -1,14 +1,14 @@
-load "../data/mini.csv" as px
+load "../data/mini.csv" as px;
 over px from 0 to 2
     a = branch at idx + 2
         b = branch at idx + 2
-            give close
+            give close;
         otherwise
-            give -1.0
+            give -1.0;
         end
-        give b + close
+        give b + close;
     otherwise
-        give -1.0
+        give -1.0;
     end
-    say "{idx}: {a}"
+    say "{idx}: {a}";
 end

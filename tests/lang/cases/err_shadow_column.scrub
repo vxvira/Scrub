@@ -1,4 +1,4 @@
-load "../data/mini.csv" as px
+load "../data/mini.csv" as px;
 over px
-    close = 5
+    close = 5;
 end

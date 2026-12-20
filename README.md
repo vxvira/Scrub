@@ -5,15 +5,15 @@ language that compiles to C++. Point it at a CSV or Parquet file, write a logic 
 rows, `jmp` to other rows, and `branch` ahead to look at the future without losing your place.
 
 ```scrub
-load "prices.csv" as px
+load "prices.csv" as px;
 
 over px from 20
     when close crosses above sma(close, 5)
-        say "{time_}  cross above the 5-bar average at {close}"
+        say "{time_}  cross above the 5-bar average at {close}";
     end
 end
 
-plot candles px
+plot candles px;
 ```
 
 ## What is in it

@@ -89,12 +89,12 @@ test('slugify and fences', () => {
 
 test('example programs', () => {
   const abs = catalog.functions.find((f) => f.name === 'abs');
-  assert.equal(exampleProgram('pure', abs), `say ${abs.example}\n`);
+  assert.equal(exampleProgram('pure', abs), `say ${abs.example};\n`);
   assert.equal(exampleText('pure', abs), abs.example);
   assert.equal(exampleProgram('pure', { ...abs, example: '  ' }), null);
-  assert.equal(exampleProgram('stream', { name: 's', example_text: 'over px\n  say close\nend' }), 'over px\n  say close\nend\n');
-  assert.equal(exampleProgram('const', { name: 'trading_days_per_year' }), 'say trading_days_per_year\n');
-  assert.equal(exampleProgram('keyword', { name: 'say', example: 'say "hi"' }), 'say "hi"\n');
+  assert.equal(exampleProgram('stream', { name: 's', example_text: 'over px\n  say close;\nend' }), 'over px\n  say close;\nend\n');
+  assert.equal(exampleProgram('const', { name: 'trading_days_per_year' }), 'say trading_days_per_year;\n');
+  assert.equal(exampleProgram('keyword', { name: 'say', example: 'say "hi";' }), 'say "hi";\n');
   assert.equal(exampleProgram('keyword', { name: 'x' }), null);
   assert.equal(exampleProgram('page', {}), null);
 });

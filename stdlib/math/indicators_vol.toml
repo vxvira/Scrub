@@ -15,9 +15,9 @@ description = "Wilder's true range: the bar's high-low range widened to include 
 keywords = ["true range", "bar range with gaps", "tr", "wilder true range", "volatility of one bar"]
 example_text = """
 over nq
-  tr = true_range(high, low, close)
+  tr = true_range(high, low, close);
   when tr > 4
-    say "{idx}: wide bar, true range {tr}"
+    say "{idx}: wide bar, true range {tr}";
   end
 end
 """
@@ -38,9 +38,9 @@ description = "Wilder ATR: the first value (row n) is the plain mean of the firs
 keywords = ["average true range", "atr", "wilder volatility", "stop distance", "position sizing volatility", "trailing stop"]
 example_text = """
 over nq
-  range14 = atr(high, low, close, 14)
+  range14 = atr(high, low, close, 14);
   when idx mod 50 == 0
-    say "{idx}: ATR {range14}"
+    say "{idx}: ATR {range14}";
   end
 end
 """
@@ -61,9 +61,9 @@ description = "Wilder ATR divided by the current close and scaled to percent, so
 keywords = ["normalized atr", "natr", "atr percent", "relative volatility", "volatility percent of price"]
 example_text = """
 over nq
-  pct = natr(high, low, close, 14)
+  pct = natr(high, low, close, 14);
   when idx mod 60 == 0
-    say "{idx}: ATR is {pct} percent of price"
+    say "{idx}: ATR is {pct} percent of price";
   end
 end
 """
@@ -83,9 +83,9 @@ description = "Equal-weight mean of the last n true ranges, the variant used by 
 keywords = ["sma of true range", "simple atr", "windowed average true range", "atr sma"]
 example_text = """
 over nq
-  r = atr_sma(high, low, close, 20)
+  r = atr_sma(high, low, close, 20);
   when idx mod 75 == 0
-    say "{idx}: mean true range {r}"
+    say "{idx}: mean true range {r}";
   end
 end
 """
@@ -106,9 +106,9 @@ description = "Returns (upper, middle, lower) = SMA(n) +/- k * sigma where sigma
 keywords = ["bollinger bands", "bbands", "volatility bands", "standard deviation bands", "mean reversion bands", "squeeze"]
 example_text = """
 over nq
-  upper, middle, lower = bollinger(close, 20, 2.0)
+  upper, middle, lower = bollinger(close, 20, 2.0);
   when close crosses above upper
-    say "{idx}: close broke the upper band {upper}"
+    say "{idx}: close broke the upper band {upper}";
   end
 end
 """
@@ -128,9 +128,9 @@ description = "Single-output form of bollinger for use in expressions: the upper
 keywords = ["upper bollinger band", "upper band", "bollinger top", "resistance band"]
 example_text = """
 over nq
-  top = bb_upper(close, 20, 2.0)
+  top = bb_upper(close, 20, 2.0);
   when close > top
-    say "{idx}: above the upper band"
+    say "{idx}: above the upper band";
   end
 end
 """
@@ -150,9 +150,9 @@ description = "Single-output form of bollinger for use in expressions: the lower
 keywords = ["lower bollinger band", "lower band", "bollinger bottom", "support band"]
 example_text = """
 over nq
-  bottom = bb_lower(close, 20, 2.0)
+  bottom = bb_lower(close, 20, 2.0);
   when close < bottom
-    say "{idx}: below the lower band"
+    say "{idx}: below the lower band";
   end
 end
 """
@@ -173,9 +173,9 @@ description = "Width of the Bollinger bands relative to the middle band, in perc
 keywords = ["bollinger bandwidth", "band width", "squeeze detector", "volatility contraction", "bbw"]
 example_text = """
 over nq
-  width = bbands_width(close, 20, 2.0)
+  width = bbands_width(close, 20, 2.0);
   when idx mod 60 == 0
-    say "{idx}: bandwidth {width} percent"
+    say "{idx}: bandwidth {width} percent";
   end
 end
 """
@@ -196,9 +196,9 @@ description = "(x - lower) / (upper - lower) with population-sd Bollinger bands:
 keywords = ["percent b", "%b", "bollinger percent b", "band position", "overbought oversold band"]
 example_text = """
 over nq
-  pb = percent_b(close, 20, 2.0)
+  pb = percent_b(close, 20, 2.0);
   when pb > 1
-    say "{idx}: %B {pb} is above the upper band"
+    say "{idx}: %B {pb} is above the upper band";
   end
 end
 """
@@ -219,9 +219,9 @@ description = "Returns (upper, middle, lower). The middle line is the EMA of the
 keywords = ["keltner channel", "ema atr channel", "volatility channel", "keltner bands", "squeeze channel"]
 example_text = """
 over nq
-  upper, middle, lower = keltner(high, low, close, 20, 10, 2.0)
+  upper, middle, lower = keltner(high, low, close, 20, 10, 2.0);
   when close crosses above upper
-    say "{idx}: breakout above the channel {upper}"
+    say "{idx}: breakout above the channel {upper}";
   end
 end
 """
@@ -242,9 +242,9 @@ description = "Returns (upper, middle, lower) = (max high, (max high + min low) 
 keywords = ["donchian channel", "highest high lowest low", "turtle breakout", "price channel", "n day high low"]
 example_text = """
 over nq
-  upper, middle, lower = donchian(high, low, 20)
+  upper, middle, lower = donchian(high, low, 20);
   when idx mod 50 == 0
-    say "{idx}: channel {lower} to {upper}"
+    say "{idx}: channel {lower} to {upper}";
   end
 end
 """
@@ -265,9 +265,9 @@ description = "sqrt(mean(ln(H/L)^2) / (4 ln 2)) * sqrt(periods) over the last n 
 keywords = ["parkinson volatility", "high low volatility", "range volatility", "range based estimator", "extreme value estimator"]
 example_text = """
 over nq
-  vol = parkinson(high, low, 20, 252)
+  vol = parkinson(high, low, 20, 252);
   when idx mod 75 == 0
-    say "{idx}: annualised range volatility {vol}"
+    say "{idx}: annualised range volatility {vol}";
   end
 end
 """
@@ -288,9 +288,9 @@ description = "sqrt(mean(0.5 ln(H/L)^2 - (2 ln 2 - 1) ln(C/O)^2)) * sqrt(periods
 keywords = ["garman klass volatility", "ohlc volatility", "range volatility estimator", "intraday volatility"]
 example_text = """
 over nq
-  vol = garman_klass(open, high, low, close, 20, 252)
+  vol = garman_klass(open, high, low, close, 20, 252);
   when idx mod 75 == 0
-    say "{idx}: Garman-Klass volatility {vol}"
+    say "{idx}: Garman-Klass volatility {vol}";
   end
 end
 """
@@ -311,9 +311,9 @@ description = "sqrt(mean(ln(H/C) ln(H/O) + ln(L/C) ln(L/O))) * sqrt(periods). Un
 keywords = ["rogers satchell volatility", "drift independent volatility", "ohlc estimator", "range volatility"]
 example_text = """
 over nq
-  vol = rogers_satchell(open, high, low, close, 20, 252)
+  vol = rogers_satchell(open, high, low, close, 20, 252);
   when idx mod 75 == 0
-    say "{idx}: Rogers-Satchell volatility {vol}"
+    say "{idx}: Rogers-Satchell volatility {vol}";
   end
 end
 """
@@ -334,9 +334,9 @@ description = "sigma^2 = s_o^2 + k s_c^2 + (1 - k) s_rs^2 with s_o^2 the sample 
 keywords = ["yang zhang volatility", "overnight gap volatility", "ohlc volatility estimator", "opening jump volatility"]
 example_text = """
 over nq
-  vol = yang_zhang(open, high, low, close, 20, 252)
+  vol = yang_zhang(open, high, low, close, 20, 252);
   when idx mod 75 == 0
-    say "{idx}: Yang-Zhang volatility {vol}"
+    say "{idx}: Yang-Zhang volatility {vol}";
   end
 end
 """
@@ -357,9 +357,9 @@ description = "Standard deviation with ddof = 1 of the last n log returns ln(x_t
 keywords = ["historical volatility", "realised volatility annualised", "close to close volatility", "log return standard deviation", "hv"]
 example_text = """
 over nq
-  hv = historical_volatility(close, 20, 252)
+  hv = historical_volatility(close, 20, 252);
   when idx mod 75 == 0
-    say "{idx}: annualised volatility {hv}"
+    say "{idx}: annualised volatility {hv}";
   end
 end
 """
@@ -380,9 +380,9 @@ description = "sqrt(mean(r^2)) * sqrt(periods) over the last n log returns: the 
 keywords = ["realized volatility", "realised variance", "root mean square returns", "intraday realized vol", "rv"]
 example_text = """
 over nq
-  rv = realized_volatility(close, 20, 252)
+  rv = realized_volatility(close, 20, 252);
   when idx mod 75 == 0
-    say "{idx}: realised volatility {rv}"
+    say "{idx}: realised volatility {rv}";
   end
 end
 """
@@ -402,9 +402,9 @@ description = "sqrt(mean over n rows of (100 (x_i - max_n(x)_i) / max_n(x)_i)^2)
 keywords = ["ulcer index", "drawdown volatility", "downside risk", "rolling drawdown rms", "martin ratio denominator"]
 example_text = """
 over nq
-  ui = rolling_ulcer_index(close, 14)
+  ui = rolling_ulcer_index(close, 14);
   when idx mod 75 == 0
-    say "{idx}: ulcer index {ui}"
+    say "{idx}: ulcer index {ui}";
   end
 end
 """
@@ -424,9 +424,9 @@ description = "100 (E_t - E_{t-roc_n}) / E_{t-roc_n} with E the EMA(ema_n) of hi
 keywords = ["chaikin volatility", "range expansion", "high low ema rate of change", "volatility momentum"]
 example_text = """
 over nq
-  cv = chaikin_volatility(high, low, 10, 10)
+  cv = chaikin_volatility(high, low, 10, 10);
   when idx mod 75 == 0
-    say "{idx}: Chaikin volatility {cv}"
+    say "{idx}: Chaikin volatility {cv}";
   end
 end
 """
@@ -446,9 +446,9 @@ description = "TTM-style squeeze: 1 when SMA(n) +/- bb_k population sd sits insi
 keywords = ["ttm squeeze", "bollinger inside keltner", "volatility squeeze", "compression breakout setup"]
 example_text = """
 over nq
-  tight = squeeze_on(high, low, close, 20, 2.0, 1.5)
+  tight = squeeze_on(high, low, close, 20, 2.0, 1.5);
   when tight crosses above 0.5
-    say "{idx}: squeeze starts"
+    say "{idx}: squeeze starts";
   end
 end
 """

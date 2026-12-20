@@ -1,8 +1,8 @@
-load "../data/mini.csv" as px
+load "../data/mini.csv" as px;
 over px
     a, b = branch at idx + 1
-        give "x", 1
+        give "x", 1;
     otherwise
-        give "y"
+        give "y";
     end
 end

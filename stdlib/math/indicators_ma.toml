@@ -15,10 +15,10 @@ description = "Equal-weight mean of the window, O(1) per row with compensated su
 keywords = ["moving average", "simple moving average", "average price", "trend line", "ma", "rolling mean"]
 example_text = """
 over nq
-  fast = sma(close, 20)
-  slow = sma(close, 50)
+  fast = sma(close, 20);
+  slow = sma(close, 50);
   when fast crosses above slow
-    say "{idx}: golden cross"
+    say "{idx}: golden cross";
   end
 end
 """
@@ -39,9 +39,9 @@ description = "Recursive average that weights recent values more. The first outp
 keywords = ["exponential moving average", "moving average", "ema", "trend", "exponential smoothing", "fast average"]
 example_text = """
 over nq
-  line = ema(close, 21)
+  line = ema(close, 21);
   when close crosses above line
-    say "{idx}: price above the 21 EMA"
+    say "{idx}: price above the 21 EMA";
   end
 end
 """
@@ -61,8 +61,8 @@ description = "pandas ewm(alpha, adjust=False): no warm-up, y starts at the firs
 keywords = ["exponential smoothing", "smoothing factor", "decay", "ewma", "ema with alpha"]
 example_text = """
 over nq
-  value = ema_alpha(close, 0.20000000000000001)
-  say "{idx}: {value}"
+  value = ema_alpha(close, 0.20000000000000001);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ema", "ewm_mean"]
@@ -82,8 +82,8 @@ description = "Weights rise linearly toward the newest row. O(1) per row via a r
 keywords = ["weighted moving average", "linear weights", "moving average", "recent bias"]
 example_text = """
 over nq
-  value = wma(close, 20)
-  say "{idx}: {value}"
+  value = wma(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["sma", "hma"]
@@ -102,8 +102,8 @@ description = "Smoother than a single WMA at the cost of extra lag. Warm-up: the
 keywords = ["double wma", "smoothed weighted average", "moving average"]
 example_text = """
 over nq
-  value = dwma(close, 10)
-  say "{idx}: {value}"
+  value = dwma(close, 10);
+  say "{idx}: {value}";
 end
 """
 see_also = ["wma"]
@@ -122,8 +122,8 @@ description = "Patrick Mulloy's DEMA: twice the EMA minus the EMA of the EMA, wh
 keywords = ["double exponential", "low lag moving average", "dema", "mulloy", "fast moving average"]
 example_text = """
 over nq
-  value = dema(close, 10)
-  say "{idx}: {value}"
+  value = dema(close, 10);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ema", "tema"]
@@ -142,8 +142,8 @@ description = "Mulloy's TEMA, with even less lag than DEMA. All three EMAs are S
 keywords = ["triple exponential", "low lag moving average", "tema", "mulloy"]
 example_text = """
 over nq
-  value = tema(close, 10)
-  say "{idx}: {value}"
+  value = tema(close, 10);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ema", "dema"]
@@ -162,8 +162,8 @@ description = "Alan Hull's average. Half length = floor(n/2) (at least 1), smoot
 keywords = ["hull moving average", "low lag", "smooth", "fast moving average", "hull"]
 example_text = """
 over nq
-  value = hma(close, 16)
-  say "{idx}: {value}"
+  value = hma(close, 16);
+  say "{idx}: {value}";
 end
 """
 see_also = ["wma", "ehma"]
@@ -182,8 +182,8 @@ description = "Exponential variant of the Hull average; all EMAs are SMA-seeded.
 keywords = ["exponential hull", "low lag", "hull variant", "ehma"]
 example_text = """
 over nq
-  value = ehma(close, 16)
-  say "{idx}: {value}"
+  value = ehma(close, 16);
+  say "{idx}: {value}";
 end
 """
 see_also = ["hma", "ema"]
@@ -202,8 +202,8 @@ description = "Efficiency ratio ER = |x_t - x_{t-n}| / sum|dx| over n rows (1 fo
 keywords = ["adaptive moving average", "kaufman", "efficiency ratio", "noise filter", "adaptive smoothing"]
 example_text = """
 over nq
-  value = kama(close, 10, 2, 30)
-  say "{idx}: {value}"
+  value = kama(close, 10, 2, 30);
+  say "{idx}: {value}";
 end
 """
 see_also = ["er", "vidya", "frama"]
@@ -222,8 +222,8 @@ description = "EMA of a lag-compensated input (price plus its recent change). Wa
 keywords = ["zero lag", "lag compensated", "ema", "low lag ema", "ehlers"]
 example_text = """
 over nq
-  value = zlema(close, 20)
-  say "{idx}: {value}"
+  value = zlema(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ema", "dema"]
@@ -242,8 +242,8 @@ description = "Average of price over n rows weighted by volume. NaN when the win
 keywords = ["volume weighted", "volume weighted moving average", "vwma", "liquidity weighted average"]
 example_text = """
 over nq
-  value = vwma(close, volume, 20)
-  say "{idx}: {value}"
+  value = vwma(close, volume, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["sma", "vwap"]
@@ -263,8 +263,8 @@ description = "RMA / SMMA / Wilder smoothing used inside RSI, ATR and ADX, seede
 keywords = ["wilder smoothing", "rma", "running moving average", "smoothed moving average", "wilder moving average"]
 example_text = """
 over nq
-  value = smma(close, 20)
-  say "{idx}: {value}"
+  value = smma(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ema", "rsi", "atr"]
@@ -283,8 +283,8 @@ description = "Gaussian weights centred at floor(offset (n-1)) with width n/sigm
 keywords = ["gaussian moving average", "legoux", "low lag smooth average", "alma"]
 example_text = """
 over nq
-  value = alma(close, 9, 0.84999999999999998, 6.0)
-  say "{idx}: {value}"
+  value = alma(close, 9, 0.84999999999999998, 6.0);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ema", "hma", "gaussian_filter"]
@@ -303,8 +303,8 @@ description = "Six cascaded EMAs combined with the volume factor v: c1 = -v^3, c
 keywords = ["tillson", "smooth moving average", "t3", "low lag smoothing"]
 example_text = """
 over nq
-  value = t3(close, 5, 0.69999999999999996)
-  say "{idx}: {value}"
+  value = t3(close, 5, 0.69999999999999996);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ema", "tema"]
@@ -324,8 +324,8 @@ description = "Two successive simple averages (lengths (n+1)/2 for odd n; n/2 an
 keywords = ["triangular moving average", "double smoothed", "trima", "tma"]
 example_text = """
 over nq
-  value = trima(close, 20)
-  say "{idx}: {value}"
+  value = trima(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["sma"]
@@ -345,8 +345,8 @@ description = "Value at the newest row (plus offset rows ahead) of the ordinary-
 keywords = ["linear regression", "linear regression indicator", "least squares moving average", "moving linear regression", "lsma"]
 example_text = """
 over nq
-  value = lsma(close, 20, 0)
-  say "{idx}: {value}"
+  value = lsma(close, 20, 0);
+  say "{idx}: {value}";
 end
 """
 see_also = ["rolling_slope", "linreg_forecast"]
@@ -365,8 +365,8 @@ description = "Speeds up in falling markets and slows down in rising ones, which
 keywords = ["mcginley dynamic", "adaptive moving average", "self adjusting average", "whipsaw reduction"]
 example_text = """
 over nq
-  value = mcginley(close, 14)
-  say "{idx}: {value}"
+  value = mcginley(close, 14);
+  say "{idx}: {value}";
 end
 """
 see_also = ["kama", "ema"]
@@ -385,8 +385,8 @@ description = "An EMA whose smoothing is scaled by the absolute Chande momentum 
 keywords = ["variable index dynamic average", "adaptive average", "chande", "volatility adaptive"]
 example_text = """
 over nq
-  value = vidya(close, 14, 9)
-  say "{idx}: {value}"
+  value = vidya(close, 14, 9);
+  say "{idx}: {value}";
 end
 """
 see_also = ["kama", "cmo"]
@@ -405,8 +405,8 @@ description = "Smoothing from the fractal dimension D of the window's range (N1,
 keywords = ["fractal adaptive", "frama", "ehlers", "fractal dimension", "adaptive average"]
 example_text = """
 over nq
-  value = frama(close, 16)
-  say "{idx}: {value}"
+  value = frama(close, 16);
+  say "{idx}: {value}";
 end
 """
 see_also = ["kama", "vidya"]
@@ -425,8 +425,8 @@ description = "Fixed triangle filter over the last four rows. Warm-up: the first
 keywords = ["symmetric weighted", "four bar average", "small smoothing", "triangle filter"]
 example_text = """
 over nq
-  value = swma(close)
-  say "{idx}: {value}"
+  value = swma(close);
+  say "{idx}: {value}";
 end
 """
 see_also = ["wma", "trima"]
@@ -445,8 +445,8 @@ description = "Weights are the first n Fibonacci numbers, largest on the newest 
 keywords = ["fibonacci weighted", "fibonacci average", "fwma", "golden weights"]
 example_text = """
 over nq
-  value = fwma(close, 10)
-  say "{idx}: {value}"
+  value = fwma(close, 10);
+  say "{idx}: {value}";
 end
 """
 see_also = ["wma", "pwma"]
@@ -465,8 +465,8 @@ description = "Binomial coefficients as symmetric weights: a bell-shaped FIR app
 keywords = ["pascal weighted", "binomial average", "pwma", "bell weights"]
 example_text = """
 over nq
-  value = pwma(close, 10)
-  say "{idx}: {value}"
+  value = pwma(close, 10);
+  say "{idx}: {value}";
 end
 """
 see_also = ["sinwma", "alma"]
@@ -485,8 +485,8 @@ description = "Half a sine wave as symmetric weights, peaked in the middle of th
 keywords = ["sine weighted", "sinewave average", "sinwma", "smooth window"]
 example_text = """
 over nq
-  value = sinwma(close, 10)
-  say "{idx}: {value}"
+  value = sinwma(close, 10);
+  say "{idx}: {value}";
 end
 """
 see_also = ["pwma", "trima"]
@@ -505,8 +505,8 @@ description = "Triple exponential smoothing with level, trend and acceleration c
 keywords = ["holt winters", "triple exponential smoothing", "trend following average", "hwma"]
 example_text = """
 over nq
-  value = hwma(close, 0.20000000000000001, 0.10000000000000001, 0.10000000000000001)
-  say "{idx}: {value}"
+  value = hwma(close, 0.20000000000000001, 0.10000000000000001, 0.10000000000000001);
+  say "{idx}: {value}";
 end
 """
 see_also = ["ema", "dema"]
@@ -525,8 +525,8 @@ description = "Recursive filter with alpha from the critical period n (beta = (1
 keywords = ["gaussian filter", "low pass", "ehlers", "smoothing filter", "digital filter"]
 example_text = """
 over nq
-  value = gaussian_filter(close, 14, 2)
-  say "{idx}: {value}"
+  value = gaussian_filter(close, 14, 2);
+  say "{idx}: {value}";
 end
 """
 see_also = ["supersmoother", "butterworth2"]
@@ -545,8 +545,8 @@ description = "Maximally flat passband; cutoff period n. Constant pre-history; t
 keywords = ["butterworth", "low pass filter", "ehlers", "smoothing"]
 example_text = """
 over nq
-  value = butterworth2(close, 20)
-  say "{idx}: {value}"
+  value = butterworth2(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["butterworth3", "supersmoother"]
@@ -565,8 +565,8 @@ description = "Steeper roll-off than the 2-pole version at slightly more lag. Co
 keywords = ["butterworth", "three pole filter", "low pass filter", "ehlers"]
 example_text = """
 over nq
-  value = butterworth3(close, 20)
-  say "{idx}: {value}"
+  value = butterworth3(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["butterworth2"]
@@ -585,8 +585,8 @@ description = "Removes aliasing noise with little lag; period n is the critical 
 keywords = ["super smoother", "ehlers", "noise filter", "smoothing filter"]
 example_text = """
 over nq
-  value = supersmoother(close, 20)
-  say "{idx}: {value}"
+  value = supersmoother(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["butterworth2", "ultimate_smoother"]
@@ -605,8 +605,8 @@ description = "Subtracts a high-pass response from the input so that low frequen
 keywords = ["ultimate smoother", "ehlers", "zero lag filter", "low lag smoothing"]
 example_text = """
 over nq
-  value = ultimate_smoother(close, 20)
-  say "{idx}: {value}"
+  value = ultimate_smoother(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["supersmoother"]
@@ -625,8 +625,8 @@ description = "Four cascaded all-pass sections with damping gamma in [0, 1): gam
 keywords = ["laguerre", "ehlers", "smoothing filter", "damping factor"]
 example_text = """
 over nq
-  value = laguerre_filter(close, 0.5)
-  say "{idx}: {value}"
+  value = laguerre_filter(close, 0.5);
+  say "{idx}: {value}";
 end
 """
 see_also = ["supersmoother"]
@@ -645,8 +645,8 @@ description = "Center of the window's range, amortized O(1) per row. Warm-up: th
 keywords = ["range midpoint", "mid range", "center of range", "highest lowest average"]
 example_text = """
 over nq
-  value = midpoint(close, 20)
-  say "{idx}: {value}"
+  value = midpoint(close, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["midprice", "rolling_range"]
@@ -665,8 +665,8 @@ description = "Donchian channel centre line (also the Ichimoku baseline). Warm-u
 keywords = ["donchian middle", "channel midline", "ichimoku baseline", "highest high lowest low midpoint"]
 example_text = """
 over nq
-  value = midprice(high, low, 20)
-  say "{idx}: {value}"
+  value = midprice(high, low, 20);
+  say "{idx}: {value}";
 end
 """
 see_also = ["midpoint", "donchian"]
@@ -686,8 +686,8 @@ description = "Moving-average envelope; pct is the band half-width in percent of
 keywords = ["moving average envelope", "percentage bands", "price channel", "envelope"]
 example_text = """
 over nq
-  middle, upper, lower = ma_envelope(close, 20, 2.5)
-  say "{idx}: {middle}"
+  middle, upper, lower = ma_envelope(close, 20, 2.5);
+  say "{idx}: {middle}";
 end
 """
 see_also = ["sma", "bollinger", "keltner"]

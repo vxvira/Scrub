@@ -113,7 +113,7 @@ pub struct PlotStmt {
 #[derive(Clone, Debug)]
 pub enum StmtKind {
     /// `load "path" as name [tz "Zone"] [using "map.scrubmap"]`; `alias` defaults to the file stem
-    Load { path: Expr, alias: String, tz: Option<String>, using: Option<Expr> },
+    Load { path: Expr, alias: String, tz: Option<String>, using: Option<Expr>, roll: Option<String>, book: Option<String> },
     /// `use python "file.py" as alias` (is_module = false) / `use python module "scipy.stats" as st`
     UsePython { target: String, is_module: bool, alias: String },
     /// `[type|!type] a[, b] = expr`, `x += e`. `targets.len() > 1` is a destructuring assignment (op must be Set).

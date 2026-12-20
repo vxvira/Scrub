@@ -1,11 +1,11 @@
-load "../data/mini.csv" as px
-x = nan
-say "{x == x} {x != x} {x < 1} {x is nan} {1 is nan}"
-say "{px.close at -1} {px.close at 100} {px.volume at 100} {px.high at -5}"
-xs = [1, nan, 3]
-say "mean skips nan: {mean(xs)} sum {sum(xs)} count {count(xs)}"
+load "../data/mini.csv" as px;
+x = nan;
+say "{x == x} {x != x} {x < 1} {x is nan} {1 is nan}";
+say "{px.close at -1} {px.close at 100} {px.volume at 100} {px.high at -5}";
+xs = [1, nan, 3];
+say "mean skips nan: {mean(xs)} sum {sum(xs)} count {count(xs)}";
 over px from 0 to 2
-    say "{close 5 ago} {close at idx + 50} {volume 3 ago}"
+    say "{close 5 ago} {close at idx + 50} {volume 3 ago}";
 end
-say "{inf > 1e308} {-inf < 0}"
-say "{nan + 1} {inf - inf}"
+say "{inf > 1e308} {-inf < 0}";
+say "{nan + 1} {inf - inf}";

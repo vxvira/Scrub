@@ -669,10 +669,10 @@ description = "sigma2_t = omega + alpha r_{t-1}^2 + beta sigma2_{t-1}, with the 
 keywords = ["garch stream", "running conditional variance", "online volatility", "streaming garch"]
 example_text = """
 over nq
-  r = log_change(close, 1)
-  v = garch11_running_variance(r, 0.000001, 0.08, 0.9)
+  r = log_change(close, 1);
+  v = garch11_running_variance(r, 0.000001, 0.08, 0.9);
   when idx mod 100 == 0
-    say "{idx}: conditional variance {v}"
+    say "{idx}: conditional variance {v}";
   end
 end
 """

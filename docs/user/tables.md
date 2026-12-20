@@ -4,16 +4,16 @@ A table is a set of named, typed columns. Datasets are tables, and so are the re
 the tables Python hands back. Every verb below takes a table and gives a new one, so you can chain them.
 
 ```scrub
-load "prices.csv" as px
+load "prices.csv" as px;
 
-big     = px where volume > 1500
-ranked  = sort px by volume desc, close
-head    = first 5 of px
-tail    = last 5 of px
-more    = px with range = high - low, up = close > open
-slim    = select px: time_, c2 = close * 2
-lean    = drop px: open, high, low
-renamed = rename px: close to last_price
+big     = px where volume > 1500;
+ranked  = sort px by volume desc, close;
+head    = first 5 of px;
+tail    = last 5 of px;
+more    = px with range = high - low, up = close > open;
+slim    = select px: time_, c2 = close * 2;
+lean    = drop px: open, high, low;
+renamed = rename px: close to last_price;
 ```
 
 | Verb | What it does |
@@ -33,9 +33,9 @@ renamed = rename px: close to last_price
 ## summarize
 
 ```scrub
-stats = summarize px: n = count(), avg = mean(close), hi = max(high), volume = sum(volume)
+stats = summarize px: n = count(), avg = mean(close), hi = max(high), volume = sum(volume);
 
-by_direction = summarize px with up = close > open by up: n = count(), v = sum(volume)
+by_direction = summarize px with up = close > open by up: n = count(), v = sum(volume);
 ```
 
 Inside `summarize`, `count()` counts rows and any math function that takes a column works: `mean`, `sum`, `max`, `median`,
@@ -53,11 +53,11 @@ Inside `summarize`, `count()` counts rows and any math function that takes a col
 ```scrub
 over px
     when close > open and volume >= 1500
-        win = close - open
-        record big_up: time_, close, win, label = "up", n = idx
+        win = close - open;
+        record big_up: time_, close, win, label = "up", n = idx;
     end
 end
-show big_up
+show big_up;
 ```
 
 `record name: fields` appends a row to the table `name`, creating it the first time. A bare field name takes the variable or

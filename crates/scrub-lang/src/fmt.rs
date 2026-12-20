@@ -152,7 +152,7 @@ fn render(src: &str, tokens: &[Token], comments: &[Comment]) -> String {
                     let prev = &tokens[toks[k - 1]];
                     let gap = &src[prev.end..t.start];
                     if !gap.is_empty() {
-                        let tight = matches!(t.tok, Tok::Comma | Tok::RParen) || matches!(prev.tok, Tok::LParen);
+                        let tight = matches!(t.tok, Tok::Comma | Tok::RParen | Tok::Semi) || matches!(prev.tok, Tok::LParen);
                         if !tight {
                             line.push(' ');
                         }

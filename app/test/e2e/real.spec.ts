@@ -25,12 +25,12 @@ const NOTEBOOK = [
   '# Demo notebook',
   'Rows and a chart from `prices.csv`.',
   '#%% code',
-  'load "prices.csv" as px',
-  'say "rows {count(px)}"',
+  'load "prices.csv" as px;',
+  'say "rows {count(px)}";',
   '#%% code',
-  'plot candles px',
+  'plot candles px;',
   '#%% code',
-  'show px',
+  'show px;',
   '',
 ].join('\n');
 
@@ -67,7 +67,7 @@ test.describe('real engine', () => {
     const { page } = scrub;
     await scrub.reset();
     fs.writeFileSync(scrub.file('prices.csv'), MINI);
-    fs.writeFileSync(scrub.file('p.scrub'), 'load "prices.csv" as px\nsay "closing mean {mean(px.close)}"\nplot line px using time_, close\n');
+    fs.writeFileSync(scrub.file('p.scrub'), 'load "prices.csv" as px;\nsay "closing mean {mean(px.close)}";\nplot line px using time_, close;\n');
     await quickOpen(page, 'p.scrub');
     await expect(page.locator('.tab.active .tab-label')).toHaveText('p.scrub');
     await page.keyboard.press('F5');

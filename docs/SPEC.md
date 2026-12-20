@@ -6,8 +6,13 @@ All examples are valid Scrub. The user-facing docs in `docs/user/` are derived f
 ## 1. Lexical rules
 
 - UTF-8 source. `#` starts a comment that runs to end of line.
-- Statements end at a newline. A line continues onto the next if it ends with an operator, `,`, `(`,
-  `[` or `:`; or if the next line starts with `and`, `or`, `where`, `by`, `on`.
+- A statement that is not a block ends with `;` (`x = 1;`, `say x;`, `load "a.csv" as px;`, `jmp 5;`, `give a, b;`).
+  Lines that open or close a block (`over`, `when`, `otherwise`, `repeat`, `while`, `for each`, `walk`, `define`,
+  `chart`, `branch ... end`, and every `end`) end at the end of the line and take no `;`. Several statements may
+  share a line (`a = 1; b = 2;`). A statement may span lines: a line continues onto the next if it ends with an
+  operator, `,`, `(`, `[` or `:`; or if the next line starts with `and`, `or`, `where`, `by`, `on`. A missing `;` is
+  error `E_PARSE_SEMI`; a `;` after a block line is `E_PARSE_SEMI_BLOCK`. `x = branch at ... end` is closed by its
+  own `end` and needs no `;` (one is allowed).
 - Identifiers: `[A-Za-z_][A-Za-z0-9_]*`, case-sensitive. Keywords are lowercase.
 - Numbers: `12`, `1_000_000`, `3.14`, `.5`, `1e-5`, `0xFF`. Literals `true`, `false`.
 - Strings: `"..."`, escapes `\n \t \" \\ \{`; `{expr}` interpolates; `{expr as percent}` formats (see 6.3).
@@ -62,19 +67,19 @@ Re-assigning with a wider-compatible type is fine; an incompatible one is a comp
 ## 4. Statements
 
 ```
-load "path.csv" as nq [tz "Zone/Name"] [using "path.scrubmap"]
-use python "helpers.py" as helpers          # file;  use python module "scipy.stats" as st   # installed module
-name = expr            type name = expr         !type name = expr        name += expr  -= *= /=
+load "path.csv" as nq [tz "Zone/Name"] [using "path.scrubmap"];
+use python "helpers.py" as helpers;         # file;  use python module "scipy.stats" as st;   # installed module
+name = expr;           type name = expr;        !type name = expr;       name += expr;  -= *= /=
 over <table> [from e] [to e] [step e] ... end
-when cond ... [otherwise when cond ...] [otherwise ...] end         when cond then stmt
+when cond ... [otherwise when cond ...] [otherwise ...] end         when cond then stmt;
 repeat n times ... end          while cond ... end          for each x in <list or column> ... end
-jmp <form>          skip          stop          give [v1[, v2...]]
-record name: field[, field = expr, ...]
+jmp <form>;         skip;         stop;         give [v1[, v2...]];
+record name: field[, field = expr, ...];
 define f(params) [gives type] ... end
-say <text-expr>     show <expr>     debug <text-expr>
-save <table> "file.csv|file.parquet"
-plot <type> <table> [using c1, c2] [from a to b] [with opt: value, ...]
-chart "title" ... plot lines ... end
+say <text-expr>;    show <expr>;    debug <text-expr>;
+save <table> "file.csv|file.parquet";
+plot <type> <table> [using c1, c2] [from a to b] [with opt: value, ...];
+chart "title" ... plot lines; ... end
 ```
 
 ### 4.1 `over` (the logic block)

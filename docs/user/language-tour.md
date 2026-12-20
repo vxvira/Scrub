@@ -1,24 +1,36 @@
 # Language tour
 
-Scrub programs are plain text. Comments start with `#`. A statement ends at the end of its line. A line
-carries on to the next if it ends with an operator, a comma or an opening bracket, or if the next line
-starts with `and`, `or`, `where`, `by` or `on`.
+Scrub programs are plain text. Comments start with `#`. **Every statement that is not a block ends with `;`**:
+assignments, `load`, `say`, `show`, `plot`, `jmp`, `give` and the rest. Lines that open or close a block (`over`,
+`when`, `otherwise`, `repeat`, `while`, `for each`, `define`, `chart`, and every `end`) do not take one.
+
+```scrub nocheck
+load "prices.csv" as px;           # a statement: ends with ;
+over px                            # a block: no ;
+    say close;
+end
+```
+
+A statement may run over several lines: a line carries on to the next if it ends with an operator, a comma or an
+opening bracket, or if the next line starts with `and`, `or`, `where`, `by` or `on`. You can also put several
+statements on one line (`a = 1; b = 2;`). Forgetting a `;` is reported as `missing ; at the end of this statement`
+on the line where it should be.
 
 ## Variables and types
 
 ```scrub
-count = 0              # int
-price = 99.5           # float
-ready = true           # bool
-name = "NQ"            # text
+count = 0;              # int
+price = 99.5;           # float
+ready = true;           # bool
+name = "NQ";            # text
 ```
 
 The first assignment fixes the type. Whole numbers are `int`, numbers with a decimal point are `float`, and
 arithmetic widens on its own (`int` to `float`) but never narrows. You can state the type if you like:
 
 ```scrub
-float size = 10
-list of float prices = [1.5, 2, 3.25]
+float size = 10;
+list of float prices = [1.5, 2, 3.25];
 ```
 
 | Type | Holds | Notes |
@@ -37,8 +49,8 @@ list of float prices = [1.5, 2, 3.25]
 Exact types, when you need them: `!int` (32-bit), `!long` (64-bit), `!float` (32-bit), `!double` (64-bit).
 
 ```scrub
-!float small = 0.25
-!long huge = 3000000000
+!float small = 0.25;
+!long huge = 3000000000;
 ```
 
 A running total that starts as a whole number cannot take a decimal later, so start accumulators with a decimal point:
@@ -63,13 +75,13 @@ Comparisons: `< <= > >= == !=`. Words work too: `x is 5`, `x is not 5`, `x is be
 ## Saying things
 
 ```scrub
-x = 0.123456
-say "plain {x}"
-say "percent {x as percent}"          # 12.35%
-say "places {x to 2 places}"          # 0.12
-say "money {1234567.891 as money}"    # $1,234,567.89
-say "whole {1234567.891 as int}"      # 1234568
-say "science {1234567.891 as sci}"    # 1.23457e6
+x = 0.123456;
+say "plain {x}";
+say "percent {x as percent}";          # 12.35%
+say "places {x to 2 places}";          # 0.12
+say "money {1234567.891 as money}";    # $1,234,567.89
+say "whole {1234567.891 as int}";      # 1234568
+say "science {1234567.891 as sci}";    # 1.23457e6
 ```
 
 Times format as `{t as date}`, `{t as time}` or `{t as clock}`. `show` prints a value or table with its name, and in the
@@ -80,17 +92,17 @@ app tables appear as sortable grids. `debug "..."` prints to the error stream on
 ```scrub
 for each x in [-5, 0, 5, 50]
     when x < 0
-        say "{x} negative"
+        say "{x} negative";
     otherwise when x == 0
-        say "{x} zero"
+        say "{x} zero";
     otherwise when x is between 1 and 10
-        say "{x} small"
+        say "{x} small";
     otherwise
-        say "{x} big"
+        say "{x} big";
     end
 end
 
-when 2 > 1 then say "one-line form"
+when 2 > 1 then say "one-line form";
 ```
 
 `when` is "if", `otherwise when` is "else if", `otherwise` is "else".
@@ -99,19 +111,19 @@ when 2 > 1 then say "one-line form"
 
 ```scrub
 repeat 3 times
-    say "again"
+    say "again";
 end
 
-n = 0
+n = 0;
 while n < 100
-    n += 7
+    n += 7;
     when n > 30
-        stop            # leaves the innermost loop
+        stop;            # leaves the innermost loop
     end
 end
 
 for each word in ["a", "b", "c"]
-    say word
+    say word;
 end
 ```
 
@@ -123,15 +135,15 @@ end
 ```scrub
 define clamp(v, lo, hi) gives float
     when v < lo
-        give lo
+        give lo;
     end
     when v > hi
-        give hi
+        give hi;
     end
-    give v
+    give v;
 end
 
-say "{clamp(5, 0, 3)}"
+say "{clamp(5, 0, 3)}";
 ```
 
 Parameter types are worked out at each call, so `clamp` works on ints and floats alike. You can annotate them
@@ -142,10 +154,10 @@ pass them in.
 ## Lists
 
 ```scrub
-xs = [3, 1, 2]
-say "{xs} has {count(xs)} items, sum {sum(xs)}"
-say "second item: {xs at 1}"
-list of float empty = []
+xs = [3, 1, 2];
+say "{xs} has {count(xs)} items, sum {sum(xs)}";
+say "second item: {xs at 1}";
+list of float empty = [];
 ```
 
 Reading outside a list or column never crashes. You get `nan` for floats and `0`, `""` or `false` for the rest.

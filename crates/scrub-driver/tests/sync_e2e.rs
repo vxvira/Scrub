@@ -126,7 +126,7 @@ fn assistant_edits_and_runs_on_the_host_while_a_second_device_watches() {
         std::fs::create_dir_all(d).unwrap();
     }
     let file = share.join("calc.scrub");
-    std::fs::write(&file, "say \"one\"\n").unwrap();
+    std::fs::write(&file, "say \"one\";\n").unwrap();
     let f = file.to_string_lossy().into_owned();
 
     // the host
@@ -139,7 +139,7 @@ fn assistant_edits_and_runs_on_the_host_while_a_second_device_watches() {
     let l = PairLink::parse(&read_link(&host)).unwrap();
     let (watcher, _) = Client::connect(&ConnectOpts { hosts: l.hosts, port: l.port, fp: l.fp, name: "Watcher".into(), creds: None, pair_token: Some(l.token) }).unwrap();
     let open = watcher.request("doc.open", json!({"path": f}), Duration::from_secs(10)).unwrap();
-    assert_eq!(open["text"], "say \"one\"\n");
+    assert_eq!(open["text"], "say \"one\";\n");
     let mut mirror = to_u16(open["text"].as_str().unwrap());
 
     // the assistant connects as a device through MCP
@@ -154,12 +154,12 @@ fn assistant_edits_and_runs_on_the_host_while_a_second_device_watches() {
     assert!(mcp.rpc("resources/list", json!({}))["resources"].as_array().unwrap().iter().any(|r| r["uri"] == "scrub://docs/language-tour"));
 
     // the assistant edits; the second device sees the operation arrive and ends up with the same text
-    let (t, err) = mcp.tool("scrub_edit_file", json!({"path": "calc.scrub", "old_text": "say \"one\"", "new_text": "say \"one\"\nsay \"two\""}));
+    let (t, err) = mcp.tool("scrub_edit_file", json!({"path": "calc.scrub", "old_text": "say \"one\";", "new_text": "say \"one\";\nsay \"two\";"}));
     assert!(!err, "{t}");
     let ev = next_event(&watcher, "doc.op", 10);
     mirror = TextOp::from_json(&ev["ops"]).unwrap().apply(&mirror).unwrap();
-    assert_eq!(from_u16(&mirror), "say \"one\"\nsay \"two\"\n");
-    assert_eq!(std::fs::read_to_string(&file).unwrap(), "say \"one\"\nsay \"two\"\n");
+    assert_eq!(from_u16(&mirror), "say \"one\";\nsay \"two\";\n");
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), "say \"one\";\nsay \"two\";\n");
     let saved = next_event(&watcher, "doc.saved", 10);
     assert_eq!(saved["rev"], ev["rev"]);
 
@@ -173,7 +173,7 @@ fn assistant_edits_and_runs_on_the_host_while_a_second_device_watches() {
     // outside the share is off limits, and a broken program is reported with its position
     let (t, err) = mcp.tool("scrub_read_file", json!({"path": share.join("..").join("cfg-host").join("sync").join("host-key.pem").to_string_lossy()}));
     assert!(err && t.contains("E_FORBIDDEN"), "{t}");
-    let (t, _) = mcp.tool("scrub_run", json!({"code": "say nope\n"}));
+    let (t, _) = mcp.tool("scrub_run", json!({"code": "say nope;\n"}));
     assert!(t.contains("FAILED") && t.contains("error["), "{t}");
 
     // reconnecting by the saved name works without a new link
@@ -181,7 +181,7 @@ fn assistant_edits_and_runs_on_the_host_while_a_second_device_watches() {
     let mut again = Mcp { p: Proc::spawn(&["mcp", "--connect", "e2e-host"], &cfg_mcp), next: 0 };
     again.rpc("initialize", json!({"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "e2e", "version": "1"}}));
     let (t, err) = again.tool("scrub_read_file", json!({"path": "calc.scrub"}));
-    assert!(!err && t == "say \"one\"\nsay \"two\"\n", "{t}");
+    assert!(!err && t == "say \"one\";\nsay \"two\";\n", "{t}");
     let (t, _) = again.tool("scrub_status", json!({}));
     assert!(t.contains("connected to e2e-host as control"), "{t}");
 
