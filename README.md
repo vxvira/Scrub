@@ -1,4 +1,18 @@
+<img width="2559" height="1439" alt="Screenshot 2026-12-20 000612" src="https://github.com/user-attachments/assets/ad7a0448-1121-49d0-aeec-d010eeb76568" />
+
 # Scrub
+
+This is vibecoded btw, apologies for any bugs and such
+
+Key advantages before you read (some re-specified below, but whatever):
+- A lot of math built in
+- Easy to write and read
+- Focus on logic > boilerplate (everything is behind the scenes (configurable) magic, caching, lazy loading, etc, is all handled by scrub)
+- The editor itself is nice to use across devices and will eventually fully integrate cloud support (so you can buy a cheap vps and host your data & code there, only editing from your machine)
+- Plotting is super simple
+
+Something I think scrub handles really well compared to general purpose languages is data management; you dont have to do anything yourself and should you want changes you can edit the config files. This theme persists too, for example the auto-rollover logic lets you use a toml to decide when to rollover in just a few lines. 
+
 
 A VS Code-style desktop app (Windows, macOS) for notebook-like data work, driven by a plain-English
 language that compiles to C++. Point it at a CSV or Parquet file, write a logic block that walks the
